@@ -10,7 +10,7 @@
      - English everywhere: language switchers are retired (the browser translates);
        source headlines in Arabic, Hebrew, Persian, Russian, Chinese ... stay in their
        own language and script (dir=auto, translate=no). */
-  var SHELL_VERSION = '2.0.6';   // Nov 6 2026: GPI uses tabs, not phone folds | 2.0.5: Nov 6 2026: phones open long pages with their deep sections folded | 2.0.4: Nov 6 2026: phone width fix for stability pages | 2.0.3: Nov 6 2026: travel-warning banners (worldwide + country) fold on phones; one canonical logo watermark
+  var SHELL_VERSION = '2.0.7';   // Dec 5 2026: world-clock strip on the five hub pages | 2.0.6: Nov 6 2026: GPI uses tabs, not phone folds | 2.0.5: Nov 6 2026: phones open long pages with their deep sections folded | 2.0.4: Nov 6 2026: phone width fix for stability pages | 2.0.3: Nov 6 2026: travel-warning banners (worldwide + country) fold on phones; one canonical logo watermark
   var THEME_MIGRATION_KEY = 'asifah-theme-v2';
   var LEGACY_THEME_KEYS = ['asifah_theme', 'theme', 'wha-theme'];
   var LANG_SELECTOR = '[data-lang], .lang-btn, .language-btn, .lang-switcher, .language-switcher, ' +
@@ -1084,7 +1084,25 @@
     ensureFooter();
     setTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
     watchSourceScripts();
+    ensureWorldClock();
     document.documentElement.setAttribute('data-asifah-shell', SHELL_VERSION);
+  }
+
+  /* v2.0.7 (Dec 5 2026): world-clock strip, hub pages only. The clock lives in
+     its own file (resources/asifah-world-clock.js), loaded from the same folder
+     as this shell, so a broken clock can never break the shell. */
+  function ensureWorldClock() {
+    try {
+      var page = (location.pathname.split('/').pop() || '').toLowerCase();
+      var hubs = ['middle-east.html', 'africa.html', 'asia.html', 'europe.html', 'wha.html'];
+      if (hubs.indexOf(page) < 0 || window.__asifahWorldClock) return;
+      var me = document.querySelector('script[src*="asifah-standard-shell.js"]');
+      var base = me ? me.getAttribute('src').replace(/asifah-standard-shell\.js.*$/, '') : 'resources/';
+      var sc = document.createElement('script');
+      sc.src = base + 'asifah-world-clock.js';
+      sc.defer = true;
+      document.head.appendChild(sc);
+    } catch (e) { /* the clock is optional */ }
   }
 
   if (document.readyState === 'loading') {
