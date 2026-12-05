@@ -10,7 +10,7 @@
      - English everywhere: language switchers are retired (the browser translates);
        source headlines in Arabic, Hebrew, Persian, Russian, Chinese ... stay in their
        own language and script (dir=auto, translate=no). */
-  var SHELL_VERSION = '2.0.7';   // Dec 5 2026: world-clock strip on the five hub pages | 2.0.6: Nov 6 2026: GPI uses tabs, not phone folds | 2.0.5: Nov 6 2026: phones open long pages with their deep sections folded | 2.0.4: Nov 6 2026: phone width fix for stability pages | 2.0.3: Nov 6 2026: travel-warning banners (worldwide + country) fold on phones; one canonical logo watermark
+  var SHELL_VERSION = '2.0.8';   // Dec 5 2026: CARTO maps rewritten to the keyed rastertiles format + key added | 2.0.7: Dec 5 2026: world-clock strip on the five hub pages | 2.0.6: Nov 6 2026: GPI uses tabs, not phone folds | 2.0.5: Nov 6 2026: phones open long pages with their deep sections folded | 2.0.4: Nov 6 2026: phone width fix for stability pages | 2.0.3: Nov 6 2026: travel-warning banners (worldwide + country) fold on phones; one canonical logo watermark
   var THEME_MIGRATION_KEY = 'asifah-theme-v2';
   var LEGACY_THEME_KEYS = ['asifah_theme', 'theme', 'wha-theme'];
   var LANG_SELECTOR = '[data-lang], .lang-btn, .language-btn, .lang-switcher, .language-switcher, ' +
@@ -1085,7 +1085,92 @@
     setTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
     watchSourceScripts();
     ensureWorldClock();
+    ensureCartoKey();
     document.documentElement.setAttribute('data-asifah-shell', SHELL_VERSION);
+  }
+
+  /* v2.0.8 (Dec 5 2026): CARTO basemaps now need a key. Most pages build their
+     maps with a bare cartocdn URL and show "API key required" tiles. Instead of
+     editing every page, the shell:
+       1. fetches the key once from the ME backend (/api/config/map, which reads
+          the CARTO_API_KEY env var on Render) and keeps it for the browser session;
+       2. teaches Leaflet to add ?key= to any basemaps.cartocdn.com tile URL that
+          does not already carry one (military.html / philippines-stability.html
+          already do it themselves and are left alone);
+       3. redraws any CARTO layer that was drawn before the key arrived.
+     If the backend is asleep or unreachable, maps render exactly as before.
+     The key is never written into this public repo. */
+  function ensureCartoKey() {
+    var KEY_URL = 'https://asifah-backend.onrender.com/api/config/map';
+    var CACHE = 'asifah-carto-key';
+    var key = null, layers = [], tries = 0;
+    try { key = sessionStorage.getItem(CACHE) || null; } catch (e) { key = null; }
+
+    function isCarto(u) { return /basemaps\.cartocdn\.com/.test(u || ''); }
+
+    // CARTO's keyed format (carto.com/basemaps, Dec 2026):
+    //   https://basemaps.cartocdn.com/rastertiles/<style>/{z}/{x}/{y}{r}.png?key=KEY
+    // Our pages were written for the old free format:
+    //   https://{a|b|c|d}.basemaps.cartocdn.com/<style>/{z}/{x}/{y}{r}.png
+    // Rewrite host and path to the documented form, then add the key once.
+    function keyed(u) {
+      if (!isCarto(u)) return u;
+      var out = u.replace(/^https?:\/\/(?:[a-d]\.)?basemaps\.cartocdn\.com\/(?!rastertiles\/)/,
+                          'https://basemaps.cartocdn.com/rastertiles/')
+                 .replace(/^https?:\/\/[a-d]\.basemaps\.cartocdn\.com\//, 'https://basemaps.cartocdn.com/');
+      if (key && !/[?&]key=/.test(out)) out += (out.indexOf('?') >= 0 ? '&' : '?') + 'key=' + encodeURIComponent(key);
+      return out;
+    }
+
+    function patch() {
+      var L = window.L;
+      if (!L || !L.TileLayer || !L.TileLayer.prototype) {
+        if (++tries < 40) setTimeout(patch, 250);   // Leaflet may load late; give up after 10s
+        return;
+      }
+      var proto = L.TileLayer.prototype;
+      if (proto.__asifahCarto) return;
+      proto.__asifahCarto = true;
+      var orig = proto.getTileUrl;
+      proto.getTileUrl = function (coords) {
+        var u = orig.call(this, coords);
+        if (!isCarto(u)) return u;
+        if (/[?&]key=/.test(u)) return keyed(u);          // page added its own key: fix the path only
+        if (layers.indexOf(this) < 0) layers.push(this);
+        return key ? keyed(u) : u;                        // no key yet: leave as-is, redraw later
+      };
+      if (!key) fetchKey();
+    }
+
+    function fetchKey() {
+      if (!window.fetch) return;
+      fetch(KEY_URL).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (cfg) {
+          if (!cfg || !cfg.carto_key) return;
+          key = cfg.carto_key;
+          try { sessionStorage.setItem(CACHE, key); } catch (e) { /* private mode */ }
+          layers.forEach(function (lyr) { try { lyr.redraw(); } catch (e) { /* layer gone */ } });
+          rekeyVisibleTiles();
+        })
+        .catch(function () { /* backend asleep: maps stay as they were */ });
+    }
+
+    // The shell loads with `defer`, so most pages have ALREADY drawn their map by
+    // the time it runs. The prototype patch covers every future tile (pan/zoom);
+    // tiles already on screen are re-pointed at the keyed URL here.
+    function rekeyVisibleTiles() {
+      if (!key) return;
+      var imgs = document.querySelectorAll('img.leaflet-tile');
+      for (var i = 0; i < imgs.length; i++) {
+        var src = imgs[i].getAttribute('src') || '';
+        if (isCarto(src)) {
+          var k = keyed(src);
+          if (k !== src) imgs[i].src = k;
+        }
+      }
+    }
+
+    try { patch(); if (key) rekeyVisibleTiles(); } catch (e) { /* maps are optional */ }
   }
 
   /* v2.0.7 (Dec 5 2026): world-clock strip, hub pages only. The clock lives in
