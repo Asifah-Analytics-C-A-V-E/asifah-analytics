@@ -10,7 +10,7 @@
      - English everywhere: language switchers are retired (the browser translates);
        source headlines in Arabic, Hebrew, Persian, Russian, Chinese ... stay in their
        own language and script (dir=auto, translate=no). */
-  var SHELL_VERSION = '2.0.8';   // Dec 5 2026: CARTO maps rewritten to the keyed rastertiles format + key added | 2.0.7: Dec 5 2026: world-clock strip on the five hub pages | 2.0.6: Nov 6 2026: GPI uses tabs, not phone folds | 2.0.5: Nov 6 2026: phones open long pages with their deep sections folded | 2.0.4: Nov 6 2026: phone width fix for stability pages | 2.0.3: Nov 6 2026: travel-warning banners (worldwide + country) fold on phones; one canonical logo watermark
+  var SHELL_VERSION = '2.0.9';   // Dec 5 2026 (b): ONE Worldwide Caution for every page (22 Jul 2026 alert) | 2.0.8: Dec 5 2026: CARTO maps rewritten to the keyed rastertiles format + key added | 2.0.7: Dec 5 2026: world-clock strip on the five hub pages | 2.0.6: Nov 6 2026: GPI uses tabs, not phone folds | 2.0.5: Nov 6 2026: phones open long pages with their deep sections folded | 2.0.4: Nov 6 2026: phone width fix for stability pages | 2.0.3: Nov 6 2026: travel-warning banners (worldwide + country) fold on phones; one canonical logo watermark
   var THEME_MIGRATION_KEY = 'asifah-theme-v2';
   var LEGACY_THEME_KEYS = ['asifah_theme', 'theme', 'wha-theme'];
   var LANG_SELECTOR = '[data-lang], .lang-btn, .language-btn, .lang-switcher, .language-switcher, ' +
@@ -890,13 +890,14 @@
 
   function watchSourceScripts() {
     markSourceScripts(document.body);
+    ensureWorldwideCaution();
     foldCautionBanners();
     foldPhoneSections();
     if (!window.MutationObserver) return;
     var pending = null;
     new MutationObserver(function () {
       if (pending) return;
-      pending = setTimeout(function () { pending = null; markSourceScripts(document.body); foldCautionBanners(); foldPhoneSections(); }, 500);
+      pending = setTimeout(function () { pending = null; markSourceScripts(document.body); ensureWorldwideCaution(); foldCautionBanners(); foldPhoneSections(); }, 500);
     }).observe(document.body, { childList: true, subtree: true });
   }
 
@@ -1077,6 +1078,7 @@
     ensureWatermark();
     ensureTheme();
     retireLanguages();
+    ensureWorldwideCaution();
     ensureHeader();
     ensureSidebar();
     ensureMobileNav();
@@ -1176,6 +1178,122 @@
   /* v2.0.7 (Dec 5 2026): world-clock strip, hub pages only. The clock lives in
      its own file (resources/asifah-world-clock.js), loaded from the same folder
      as this shell, so a broken clock can never break the shell. */
+  // ── v2.0.9 (Dec 5 2026) ONE Worldwide Caution for the whole site ───────
+  // 83 pages carried their own hand-typed copy of the State Department's
+  // Worldwide Caution, and they had drifted from February to October text.
+  // This is now the ONLY copy. When State issues a new alert: paste the new
+  // sentences into `text`, change `issued`, `label` and `verified`, and every
+  // page follows. Sentences are quoted verbatim from the alert (an excerpt --
+  // the full alert, with its actions to take, is one click away).
+  // Country travel advisories are NOT touched: they are per-country.
+  var WORLDWIDE_CAUTION = {
+    issued:   '2026-07-22',
+    label:    'Security Alert, 22 July 2026',
+    verified: '2026-12-05',          // the day we last checked travel.state.gov
+    recheckDays: 90,                 // after this, the banner says "re-check due"
+    text: 'The Department of State advises Americans worldwide to exercise increased caution. ' +
+          'Due to heightened tensions in the Middle East, the security environment remains complex with the ' +
+          'potential for unforeseen escalation. Americans outside the Middle East should reconsider travel to and ' +
+          'through the region. U.S. diplomatic facilities, including outside the Middle East, have been targeted. ' +
+          'Iran and groups supportive of Iran may target other U.S. interests overseas or at locations associated ' +
+          'with the United States and Americans throughout the world, including U.S. businesses and other institutions.',
+    url: 'https://travel.state.gov/en/international-travel/travel-advisories/global-events/worldwide-caution.html'
+  };
+  var WWC_TITLE_RX = /worldwide\s+caution/i;
+  function wwcFmt(iso) {
+    var M = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    var p = String(iso).split('-');
+    return (+p[2]) + ' ' + M[(+p[1]) - 1] + ' ' + p[0];
+  }
+  function wwcStale() {
+    var v = Date.parse(WORLDWIDE_CAUTION.verified + 'T00:00:00Z');
+    return isFinite(v) && (Date.now() - v) > WORLDWIDE_CAUTION.recheckDays * 86400000;
+  }
+  function wwcSourceLine() {
+    return 'Source: travel.state.gov · ' + WORLDWIDE_CAUTION.label + ' (excerpt) · verified ' +
+           wwcFmt(WORLDWIDE_CAUTION.verified) + (wwcStale() ? ' · RE-CHECK DUE' : '');
+  }
+  function ensureWorldwideCaution() {
+    try {
+      var all = document.body.getElementsByTagName('*'), titles = [];
+      for (var i = 0; i < all.length; i++) {
+        var el = all[i];
+        if (/^(SCRIPT|STYLE|BUTTON|A|NAV|HEADER|FOOTER)$/.test(el.tagName) || el.children.length > 2) continue;
+        var t = el.textContent || '';
+        if (t.length > 110 || !WWC_TITLE_RX.test(t)) continue;
+        if (el.closest && el.closest('.asf-wwc-bar, header, .asifah-footer, .nav-sidebar, [data-ww-caution]')) continue;
+        // deepest match only: skip a wrapper whose child also carries the title
+        var deeper = false;
+        for (var c = 0; c < el.children.length; c++) if (WWC_TITLE_RX.test(el.children[c].textContent || '')) deeper = true;
+        if (!deeper) titles.push(el);
+      }
+      titles.forEach(function (T) {
+        // the banner box: nearest ancestor (5 levels) holding a Worldwide Caution link
+        var box = T.parentElement, n = 0;
+        while (box && box !== document.body && n < 5 && !box.querySelector('a[href*="worldwide-caution"]')) { box = box.parentElement; n++; }
+        if (!box || box === document.body || !box.querySelector('a[href*="worldwide-caution"]')) return;
+        box.setAttribute('data-ww-box', '1');
+        // the body text: an explicit hook, else the first text block after the title
+        var body = box.querySelector('#wwBody, [data-ww-caution="body"], .ww-caution-body');
+        if (!body) {
+          var els = box.getElementsByTagName('*'), passed = false;
+          for (var j = 0; j < els.length; j++) {
+            var e = els[j];
+            if (e === T) { passed = true; continue; }
+            if (!passed || e.contains(T) || T.contains(e)) continue;
+            if (/^(A|BUTTON|SCRIPT|STYLE|BR|B|STRONG|EM|I)$/.test(e.tagName) || (e.closest && e.closest('a, button'))) continue;
+            if (e.querySelector('div, p, h1, h2, h3, h4, a')) continue;
+            var tx = (e.textContent || '').trim();
+            if (tx.length < 30 || /^(source|last updated|updated)\b/i.test(tx)) continue;
+            body = e; break;
+          }
+        }
+        if (!body) return;
+        var hadLink = !!body.querySelector('a[href*="worldwide-caution"]') || body.getAttribute('data-ww-link') === '1';
+        var want = WORLDWIDE_CAUTION.text + (hadLink ? ' Read the full alert: travel.state.gov \u2197' : '');
+        if ((body.textContent || '').trim() !== want) {
+          body.textContent = WORLDWIDE_CAUTION.text;
+          if (hadLink) {   // the body carried the page's only link to the alert: keep one
+            body.setAttribute('data-ww-link', '1');
+            body.appendChild(document.createTextNode(' Read the full alert: '));
+            var ln = document.createElement('a');
+            ln.href = WORLDWIDE_CAUTION.url; ln.target = '_blank'; ln.rel = 'noopener';
+            ln.className = 'ww-caution-link'; ln.textContent = 'travel.state.gov \u2197';
+            body.appendChild(ln);
+          }
+        }
+        body.setAttribute('data-ww-caution', 'body');
+        body.removeAttribute('data-i18n'); body.removeAttribute('data-i18n-html');
+        body.setAttribute('lang', 'en');
+        // the date / source line: an explicit hook, a "Source: ... Last updated" line, or a new one
+        var date = box.querySelector('#wwDate, [data-ww-caution="date"]');
+        if (!date) {
+          var cands = box.getElementsByTagName('*');
+          for (var k = 0; k < cands.length; k++) {
+            var d = cands[k];
+            if (d === body || d.children.length || d.closest('a, button')) continue;
+            if (/^\s*(source:|last updated|updated\b)/i.test(d.textContent || '')) { date = d; break; }
+          }
+        }
+        if (date && date.id === 'wwDate') {
+          date.textContent = WORLDWIDE_CAUTION.label;
+        } else {
+          if (!date) {
+            date = document.createElement('div');
+            date.style.cssText = 'font-size:10px;margin-top:6px;opacity:0.85;letter-spacing:0.5px;';
+            body.parentNode.insertBefore(date, body.nextSibling);
+          }
+          if (date.textContent !== wwcSourceLine()) date.textContent = wwcSourceLine();
+        }
+        date.setAttribute('data-ww-caution', 'date');
+        Array.prototype.forEach.call(box.querySelectorAll('a[href*="worldwide-caution"]'), function (a) {
+          if (a.getAttribute('href') !== WORLDWIDE_CAUTION.url) a.setAttribute('href', WORLDWIDE_CAUTION.url);
+        });
+      });
+    } catch (e) { /* the page's own banner stays as written */ }
+  }
+  window.AsifahWorldwideCaution = WORLDWIDE_CAUTION;
+
   function ensureWorldClock() {
     try {
       var page = (location.pathname.split('/').pop() || '').toLowerCase();

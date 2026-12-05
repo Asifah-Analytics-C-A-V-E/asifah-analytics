@@ -1,5 +1,5 @@
 /* =====================================================================
-   Asifah Analytics -- World Clock strip  (v1.0.0, Dec 5 2026)
+   Asifah Analytics -- World Clock strip  (v1.0.1, Dec 5 2026: sits under the Worldwide Caution)
    ---------------------------------------------------------------------
    A slim row of clocks under the header on the five regional hub pages:
    Washington and London on every page, then the capitals that matter
@@ -87,6 +87,7 @@
       'max-width:1400px;scrollbar-width:none;font-family:"Courier New",monospace;}' +
       '#asifah-world-clock::-webkit-scrollbar{display:none}' +
       '.awc-wrap{background:rgba(15,23,42,0.04);border-bottom:1px solid rgba(148,163,184,0.25);}' +
+      '.awc-wrap.awc-after{margin:-12px 0 22px;border-radius:10px;border:1px solid rgba(148,163,184,0.25);}' +
       '[data-theme="dark"] .awc-wrap{background:rgba(255,255,255,0.03);border-bottom-color:rgba(148,163,184,0.15);}' +
       '.awc-c{flex:1 0 auto;min-width:104px;text-align:center;padding:4px 8px;border-radius:6px;' +
       'background:rgba(255,255,255,0.65);border:1px solid rgba(148,163,184,0.25);}' +
@@ -122,8 +123,14 @@
       row.appendChild(el);
     });
     wrap.appendChild(row);
+    // Dec 5 2026 (b): directly UNDER the Worldwide Caution banner when the page has
+    // one (warning first, then the clocks); otherwise under the header.
+    var ww = document.querySelector('[data-ww-box]') || document.querySelector('.caution-banner');
     var header = document.querySelector('header');
-    if (header && header.parentNode) header.parentNode.insertBefore(wrap, header.nextSibling);
+    if (ww && ww.parentNode) {
+      wrap.classList.add('awc-after');
+      ww.parentNode.insertBefore(wrap, ww.nextSibling);
+    } else if (header && header.parentNode) header.parentNode.insertBefore(wrap, header.nextSibling);
     else document.body.insertBefore(wrap, document.body.firstChild);
     tick();
   }
