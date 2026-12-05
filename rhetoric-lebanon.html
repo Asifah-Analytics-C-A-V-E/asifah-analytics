@@ -1037,6 +1037,52 @@
         [data-theme="dark"] .fw-list-row { background:rgba(0,0,0,0.25); }
         [data-theme="dark"] .fw-answer { color:#f1f5f9; }
         [data-theme="dark"] .fw-assessment { color:#cbd5e1; }
+
+        /* ── Internal Front cards (Dec 2026) ── */
+        .if-section-title {
+            font-size:0.62rem; letter-spacing:2.5px; text-transform:uppercase; font-weight:800;
+            font-family:'Courier New',monospace; color:#475569; margin:22px 0 8px;
+            display:flex; align-items:center; gap:10px;
+        }
+        .if-section-title::after { content:''; flex:1; height:1px; background:rgba(148,163,184,0.35); }
+        .if-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:16px; margin-bottom:16px; }
+        .if-grid .framework-impl-card { margin-bottom:0; }
+        .if-full { grid-column:1 / -1; }
+        .if-doctrine {
+            font-size:0.7rem; line-height:1.55; color:#475569; font-style:italic;
+            padding:8px 10px; border-left:3px solid #94a3b8; background:rgba(255,255,255,0.6);
+            border-radius:4px; margin:6px 0 10px;
+        }
+        .if-cols { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px; }
+        @media (max-width:640px) { .if-cols { grid-template-columns:1fr; } }
+        .if-col-title { font-size:0.58rem; letter-spacing:2px; text-transform:uppercase; font-family:'Courier New',monospace; margin-bottom:4px; font-weight:700; }
+        .if-ladder { display:flex; gap:4px; margin:10px 0 6px; }
+        .if-rung {
+            flex:1; text-align:center; font-size:0.58rem; font-weight:700; padding:7px 4px;
+            border-radius:5px; font-family:'Courier New',monospace; text-transform:uppercase;
+            background:rgba(148,163,184,0.15); color:#94a3b8; letter-spacing:0.5px;
+        }
+        .if-rung.passed { background:rgba(245,158,11,0.15); color:#92400e; }
+        .if-rung.active { color:#fff; box-shadow:0 0 0 2px rgba(15,23,42,0.15); }
+        .if-ev-row { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
+        .if-new {
+            font-size:0.55rem; font-weight:800; letter-spacing:1px; padding:2px 6px; border-radius:4px;
+            background:#a855f7; color:#fff; font-family:'Courier New',monospace; margin-left:6px;
+        }
+        .if-shift { padding:8px 10px; border-radius:6px; margin-bottom:8px; background:rgba(255,255,255,0.7); border-left:3px solid #a855f7; }
+        .if-shift.thin { border-left-color:#cbd5e1; }
+        .if-shift-label { font-size:0.78rem; font-weight:700; color:#0f172a; }
+        .if-shift-why { font-size:0.72rem; line-height:1.5; color:#334155; margin-top:3px; font-family:'Times New Roman',serif; }
+        .if-src { font-size:0.62rem; color:#64748b; margin-top:4px; font-family:'Courier New',monospace; word-break:break-word; }
+        .if-src a { color:#0e7490; text-decoration:none; }
+        .if-half { padding:10px 12px; border-radius:8px; background:rgba(255,255,255,0.55); }
+        .if-ripple summary { cursor:pointer; font-size:0.66rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; font-family:'Courier New',monospace; color:#475569; margin-top:8px; }
+        .if-ripple-row { font-size:0.72rem; line-height:1.5; margin:6px 0; color:#1e293b; }
+        .if-ripple-row b { text-transform:uppercase; font-size:0.6rem; letter-spacing:1px; font-family:'Courier New',monospace; color:#0e7490; margin-right:6px; }
+        [data-theme="dark"] .if-doctrine, [data-theme="dark"] .if-shift, [data-theme="dark"] .if-half { background:rgba(0,0,0,0.25); color:#cbd5e1; }
+        [data-theme="dark"] .if-shift-label { color:#f1f5f9; }
+        [data-theme="dark"] .if-shift-why, [data-theme="dark"] .if-ripple-row { color:#cbd5e1; }
+        [data-theme="dark"] .if-section-title { color:#94a3b8; }
         [data-theme="dark"] .green-line-item.signaled { background:rgba(132,204,22,0.06); border-left-color:#84cc16; border-top-color:transparent; border-right-color:transparent; border-bottom-color:transparent; }
         [data-theme="dark"] .green-line-status-badge.active { background:rgba(16,185,129,0.3); color:#6ee7b7; }
         [data-theme="dark"] .green-line-status-badge.signaled { background:rgba(132,204,22,0.25); color:#d9f99d; }
@@ -1342,6 +1388,99 @@
         <div class="interp-section-title" style="margin-top:14px;">WATCH FOR</div>
         <div id="soWhatWatchList"></div>
         <div class="interp-confidence-note" id="soWhatNote"></div>
+    </div>
+
+
+    <!-- ═══ INTERNAL FRONT (Dec 2026): state vs Hizballah ═══
+         Reads interp.two_front_test, interp.internal_scenario, interp.rhetoric_shift,
+         interp.berri_internal, interp.berri_succession (lebanon_signal_interpreter >= 1.6.0).
+         Cards hide themselves when the backend is older. -->
+    <div id="internalFrontWrap" style="display:none;">
+        <div class="if-section-title">🏛️ Internal Front — the State vs Hizballah</div>
+        <div class="if-grid">
+            <div class="framework-impl-card" id="ifTwoFrontCard" style="display:none;">
+                <div class="interp-card-header">
+                    <span style="font-size:1rem;">⚖️</span>
+                    <div style="flex:1;">
+                        <div class="interp-card-title">TWO-FRONT TEST</div>
+                        <div class="interp-card-subtitle">Can a weakened Hizballah take on the state and Israel at once?</div>
+                    </div>
+                    <span class="fw-band-badge" id="ifTwoFrontBadge">--</span>
+                </div>
+                <div class="if-doctrine" id="ifTwoFrontDoctrine"></div>
+                <div class="fw-answer" id="ifTwoFrontReading"></div>
+                <div class="if-ev-row" id="ifTwoFrontEvidence"></div>
+                <div class="if-cols">
+                    <div><div class="if-col-title" style="color:#991b1b;">Cuts against</div><div id="ifTwoFrontContrary"></div></div>
+                    <div><div class="if-col-title" style="color:#065f46;">Consistent with</div><div id="ifTwoFrontConsistent"></div></div>
+                </div>
+                <div id="ifTwoFrontArmedWrap" style="display:none;">
+                    <div class="if-col-title" style="color:#991b1b;margin-top:10px;">Armed reports (verify)</div>
+                    <div id="ifTwoFrontArmed"></div>
+                </div>
+                <details class="if-ripple"><summary>What would change the read</summary><div id="ifTwoFrontWatch"></div></details>
+                <div class="fw-disclaimer" id="ifTwoFrontDisclaimer"></div>
+            </div>
+
+            <div class="framework-impl-card" id="ifCivilCard" style="display:none;">
+                <div class="interp-card-header">
+                    <span style="font-size:1rem;">🕯️</span>
+                    <div style="flex:1;">
+                        <div class="interp-card-title">CIVIL PEACE</div>
+                        <div class="interp-card-subtitle">Which rung of the internal ladder Lebanon is on</div>
+                    </div>
+                    <span class="fw-band-badge" id="ifCivilBadge">--</span>
+                </div>
+                <div class="if-ladder" id="ifCivilLadder"></div>
+                <div class="fw-answer" id="ifCivilDetail"></div>
+                <div class="fw-assessment" id="ifCivilModifier"></div>
+                <div class="fw-list-row stall" style="margin-top:10px;"><span>➜</span><span><b>Next rung:</b> <span id="ifCivilNext"></span></span></div>
+                <div class="fw-assessment" id="ifCivilPattern"></div>
+                <div class="fw-disclaimer" id="ifCivilDisclaimer"></div>
+            </div>
+
+            <div class="framework-impl-card" id="ifShiftCard" style="display:none;">
+                <div class="interp-card-header">
+                    <span style="font-size:1rem;">🗣️</span>
+                    <div style="flex:1;">
+                        <div class="interp-card-title">RHETORIC SHIFT WATCH</div>
+                        <div class="interp-card-subtitle">Changes in how Hizballah frames the fight</div>
+                    </div>
+                </div>
+                <div class="fw-answer" id="ifShiftHeadline"></div>
+                <div id="ifShiftItems"></div>
+                <div class="fw-disclaimer" id="ifShiftNote"></div>
+            </div>
+
+            <div class="framework-impl-card if-full" id="ifBerriCard" style="display:none;">
+                <div class="interp-card-header">
+                    <span style="font-size:1rem;">🏛️</span>
+                    <div style="flex:1;">
+                        <div class="interp-card-title">SPEAKER BERRI &amp; AMAL</div>
+                        <div class="interp-card-subtitle">The Shia swing vote, on two axes, plus Succession Watch</div>
+                    </div>
+                </div>
+                <div class="if-cols">
+                    <div class="if-half">
+                        <div class="if-col-title" style="color:#0e7490;">Where he stands</div>
+                        <div class="fw-gate-row" id="ifBerriChips"></div>
+                        <div class="fw-assessment" id="ifBerriBasis"></div>
+                        <div id="ifBerriExamples"></div>
+                        <div class="fw-disclaimer" id="ifBerriNote"></div>
+                    </div>
+                    <div class="if-half">
+                        <div class="if-col-title" style="color:#6b21a8;">Succession Watch <span class="fw-band-badge" id="ifSuccBadge" style="margin-left:6px;">--</span></div>
+                        <div class="fw-assessment" id="ifSuccStructural" style="font-weight:700;"></div>
+                        <div class="fw-assessment" id="ifSuccReading"></div>
+                        <div class="if-ev-row" id="ifSuccCounts"></div>
+                        <div id="ifSuccExamples"></div>
+                        <details class="if-ripple"><summary>If he leaves the stage: ripples</summary><div id="ifSuccRipples"></div></details>
+                        <details class="if-ripple"><summary>Questions that follow</summary><div id="ifSuccQuestions"></div></details>
+                        <div class="fw-disclaimer" id="ifSuccNote"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Red Line Proximity Card -->
@@ -2055,6 +2194,124 @@
     }
 
     // ── ESCALATION LADDER ──
+
+    // ═══ INTERNAL FRONT renderer (Dec 2026) ═══
+    function ifEsc(v) {
+        return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+    function ifSafeUrl(u) { return /^https?:\/\//i.test(String(u || '')) ? String(u) : ''; }
+    function ifSrcLine(e) {
+        const u = ifSafeUrl(e.url);
+        const t = ifEsc((e.title || '').slice(0, 140));
+        return '<div class="if-src" dir="auto">' + ifEsc(e.source || '') + ' — ' + (u ? '<a href="' + ifEsc(u) + '" target="_blank" rel="noopener">' + t + '</a>' : t) + '</div>';
+    }
+    function ifChip(label, cls) { return '<span class="fw-chip ' + (cls || '') + '">' + ifEsc(label) + '</span>'; }
+    function ifRows(el, items, cls, icon) {
+        el.innerHTML = (items || []).map(x => '<div class="fw-list-row ' + cls + '"><span>' + icon + '</span><span>' + ifEsc(x) + '</span></div>').join('')
+            || '<div class="if-src">none this cycle</div>';
+    }
+
+    function renderInternalFront(interp) {
+        const tf = interp.two_front_test, isc = interp.internal_scenario, rs = interp.rhetoric_shift,
+              bi = interp.berri_internal, bs = interp.berri_succession;
+        if (!tf && !isc && !rs && !bi && !bs) return;
+        document.getElementById('internalFrontWrap').style.display = 'block';
+
+        // ── Two-front test ──
+        if (tf && tf.state) {
+            document.getElementById('ifTwoFrontCard').style.display = 'block';
+            const col = {quiet:'#6b7280', consistent:'#10b981', testing:'#f59e0b', contrary:'#dc2626'}[tf.state] || '#6b7280';
+            const b = document.getElementById('ifTwoFrontBadge');
+            b.textContent = tf.state === 'contrary' ? 'CONTRARY — ALERT' : tf.state;
+            b.style.background = col;
+            document.getElementById('ifTwoFrontDoctrine').textContent = tf.doctrine || '';
+            const rd = document.getElementById('ifTwoFrontReading');
+            rd.textContent = tf.reading || ''; rd.style.color = tf.state === 'contrary' ? '#991b1b' : '';
+            const ev = tf.evidence || {};
+            document.getElementById('ifTwoFrontEvidence').innerHTML =
+                ifChip('Street: ' + (ev.street_outlets || 0) + ' outlets') +
+                ifChip('Armed: ' + (ev.armed_outlets || 0) + (ev.armed_news_outlets != null ? ' (' + ev.armed_news_outlets + ' news)' : ''), (ev.armed_outlets ? 'reject' : '')) +
+                ifChip('Restraint: ' + (ev.restraint_outlets || 0), ev.restraint_outlets ? 'accept' : '') +
+                ifChip('Iran mediating: ' + (ev.iran_mediation_outlets || 0)) +
+                ifChip('Amal distance: ' + (ev.shia_split_outlets || 0)) +
+                ifChip('Blue Line: L' + (ev.southern_front_level != null ? ev.southern_front_level : '?'), (ev.southern_front_level >= 3 ? 'reject' : ''));
+            ifRows(document.getElementById('ifTwoFrontContrary'), tf.contrary_indicators, 'stall', '✕');
+            ifRows(document.getElementById('ifTwoFrontConsistent'), tf.consistent_indicators, 'progress', '✓');
+            const ae = tf.armed_examples || [];
+            document.getElementById('ifTwoFrontArmedWrap').style.display = ae.length ? 'block' : 'none';
+            document.getElementById('ifTwoFrontArmed').innerHTML = ae.map(ifSrcLine).join('');
+            document.getElementById('ifTwoFrontWatch').innerHTML = (tf.watch || []).map(w => '<div class="if-ripple-row">→ ' + ifEsc(w) + '</div>').join('');
+            document.getElementById('ifTwoFrontDisclaimer').textContent = tf.disclaimer || '';
+        }
+
+        // ── Civil peace ladder ──
+        if (isc && isc.band) {
+            document.getElementById('ifCivilCard').style.display = 'block';
+            const b = document.getElementById('ifCivilBadge');
+            b.textContent = isc.band; b.style.background = isc.color || '#94a3b8';
+            const ladder = isc.ladder || ['Contained', 'Street pressure', 'State paralysis', 'Armed confrontation'];
+            const idx = ladder.indexOf(isc.band);
+            document.getElementById('ifCivilLadder').innerHTML = ladder.map((r, i) =>
+                '<div class="if-rung ' + (i === idx ? 'active' : i < idx ? 'passed' : '') + '"' +
+                (i === idx ? ' style="background:' + ifEsc(isc.color || '#f59e0b') + ';"' : '') + '>' + ifEsc(r) + '</div>').join('');
+            document.getElementById('ifCivilDetail').textContent = isc.detail || '';
+            document.getElementById('ifCivilModifier').textContent = isc.shia_modifier || '';
+            document.getElementById('ifCivilNext').textContent = isc.next_step_indicator || '';
+            const cw = interp.civil_war_convergence || {};
+            document.getElementById('ifCivilPattern').textContent = cw.assessment || '';
+            document.getElementById('ifCivilDisclaimer').textContent = (isc.disclaimer || '') + (cw.disclaimer ? ' ' + cw.disclaimer : '');
+        }
+
+        // ── Rhetoric shift ──
+        if (rs) {
+            document.getElementById('ifShiftCard').style.display = 'block';
+            document.getElementById('ifShiftHeadline').textContent = rs.headline || '';
+            document.getElementById('ifShiftItems').innerHTML = (rs.shifts || []).map(x =>
+                '<div class="if-shift ' + (x.firm ? '' : 'thin') + '">' +
+                '<div class="if-shift-label">' + ifEsc(x.label) + (x.new ? '<span class="if-new">NEW</span>' : '') +
+                ' <span style="font-weight:400;font-size:0.66rem;color:#64748b;">· ' + x.outlets + ' outlet' + (x.outlets === 1 ? ' (thin)' : 's') + '</span></div>' +
+                '<div class="if-shift-why">' + ifEsc(x.why) + '</div>' +
+                (x.examples || []).map(ifSrcLine).join('') + '</div>').join('');
+            document.getElementById('ifShiftNote').textContent = rs.note || '';
+        }
+
+        // ── Berri: posture + succession ──
+        if (bi || bs) {
+            document.getElementById('ifBerriCard').style.display = 'block';
+            const fs = interp.framework_signals || {};
+            const intLabel = {with_state:'with the state', leaning_state:'leaning to the state', unclear:'unclear'}[(bi || {}).posture] || 'unread';
+            const intCls = (bi && bi.posture === 'with_state') ? 'accept' : (bi && bi.posture === 'leaning_state') ? 'unclear' : '';
+            const fwP = fs.berri_posture || 'reject';
+            document.getElementById('ifBerriChips').innerHTML =
+                ifChip('Internal axis: ' + intLabel, intCls) +
+                ifChip('Framework / disarmament: ' + fwP, fwP === 'accept' ? 'accept' : fwP === 'reject' ? 'reject' : 'unclear');
+            document.getElementById('ifBerriBasis').textContent = bi ? ('Internal read: ' + (bi.basis || '')) : '';
+            document.getElementById('ifBerriExamples').innerHTML = ((bi && bi.examples) || []).slice(0, 3).map(ifSrcLine).join('');
+            document.getElementById('ifBerriNote').textContent = (bi && bi.note) || '';
+
+            if (bs) {
+                const sc = {steady:'#6b7280', chatter:'#eab308', health_watch:'#f59e0b', unconfirmed_report:'#f97316', reported:'#dc2626'};
+                const sb = document.getElementById('ifSuccBadge');
+                sb.textContent = String(bs.state || 'steady').replace(/_/g, ' ');
+                sb.style.background = sc[bs.state] || '#6b7280';
+                document.getElementById('ifSuccStructural').textContent = bs.structural || '';
+                document.getElementById('ifSuccReading').textContent = bs.reading || '';
+                const c = bs.counts || {};
+                document.getElementById('ifSuccCounts').innerHTML =
+                    ifChip('Health: ' + (c.health || 0)) + ifChip('Absence: ' + (c.absence || 0)) +
+                    ifChip('Succession talk: ' + (c.succession_talk || 0)) + ifChip('Reassurance: ' + (c.reassurance || 0), c.reassurance ? 'accept' : '') +
+                    ifChip('Death reports: ' + (c.death_report || 0), c.death_report ? 'reject' : '');
+                document.getElementById('ifSuccExamples').innerHTML = (bs.examples || []).slice(0, 3).map(ifSrcLine).join('');
+                const rp = bs.ripples || {};
+                document.getElementById('ifSuccRipples').innerHTML = ['country', 'region', 'continent', 'globe']
+                    .filter(k => rp[k]).map(k => '<div class="if-ripple-row"><b>' + (k === 'continent' ? 'diaspora' : k) + '</b>' + ifEsc(rp[k]) + '</div>').join('');
+                document.getElementById('ifSuccQuestions').innerHTML = (bs.follow_on_questions || [])
+                    .map(q => '<div class="if-ripple-row">? ' + ifEsc(q) + '</div>').join('');
+                document.getElementById('ifSuccNote').textContent = bs.note || '';
+            }
+        }
+    }
+
     function renderInterpretation(data) {
         renderFrameworkGates(data);   // tracker-sourced; must run before the early return
         const interp = data.interpretation;
@@ -2100,6 +2357,9 @@
             });
             document.getElementById('soWhatNote').textContent = sw.confidence_note || '';
         }
+
+        // ── Internal Front cards (Dec 2026) ──
+        try { renderInternalFront(interp); } catch (e) { console.warn('[Lebanon] internal front render error', e); }
 
         // ── Red Lines ──
         const rl = interp.red_lines;
