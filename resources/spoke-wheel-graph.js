@@ -1,4 +1,8 @@
-/* Asifah Analytics -- Spoke & Wheel network graph  v1.2.5  (Dec 5 2026)
+/* Asifah Analytics -- Spoke & Wheel network graph  v1.3.0  (Dec 5 2026)
+ *
+ * v1.3.0: NON-STATE HUBS (spoke_wheel_reader v1.7.0) -- the Islamic State and al-Qaeda networks,
+ * and Hizballah as a sub-hub hanging off Iran. A sub-hub and its parent lit on the same country
+ * count as ONE pressure (no false contested halo); non-state hubs draw with a dashed ring.
  *
  * v1.2.5: Mozambique has a rhetoric page (rhetoric-mozambique.html) -- the Rwanda wheel's third spoke,
  * and a spoke on the US, China, UAE and Russia wheels.
@@ -55,7 +59,8 @@
     6: ['Red Line Breached', '#3b0764']
   };
   var DIP = '#0ea5e9';   // the GPI's Diplomatic card colour
-  var HUB_NAME = { us: 'USA', uk: 'UK', uae: 'UAE', dprk: 'DPRK', turkey: 'Türkiye', car: 'CAR', drc: 'DR Congo' };
+  var HUB_NAME = { us: 'USA', uk: 'UK', uae: 'UAE', dprk: 'DPRK', turkey: 'Türkiye', car: 'CAR', drc: 'DR Congo',
+                   isis: 'Islamic State', aq: 'al-Qaeda', hizballah: 'Hizballah' };
   // pages that exist today; anything else gets no link rather than a dead one
   var RHETORIC = ' afghanistan argentina armenia azerbaijan belarus burkina_faso canada car chile china cuba cyprus dprk drc egypt greece greenland hungary india iran iraq israel japan kazakhstan lebanon libya mali mexico moldova mozambique niger oman pakistan paraguay peru philippines poland qatar russia rwanda saudi_arabia somalia sudan syria taiwan turkey uae uk ukraine us venezuela vietnam yemen ';
   var STABILITY = ' albania algeria bahrain belgium brazil chad colombia equatorial_guinea ethiopia guinea haiti jordan kenya kuwait madagascar morocco mozambique nigeria panama rwanda south_africa south_sudan tanzania tunisia turkmenistan uganda ';
@@ -113,6 +118,7 @@
     wheels.forEach(function (w) {
       var h = node(w.hub, 'hub');
       h.kind = 'hub'; h.wheel = w; h.converged = !!w.converged; h.icon = w.icon || '';
+      h.nonState = w.kind === 'non_state'; h.parent = w.parent || null;
     });
     wheels.forEach(function (w) {
       (w.spokes || []).forEach(function (sp) {
@@ -133,12 +139,16 @@
     });
     // node colour = highest lit level touching it; contested = 2+ hubs lit on it
     nodes.forEach(function (n) { n.level = -1; n.litHubs = 0; n.r = n.kind === 'hub' ? 24 : 13; });
+    // v1.3.0: a sub-hub lit beside its own parent on one country is ONE pressure
+    var litFrom = {};
+    edges.forEach(function (e) { if (e.state === 'lit' && !e.dip) (litFrom[e.target] = litFrom[e.target] || {})[e.source] = 1; });
     edges.forEach(function (e) {
       map[e.source].edges.push(e); map[e.target].edges.push(e);
       if (e.dip) { map[e.target].channel = true; return; }
       if (e.state === 'lit') {
-        var t = map[e.target];
-        t.level = Math.max(t.level, e.level); t.litHubs += 1;
+        var t = map[e.target], par = map[e.source] && map[e.source].parent;
+        t.level = Math.max(t.level, e.level);
+        if (!(par && litFrom[e.target] && litFrom[e.target][par])) t.litHubs += 1;
       }
     });
     nodes.forEach(function (n) {
@@ -322,7 +332,9 @@
       x.strokeStyle = n.kind === 'hub' ? (n.converged ? '#e8c675' : '#64748b') : (L ? '#475569' : 'rgba(255,255,255,.75)');
       x.lineWidth = (n.kind === 'hub' ? 1.6 : 0.9) / z;
       x.shadowBlur = (sel || hov ? 18 : 4) / z; x.shadowColor = n.kind === 'hub' ? 'rgba(232,198,117,.3)' : 'rgba(56,189,248,.25)';
+      if (n.nonState && x.setLineDash) x.setLineDash([4 / z, 3 / z]);   // v1.3.0 non-state hub: dashed ring
       x.beginPath(); x.arc(n.x, n.y, r, 0, Math.PI * 2); x.fill(); x.stroke(); x.shadowBlur = 0;
+      if (x.setLineDash) x.setLineDash([]);
       if (n.kind === 'hub') {
         x.font = Math.round(r * 0.9) + 'px serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
         x.fillText(n.icon || '◎', n.x, n.y + 1);
@@ -468,7 +480,8 @@
       var w = n.wheel || {}, b = w.breadth || {};
       var rows = n.edges.filter(function (e) { return e.source === n.id && e.state === 'lit'; })
         .sort(function (a, c) { return (a.dip - c.dip) || (c.level - a.level); });
-      html = '<div class="swg-p-kicker">Hub · ' + (n.converged ? 'converged' : 'not converged') + '</div>' +
+      html = '<div class="swg-p-kicker">' + (n.nonState ? 'Non-state hub' : 'Hub') + (n.parent ? ' · sub-hub of ' + esc(nice(n.parent)) : '') +
+        ' · ' + (n.converged ? 'converged' : 'not converged') + '</div>' +
         '<h3>' + esc(n.icon || '') + ' ' + link(n.id, n.name + ' wheel') + '</h3>' +
         '<p>' + esc(w.headline || '') + '</p>' +
         '<div class="swg-p-flags"><span>' + n.litN + ' lit</span><span>' + n.darkN + ' quiet</span>' +
