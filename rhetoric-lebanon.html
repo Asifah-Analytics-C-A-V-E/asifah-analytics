@@ -2346,6 +2346,17 @@
             }
 
             document.getElementById('soWhatAssessment').textContent = sw.assessment || '';
+            // Dec 6 2026 (interpreter 1.6.5): the unasked question, when the internal front drives the read
+            let uqEl = document.getElementById('soWhatUnasked');
+            if (!uqEl) {
+                uqEl = document.createElement('div');
+                uqEl.id = 'soWhatUnasked';
+                uqEl.className = 'interp-text';
+                uqEl.style.cssText = 'margin-top:10px;font-style:italic;border-left:3px solid #f97316;padding-left:10px;';
+                document.getElementById('soWhatAssessment').insertAdjacentElement('afterend', uqEl);
+            }
+            uqEl.textContent = sw.unasked_question ? ('The unasked question: ' + sw.unasked_question) : '';
+            uqEl.style.display = sw.unasked_question ? 'block' : 'none';
 
             const wlEl = document.getElementById('soWhatWatchList');
             wlEl.innerHTML = '';
@@ -2656,7 +2667,10 @@
             const ago = Math.round((Date.now() - new Date(data.scanned_at).getTime()) / 60000);
             const agoText = ago < 60 ? `${ago}m ago` : `${Math.round(ago/60)}h ago`;
             document.getElementById('theatreScanInfo').textContent =
-                `Last scan: ${agoText} | ${data.total_articles || 0} articles analyzed`;
+                `Last scan: ${agoText} | ${data.total_articles || 0} articles analyzed` +
+                // Dec 6 2026: crisis cadence (tracker 2.3.5)
+                ((data.scan_cadence && data.scan_cadence.mode === 'crisis')
+                    ? ` | ⚡ Crisis cadence: every ${data.scan_cadence.interval_hours}h` : '');
         }
 
         const ts = data.scanned_at ? new Date(data.scanned_at).toLocaleString() : new Date().toLocaleString();
