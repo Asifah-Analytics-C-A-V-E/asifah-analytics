@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- Asifah Analytics — Côte d'Ivoire Stability Index v1.0.0 — Dec 5 2026 (from the Guinea Gold Standard Africa shell) -->
-<!-- Gold Standard Africa shell: Arctic scheme + sidebar + rhetoric placeholder + commodity card + EN only -->
+<!-- Gold Standard Africa shell: Arctic scheme + sidebar + live rhetoric summary (Dec 6 2026) + commodity card + EN only -->
 <!-- COPYRIGHT (c) 2025-2026 Asifah Analytics. All rights reserved. -->
 <html lang="en" data-theme="dark">
 <head>
@@ -502,12 +502,17 @@ header {
     <a id="advisoryLink" href="https://travel.state.gov/" target="_blank" rel="noopener" style="flex-shrink:0; padding:6px 14px; background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.3); border-radius:6px; color:white; text-decoration:none; font-size:11px; font-weight:bold; white-space:nowrap;">VIEW ADVISORY →</a>
 </div>
 
-<!-- ── RHETORIC TRACKER PLACEHOLDER (live tracker coming in future round) ── -->
-<div class="rhetoric-placeholder">
-    <div class="rh-icon">📡</div>
-    <div class="rh-title">Côte d'Ivoire Rhetoric &amp; Pressure Tracker</div>
-    <div class="rh-subtitle">Actor-level escalation signals, vector composite scoring, top-signals feed — coming with rhetoric_tracker_cote_d_ivoire.py</div>
-    <div class="rh-status">🔒 IN DEVELOPMENT</div>
+<!-- ── RHETORIC TRACKER: live summary + the door to the analyst layer (Dec 6 2026) ── -->
+<div class="rhetoric-placeholder" id="rhLive" style="opacity:1;border-style:solid;text-align:left;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div>
+            <div class="rh-title">📡 Côte d'Ivoire Pressure Tracker <span id="rhLevel" style="margin-left:8px;"></span></div>
+            <div class="rh-subtitle">The northern shield · Succession Watch · the China debt-call watch</div>
+        </div>
+        <a href="rhetoric-cote_d_ivoire.html" style="padding:6px 14px;border:1px solid rgba(103,232,249,0.55);border-radius:6px;color:#a5f3fc;text-decoration:none;font-size:11px;font-weight:bold;white-space:nowrap;">OPEN TRACKER →</a>
+    </div>
+    <div id="rhStates" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 6px;"></div>
+    <div id="rhSummary" class="rh-subtitle" style="font-size:0.82rem;color:var(--text-secondary);">Loading the analyst layer…</div>
 </div>
 
 <!-- ── COMMODITY EXPOSURE CARD — Gold Standard v2.0 (live tiles) ── -->
@@ -743,6 +748,32 @@ header {
      ════════════════════════════════════════════════════════════ -->
 <script>
 const COUNTRY_ID      = 'cote_d_ivoire';
+// Dec 6 2026: live summary of the rhetoric tracker (unread, not calm, if it does not answer)
+(function(){
+    function chip(label, value, color){
+        return '<span style="font-size:10px;letter-spacing:1px;text-transform:uppercase;border:1px solid '+color+'88;color:'+color+';border-radius:12px;padding:2px 9px;">'
+             + label + ': ' + String(value||'unread').replace(/_/g,' ') + '</span>';
+    }
+    var LC = {0:'#6b7280',1:'#3b82f6',2:'#f59e0b',3:'#f97316',4:'#ef4444',5:'#7c3aed'};
+    fetch('https://asifah-africa-backend.onrender.com/api/rhetoric/cote_d_ivoire', {cache:'no-store'})
+      .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+      .then(function(d){
+          var lv = d.theatre_level, c = LC[lv] || '#6b7280';
+          document.getElementById('rhLevel').innerHTML = '<span style="color:'+c+';">L'+lv+' · '+(d.theatre_label||'')+'</span>';
+          document.getElementById('rhStates').innerHTML =
+              chip('North', (d.northern_shield||{}).state, '#22c55e') +
+              chip('Succession', (d.succession_watch||{}).state, '#c084fc') +
+              chip('China debt-call', (d.china_debt_call||{}).state, '#dc2626');
+          var top = (d.so_what||[])[0];
+          var t = document.createElement('div');
+          t.textContent = top ? top.bullet : (d.executive_summary || '');
+          document.getElementById('rhSummary').innerHTML = '';
+          document.getElementById('rhSummary').appendChild(t);
+      })
+      .catch(function(){
+          document.getElementById('rhSummary').textContent = 'Tracker not reporting yet (the first scan runs about eight minutes after a deploy). Unread, not calm.';
+      });
+})();
 const COUNTRY_DISPLAY = "Côte d'Ivoire";
 const AFRICA_API      = 'https://asifah-africa-backend.onrender.com';
 
