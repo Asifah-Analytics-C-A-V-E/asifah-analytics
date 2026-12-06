@@ -1,5 +1,5 @@
 /*
- * Asifah Analytics -- REGION GLANCE  v1.2.2  (Nov 15 2026)
+ * Asifah Analytics -- REGION GLANCE  v1.2.3  (Dec 6 2026: Bolivia + Honduras on the WHA map; v1.2.2 Nov 15 2026)
  *
  * v1.2.2 -- a card with no tracker of its own now SAYS when it is borrowing the
  *   global read: striped chip "From the global read · L3 · Confrontation" and
@@ -154,10 +154,12 @@
       labelAt: { us: [-99, 39], canada: [-102, 58] },
       nudge: { cuba: [10, -14], haiti: [34, 6], panama: [-36, 10] },
       countries: [
-        [32, 'argentina', 'argentina-card', 'Argentina'], [76, 'brazil', 'brazil-card', 'Brazil'],
+        [32, 'argentina', 'argentina-card', 'Argentina'], [68, 'bolivia', 'bolivia-card', 'Bolivia'],
+        [76, 'brazil', 'brazil-card', 'Brazil'],
         [124, 'canada', 'canada-card', 'Canada'], [152, 'chile', 'chile-card', 'Chile'],
         [170, 'colombia', 'colombia-card', 'Colombia'], [192, 'cuba', 'cuba-card', 'Cuba'],
-        [332, 'haiti', 'haiti-card', 'Haiti'], [484, 'mexico', 'mexico-card', 'Mexico'],
+        [332, 'haiti', 'haiti-card', 'Haiti'], [340, 'honduras', 'honduras-card', 'Honduras'],
+        [484, 'mexico', 'mexico-card', 'Mexico'],
         [591, 'panama', 'panama-card', 'Panama'], [600, 'paraguay', 'paraguay-card', 'Paraguay'],
         [604, 'peru', 'peru-card', 'Peru'], [840, 'us', 'us-card', 'USA'],
         [862, 'venezuela', 'venezuela-card', 'Venezuela']
