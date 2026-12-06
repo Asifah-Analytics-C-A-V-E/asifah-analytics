@@ -848,13 +848,22 @@ function renderRhetoric() {
         var lvl = num(d.overall_level);
         if (lvl === null) lvl = num(d.theatre_level_platform);
         if (lvl === null) lvl = num(d.theatre_level);
-        var label = d.level_label || d.posture_label || '';
+        var label = d.level_label || d.posture_label || d.theatre_label || '';
+        // v2 tracker (6 Dec 2026): so_what is a list of {bullet}; lead with the top one.
+        var swText = Array.isArray(d.so_what) ? ((d.so_what[0] || {}).bullet || '') : (d.so_what || '');
+        var chips = [['Sieges', (d.sieges || {}).state], ['Coast edge', (d.coast_edge || {}).state],
+                     ['Gold axis', (d.commercial_axis || {}).state], ['Junta', (d.junta || {}).state]]
+            .filter(function (c) { return c[1]; })
+            .map(function (c) { return '<span style="display:inline-block;margin:0 6px 6px 0;font-size:10px;letter-spacing:1px;'
+                + 'text-transform:uppercase;border:1px solid var(--card-border);border-radius:12px;padding:2px 9px;">'
+                + esc(c[0]) + ': ' + esc(String(c[1]).replace(/_/g, ' ')) + '</span>'; }).join('');
         var html = '<div class="stat-grid"><div class="stat">'
             + '<div class="stat-value">' + (lvl === null ? '—' : 'L' + lvl) + '</div>'
             + '<div class="stat-label">' + esc(label || 'Platform level') + '</div>'
             + '<div class="stat-src">rhetoric_tracker_burkina_faso' + (d.version ? ' v' + esc(d.version) : '') + '</div>'
             + '</div></div>'
-            + '<div class="prose">' + esc(d.so_what || d.summary || '') + '</div>'
+            + (chips ? '<div style="margin-top:8px;">' + chips + '</div>' : '')
+            + '<div class="prose">' + esc(swText || d.executive_summary || d.summary || '') + '</div>'
             + '<div class="sub"><a href="rhetoric-burkina_faso.html" style="color:var(--accent);">'
             + 'Open the rhetoric tracker →</a></div>';
         el('rhetBody').innerHTML = html;
