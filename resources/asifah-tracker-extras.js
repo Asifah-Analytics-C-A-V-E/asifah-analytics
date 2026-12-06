@@ -1,7 +1,7 @@
 /*
  * asifah-tracker-extras.js -- Asifah Analytics -- retrofitted country rhetoric pages
  * ============================================================================
- * THE NEW-PLUMBING CARDS FOR OLDER PAGES (6 Dec 2026).
+ * THE NEW-PLUMBING CARDS FOR OLDER PAGES (6 Dec 2026; v1.1 adds data-card-class, data-title-class, data-skip).
  *
  * The coastal-frame pages (Côte d'Ivoire, Ghana, Mali, Burkina Faso) render
  * these natively. Older pages (Somalia, Sudan; Niger, CAR and the DRC next)
@@ -24,6 +24,9 @@
     'use strict';
     var me = document.currentScript;
     var EP = me && me.getAttribute('data-endpoint');
+    var CARD = (me && me.getAttribute('data-card-class')) || 'section-card';
+    var TITLE = (me && me.getAttribute('data-title-class')) || 'section-title';
+    var SKIP = ((me && me.getAttribute('data-skip')) || '').split(',');
     if (!EP || !/^https:\/\/asifah-[a-z-]+\.onrender\.com\/api\/rhetoric\/[a-z_]+$/.test(EP)) return;
 
     var CSS = [
@@ -45,7 +48,7 @@
     }
     function safeUrl(u) { u = String(u || ''); return /^https?:\/\//i.test(u) ? u : '#'; }
     function card(title, inner) {
-        return '<div class="section-card"><div class="section-title">' + esc(title) + '</div>' + inner + '</div>';
+        return '<section class="' + CARD + '"><div class="' + TITLE + '"><span>' + esc(title) + '</span></div>' + inner + '</section>';
     }
 
     function render(d) {
@@ -54,7 +57,7 @@
         var out = '';
 
         var g = d.l5_gate, disc = d.discipline || {};
-        if (g) {
+        if (g && SKIP.indexOf('level') < 0) {
             var held = Object.keys(disc).filter(function (k) { return disc[k] && disc[k].held_by_two_outlet_rule; });
             var h = '<div class="tx-note">' + esc(g.reason || '') + '</div>';
             if (held.length) {
@@ -71,7 +74,7 @@
         }
 
         var rl = d.ripples_lit || [];
-        if (d.ripple_map) {
+        if (d.ripple_map && SKIP.indexOf('ripples') < 0) {
             var r = '';
             if (!rl.length) r = '<div class="tx-note">No actor is above its usual level this scan, so no ripple chain is lit. '
                              + 'The chains are dated reference notes (as of ' + esc(d.ripples_as_of || '') + ') and never set a level.</div>';
@@ -86,7 +89,7 @@
         }
 
         var vo = d.voice_of_lane;
-        if (vo) {
+        if (vo && SKIP.indexOf('voice') < 0) {
             var items = vo.items || [];
             var v = items.length ? items.map(function (x) {
                 return '<div class="tx-item"><a href="' + esc(safeUrl(x.url)) + '" target="_blank" rel="noopener">' + esc(x.title)
