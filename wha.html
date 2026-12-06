@@ -15,6 +15,7 @@
     <title>Asifah Analytics - Regional Pressure Index: The Western Hemisphere</title>
     <!-- Nov 3 2026: + Argentina, Canada, Paraguay cards; NOTAM widget reads Airspace Watch (/api/notams was a 404); travel advisories always show (link fallback when the scrape is unread); escaping on headlines and NOTAMs -->
     <!-- Nov 4 2026 (night): Canada and Paraguay rhetoric tracker buttons. Nov 4 (eve): Argentina and Mexico. -->
+    <!-- Dec 6 2026 (b): Bolivia + Honduras cards (stability pages coming; scan, travel advisory, weather, military posture live). -->
     <!-- Dec 6 2026: Panama card -- rhetoric tracker button, rebuilt stability page, current context. -->
     <!-- Nov 4 2026: Argentina / Canada / Paraguay cards link to their stability pages; Chile, Venezuela and Cuba button text brought up to date (Kast, post-Maduro, "Is Cuba next?") -->
     <link rel="icon" href="favicon.png" type="image/png">
@@ -600,7 +601,7 @@
         <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:rgba(255,255,255,0.4);margin-bottom:30px;">
             <div id="loadStep1" style="color:rgba(100,220,255,0.9);">🔄 Connecting to backend...</div>
             <div id="loadStep2">⏳ Waking up server (cold starts ~30s)...</div>
-            <div id="loadStep3">⏳ Loading cached scores for 8 countries...</div>
+            <div id="loadStep3">⏳ Loading cached scores for 15 countries...</div>
             <div id="loadStep4">⏳ Loading travel advisories...</div>
             <div id="loadStep5">⏳ Loading weather &amp; military posture...</div>
             <div id="loadStep6">⏳ Rendering dashboard...</div>
@@ -681,7 +682,7 @@
 
 <!-- ======================================================== -->
 <!-- CARD TEMPLATE — repeated for all 8 countries             -->
-<!-- Order: Brazil, Colombia, Cuba, Haiti, Mexico, Panama, US, Venezuela -->
+<!-- Order: alphabetical; Bolivia + Honduras added Dec 6 2026 -->
 <!-- ======================================================== -->
 
 <!-- ARGENTINA (Nov 3 2026) -->
@@ -756,6 +757,80 @@
             <div id="argentina-headlines-list"><div class="signals-placeholder">🔍 Run OSINT scan to populate signals</div></div>
         </div>
         <button class="collapse-toggle-btn" style="margin-top:15px;width:100%;" onclick="collapseCard('argentina',event)">▲ Collapse</button>
+    </div>
+</div>
+
+<!-- BOLIVIA (Dec 6 2026) -->
+<div class="target-card collapsed medium-threat" id="bolivia-card" onclick="handleCardClick('bolivia',event)">
+    <div class="card-collapsed-view">
+        <div class="collapsed-header">
+            <div class="collapsed-title">🇧🇴 Bolivia</div>
+            <button class="collapse-toggle-btn" onclick="expandCard('bolivia',event)">▼ Expand</button>
+        </div>
+        <div class="collapsed-metric">
+            <div class="collapsed-metric-label">Pressure Index</div>
+            <div class="collapsed-metric-value">
+                <span class="collapsed-percentage" id="bolivia-collapsed-pct">—</span>
+                <div class="collapsed-bar"><div class="collapsed-bar-fill" id="bolivia-collapsed-bar" style="width:0%"></div></div>
+            </div>
+        </div>
+        <div class="collapsed-timestamp" id="bolivia-collapsed-ts"></div>
+        <div id="bolivia-travel-advisory-collapsed"></div>
+        <div class="expand-instructions">Click to expand full analysis</div>
+    </div>
+    <div class="card-expanded-view">
+        <h3>🇧🇴 Bolivia</h3>
+        <div class="stability-coming-soon" title="Stability page in build">🇧🇴 Bolivia Stability Index — coming soon</div>
+        <div class="context-box" id="bolivia-context">Paz government (since Nov 2025) facing a dollar shortage, fuel queues and protests over subsidy cuts. Lithium: the world's largest identified resource (Salar de Uyuni) under contracts with China's CATL consortium and Russia's Uranium One that Congress never approved — now under review as La Paz courts Washington. The June 2024 failed coup and Evo Morales's Chapare base are the fault lines.</div>
+        <div class="card-scan-controls">
+            <div class="card-time-window">
+                <label><input type="radio" name="bolivia-days" value="1"> 24hrs</label>
+                <label><input type="radio" name="bolivia-days" value="2"> 48hrs</label>
+                <label><input type="radio" name="bolivia-days" value="7" checked> 7 days</label>
+                <label><input type="radio" name="bolivia-days" value="30"> 30 days</label>
+            </div>
+            <button class="card-scan-button" id="bolivia-scan-btn" onclick="scanCountry('bolivia',event)">🔍 SCAN OSINT</button>
+            <div class="loading" id="bolivia-loading"><div class="loading-spinner"></div>Scanning intelligence sources...</div>
+        </div>
+        <div class="probability-display">
+            <div class="probability-label">Pressure Index</div>
+            <div class="gauge-container">
+                <svg class="gauge-svg" width="200" height="200" viewBox="0 0 200 200">
+                    <circle cx="100" cy="100" r="81" fill="none" stroke="#e5e7eb" stroke-width="18"/>
+                    <circle class="gauge-progress medium" id="bolivia-gauge" cx="100" cy="100" r="81" stroke-dasharray="0 509"/>
+                </svg>
+                <div class="gauge-text medium" id="bolivia-pct">—</div>
+            </div>
+        </div>
+        <div class="intel-sources" id="bolivia-intel-sources">
+            <span class="intel-sources-label">Signals:</span>
+            <span class="intel-pill inactive">🌐 GDELT</span>
+            <span class="intel-pill inactive">📰 RSS</span>
+            <span class="intel-pill inactive">🦋 Bluesky</span>
+            <span class="intel-pill inactive">✈️ Telegram</span>
+            <span class="intel-pill inactive">💬 Reddit</span>
+        </div>
+        <div class="weather-section">
+            <div class="weather-title">📅 7-Day Forecast — La Paz</div>
+            <div class="weather-forecast" id="bolivia-weather-forecast"><div class="weather-loading">Loading weather...</div></div>
+        </div>
+        <div class="timeline-display">
+            <div class="timeline-label">Projected Instability Timeline</div>
+            <div class="timeline-value" id="bolivia-timeline-value">Run scan to generate projection</div>
+            <div class="timeline-bar">
+                <div class="timeline-segment" id="bolivia-tl-0">0–30d</div>
+                <div class="timeline-segment" id="bolivia-tl-1">31–90d</div>
+                <div class="timeline-segment" id="bolivia-tl-2">91–180d</div>
+                <div class="timeline-segment" id="bolivia-tl-3">180+d</div>
+            </div>
+        </div>
+        <div id="bolivia-travel-advisory"></div>
+        <div id="bolivia-mil-posture" class="mil-posture-awaiting">⚡ Military posture data loading...</div>
+        <div class="headlines-section">
+            <h4>Top Signals</h4>
+            <div id="bolivia-headlines-list"><div class="signals-placeholder">🔍 Run OSINT scan to populate signals</div></div>
+        </div>
+        <button class="collapse-toggle-btn" style="margin-top:15px;width:100%;" onclick="collapseCard('bolivia',event)">▲ Collapse</button>
     </div>
 </div>
 
@@ -1203,6 +1278,80 @@
             <div id="haiti-headlines-list"><div class="signals-placeholder">🔍 Run OSINT scan to populate signals</div></div>
         </div>
         <button class="collapse-toggle-btn" style="margin-top:15px;width:100%;" onclick="collapseCard('haiti',event)">▲ Collapse</button>
+    </div>
+</div>
+
+<!-- HONDURAS (Dec 6 2026) -->
+<div class="target-card collapsed medium-threat" id="honduras-card" onclick="handleCardClick('honduras',event)">
+    <div class="card-collapsed-view">
+        <div class="collapsed-header">
+            <div class="collapsed-title">🇭🇳 Honduras</div>
+            <button class="collapse-toggle-btn" onclick="expandCard('honduras',event)">▼ Expand</button>
+        </div>
+        <div class="collapsed-metric">
+            <div class="collapsed-metric-label">Pressure Index</div>
+            <div class="collapsed-metric-value">
+                <span class="collapsed-percentage" id="honduras-collapsed-pct">—</span>
+                <div class="collapsed-bar"><div class="collapsed-bar-fill" id="honduras-collapsed-bar" style="width:0%"></div></div>
+            </div>
+        </div>
+        <div class="collapsed-timestamp" id="honduras-collapsed-ts"></div>
+        <div id="honduras-travel-advisory-collapsed"></div>
+        <div class="expand-instructions">Click to expand full analysis</div>
+    </div>
+    <div class="card-expanded-view">
+        <h3>🇭🇳 Honduras</h3>
+        <div class="stability-coming-soon" title="Stability page in build">🇭🇳 Honduras Stability Index — coming soon</div>
+        <div class="context-box" id="honduras-context">Asfura government (since Jan 2026) reviewing the China agreements signed when Honduras dropped Taiwan in 2023 — a campaign promise to restore Taiwan ties, no decision yet. Gang violence (MS-13, Barrio 18) under the anti-gang state of exception; cocaine routes through La Mosquitia; Soto Cano hosts the main US air hub in Central America.</div>
+        <div class="card-scan-controls">
+            <div class="card-time-window">
+                <label><input type="radio" name="honduras-days" value="1"> 24hrs</label>
+                <label><input type="radio" name="honduras-days" value="2"> 48hrs</label>
+                <label><input type="radio" name="honduras-days" value="7" checked> 7 days</label>
+                <label><input type="radio" name="honduras-days" value="30"> 30 days</label>
+            </div>
+            <button class="card-scan-button" id="honduras-scan-btn" onclick="scanCountry('honduras',event)">🔍 SCAN OSINT</button>
+            <div class="loading" id="honduras-loading"><div class="loading-spinner"></div>Scanning intelligence sources...</div>
+        </div>
+        <div class="probability-display">
+            <div class="probability-label">Pressure Index</div>
+            <div class="gauge-container">
+                <svg class="gauge-svg" width="200" height="200" viewBox="0 0 200 200">
+                    <circle cx="100" cy="100" r="81" fill="none" stroke="#e5e7eb" stroke-width="18"/>
+                    <circle class="gauge-progress medium" id="honduras-gauge" cx="100" cy="100" r="81" stroke-dasharray="0 509"/>
+                </svg>
+                <div class="gauge-text medium" id="honduras-pct">—</div>
+            </div>
+        </div>
+        <div class="intel-sources" id="honduras-intel-sources">
+            <span class="intel-sources-label">Signals:</span>
+            <span class="intel-pill inactive">🌐 GDELT</span>
+            <span class="intel-pill inactive">📰 RSS</span>
+            <span class="intel-pill inactive">🦋 Bluesky</span>
+            <span class="intel-pill inactive">✈️ Telegram</span>
+            <span class="intel-pill inactive">💬 Reddit</span>
+        </div>
+        <div class="weather-section">
+            <div class="weather-title">📅 7-Day Forecast — Tegucigalpa</div>
+            <div class="weather-forecast" id="honduras-weather-forecast"><div class="weather-loading">Loading weather...</div></div>
+        </div>
+        <div class="timeline-display">
+            <div class="timeline-label">Projected Instability Timeline</div>
+            <div class="timeline-value" id="honduras-timeline-value">Run scan to generate projection</div>
+            <div class="timeline-bar">
+                <div class="timeline-segment" id="honduras-tl-0">0–30d</div>
+                <div class="timeline-segment" id="honduras-tl-1">31–90d</div>
+                <div class="timeline-segment" id="honduras-tl-2">91–180d</div>
+                <div class="timeline-segment" id="honduras-tl-3">180+d</div>
+            </div>
+        </div>
+        <div id="honduras-travel-advisory"></div>
+        <div id="honduras-mil-posture" class="mil-posture-awaiting">⚡ Military posture data loading...</div>
+        <div class="headlines-section">
+            <h4>Top Signals</h4>
+            <div id="honduras-headlines-list"><div class="signals-placeholder">🔍 Run OSINT scan to populate signals</div></div>
+        </div>
+        <button class="collapse-toggle-btn" style="margin-top:15px;width:100%;" onclick="collapseCard('honduras',event)">▲ Collapse</button>
     </div>
 </div>
 
@@ -1733,12 +1882,12 @@ var TA_ENDPOINT       = WHA_API + '/api/wha/travel-advisories';
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function safeUrl(u){var s=String(u||'').trim();return /^https?:\/\//i.test(s)?esc(s):'#';}
 var TA_LINKS = {
-    argentina:'argentina', brazil:'brazil', canada:'canada', chile:'chile', colombia:'colombia', cuba:'cuba',
-    haiti:'haiti', mexico:'mexico', panama:'panama', paraguay:'paraguay', peru:'peru', venezuela:'venezuela'
+    argentina:'argentina', bolivia:'bolivia', brazil:'brazil', canada:'canada', chile:'chile', colombia:'colombia', cuba:'cuba',
+    haiti:'haiti', honduras:'honduras', mexico:'mexico', panama:'panama', paraguay:'paraguay', peru:'peru', venezuela:'venezuela'
 };
 var COUNTRIES_ENDPOINT= WHA_API + '/api/wha/countries';
 
-var COUNTRIES = ['argentina','brazil','canada','chile','colombia','cuba','haiti','mexico','panama','paraguay','peru','us','venezuela'];
+var COUNTRIES = ['argentina','bolivia','brazil','canada','chile','colombia','cuba','haiti','honduras','mexico','panama','paraguay','peru','us','venezuela'];
 
 var WEATHER_CAPITALS = {
     brazil:    { lat:-15.7801, lon:-47.9292 },
@@ -1749,6 +1898,8 @@ var WEATHER_CAPITALS = {
     colombia:  { lat:  4.7110, lon:-74.0721 },
     cuba:      { lat: 23.1136, lon:-82.3666 },
     haiti:     { lat: 18.5944, lon:-72.3074 },
+    honduras:  { lat: 14.0723, lon:-87.1921 },   // Tegucigalpa
+    bolivia:   { lat:-16.4897, lon:-68.1193 },   // La Paz (seat of government)
     mexico:    { lat: 19.4326, lon:-99.1332 },
     panama:    { lat:  8.9943, lon:-79.5188 },
     peru:      { lat:-12.0464, lon:-77.0428 },   // Lima
@@ -1839,7 +1990,7 @@ var TRANSLATIONS={
         recentHeadlines:'Recent Headlines',
         dataWindowLabel:'Data window:',
         aboutTitle:'About This Index',
-        aboutText:'Asifah Analytics is a personal-time, open-source OSINT geopolitical intelligence platform. The Western Hemisphere Pressure Index tracks pressure buildup toward instability, conflict, or political rupture across 13 countries using GDELT, NewsAPI, RSS feeds, and regional Spanish/Portuguese sources.',
+        aboutText:'Asifah Analytics is a personal-time, open-source OSINT geopolitical intelligence platform. The Western Hemisphere Pressure Index tracks pressure buildup toward instability, conflict, or political rupture across 15 countries using GDELT, NewsAPI, RSS feeds, and regional Spanish/Portuguese sources.',
         sourcesTitle:'Data Sources',
         sourcesText:'GDELT Project · NewsAPI · Google News RSS · Open-Meteo (weather) · U.S. State Dept Travel Advisories · ME Backend Military Tracker',
         backendTitle:'Backend',
@@ -1851,7 +2002,7 @@ var TRANSLATIONS={
         cautionText:'Following the launch of U.S. combat operations in Iran, Americans worldwide and especially in the Middle East should follow the guidance in the latest security alerts issued by the nearest U.S. embassy or consulate.',
         loadStep1:'🔄 Connecting to backend...',
         loadStep2:'⏳ Waking up server (cold starts ~30s)...',
-        loadStep3:'⏳ Loading cached scores for 8 countries...',
+        loadStep3:'⏳ Loading cached scores for 15 countries...',
         loadStep4:'⏳ Loading travel advisories...',
         loadStep5:'⏳ Loading weather & military posture...',
         loadStep6:'⏳ Rendering dashboard...',
@@ -1905,7 +2056,7 @@ var TRANSLATIONS={
         cautionText:'Tras el inicio de operaciones de combate de EE.UU. en Irán, los ciudadanos estadounidenses en todo el mundo, especialmente en el Medio Oriente, deben seguir la orientación de las últimas alertas de seguridad emitidas por la embajada o consulado más cercano.',
         loadStep1:'🔄 Conectando al servidor...',
         loadStep2:'⏳ Iniciando servidor (arranques en frío ~30s)...',
-        loadStep3:'⏳ Cargando puntuaciones de 8 países...',
+        loadStep3:'⏳ Cargando puntuaciones de 15 países...',
         loadStep4:'⏳ Cargando avisos de viaje...',
         loadStep5:'⏳ Cargando clima y postura militar...',
         loadStep6:'⏳ Renderizando panel...',
@@ -1947,7 +2098,7 @@ var TRANSLATIONS={
         recentHeadlines:'Manchetes Recentes',
         dataWindowLabel:'Janela de dados:',
         aboutTitle:'Sobre Este Índice',
-        aboutText:'Asifah Analytics é uma plataforma de inteligência geopolítica OSINT de código aberto. O Índice de Pressão do Hemisfério Ocidental rastreia o acúmulo de pressão em direção à instabilidade, conflito ou ruptura política em 13 países usando GDELT, NewsAPI, feeds RSS, e fontes regionais em espanhol e português.',
+        aboutText:'Asifah Analytics é uma plataforma de inteligência geopolítica OSINT de código aberto. O Índice de Pressão do Hemisfério Ocidental rastreia o acúmulo de pressão em direção à instabilidade, conflito ou ruptura política em 15 países usando GDELT, NewsAPI, feeds RSS, e fontes regionais em espanhol e português.',
         sourcesTitle:'Fontes de Dados',
         sourcesText:'Projeto GDELT · NewsAPI · Google News RSS · Open-Meteo (clima) · Alertas de Viagem do Departamento de Estado dos EUA · Rastreador Militar',
         backendTitle:'Backend',
@@ -1959,7 +2110,7 @@ var TRANSLATIONS={
         cautionText:'Após o início das operações de combate dos EUA no Irã, americanos em todo o mundo, especialmente no Oriente Médio, devem seguir as orientações dos alertas de segurança mais recentes emitidos pela embaixada ou consulado mais próximo.',
         loadStep1:'🔄 Conectando ao servidor...',
         loadStep2:'⏳ Iniciando servidor (inícios a frio ~30s)...',
-        loadStep3:'⏳ Carregando pontuações de 8 países...',
+        loadStep3:'⏳ Carregando pontuações de 15 países...',
         loadStep4:'⏳ Carregando alertas de viagem...',
         loadStep5:'⏳ Carregando clima e postura militar...',
         loadStep6:'⏳ Renderizando painel...',
