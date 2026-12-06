@@ -1,7 +1,9 @@
 /*
  * asifah-tracker-extras.js -- Asifah Analytics -- retrofitted country rhetoric pages
  * ============================================================================
- * THE NEW-PLUMBING CARDS FOR OLDER PAGES (6 Dec 2026; v1.1 adds data-card-class, data-title-class, data-skip).
+ * THE NEW-PLUMBING CARDS FOR OLDER PAGES (6 Dec 2026; v1.1 adds data-card-class, data-title-class, data-skip;
+ * v1.2 (6 Dec 2026, WHA) reads the payload's ripple_labels -- 'The hemisphere' instead of 'The continent' -- and
+ * shows the WHA evidence rules note in 'How this level was set').
  *
  * The coastal-frame pages (Côte d'Ivoire, Ghana, Mali, Burkina Faso) render
  * these natively. Older pages (Somalia, Sudan; Niger, CAR and the DRC next)
@@ -66,6 +68,11 @@
                     return '<span class="tx-pill hot">' + esc(k.replace(/_/g, ' ')) + ' L' + esc(v.raw_max) + ' → L' + esc(v.level) + '</span>';
                 }).join('') + '<br><span class="tx-src">A single outlet reported something at a higher rung; it counts once a second outlet confirms it.</span></div>';
             }
+            var er = d.evidence_rules;
+            if (er && er.note) {
+                h += '<div class="tx-src">' + esc(er.note) + (er.historical_held ? ' This scan: ' + esc(er.historical_held)
+                   + ' trigger(s) set aside because the story named a past year.' : '') + '</div>';
+            }
             if (d.recency && d.recency.dropped_stale != null) {
                 h += '<div class="tx-src">Recency gate: ' + esc(d.recency.kept) + ' kept, ' + esc(d.recency.dropped_stale)
                    + ' older stories dropped before scoring.</div>';
@@ -74,13 +81,15 @@
         }
 
         var rl = d.ripples_lit || [];
+        var LBL = d.ripple_labels || {};
         if (d.ripple_map && SKIP.indexOf('ripples') < 0) {
             var r = '';
             if (!rl.length) r = '<div class="tx-note">No actor is above its usual level this scan, so no ripple chain is lit. '
                              + 'The chains are dated reference notes (as of ' + esc(d.ripples_as_of || '') + ') and never set a level.</div>';
             rl.forEach(function (x) {
                 r += '<div class="tx-note"><strong>' + esc(x.name || x.actor) + '</strong></div><div class="tx-grid">'
-                   + [['country', 'The country'], ['region', 'The region'], ['continent', 'The continent'], ['globe', 'The world']]
+                   + [['country', LBL.country || 'The country'], ['region', LBL.region || 'The region'],
+                      ['continent', LBL.continent || 'The continent'], ['globe', LBL.globe || 'The world']]
                        .map(function (s) { return x[s[0]] ? '<div class="tx-cell"><b>' + s[1] + '</b>' + esc(x[s[0]]) + '</div>' : ''; }).join('')
                    + '</div>' + ((x.questions || []).length ? '<div class="tx-q"><strong>Questions to ask next:</strong> '
                    + x.questions.map(esc).join(' · ') + '</div>' : '');
