@@ -1024,6 +1024,12 @@
             <div class="vector-tab-value" id="somalilandLevel" style="color:#6b7280;">--</div>
             <div><span class="vector-tab-badge" id="somalilandBadge" style="background:#6b7280;">Baseline</span></div>
         </div>
+        <!-- Dec 19 2026: ground fronts (Taiz, Marib, al-Jawf, Lahij, coast) -->
+        <div class="vector-tab" id="tab-ground">
+            <div class="vector-tab-label" data-i18n="vectorGround">⚔️ Ground Fronts</div>
+            <div class="vector-tab-value" id="groundLevel" style="color:#6b7280;">--</div>
+            <div><span class="vector-tab-badge" id="groundBadge" style="background:#6b7280;">Monitoring</span></div>
+        </div>
         <div class="vector-tab" id="tab-ceasefire">
             <div class="vector-tab-label" data-i18n="vectorCeasefire">🕊️ Ceasefire Signals</div>
             <div class="vector-tab-value" id="ceasefireLevel" style="color:#6b7280;">--</div>
@@ -1057,6 +1063,9 @@
             <div class="theatre-scan-info" id="theatreScanInfo">--</div>
         </div>
     </div>
+
+    <!-- Dec 19 2026: plain-language voice, four-scale So What (resources/asifah-country-voice.js) -->
+    <div id="countryVoice"></div>
 
     <!-- SO WHAT / INTERPRETATION CARDS -->
     <div class="interp-so-what" id="soWhatCard" style="display:none;">
@@ -1208,8 +1217,15 @@
 
     <!-- COORDINATION SIGNALS -->
     <div class="section-card" id="coordCard" style="display:none;">
-        <div class="section-title" data-i18n="coordAlerts">⚡ IRAN-HOUTHI COORDINATION SIGNALS</div>
+        <div class="section-title" data-i18n="coordAlerts">⚡ HOUTHIS AND IRAN NAMED TOGETHER</div>
         <div id="coordList"></div>
+    </div>
+
+    <!-- Dec 19 2026: Houthis named with Hezbollah or Iraqi armed groups -->
+    <div class="section-card" id="proxyCard" style="display:none;">
+        <div class="section-title">🔗 HOUTHIS NAMED WITH OTHER IRAN-ALIGNED GROUPS</div>
+        <div style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;">Reports that name the Houthis together with Hezbollah or Iraqi armed groups. A co-mention is not proof of coordination; read the report to judge.</div>
+        <div id="proxyList"></div>
     </div>
 
     <!-- CROSS-THEATER COORDINATION -->
@@ -1444,7 +1460,7 @@
         5: { label: 'Active Strike',   color: '#991b1b', desc: 'Confirmed active military operation' },
     };
 
-    const ACTOR_ORDER = ['houthis', 'usa', 'israel', 'ksa', 'uae', 'iran'];
+    const ACTOR_ORDER = ['houthis', 'yemen_govt', 'ksa', 'usa', 'israel', 'uae', 'iran'];   // Dec 19 2026: government forces added
 
     const translations = {
         en: {
@@ -1458,7 +1474,7 @@
             escalationLadder: "🪜 ESCALATION LADDER",
             articlesClassified: "📰 Corresponding articles in Top Articles by Actor below",
             refreshScan: "Refresh Scan",
-            coordAlerts: "⚡ IRAN-HOUTHI COORDINATION SIGNALS",
+            coordAlerts: "⚡ HOUTHIS AND IRAN NAMED TOGETHER",
             actorStatus: "🎯 ACTOR STATUS",
             topArticles: "📰 TOP ARTICLES BY ACTOR",
             loadingActors: "Loading actor data...",
@@ -1467,6 +1483,7 @@
             vectorStrike: "🎯 Direct Strike Threat",
             vectorSomaliland: "🌍 Horn of Africa Watch",
             vectorCeasefire: "🕊️ Ceasefire Signals",
+            vectorGround: "⚔️ Ground Fronts",
             somalilandWatch: "🌍 HORN OF AFRICA / SOMALILAND WATCH",
             somalilandDesc: "Monitoring Israeli/US presence signals in Somaliland, Socotra Island, and Perim Island as potential ground operation precursors.",
             somalilandInd1: "Israeli recognition of Somaliland (Jan 2026) — Berbera port basing rights implied",
@@ -1678,6 +1695,7 @@
             { id: 'maritime', level: data.maritime_level || 0, label: data.maritime_label || 'Monitoring' },
             { id: 'strike',   level: data.direct_strike_level || 0, label: data.direct_strike_label || 'Monitoring' },
             { id: 'somaliland', level: data.somaliland_level || 0, label: data.somaliland_label || 'Baseline' },
+            { id: 'ground',   level: data.ground_level || 0, label: data.ground_label || 'Monitoring' },   // Dec 19 2026
             { id: 'ceasefire', level: data.ceasefire_level || 0, label: data.ceasefire_label || 'None' },
         ];
         vectors.forEach(v => {
@@ -1799,9 +1817,25 @@
         if (!signals || signals.length === 0) { card.style.display = 'none'; return; }
         card.style.display = 'block';
         list.innerHTML = signals.map(s =>
-            `<div class="coord-alert">⚡ ${s.message || 'Iran-Houthi coordination signal detected'}<br>
+            `<div class="coord-alert">⚡ ${s.message || 'Houthis and Iran named together'}<br>
             <span style="font-size:11px;color:var(--text-muted);">${s.article || ''}</span></div>`
         ).join('');
+    }
+
+    // ── Dec 19 2026: Houthi co-mentions with Hezbollah / Iraqi groups ──
+    function renderProxyMentions(items) {
+        const card = document.getElementById('proxyCard');
+        const list = document.getElementById('proxyList');
+        if (!card || !list) return;
+        if (!items || items.length === 0) { card.style.display = 'none'; return; }
+        const names = { hezbollah: 'Hezbollah', iraqi_militias: 'Iraqi armed groups' };
+        const esc = t => String(t || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+        card.style.display = 'block';
+        list.innerHTML = items.map(m => {
+            const title = esc(m.article);
+            const link = (m.url && /^https?:\/\//.test(m.url)) ? `<a href="${esc(m.url)}" target="_blank" rel="noopener">${title}</a>` : title;
+            return `<div class="coord-alert">🔗 ${names[m.proxy] || esc(m.proxy)}<br><span style="font-size:11px;color:var(--text-muted);">${link}</span></div>`;
+        }).join('');
     }
 
     // ── DELTA BADGE ──
@@ -1942,6 +1976,7 @@
             const maxLevel = Math.max(
                 a.maritime_score || 0,
                 a.direct_strike_score || 0,
+                a.ground_score || 0,
                 a.somaliland_score || 0
             );
             const lv = ESCALATION_LEVELS[maxLevel] || ESCALATION_LEVELS[0];
@@ -1997,7 +2032,7 @@
         }
 
         list.innerHTML = allArticles.map(art => {
-            const maxLevel = Math.max(art.maritime_level || 0, art.direct_strike_level || 0);
+            const maxLevel = Math.max(art.maritime_level || 0, art.direct_strike_level || 0, art.ground_level || 0);
             const lv = ESCALATION_LEVELS[maxLevel] || ESCALATION_LEVELS[1];
             const date = art.published ? new Date(art.published).toLocaleDateString() : '';
             return `
@@ -2047,6 +2082,7 @@
             renderMigrationCorridor(data);   // v2.1
             renderVectorTabs(data);
             renderCoordination(data.coordination_signals);
+            renderProxyMentions(data.proxy_mentions);   // Dec 19 2026
 
             // Somaliland watch articles — pull from Houthi actor if available
             const somalilandArticles = data.actors?.houthis?.top_articles?.filter(a =>
@@ -2095,5 +2131,6 @@
     renderLadder(0);
     loadRhetoricData();
 </script>
+<script src="resources/asifah-country-voice.js" data-country="yemen" defer></script>
 </body>
 </html>
