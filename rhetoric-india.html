@@ -153,26 +153,10 @@ header h1 { font-size: 21px; font-weight: 800; letter-spacing: -0.3px; }
 header .subtitle { font-size: 11px; color: var(--text-muted); margin-top: 3px; line-height: 1.45; }
 
 .header-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.lang-switcher {
-    display: flex; gap: 4px;
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
-    border-radius: 8px;
-    padding: 3px;
-}
-.lang-btn {
-    background: transparent;
-    border: none;
-    color: var(--text-secondary);
-    font-size: 11px;
-    padding: 5px 9px;
-    border-radius: 5px;
-    cursor: pointer;
-    font-weight: 600;
-    transition: all 0.15s;
-}
-.lang-btn.active { background: var(--accent); color: #fff; }
-.lang-btn:hover:not(.active) { background: var(--article-bg); color: var(--text-primary); }
+
+
+
+
 .theme-toggle {
     background: var(--card-bg);
     border: 1px solid var(--card-border);
@@ -800,12 +784,6 @@ footer .footer-version {
         <div class="subtitle" data-i18n="page_subtitle">Three-Dashboard Absorption Analysis · PMO · MEA · Armed Forces · Economic Statecraft · Opposition · Hindutva · Adversary Cross-reads</div>
     </div>
     <div class="header-controls">
-        <div class="lang-switcher" role="group" aria-label="Language">
-            <button class="lang-btn active" data-lang="en" onclick="setLanguage('en')">EN</button>
-            <button class="lang-btn"        data-lang="zh" onclick="setLanguage('zh')">中</button>
-            <button class="lang-btn"        data-lang="ja" onclick="setLanguage('ja')">日</button>
-            <button class="lang-btn"        data-lang="ko" onclick="setLanguage('ko')">한</button>
-        </div>
         <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
             <span id="themeIcon">☀️</span>
             <span data-i18n="theme_label">Theme</span>
@@ -1014,7 +992,7 @@ footer .footer-version {
 const API_BASE = 'https://asifah-asia-backend.onrender.com';
 const SCAN_ENDPOINT = `${API_BASE}/api/rhetoric/india`;
 
-let currentLang = localStorage.getItem('asifah_lang') || 'en';
+let currentLang = null || 'en';
 let currentScanData = null;
 
 // ============================================================================
@@ -1087,204 +1065,9 @@ const translations = {
         lit_three: 'All three dashboards are simultaneously lit at L3+ (+10 convergence bonus — maximum),',
         lit_zero: '',
     },
-    zh: {
-        page_title_meta: '印度言论追踪 — Asifah 分析',
-        page_title: '🇮🇳 印度言论追踪器',
-        page_subtitle: '三仪表板吸收分析 · 总理办公室 · 外交部 · 武装部队 · 经济治国 · 反对派 · 印度教民族主义 · 对手交叉解读',
-        theme_label: '主题',
-        mobile_menu: '打开导航',
-        mobile_drawer_title: '导航',
-        nav_dashboards: '区域仪表板',
-        nav_asia: '🌏 亚太', nav_europe: '🌍 欧洲', nav_me: '🕌 中东', nav_wha: '🌎 西半球',
-        nav_military: '🎖️ 军事追踪器',
-        nav_me_rhetoric: '中东言论',
-        nav_iran: '🇮🇷 伊朗', nav_israel: '🇮🇱 以色列', nav_oman: '🇴🇲 阿曼',
-        nav_asia_rhetoric: '亚洲言论',
-        nav_china: '🇨🇳 中国', nav_india: '🇮🇳 印度', nav_japan: '🇯🇵 日本', nav_taiwan: '🇹🇼 台湾',
-        nav_europe_rhetoric: '欧洲言论',
-        nav_russia: '🇷🇺 俄罗斯', nav_belarus: '🇧🇾 白俄罗斯', nav_ukraine: '🇺🇦 乌克兰',
-        nav_wha_rhetoric: '西半球言论',
-        nav_us: '🇺🇸 美国', nav_cuba: '🇨🇺 古巴', nav_chile: '🇨🇱 智利', nav_peru: '🇵🇪 秘鲁',
-        nav_country_view: '印度追踪器',
-        nav_india_stability: '📊 稳定指数', nav_india_rhetoric_short: '🗣️ 言论(本页)',
-        loading_title: '正在加载印度言论扫描',
-        loading_sub: '正在连接亚洲后端。冷缓存可能需要 20–40 秒。',
-        bluf_eyebrow: '关键判断 · 重要性因素',
-        bluf_score_label: '战区分数',
-        bluf_evidence_title: '支持证据 — 跨战区背景',
-        meta_scanned_at: '扫描时间:', meta_articles: '文章数:', meta_duration: '耗时:',
-        refresh_btn: '↻ 刷新', refresh_btn_running: '刷新中…',
-        dash_outbound: '▲ 对外',
-        dash_outbound_q: '"印度如何在压力下投射外部姿态?"',
-        dash_inbound: '▼ 对内',
-        dash_inbound_q: '"印度目前正在吸收哪些上游压力?"',
-        dash_internal: '◆ 内部',
-        dash_internal_q: '"印度在吸收过程中能否保持凝聚力?"',
-        actors_title: '行为者矩阵 — 七个集群',
-        ct_eyebrow: '跨战区解读',
-        ct_title: '上游压力地图 · 伊朗 · 中国 · 巴基斯坦 · 美国',
-        ct_stressors: '检测到的上游压力源',
-        ct_amplifiers: '行为者放大增量',
-        error_title: '扫描失败',
-        nav_crosscut: '跨领域工具',
-        nav_commodities: '🌾 商品追踪器',
-        nav_gpi: '🌐 全球压力指数',
-        ftr_about: '关于本追踪器',
-        ftr_about_text: '印度修辞追踪器监测七个行为者集群的吸收级信号:总理办公室、外交部、武装部队、经济治国、反对派、印度教民族主义生态系统及对手交叉读取。校准用于检测来自伊朗、中国、巴基斯坦和美国追踪器的上游压力何时被主动吸收到印度国内的修辞姿态中。评分衡量吸收强度而非侵略性——印度的指挥节点位于世界经济压力信号汇聚之处。',
-        ftr_sources: '数据来源',
-        ftr_sources_text: 'RSS 源(印度时报、印度教徒报、印度斯坦时报、印度快报、Mint、ThePrint、Wire、Scroll、BBC 印度、路透社印度)· GDELT · NewsAPI · Brave Search · Bluesky(印度特定认证账户)· Telegram · 印地语及乌尔都语原生信源 · 来自伊朗、中国、巴基斯坦和美国追踪器的跨战区指纹 · 当上游压力和印度自身信号同时存在时,吸收特征触发。',
-        no_data: '尚无数据 — 首次扫描可能仍在进行中。',
-        no_contributors: '此仪表板目前没有行为者贡献。',
-        no_absorption: '当前没有触发吸收特征。',
-        no_stressors: '未检测到上游压力源。',
-        no_amplifiers: '没有激活的行为者放大。',
-        absorption_eyebrow: '吸收特征已触发',
-        amplified: '放大',
-        from_level: '从 L',
-        stat_score: '分数', stat_articles: '文章', stat_triggers: '触发',
-        section_triggers: '匹配的触发词', section_articles: '主要文章',
-        opposition_aligned: '反对派: 一致 (团结一致)',
-        opposition_attacking: '反对派: 攻击 (凝聚力压力)',
-        opposition_normal: '反对派: 正常姿态',
-        synth_baseline: '印度处于 <strong>{level_label}</strong> 姿态 (战区分数 {score})。当前没有触发任何吸收特征 — 追踪器读取的是基线言论流,没有上游压力与印度自身信号响应的汇合。',
-        synth_with_absorption: '印度处于 <strong>{level_label}</strong> 姿态 (战区分数 {score}),<strong>{absorption_count} 个吸收特征触发中</strong>: <strong>{signature_names}</strong>。{lit_text} 上游压力与印度言论响应的汇合是信号 — 当政策杠杆太慢或政治代价太高时,言语在完成政策的工作。',
-        lit_one: '一个仪表板在 L3+ 点亮,',
-        lit_two: '两个仪表板同时在 L3+ 点亮 (+5 汇合奖励),',
-        lit_three: '所有三个仪表板同时在 L3+ 点亮 (+10 汇合奖励 — 最大值),',
-        lit_zero: '',
-    },
-    ja: {
-        page_title_meta: 'インドレトリック — Asifah Analytics',
-        page_title: '🇮🇳 インド・レトリック・トラッカー',
-        page_subtitle: '三ダッシュボード吸収分析 · PMO · MEA · 軍 · 経済外交 · 野党 · ヒンドゥトヴァ · 敵対勢力クロスリード',
-        theme_label: 'テーマ',
-        mobile_menu: 'ナビゲーションを開く',
-        mobile_drawer_title: 'ナビゲーション',
-        nav_dashboards: '地域ダッシュボード',
-        nav_asia: '🌏 アジア太平洋', nav_europe: '🌍 ヨーロッパ', nav_me: '🕌 中東', nav_wha: '🌎 西半球',
-        nav_military: '🎖️ 軍事トラッカー',
-        nav_me_rhetoric: '中東レトリック',
-        nav_iran: '🇮🇷 イラン', nav_israel: '🇮🇱 イスラエル', nav_oman: '🇴🇲 オマーン',
-        nav_asia_rhetoric: 'アジアレトリック',
-        nav_china: '🇨🇳 中国', nav_india: '🇮🇳 インド', nav_japan: '🇯🇵 日本', nav_taiwan: '🇹🇼 台湾',
-        nav_europe_rhetoric: 'ヨーロッパレトリック',
-        nav_russia: '🇷🇺 ロシア', nav_belarus: '🇧🇾 ベラルーシ', nav_ukraine: '🇺🇦 ウクライナ',
-        nav_wha_rhetoric: '西半球レトリック',
-        nav_us: '🇺🇸 米国', nav_cuba: '🇨🇺 キューバ', nav_chile: '🇨🇱 チリ', nav_peru: '🇵🇪 ペルー',
-        nav_country_view: 'インドトラッカー',
-        nav_india_stability: '📊 安定指数', nav_india_rhetoric_short: '🗣️ レトリック(本ページ)',
-        loading_title: 'インドレトリックスキャンを読み込み中',
-        loading_sub: 'アジアバックエンドに接続中。コールドキャッシュの場合 20–40 秒かかることがあります。',
-        bluf_eyebrow: '結論 · 重要性ファクター',
-        bluf_score_label: 'シアタースコア',
-        bluf_evidence_title: '裏付け証拠 — クロスシアター文脈',
-        meta_scanned_at: 'スキャン:', meta_articles: '記事:', meta_duration: '所要時間:',
-        refresh_btn: '↻ 更新', refresh_btn_running: '更新中…',
-        dash_outbound: '▲ アウトバウンド',
-        dash_outbound_q: '"インドは圧力下でどのように外部姿勢を投影しているか?"',
-        dash_inbound: '▼ インバウンド',
-        dash_inbound_q: '"インドが今吸収している上流の圧力は何か?"',
-        dash_internal: '◆ 内部',
-        dash_internal_q: '"インドは吸収下で結束を保っているか?"',
-        actors_title: 'アクター・マトリクス — 7つのクラスター',
-        ct_eyebrow: 'クロスシアター・リード',
-        ct_title: '上流圧力マップ · イラン · 中国 · パキスタン · 米国',
-        ct_stressors: '検出された上流ストレッサー',
-        ct_amplifiers: 'アクター増幅デルタ',
-        error_title: 'スキャン失敗',
-        nav_crosscut: '分野横断ツール',
-        nav_commodities: '🌾 商品トラッカー',
-        nav_gpi: '🌐 グローバル圧力指数',
-        ftr_about: 'このトラッカーについて',
-        ftr_about_text: 'インド修辞トラッカーは、首相府・外務省・軍・経済戦略・野党・ヒンドゥトヴァ・敵対者クロスリードという 7 つのアクタークラスター全体で吸収クラスのシグナルを監視する。イラン・中国・パキスタン・米国トラッカーからの上流圧力が、インドの国内修辞姿勢に能動的に吸収される時を検出するよう較正されている。スコアは攻撃性ではなく吸収強度を測定する——インドの指揮ノードは、世界の経済ストレス信号が収束する地点に位置する。',
-        ftr_sources: 'データソース',
-        ftr_sources_text: 'RSS フィード(タイムズ・オブ・インディア、ヒンドゥー、ヒンドゥスタン・タイムズ、インディアン・エクスプレス、Mint、ThePrint、Wire、Scroll、BBC インド、ロイター・インド)· GDELT · NewsAPI · Brave Search · Bluesky(インド固有の認証アカウント)· Telegram · ヒンディー語およびウルドゥー語のネイティブソース · イラン・中国・パキスタン・米国トラッカーからのクロスシアター指紋 · 上流圧力とインド自身のシグナルが両方存在する時に吸収シグネチャーが発火する。',
-        no_data: 'まだデータがありません — 初回スキャンが進行中の可能性があります。',
-        no_contributors: 'このダッシュボードに現在貢献しているアクターはいません。',
-        no_absorption: '現在発火している吸収シグネチャーはありません。',
-        no_stressors: '上流ストレッサーは検出されていません。',
-        no_amplifiers: 'アクター増幅は有効ではありません。',
-        absorption_eyebrow: '吸収シグネチャー発火',
-        amplified: '増幅',
-        from_level: 'L',
-        stat_score: 'スコア', stat_articles: '記事', stat_triggers: 'トリガー',
-        section_triggers: '一致したトリガー', section_articles: '主要記事',
-        opposition_aligned: '野党: 一致 (旗の下集結)',
-        opposition_attacking: '野党: 攻撃 (結束ストレス)',
-        opposition_normal: '野党: 通常姿勢',
-        synth_baseline: 'インドは <strong>{level_label}</strong> 姿勢 (シアタースコア {score})。現在発火している吸収シグネチャーはなし — トラッカーはベースラインのレトリックフローを読み取っており、上流圧力とインド自身のシグナル応答の収束はない。',
-        synth_with_absorption: 'インドは <strong>{level_label}</strong> 姿勢 (シアタースコア {score})、<strong>{absorption_count} 件の吸収シグネチャー発火中</strong>: <strong>{signature_names}</strong>。{lit_text} 上流圧力とインドのレトリック応答の収束がシグナル — 政策レバーが遅すぎるか政治的に高すぎる時、言葉が政策の仕事をしている。',
-        lit_one: '1つのダッシュボードが L3+ で点灯、',
-        lit_two: '2つのダッシュボードが同時に L3+ で点灯 (+5 収束ボーナス)、',
-        lit_three: '3つすべてのダッシュボードが同時に L3+ で点灯 (+10 収束ボーナス — 最大)、',
-        lit_zero: '',
-    },
-    ko: {
-        page_title_meta: '인도 수사 — Asifah Analytics',
-        page_title: '🇮🇳 인도 수사 추적기',
-        page_subtitle: '3-대시보드 흡수 분석 · PMO · MEA · 군 · 경제 외교 · 야당 · 힌두트바 · 적대세력 교차 분석',
-        theme_label: '테마',
-        mobile_menu: '탐색 열기',
-        mobile_drawer_title: '탐색',
-        nav_dashboards: '지역 대시보드',
-        nav_asia: '🌏 아시아 태평양', nav_europe: '🌍 유럽', nav_me: '🕌 중동', nav_wha: '🌎 서반구',
-        nav_military: '🎖️ 군사 추적기',
-        nav_me_rhetoric: '중동 수사',
-        nav_iran: '🇮🇷 이란', nav_israel: '🇮🇱 이스라엘', nav_oman: '🇴🇲 오만',
-        nav_asia_rhetoric: '아시아 수사',
-        nav_china: '🇨🇳 중국', nav_india: '🇮🇳 인도', nav_japan: '🇯🇵 일본', nav_taiwan: '🇹🇼 대만',
-        nav_europe_rhetoric: '유럽 수사',
-        nav_russia: '🇷🇺 러시아', nav_belarus: '🇧🇾 벨라루스', nav_ukraine: '🇺🇦 우크라이나',
-        nav_wha_rhetoric: '서반구 수사',
-        nav_us: '🇺🇸 미국', nav_cuba: '🇨🇺 쿠바', nav_chile: '🇨🇱 칠레', nav_peru: '🇵🇪 페루',
-        nav_country_view: '인도 추적기',
-        nav_india_stability: '📊 안정성 지수', nav_india_rhetoric_short: '🗣️ 수사 (현재 페이지)',
-        loading_title: '인도 수사 스캔 로딩 중',
-        loading_sub: '아시아 백엔드에 연결 중. 콜드 캐시의 경우 20–40초 걸릴 수 있습니다.',
-        bluf_eyebrow: '핵심 판단 · 중요성 요소',
-        bluf_score_label: '극장 점수',
-        bluf_evidence_title: '뒷받침 증거 — 교차 극장 맥락',
-        meta_scanned_at: '스캔:', meta_articles: '기사:', meta_duration: '소요:',
-        refresh_btn: '↻ 새로고침', refresh_btn_running: '새로고침 중…',
-        dash_outbound: '▲ 아웃바운드',
-        dash_outbound_q: '"인도는 압력 하에서 외부 자세를 어떻게 투사하는가?"',
-        dash_inbound: '▼ 인바운드',
-        dash_inbound_q: '"인도가 지금 흡수하고 있는 상류 압력은 무엇인가?"',
-        dash_internal: '◆ 내부',
-        dash_internal_q: '"인도는 흡수 과정에서 응집력을 유지하는가?"',
-        actors_title: '행위자 매트릭스 — 7개 클러스터',
-        ct_eyebrow: '교차 극장 분석',
-        ct_title: '상류 압력 지도 · 이란 · 중국 · 파키스탄 · 미국',
-        ct_stressors: '감지된 상류 압력 요인',
-        ct_amplifiers: '행위자 증폭 델타',
-        error_title: '스캔 실패',
-        nav_crosscut: '교차 영역 도구',
-        nav_commodities: '🌾 원자재 추적기',
-        nav_gpi: '🌐 글로벌 압력 지수',
-        ftr_about: '본 추적기 소개',
-        ftr_about_text: '인도 수사 추적기는 총리실, 외교부, 군, 경제 전략, 야당, 힌두트바 생태계, 적대국 교차 판독이라는 7개 행위자 클러스터 전반에 걸쳐 흡수 등급 신호를 모니터링합니다. 이란, 중국, 파키스탄, 미국 추적기로부터의 상류 압력이 인도의 국내 수사적 자세로 능동적으로 흡수되는 시점을 감지하도록 보정되어 있습니다. 점수는 공격성이 아닌 흡수 강도를 측정합니다 — 인도의 지휘 노드는 세계의 경제 압박 신호가 수렴하는 지점에 위치합니다.',
-        ftr_sources: '데이터 소스',
-        ftr_sources_text: 'RSS 피드(타임스 오브 인디아, 더 힌두, 힌두스탄 타임스, 인디언 익스프레스, Mint, ThePrint, Wire, Scroll, BBC 인디아, 로이터 인디아) · GDELT · NewsAPI · Brave Search · Bluesky (인도 특화 인증 계정) · Telegram · 힌디어 및 우르두어 원어 소스 · 이란, 중국, 파키스탄, 미국 추적기로부터의 교차 극장 지문 · 상류 압력과 인도 자체 신호가 모두 있을 때 흡수 시그니처가 발동합니다.',
-        no_data: '아직 데이터 없음 — 첫 스캔이 진행 중일 수 있습니다.',
-        no_contributors: '이 대시보드에 현재 기여하는 행위자가 없습니다.',
-        no_absorption: '현재 발동된 흡수 시그니처가 없습니다.',
-        no_stressors: '상류 압력 요인이 감지되지 않았습니다.',
-        no_amplifiers: '활성화된 행위자 증폭이 없습니다.',
-        absorption_eyebrow: '흡수 시그니처 발동',
-        amplified: '증폭',
-        from_level: 'L',
-        stat_score: '점수', stat_articles: '기사', stat_triggers: '트리거',
-        section_triggers: '일치된 트리거', section_articles: '주요 기사',
-        opposition_aligned: '야당: 일치 (단결)',
-        opposition_attacking: '야당: 공격 (응집력 압박)',
-        opposition_normal: '야당: 정상 자세',
-        synth_baseline: '인도는 <strong>{level_label}</strong> 자세 (극장 점수 {score}). 현재 발동된 흡수 시그니처 없음 — 추적기는 기준선 수사 흐름을 읽고 있으며 상류 압력과 인도 자체 신호 응답의 수렴은 없음.',
-        synth_with_absorption: '인도는 <strong>{level_label}</strong> 자세 (극장 점수 {score})이며 <strong>{absorption_count}개 흡수 시그니처 발동 중</strong>: <strong>{signature_names}</strong>. {lit_text} 상류 압력과 인도 수사 응답의 수렴이 신호 — 정책 레버가 너무 느리거나 정치적으로 비쌀 때, 말이 정책의 일을 하고 있다.',
-        lit_one: '하나의 대시보드가 L3+에서 점등,',
-        lit_two: '두 개의 대시보드가 동시에 L3+에서 점등 (+5 수렴 보너스),',
-        lit_three: '세 개의 모든 대시보드가 동시에 L3+에서 점등 (+10 수렴 보너스 — 최대),',
-        lit_zero: '',
-    },
+    
+    
+    
 };
 
 function t(key) {
@@ -1306,13 +1089,6 @@ function applyTranslations() {
     document.documentElement.lang = currentLang;
 }
 
-function setLanguage(lang) {
-    currentLang = lang;
-    localStorage.setItem('asifah_lang', lang);
-    document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
-    applyTranslations();
-    if (currentScanData) renderScanData(currentScanData);
-}
 
 // ============================================================================
 // THEME
