@@ -777,7 +777,6 @@ footer .footer-copyright {
         <div class="last-updated" id="lastUpdated">Connecting to backend...</div>
     </div>
     <div class="header-controls">
-        <div class="language-switcher"><button class="lang-btn active" onclick="switchLanguage('en', this)">EN</button><button class="lang-btn" onclick="switchLanguage('fr', this)">FR</button></div>
         <div class="theme-toggle">
             <span class="theme-toggle-label" data-i18n="theme_label">Theme</span>
             <div class="theme-toggle-switch" onclick="toggleTheme()"><div class="theme-toggle-slider"></div></div>
@@ -973,49 +972,9 @@ footer .footer-copyright {
 // ════════════════════════════════════════════════════════════
 const WHA_BACKEND = 'https://asifah-wha-backend.onrender.com';
 
-const TRANSLATIONS = {
- "en": {},
- "fr": {
-  "back_to_wha": "← Hémisphère occidental",
-  "page_title": "🇨🇦 INDICE DE STABILITÉ DU CANADA",
-  "page_subtitle": "Guerre commerciale avec les États-Unis · Unité nationale (Alberta, Québec) · Porte de l'Arctique · Pétrole et minéraux critiques",
-  "theme_label": "Thème",
-  "loading_title": "Chargement des données du Canada",
-  "loading_progress": "Connexion au serveur... Cela peut prendre 20 à 40 secondes.",
-  "nav_dashboards": "Tableaux de bord",
-  "nav_global_trackers": "Suivis mondiaux",
-  "nav_rhetoric": "Rhétorique régionale",
-  "nav_country": "Canada",
-  "nav_country_stability": "🇨🇦 Stabilité du Canada",
-  "nav_here": "◉ Vous êtes ici",
-  "ww_caution_label": "⚠️ Département d'État américain — Mise en garde mondiale",
-  "ww_caution_button": "VOIR →",
-  "travel_button": "VOIR →",
-  "travel_label": "Département d'État américain — Avis aux voyageurs (Canada)",
-  "sit_title": "🧭 Situation — au 19 décembre 2026",
-  "sit_body": "<p><strong>Mark Carney</strong> (libéral) est premier ministre depuis mars 2025. Le Canada est en guerre commerciale ouverte avec son plus proche allié : après l'échec des négociations en août 2026, des droits de douane américains sur un large éventail de produits canadiens sont entrés en vigueur le <strong>22 août</strong> — les premiers à toucher des biens conformes à l'ACEUM — et le président Trump menace d'imposer des <strong>droits de 50 % sur les voitures, camions, pièces et l'acier à partir du 1er janvier 2027</strong> (aucun décret signé au 18 décembre ; les pourparlers ont repris au G20 à la mi-décembre et l'ambassadeur américain dit que l'échéance pourrait glisser s'ils progressent). Le Canada a répliqué par des contre-tarifs sur 27,6 G$ de produits américains dès le 8 septembre. Lors de la révision de juillet, les États-Unis ont refusé de renouveler l'ACEUM tel quel.</p><p><strong>Unité :</strong> l'Alberta a voté à environ 75 % pour rester au Canada lors d'un référendum consultatif le <strong>19 octobre 2026</strong>. Au Québec, le <strong>Parti Québécois</strong> a formé un gouvernement minoritaire le <strong>5 octobre</strong> (59 sièges sur 127) et promet un référendum sur la souveraineté — peut-être après 2029.</p><p><strong>Et alors :</strong> le risque pour le Canada est économique et constitutionnel, pas violent. Environ trois quarts des exportations vont aux États-Unis ; la douleur économique nourrit les deux dossiers d'unité. Le test : le ralliement tiendra-t-il face aux droits sur l'automobile en janvier?</p>",
-  "live_title": "📡 Lecture en direct",
-  "live_sub": "Ce que voit le balayage régional ce cycle-ci. Ce n'est pas un suivi rhétorique complet.",
-  "live_level": "Lecture",
-  "live_articles": "Articles",
-  "live_sources": "Médias distincts",
-  "live_military": "Posture militaire",
-  "pulse_title": "💹 Pouls financier du Canada",
-  "pulse_sub": "TSX (Toronto), le dollar canadien et le pétrole WTI. Si USD/CAD monte, le huard faiblit.",
-  "pulse_loading": "Chargement des marchés…",
-  "arc_title": "🧊 Porte de l'Arctique et minéraux critiques",
-  "arc_sowhat": "<strong>Et alors :</strong> l'Arctique canadien est contesté des deux côtés — par un allié qui traite le Canada comme une cible de pression, et par un duo Russie-Chine qui voit l'Arctique comme des eaux libres.",
-  "watch_title": "À surveiller",
-  "commodity_title": "🛢️ Exposition aux matières premières",
-  "rh_live_title": "📡 🇨🇦 Suivi de la rhétorique et des pressions — Canada",
-  "rh_live_open": "OUVRIR LE SUIVI →",
-  "map_title": "🗺️ Canada — Vue stratégique",
-  "kl_title": "Bibliothèque",
-  "articles_title": "📰 Articles récents sur le Canada",
-  "articles_loading": "Chargement des articles...",
-  "footer_disclaimer": "Indicateurs de convergence, pas des prédictions. Pas pour usage opérationnel."
- }
-};
+// Page text is English only (Dec 19 2026): readers use their browser's translation.
+// Source pulls in French (news, RSS, Bluesky, Telegram) are unaffected -- they live in the backend.
+const TRANSLATIONS = { "en": {} };
 
 // ── language ────────────────────────────────────────────────
 let currentLang = 'en';
@@ -1041,14 +1000,6 @@ function applyTranslations() {
     if (window._arPulse) renderPulse(window._arPulse);
     if (window._tbaCountry) loadTba(window._tbaCountry);
 }
-function switchLanguage(lang, button) {
-    currentLang = lang;
-    try { localStorage.setItem('asifah-canada-lang', lang); } catch (e) {}
-    document.querySelectorAll('.lang-btn').forEach(function (b) { b.classList.remove('active'); });
-    if (button) button.classList.add('active');
-    applyTranslations();
-}
-try { const s = localStorage.getItem('asifah-canada-lang'); if (s && TRANSLATIONS[s]) currentLang = s; } catch (e) {}
 
 // ── theme ───────────────────────────────────────────────────
 function initTheme() { try { document.documentElement.setAttribute('data-theme', localStorage.getItem('asifah-theme') || 'dark'); } catch (e) {} }
@@ -1072,7 +1023,7 @@ function formatDate(iso) {
     if (m < 60) return m + 'm ago'; if (m < 1440) return Math.round(m / 60) + 'h ago';
     return Math.round(m / 1440) + 'd ago';
 }
-function L(en, other) { return currentLang === 'fr' ? other : en; }
+function L(en) { return en; }   // English only; the second argument is ignored
 function toggleKnowledgeCard(id) { const c = el('card-' + id); if (c) c.classList.toggle('collapsed'); }
 function hideLoadingOverlay() { const o = el('loadingOverlay'); if (o) { o.classList.add('hidden'); setTimeout(function () { o.style.display = 'none'; }, 600); } }
 async function getJSON(path) {

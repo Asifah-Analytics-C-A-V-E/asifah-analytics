@@ -828,7 +828,7 @@
         <div class="header-subtitle" data-i18n="page_subtitle">Trade war with the US · Sovereignty · Alberta &amp; Quebec · Arctic gateway · China — 7 actors, evidence-graded</div>
     </div>
     <div class="header-row-3">
-        <div class="lang-toggle"><button class="lang-btn active" data-lang="en" onclick="setLang('en')">EN</button><button class="lang-btn" data-lang="fr" onclick="setLang('fr')">FR</button></div>
+        
         <div class="toggle-container">
             <span class="toggle-label" data-i18n="theme_toggle">DARK / LIGHT</span>
             <div class="toggle-switch" id="themeToggle" onclick="toggleTheme()"></div>
@@ -924,6 +924,8 @@
 <script>
 const API_BASE = 'https://asifah-wha-backend.onrender.com';
 const ENDPOINT = API_BASE + '/api/rhetoric/canada';
+// Page text is English only (Dec 19 2026): readers use their browser's translation.
+// French source pulls stay in the backend.
 const T = {
  "en": {
   "home": "🏠 HOME",
@@ -1005,92 +1007,10 @@ const T = {
   "vec_unity": "National Unity",
   "vec_arctic": "Arctic Gateway",
   "vec_china": "China Channel"
- },
- "fr": {
-  "home": "🏠 ACCUEIL",
-  "theme_toggle": "SOMBRE / CLAIR",
-  "refresh": "⟳ ACTUALISER",
-  "loading": "Chargement...",
-  "initializing": "Initialisation...",
-  "load_error": "Impossible de charger les données — réessayez (le serveur se réveille peut-être).",
-  "composite_label": "Niveau du théâtre",
-  "sec_exec": "L'essentiel",
-  "sec_so_what": "Et alors",
-  "sec_so_what_desc": "Ce que cela signifie, et la question derrière les manchettes",
-  "sec_lines": "Lignes rouges et signaux de coopération",
-  "sec_lines_desc": "Franchie seulement si 2+ médias distincts la rapportent comme un fait",
-  "red_lines": "LIGNES ROUGES",
-  "green_lines": "COOPÉRATION / SORTIES",
-  "sec_signals": "Signaux principaux",
-  "sec_signals_desc": "Gradués selon la preuve : confirmé, un média, ou plus de couverture que d'habitude",
-  "sec_vectors": "Vecteurs",
-  "sec_vectors_desc": "Comment les acteurs se regroupent",
-  "sec_actors": "Acteurs",
-  "sec_actors_desc": "Qui parle, et combien",
-  "drift_label": "Chine c. États-Unis",
-  "leading_indicators": "Indicateurs avancés",
-  "level_low": "Faible",
-  "level_normal": "Normal",
-  "level_elevated": "Élevé",
-  "level_high": "Haut",
-  "level_surge": "Critique",
-  "label_0": "Surveillance",
-  "label_1": "Rhétorique",
-  "label_2": "Avertissement",
-  "label_3": "Menace directe",
-  "label_4": "Crise imminente",
-  "st_BREACHED": "FRANCHIE",
-  "st_APPROACHING": "UN MÉDIA",
-  "st_RUMOUR": "RUMEUR",
-  "st_WATCHING": "SURVEILLÉE",
-  "st_ACTIVE": "ACTIVE",
-  "st_REPORTED": "UN MÉDIA",
-  "type_tripwire": "Événement",
-  "type_theatre_read": "Lecture globale",
-  "type_alignment_drift": "Chine c. É.-U.",
-  "type_convergence": "Convergence",
-  "type_actor_signal": "Plus de couverture",
-  "type_commodity_coupling": "Marchés",
-  "type_crosstheater": "Multi-théâtre",
-  "type_off_ramp": "Coopération",
-  "grade_corroborated": "confirmé",
-  "grade_single_source": "un média",
-  "grade_rumint": "rumeur",
-  "what_it_means": "Ce que cela signifie",
-  "no_signals": "Aucun signal ce cycle-ci — non lu n'est pas calme.",
-  "actor_items": "Articles",
-  "actor_outlets": "Médias",
-  "actor_baseline": "Habituel",
-  "actor_show_articles": "Voir les articles",
-  "actor_hide_articles": "Masquer",
-  "actor_no_articles": "Aucun article ce balayage — non lu, pas calme.",
-  "updated_prefix": "DERNIER BALAYAGE",
-  "updated_cached": "EN CACHE",
-  "updated_live": "EN DIRECT",
-  "cov_articles": "articles sur le pays",
-  "cov_stale": "anciens écartés",
-  "cov_off": "sur d'autres pays filtrés",
-  "cov_thin": "couverture mince : le calme peut être un manque de lecture",
-  "pending_banner": "⏳ Premier balayage en cours — environ 3 à 5 minutes après un déploiement.",
-  "prose_en_note": "Les analyses générées (l'essentiel, signaux, « et alors ») s'affichent en anglais.",
-  "disclaimer": "Indicateurs de convergence, pas des prédictions. Asifah rapporte quels signaux de sources ouvertes sont présents — sans prévoir les résultats. Pas pour usage opérationnel.",
-  "sb_regional": "PAGES RÉGIONALES",
-  "sb_crosscut": "OUTILS TRANSVERSAUX",
-  "sb_rhetoric": "PAGES DE RHÉTORIQUE",
-  "page_title": "🇨🇦 SUIVI DE LA RHÉTORIQUE ET DES PRESSIONS — CANADA",
-  "back_to_stability": "← STABILITÉ DU CANADA",
-  "page_subtitle": "Guerre commerciale avec les É.-U. · Souveraineté · Alberta et Québec · Porte de l'Arctique · Chine — 7 acteurs, gradué selon la preuve",
-  "sb_country": "PAGES DU CANADA",
-  "vec_governance": "Gouvernement fédéral",
-  "vec_us_pressure": "Pression américaine",
-  "vec_unity": "Unité nationale",
-  "vec_arctic": "Porte de l'Arctique",
-  "vec_china": "Canal chinois"
  }
 };
 const LS_KEY = 'asifah_canada_rh_lang';
 let currentLang = 'en';
-try { const s = localStorage.getItem(LS_KEY); if (s && T[s]) currentLang = s; } catch (e) {}
 let scanData = null;
 
 function tr(key) { const t = T[currentLang] || {}; return (t[key] !== undefined) ? t[key] : (T.en[key] !== undefined ? T.en[key] : key); }
@@ -1108,12 +1028,6 @@ function applyI18n() {
         const k = e.getAttribute('data-i18n'); const t = T[currentLang] || {};
         e.textContent = (t[k] !== undefined) ? t[k] : (T.en[k] !== undefined ? T.en[k] : DEFAULTS[k]);
     });
-}
-function setLang(lang) {
-    if (!T[lang]) return; currentLang = lang;
-    try { localStorage.setItem(LS_KEY, lang); } catch (e) {}
-    document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
-    applyI18n(); if (scanData) renderEverything();
 }
 function toggleTheme() {
     const b = document.body; const next = (b.getAttribute('data-theme') || 'dark') === 'dark' ? 'light' : 'dark';
