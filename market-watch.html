@@ -569,6 +569,11 @@ header h1 { font-family: 'Times New Roman', Times, serif; font-size: 28px; margi
                 <div class="feature-section-label">Market-by-Market Pattern Read</div>
                 <div id="regionalReads"><div class="nyse-empty-state">Loading market-by-market read…</div></div>
 
+                <!-- Dec 19 2026 (Rachel): the 1990 and 1973 war-oil chains, each step beside traders' odds.
+                     Read from /api/market-blackswan (war_oil_watch). Context beside the pattern read, never a score. -->
+                <div class="feature-section-label">War and Oil: Which Steps Traders Expect</div>
+                <div id="warOilWatch"><div class="nyse-empty-state">Loading…</div></div>
+
                 <div class="disclaimer-strip" id="disclaimerStrip">
                     <strong>⚠️ CONVERGENCE READ, NOT A FORECAST</strong> — loading disclaimer…
                 </div>
@@ -1363,6 +1368,7 @@ function renderFragility(d){
     } else { sm.innerHTML='<div class="nyse-empty-state">No analogs above threshold.</div>'; }
 
     renderRegionalReads(d.regional_reads, d.spine_note);
+    renderWarOilWatch(d.war_oil_watch);
 
     if(d.disclaimer) el('disclaimerStrip').innerHTML = '<strong>⚠️ CONVERGENCE READ, NOT A FORECAST</strong> — ' + esc(d.disclaimer);
 
@@ -1405,9 +1411,50 @@ function lensHTML(z){
             return '<div style="'+S+'">'+tag+' \u2014 '+esc(c.step)+' <span style="color:var(--text-muted);">('+esc(c.evidence)+')</span></div>';
         }).join('');
     }
+    if((z.traders_on_chain||[]).length){
+        h += '<div style="'+H+'">What traders price for each step now</div>' + stepRowsHTML(z.traders_on_chain);
+    }
     h += '<div style="font-size:10.5px;color:var(--text-muted);margin-top:8px;font-style:italic;">'
        + esc(z.basis||'') + '. What happened then, not a projection of what happens next.</div></details>';
     return h;
+}
+
+// ── TRADERS ON THE CHAIN (Dec 19 2026) -- each step of the 1990 and 1973
+// war-oil chains beside the prediction-market questions that speak to it.
+// Traders' bets, labelled as theirs; never a score and never our forecast.
+const STEP_TAG = {
+    expected: ['TRADERS EXPECT', '#ef4444'], divided: ['TRADERS DIVIDED', '#f59e0b'],
+    doubted: ['TRADERS DOUBT', '#10b981'], no_market: ['NO YES/NO MARKET', 'var(--text-muted)'],
+    unread: ['UNREAD', 'var(--text-muted)']
+};
+function stepRowsHTML(steps){
+    const S = 'font-size:12px;line-height:1.55;color:var(--text-secondary);';
+    return (steps||[]).map((st,i)=>{
+        const t = STEP_TAG[st.verdict] || [String(st.verdict||'').toUpperCase(), 'var(--text-muted)'];
+        const mk = (st.markets||[]).map(m=>'<div style="'+S+'margin-left:14px;">\u2022 '
+            + (m.url ? '<a href="'+esc(m.url)+'" target="_blank" rel="noopener" style="color:var(--accent);">'+esc(m.label)+'</a>' : esc(m.label))
+            + ': ' + esc(m.read||'') + (m.thin ? ' <span style="color:var(--text-muted);">(thin market)</span>' : '') + '</div>').join('');
+        return '<div style="margin:7px 0;">'
+             + '<div style="'+S+'"><b>'+(i+1)+'. '+esc(st.step)+'</b> \u2014 '
+             + '<span style="color:'+t[1]+';font-weight:700;font-size:10.5px;letter-spacing:1px;">'+t[0]+'</span></div>'
+             + '<div style="'+S+'margin-left:14px;color:var(--text-muted);">'+esc(st.verdict_line||'')+'</div>'
+             + mk + '</div>';
+    }).join('');
+}
+function renderWarOilWatch(w){
+    const box = el('warOilWatch');
+    if(!box) return;
+    if(!w || !w.available){
+        box.innerHTML = '<div class="nyse-empty-state">'+esc((w&&w.note)||'Traders\' odds unread this load \u2014 unread, not calm.')+'</div>';
+        return;
+    }
+    box.innerHTML = (w.episodes||[]).map(ep=>
+        '<details style="margin:6px 0 10px;"><summary style="cursor:pointer;font-size:12px;color:var(--accent);'
+        + 'font-family:\'Courier New\',monospace;letter-spacing:1px;">'+esc(ep.label).toUpperCase()+' \u2014 THE CHAIN, STEP BY STEP</summary>'
+        + stepRowsHTML(ep.steps) + '</details>'
+    ).join('')
+    + '<div style="font-size:10.5px;color:var(--text-muted);margin-top:6px;font-style:italic;">'+esc(w.note||'')
+    + (w.odds_as_of ? ' Odds read '+esc(new Date(w.odds_as_of).toLocaleString())+'.' : '') + '</div>';
 }
 
 // ── MARKET-BY-MARKET READ (Nov 3 2026) -- each market on its own index and
