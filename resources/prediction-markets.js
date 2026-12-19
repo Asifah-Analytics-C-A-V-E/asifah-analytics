@@ -1,4 +1,4 @@
-/* Asifah Analytics -- Traders' Odds strip -- v1.1.1 (Nov 22 2026: past-deadline questions fade as OLD NEWS and sort last; a strip of only old news collapses to one line)
+/* Asifah Analytics -- Traders' Odds strip -- v1.2.0 (Dec 19 2026: <div data-asifah-disagree="3"> shows "Where traders and our sources disagree", the top gaps from /api/markets/disagreements) -- v1.1.1 (Nov 22 2026: past-deadline questions fade as OLD NEWS and sort last; a strip of only old news collapses to one line)
  * v1.1.0 (Nov 21 2026)
  *
  * v1.1.0: every market row now carries a "vs Asifah" line from the backend
@@ -286,9 +286,45 @@
     });
   }
 
+  // v1.2.0 (Dec 19 2026, Rachel): WHERE TRADERS AND OUR SOURCES DISAGREE.
+  // The few questions where traders' odds and Asifah's own read point apart,
+  // one plain sentence each. What open sources show beside what bettors
+  // price: never a score, never our forecast. Unread is said out loud.
+  var VERDICT = { contradicts: ['Contradicts', '#ef4444'], tension: ['Tension', '#f59e0b'] };
+  function loadDisagree(el) {
+    var n = parseInt(el.getAttribute('data-asifah-disagree'), 10) || 3;
+    el.classList.add('asf-mkt');
+    var head = '<div class="asf-mkt-head"><div><div class="asf-mkt-title">⚖️ Where traders and our sources disagree</div>' +
+      '<div class="asf-mkt-sub">The questions where betting markets and Asifah\'s own read point apart most.</div></div>';
+    el.innerHTML = head + '</div><div class="asf-mkt-sub">Loading…</div>';
+    var base = API.replace(/page\/$/, '');
+    fetch(base + 'disagreements?n=' + n).then(function (r) { return r.json(); }).then(function (d) {
+      var age = '<div class="asf-mkt-age">' + esc(d && d.generated_at ? ago(d.generated_at) : '') + '</div></div>';
+      if (!d || !d.available) {
+        el.innerHTML = head + age + '<div class="asf-mkt-sowhat">Traders\' odds unread this load — unread, not calm.</div>';
+        return;
+      }
+      var rows = d.rows || [];
+      var body = rows.length ? rows.map(function (r, i) {
+        var v = VERDICT[r.verdict] || [r.verdict, '#a3a3a3'];
+        var name = r.url ? '<a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.label) + '</a>' : esc(r.label);
+        return '<div style="margin:9px 0;">' +
+          '<div><b>' + (i + 1) + '. ' + name + '</b> <span style="color:' + v[1] + ';font-weight:700;font-size:11px;letter-spacing:1px;text-transform:uppercase;">' + esc(v[0]) + '</span></div>' +
+          '<div style="margin-top:2px;">' + esc(r.line) + '</div>' +
+          (r.odds_read ? '<div style="opacity:.75;font-size:12px;margin-top:2px;">' + esc(r.odds_read) + '</div>' : '') +
+          '</div>';
+      }).join('') : '<div class="asf-mkt-sowhat">No question shows traders and Asifah\'s read pointing apart this cycle (thin markets left out).</div>';
+      el.innerHTML = head + age + body +
+        '<div style="opacity:.7;font-size:11px;font-style:italic;margin-top:8px;">' + esc(d.note || '') + '</div>';
+    }).catch(function () {
+      el.innerHTML = head + '</div><div class="asf-mkt-sowhat">Traders\' odds unread this load — unread, not calm.</div>';
+    });
+  }
+
   function init() {
     css();
     Array.prototype.forEach.call(document.querySelectorAll('[data-asifah-markets]'), load);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-asifah-disagree]'), loadDisagree);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
