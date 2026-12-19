@@ -145,11 +145,7 @@
         }
         [dir="rtl"] .header-controls { right: auto; left: 35px; }
 
-        .language-switcher {
-            display: flex; gap: 8px;
-            background: rgba(255,255,255,0.15); padding: 8px 12px;
-            border-radius: 8px; backdrop-filter: blur(10px);
-        }
+        
         .theme-toggle {
             display: flex; align-items: center; justify-content: center; gap: 8px;
             background: rgba(255,255,255,0.15); padding: 8px 12px;
@@ -174,14 +170,9 @@
         [data-theme="dark"] .theme-toggle-slider { transform: translateX(24px); }
         [data-theme="dark"] .theme-toggle-slider::before { content: '\1F319'; }
 
-        .lang-btn {
-            background: rgba(255,255,255,0.2); border: 2px solid rgba(255,255,255,0.3);
-            color: white; padding: 6px 14px; font-family: 'Times New Roman', Times, serif;
-            font-size: 14px; font-weight: bold; border-radius: 6px; cursor: pointer;
-            transition: all 0.2s ease;
-        }
-        .lang-btn:hover { background: rgba(255,255,255,0.3); border-color: rgba(255,255,255,0.5); }
-        .lang-btn.active { background: white; color: #1e3a5f; border-color: white; }
+        
+        
+        
 
         .back-link {
             display: inline-block; position: absolute; top: 20px; left: 20px; margin: 0;
@@ -323,12 +314,6 @@
                 <div class="last-updated" id="lastUpdated" data-i18n="lastUpdated">Last updated: Loading...</div>
             </div>
             <div class="header-controls">
-                <div class="language-switcher">
-                    <button class="lang-btn active" onclick="switchLanguage('en', this)">EN</button>
-                    <button class="lang-btn" onclick="switchLanguage('ko', this)">한국어</button>
-                    <button class="lang-btn" onclick="switchLanguage('ja', this)">日本語</button>
-                    <button class="lang-btn" onclick="switchLanguage('zh', this)">中文</button>
-                </div>
                 <div class="theme-toggle">
                     <span class="theme-toggle-label" data-i18n="themeToggle">Theme</span>
                     <div class="theme-toggle-switch" onclick="toggleTheme()">
@@ -678,38 +663,9 @@
         // Translation system
         const translations = {
             en: {"pageTitle": "🇰🇷 SOUTH KOREA STABILITY INDEX", "pageSubtitle": "Multi-Factor Analysis: North Korean Threat, U.S. Alliance, Domestic Political Crisis & Inter-Korean Relations", "backLink": "← Back to Dashboard", "themeToggle": "Theme", "lastUpdated": "Last updated: ", "mapTitle": "South Korea — Peninsula Overview", "mapSubtitle": "Interactive map centered on Seoul. DMZ to the north is the primary monitoring zone.", "knowledgeLibraryTitle": "Knowledge Library", "recentArticles": "📰 Recent South Korea, DPRK Threat & Alliance Articles (Last 7 Days)"},
-            ko: {"pageTitle": "🇰🇷 한국 안정 지수", "pageSubtitle": "다요인 분석: 북한 위협, 한미 동맹, 국내 정치 위기, 남북관계", "backLink": "← 대시보드로 돌아가기", "themeToggle": "테마", "lastUpdated": "마지막 업데이트: ", "mapTitle": "한국 — 한반도 개요", "mapSubtitle": "서울 중심 인터랙티브 지도. 북쪽 DMZ가 주요 모니터링 구역.", "knowledgeLibraryTitle": "지식 라이브러리", "recentArticles": "📰 최신 한국·북한 위협·동맹 기사"},
-            ja: {"pageTitle": "🇰🇷 韓国安定指数", "pageSubtitle": "多要因分析：北朝鮮の脅威、米韓同盟、国内政治危機、南北関係", "backLink": "← ダッシュボードに戻る", "themeToggle": "テーマ", "lastUpdated": "最終更新：", "mapTitle": "韓国 — 半島概観", "mapSubtitle": "ソウルを中心としたインタラクティブマップ。", "knowledgeLibraryTitle": "ナレッジライブラリ", "recentArticles": "📰 最新の韓国・北朝鮮脅威記事"},
-            zh: {"pageTitle": "🇰🇷 韩国稳定指数", "pageSubtitle": "多因素分析：朝鲜威胁、美韩同盟、国内政治危机、南北关系", "backLink": "← 返回仪表板", "themeToggle": "主题", "lastUpdated": "最后更新：", "mapTitle": "韩国 — 半岛概览", "mapSubtitle": "以首尔为中心的交互式地图。", "knowledgeLibraryTitle": "知识库", "recentArticles": "📰 最新韩国与北韩威胁报道"}
-        };
+            
+            };
 
-        function switchLanguage(lang, button) {
-            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
-            button.classList.add('active');
-
-            if (RTL_LANGS.includes(lang)) {
-                document.documentElement.setAttribute('dir', 'rtl');
-            } else {
-                document.documentElement.setAttribute('dir', 'ltr');
-            }
-
-            document.querySelectorAll('[data-i18n]').forEach(element => {
-                const key = element.getAttribute('data-i18n');
-                if (translations[lang] && translations[lang][key]) {
-                    if (key === 'lastUpdated' && element.id === 'lastUpdated') {
-                        const currentText = element.textContent;
-                        if (currentText.includes(':')) {
-                            const timestamp = currentText.split(': ').slice(1).join(': ');
-                            element.textContent = translations[lang][key] + timestamp;
-                        } else {
-                            element.textContent = translations[lang][key] + 'Loading...';
-                        }
-                    } else {
-                        element.textContent = translations[lang][key];
-                    }
-                }
-            });
-        }
 
         // Initialize
         document.addEventListener('DOMContentLoaded', () => {

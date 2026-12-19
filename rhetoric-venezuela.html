@@ -226,18 +226,9 @@
 
     /* Lang button pill group */
     .lang-group { display: flex; gap: 4px; }
-    .lang-btn {
-        font-family: 'Times New Roman', Times, serif;
-        padding: 4px 10px; border-radius: 6px;
-        border: 1px solid var(--card-border);
-        background: transparent; color: var(--text-muted);
-        font-size: 0.7rem; font-weight: 700;
-        cursor: pointer; transition: all 0.2s;
-    }
-    .lang-btn:hover { color: var(--accent); border-color: var(--accent); }
-    .lang-btn.active {
-        background: #0ea5e9; color: #fff; border-color: #0ea5e9;
-    }
+    
+    
+    
 
     /* Theme toggle */
     .theme-row { display: flex; align-items: center; gap: 8px; }
@@ -931,9 +922,6 @@
     <div class="header-right">
         <div class="pressure-badge" id="headerPressureBadge" data-i18n="loading">Loading…</div>
         <div class="lang-group">
-            <button class="lang-btn active" data-lang="en" onclick="setLang('en')">EN</button>
-            <button class="lang-btn" data-lang="es" onclick="setLang('es')">ES</button>
-            <button class="lang-btn" data-lang="pt" onclick="setLang('pt')">PT</button>
         </div>
         <div class="theme-row">
             <span class="theme-label" data-i18n="theme_toggle">DARK / LIGHT</span>
@@ -1203,7 +1191,7 @@ const ENDPOINT = `${API_BASE}/api/rhetoric/venezuela`;
 const REFRESH_INTERVAL_MS = 12 * 60 * 1000; // 12 min poll
 
 let currentData = null;
-let currentLang = localStorage.getItem('asifah_lang') || 'en';
+let currentLang = null || 'en';
 
 // =============================================
 // I18N — English / Spanish / Portuguese
@@ -1352,272 +1340,7 @@ const T = {
         eq_strain_desc: 'the disaster is testing the transitional government\'s response capacity, an opening sponsors can exploit via relief-as-access.',
     },
 
-    es: {
-        sb_market_watch: '📈 Monitor de Mercados',
-        loading_exec: 'Cargando resumen ejecutivo...',
-        ftr_coffee_pill: 'Invítame un café',
-        ftr_contact_pill: 'Contactar a Asifah',
-        ftr_mission: 'Declaración de Misión',
-        ftr_home: 'Inicio',
-        ftr_link_commodities: '🌾 Materias Primas',
-        ftr_link_stability: '📊 Estabilidad VZ',
-        ftr_link_wha: '💬 Retórica HO',
-        ftr_link_gpi: '🌐 IPG',
-        error_loading: 'Error al cargar datos',
-        stats_statements: 'declaraciones',
-        stats_sources: 'fuentes',
-        vec_levels: ['Estable', 'Activo', 'Activo+', 'Presión Creciente', 'Presión Máxima', 'Crisis Activa'],
-        home: '🏠 INICIO',
-        page_title: 'Rastreador de Retórica y Presión',
-        page_subtitle: '16 Actores · 6 Vectores · Híbrido Nodo de Mando + Absorbedor · Contrato de Reserva L5',
-        header_country: 'VENEZUELA',
-        back_to_vz_stability: '← Estabilidad VE',
-        back_label: 'ESTABILIDAD VE',
-        back_to_wha: '← Panel WHA',
-        back_wha_label: 'PANEL WHA',
-        loading: 'Cargando…',
-        theme_toggle: 'OSCURO / CLARO',
-        refresh: '⟳ ACTUALIZAR',
-        loading: 'Cargando...',
-        initializing: 'Inicializando...',
-        pending_banner: '⏳ Escaneo inicial en curso — normalmente toma 3-5 minutos tras un despliegue nuevo. Las señales aparecerán en breve.',
-
-        sb_regional: 'PÁGINAS REGIONALES',
-        sb_africa: '🌍 África',
-        sb_me: '🌍 Medio Oriente',
-        sb_asia: '🌏 Asia-Pacífico',
-        sb_europe: '🌍 Europa',
-        sb_wha: '🌎 Hemisferio Occidental',
-        sb_crosscut: 'HERRAMIENTAS TRANSVERSALES',
-        sb_commodities: '🌾 Rastreador de Commodities',
-        sb_military: '🪖 Rastreador Militar',
-        sb_gpi: '🌐 Índice Global de Presión',
-        sb_rhetoric: 'PÁGINAS DE RETÓRICA',
-        sb_rh_me: '💬 Retórica del Medio Oriente',
-        sb_rh_asia: '💬 Retórica de Asia',
-        sb_rh_europe: '💬 Retórica de Europa',
-        sb_rh_wha: '💬 Retórica del Hemisferio Occidental',
-        sb_venezuela: 'PÁGINAS DE VENEZUELA',
-        sb_vz_rhetoric: '💬 Retórica de Venezuela',
-        sb_vz_stability: '📊 Estabilidad de Venezuela',
-
-        hero_title: 'Monitor de Retórica — Venezuela',
-        score_label: 'Puntuación compuesta: ',
-
-        commodity_strip_label: '⚡ Acoplamiento de commodities:',
-        commodity_strip_link: 'Ver panel de commodities →',
-
-        exec_summary_title: '📋 RESUMEN EJECUTIVO',
-        so_what_title: '🎯 FACTOR DE RELEVANCIA',
-        so_what_scenario_label: 'Escenario:',
-        so_what_factor_label: 'Factor:',
-        so_what_watch_for: 'Vigilar:',
-        l5_gate_title: '🚦 COMPUERTA DE RESERVA L5',
-        l5_gate_subtitle: 'Cada eje debe activarse independientemente para alcanzar L5 Crisis Activa. Sensible al alto el fuego: la distensión EE.UU.-Venezuela suprime el eje cinético cuando está activa.',
-        l5_kinetic: 'Cinético',
-        l5_humanitarian: 'Humanitario',
-        l5_economic: 'Económico',
-        l5_diplomatic: 'Diplomático',
-        red_lines_title: '🚨 LÍNEAS ROJAS — VIGILANCIA ACTIVA',
-        red_lines_subtitle: 'Disparadores de alto impacto, calificados por evidencia. TRASPASADA = 2+ medios distintos. EN APROXIMACIÓN = un medio, sin corroborar. EN OBSERVACIÓN = solo rumor o lenguaje condicional.',
-        top_indicator_label: 'Indicador principal',
-        transition_label: 'Transición',
-        milestones_label: 'Pasos confirmados (2+ medios)',
-        rl_breached: 'TRASPASADA',
-        rl_approaching: 'EN APROXIMACIÓN',
-        rl_watching: 'EN OBSERVACIÓN',
-        rl_outlets: 'Medios',
-        hz_label: 'Vigilancia Hizbulá',
-        vectors_title: '📊 COMPUESTO DE SEIS VECTORES',
-        vectors_subtitle: 'Puntuaciones analíticas a nivel vector que impulsan el compuesto. Pase el cursor sobre cada uno para ver las definiciones analíticas.',
-        actors_title: '🎭 CAPAS DE ACTORES',
-        actors_subtitle: '16 actores en 4 capas. Cada rastreador escribe su propia perspectiva sobre huellas digitales compartidas entre teatros.',
-        source_title: '📡 DESGLOSE DE FUENTES',
-        methodology_title: '📖 METODOLOGÍA',
-        methodology_p1: 'El Rastreador de Retórica de Venezuela es un rastreador híbrido de nodo de mando + absorbedor. Como nodo de mando, genera retórica saliente que otros rastreadores leen. Como absorbedor, integra señales de presión de actores aguas arriba (EE.UU., Cuba, Irán, Rusia, China).',
-        methodology_p2: 'El Contrato de Reserva L5 limita el nivel máximo del teatro a través de cuatro ejes independientes: cinético, humanitario, económico y diplomático. El eje cinético es sensible al alto el fuego — cuando la distensión EE.UU.-Venezuela está activa (nivel ≥ 3), L5 cinético se suprime independientemente de la presión subyacente, reflejando la realidad analítica de que el compromiso diplomático bilateral cambia la interpretación de las señales militares.',
-        methodology_p3: 'Los escaneos se completan cada 12 horas. Las fuentes incluyen medios nativos en español (TeleSur, Efecto Cocuyo, El Pitazo, Caracas Chronicles, Tal Cual, Provea, OVCS), Reuters, El País, Reddit r/vzla, Bluesky, Telegram, y Brave Search como respaldo terciario. El rastreador escribe su perspectiva en una huella digital Redis compartida que otros rastreadores (EE.UU., Cuba, Irán, Rusia, China) leen para conciencia entre teatros.',
-
-        actor_section_us:        '🇺🇸 Presión de EE.UU.',
-        actor_section_vz_govt:   '🇻🇪 Gobierno de Venezuela',
-        actor_section_adversary: '🤝 Ejes Adversarios',
-        actor_section_special:   '🔍 Vigilancia Especial',
-
-        armed: 'ACTIVADA',
-        quiet: 'TRANQUILO',
-        suppressed: 'SUPRIMIDO',
-
-        detente_badge: '🤝 Distensión EE.UU.-Venezuela Activa',
-        detente_tooltip: 'La distensión bilateral EE.UU.-Venezuela está activa (nivel ≥ 3). El eje L5 cinético se suprime independientemente de la presión subyacente — reflejando la realidad analítica de que el compromiso diplomático en curso cambia la interpretación de las señales militares.',
-
-        last_scan: 'Último escaneo',
-        next_scan: 'Próximo escaneo',
-        scan_in: 'en',
-        scan_ago: 'hace',
-        min: 'min',
-        hr: 'h',
-        no_red_lines: 'Sin líneas rojas activadas — estado operacional base.',
-        loading_actor: 'Cargando datos del actor...',
-
-        ftr_sources: 'FUENTES DE DATOS',
-        ftr_sources_text: 'TeleSur (estatal), Efecto Cocuyo, El Pitazo, Caracas Chronicles, Tal Cual, Provea, OVCS (RSS nativo en español); Reuters Americas, El País; Reddit r/vzla; Bluesky; Telegram; GDELT (multilingüe); NewsAPI; Brave Search como respaldo. Huellas digitales entre rastreadores de EE.UU., Cuba, Irán, Rusia, China + rastreador de commodities (acoplamiento petróleo/oro/trigo).',
-        ftr_method: 'METODOLOGÍA',
-        ftr_method_text: 'Marco de 16 actores en 4 capas (Presión de EE.UU. / Gobierno VE / Ejes Adversarios / Vigilancia Especial). Compuesto de 6 vectores: Presión de EE.UU., Legitimidad del Régimen, Acceso de Adversarios, Extracción Petrolera, Flujo Migratorio, Disputa del Esequibo. El Contrato de Reserva L5 limita el nivel máximo del teatro vía 4 ejes independientes (cinético sensible al alto el fuego vía distensión EE.UU.-Venezuela). 11 líneas rojas como disparadores de alto impacto. Los escaneos se actualizan cada 12 horas.',
-        ftr_connected: 'RASTREADORES CONECTADOS',
-        ftr_disclaimer_label: '⚠️ DESCARGO',
-        ftr_disclaimer_text: 'Esta página proporciona estimaciones analíticas basadas en agregación de inteligencia de fuentes abiertas. No constituye asesoramiento de inversión, evaluaciones de inteligencia ni recomendaciones de política. Consulte siempre fuentes autorizadas para la toma de decisiones. No para uso operacional.',
-        ftr_coffee: 'Si Asifah Analytics te resulta útil y quieres apoyar el desarrollo continuo, puedes',
-        ftr_coffee_link: 'invitarme un café',
-        ftr_privacy: 'Política de Privacidad',
-        ftr_contact: 'Contacto',
-        coalition_title: '🕸️ Marco de Amenaza de Coalición',
-        coalition_disclaimer: 'Este es un indicador de CONVERGENCIA de presencia de patrocinadores externos, NO una probabilidad de acción. Cada centro tiene fuentes independientes; el lector completa la inferencia.',
-        coal_none: 'Sin Coalición',
-        coal_single: 'Patrón Único',
-        coal_hedging: 'Coalición de Cobertura',
-        coal_multipolar: 'Bastión Multipolar',
-        coal_no_reading: 'No se detecta coalición de patrocinadores — acceso de patrón único a lo sumo.',
-        traj_rising: 'en aumento',
-        traj_receding: 'en retroceso',
-        traj_steady: 'estable',
-        hub_relief: '⚠ ayuda-como-acceso',
-        eq_strain: 'Tensión de legitimidad post-sismo',
-        eq_strain_desc: 'el desastre está poniendo a prueba la capacidad de respuesta del gobierno de transición, una apertura que los patrocinadores pueden explotar mediante ayuda-como-acceso.',
-    },
-
-    pt: {
-        sb_market_watch: '📈 Monitor de Mercados',
-        loading_exec: 'Carregando resumo executivo...',
-        ftr_coffee_pill: 'Compre-me um café',
-        ftr_contact_pill: 'Contatar Asifah',
-        ftr_mission: 'Declaração de Missão',
-        ftr_home: 'Início',
-        ftr_link_commodities: '🌾 Commodities',
-        ftr_link_stability: '📊 Estabilidade VZ',
-        ftr_link_wha: '💬 Retórica HO',
-        ftr_link_gpi: '🌐 IPG',
-        error_loading: 'Erro ao carregar dados',
-        stats_statements: 'declarações',
-        stats_sources: 'fontes',
-        vec_levels: ['Estável', 'Ativo', 'Ativo+', 'Pressão Crescente', 'Pico de Pressão', 'Crise Ativa'],
-        home: '🏠 INÍCIO',
-        page_title: 'Rastreador de Retórica e Pressão',
-        page_subtitle: '16 Atores · 6 Vetores · Híbrido Nó de Comando + Absorvedor · Contrato de Reserva L5',
-        header_country: 'VENEZUELA',
-        back_to_vz_stability: '← Estabilidade VE',
-        back_label: 'ESTABILIDADE VE',
-        back_to_wha: '← Painel WHA',
-        back_wha_label: 'PAINEL WHA',
-        loading: 'Carregando…',
-        theme_toggle: 'ESCURO / CLARO',
-        refresh: '⟳ ATUALIZAR',
-        loading: 'Carregando...',
-        initializing: 'Inicializando...',
-        pending_banner: '⏳ Varredura inicial em andamento — normalmente leva 3-5 minutos após uma nova implantação. Os sinais aparecerão em breve.',
-
-        sb_regional: 'PÁGINAS REGIONAIS',
-        sb_africa: '🌍 África',
-        sb_me: '🌍 Oriente Médio',
-        sb_asia: '🌏 Ásia-Pacífico',
-        sb_europe: '🌍 Europa',
-        sb_wha: '🌎 Hemisfério Ocidental',
-        sb_crosscut: 'FERRAMENTAS TRANSVERSAIS',
-        sb_commodities: '🌾 Rastreador de Commodities',
-        sb_military: '🪖 Rastreador Militar',
-        sb_gpi: '🌐 Índice Global de Pressão',
-        sb_rhetoric: 'PÁGINAS DE RETÓRICA',
-        sb_rh_me: '💬 Retórica do Oriente Médio',
-        sb_rh_asia: '💬 Retórica da Ásia',
-        sb_rh_europe: '💬 Retórica da Europa',
-        sb_rh_wha: '💬 Retórica do Hemisfério Ocidental',
-        sb_venezuela: 'PÁGINAS DA VENEZUELA',
-        sb_vz_rhetoric: '💬 Retórica da Venezuela',
-        sb_vz_stability: '📊 Estabilidade da Venezuela',
-
-        hero_title: 'Monitor de Retórica — Venezuela',
-        score_label: 'Pontuação composta: ',
-
-        commodity_strip_label: '⚡ Acoplamento de commodities:',
-        commodity_strip_link: 'Ver painel de commodities →',
-
-        exec_summary_title: '📋 RESUMO EXECUTIVO',
-        so_what_title: '🎯 FATOR DE RELEVÂNCIA',
-        so_what_scenario_label: 'Cenário:',
-        so_what_factor_label: 'Fator:',
-        so_what_watch_for: 'Observar:',
-        l5_gate_title: '🚦 PORTÃO DE RESERVA L5',
-        l5_gate_subtitle: 'Cada eixo deve disparar independentemente para atingir L5 Crise Ativa. Sensível a cessar-fogo: a distensão EUA-Venezuela suprime o eixo cinético quando ativa.',
-        l5_kinetic: 'Cinético',
-        l5_humanitarian: 'Humanitário',
-        l5_economic: 'Econômico',
-        l5_diplomatic: 'Diplomático',
-        red_lines_title: '🚨 LINHAS VERMELHAS — VIGILÂNCIA ATIVA',
-        red_lines_subtitle: 'Gatilhos de alto impacto, classificados por evidência. ULTRAPASSADA = 2+ veículos distintos. EM APROXIMAÇÃO = um veículo, sem corroboração. EM OBSERVAÇÃO = só rumor ou linguagem condicional.',
-        top_indicator_label: 'Indicador principal',
-        transition_label: 'Transição',
-        milestones_label: 'Passos confirmados (2+ veículos)',
-        rl_breached: 'ULTRAPASSADA',
-        rl_approaching: 'EM APROXIMAÇÃO',
-        rl_watching: 'EM OBSERVAÇÃO',
-        rl_outlets: 'Veículos',
-        hz_label: 'Vigilância Hezbollah',
-        vectors_title: '📊 COMPOSTO DE SEIS VETORES',
-        vectors_subtitle: 'Pontuações analíticas em nível de vetor que impulsionam o composto. Passe o mouse para ver as definições analíticas.',
-        actors_title: '🎭 CAMADAS DE ATORES',
-        actors_subtitle: '16 atores em 4 camadas. Cada rastreador escreve sua própria perspectiva sobre impressões digitais compartilhadas entre teatros.',
-        source_title: '📡 DETALHAMENTO DE FONTES',
-        methodology_title: '📖 METODOLOGIA',
-        methodology_p1: 'O Rastreador de Retórica da Venezuela é um rastreador híbrido de nó de comando + absorvedor. Como nó de comando, gera retórica de saída que outros rastreadores leem. Como absorvedor, integra sinais de pressão de atores upstream (EUA, Cuba, Irã, Rússia, China).',
-        methodology_p2: 'O Contrato de Reserva L5 limita o nível máximo do teatro através de quatro eixos independentes: cinético, humanitário, econômico e diplomático. O eixo cinético é sensível a cessar-fogo — quando a distensão EUA-Venezuela está ativa (nível ≥ 3), L5 cinético é suprimido independentemente da pressão subjacente, refletindo a realidade analítica de que o engajamento diplomático bilateral muda a interpretação dos sinais militares.',
-        methodology_p3: 'As varreduras são concluídas a cada 12 horas. As fontes incluem veículos nativos em espanhol (TeleSur, Efecto Cocuyo, El Pitazo, Caracas Chronicles, Tal Cual, Provea, OVCS), Reuters, El País, Reddit r/vzla, Bluesky, Telegram, e Brave Search como reserva terciária. O rastreador escreve sua perspectiva em uma impressão digital Redis compartilhada que outros rastreadores (EUA, Cuba, Irã, Rússia, China) leem para consciência entre teatros.',
-
-        actor_section_us:        '🇺🇸 Pressão dos EUA',
-        actor_section_vz_govt:   '🇻🇪 Governo da Venezuela',
-        actor_section_adversary: '🤝 Eixos Adversários',
-        actor_section_special:   '🔍 Vigilância Especial',
-
-        armed: 'ARMADO',
-        quiet: 'CALMO',
-        suppressed: 'SUPRIMIDO',
-
-        detente_badge: '🤝 Distensão EUA-Venezuela Ativa',
-        detente_tooltip: 'A distensão bilateral EUA-Venezuela está ativa (nível ≥ 3). O eixo L5 cinético é suprimido independentemente da pressão subjacente — refletindo a realidade analítica de que o engajamento diplomático em curso muda a interpretação dos sinais militares.',
-
-        last_scan: 'Última varredura',
-        next_scan: 'Próxima varredura',
-        scan_in: 'em',
-        scan_ago: 'há',
-        min: 'min',
-        hr: 'h',
-        no_red_lines: 'Sem linhas vermelhas armadas — estado operacional base.',
-        loading_actor: 'Carregando dados do ator...',
-
-        ftr_sources: 'FONTES DE DADOS',
-        ftr_sources_text: 'TeleSur (estatal), Efecto Cocuyo, El Pitazo, Caracas Chronicles, Tal Cual, Provea, OVCS (RSS nativo em espanhol); Reuters Americas, El País; Reddit r/vzla; Bluesky; Telegram; GDELT (multilíngue); NewsAPI; Brave Search como reserva. Impressões digitais entre rastreadores de EUA, Cuba, Irã, Rússia, China + rastreador de commodities (acoplamento petróleo/ouro/trigo).',
-        ftr_method: 'METODOLOGIA',
-        ftr_method_text: 'Estrutura de 16 atores em 4 camadas (Pressão dos EUA / Governo VE / Eixos Adversários / Vigilância Especial). Composto de 6 vetores: Pressão dos EUA, Legitimidade do Regime, Acesso de Adversários, Extração de Petróleo, Fluxo Migratório, Disputa do Essequibo. O Contrato de Reserva L5 limita o nível máximo do teatro via 4 eixos independentes (cinético sensível a cessar-fogo via distensão EUA-Venezuela). 11 linhas vermelhas como gatilhos de alto impacto. As varreduras são atualizadas a cada 12 horas.',
-        ftr_connected: 'RASTREADORES CONECTADOS',
-        ftr_disclaimer_label: '⚠️ AVISO LEGAL',
-        ftr_disclaimer_text: 'Esta página fornece estimativas analíticas baseadas em agregação de inteligência de fontes abertas. Não constitui aconselhamento de investimento, avaliações de inteligência ou recomendações de política. Sempre consulte fontes autorizadas para a tomada de decisões. Não para uso operacional.',
-        ftr_coffee: 'Se você acha o Asifah Analytics útil e quer apoiar o desenvolvimento contínuo, você pode',
-        ftr_coffee_link: 'me pagar um café',
-        ftr_privacy: 'Política de Privacidade',
-        ftr_contact: 'Contato',
-        coalition_title: '🕸️ Estrutura de Ameaça de Coalizão',
-        coalition_disclaimer: 'Este é um indicador de CONVERGÊNCIA da presença de patrocinadores externos, NÃO uma probabilidade de ação. Cada polo tem fontes independentes; o leitor completa a inferência.',
-        coal_none: 'Sem Coalizão',
-        coal_single: 'Patrono Único',
-        coal_hedging: 'Coalizão de Hedge',
-        coal_multipolar: 'Bastião Multipolar',
-        coal_no_reading: 'Nenhuma coalizão de patrocinadores detectada — acesso de patrono único no máximo.',
-        traj_rising: 'em ascensão',
-        traj_receding: 'em recuo',
-        traj_steady: 'estável',
-        hub_relief: '⚠ ajuda-como-acesso',
-        eq_strain: 'Tensão de legitimidade pós-terremoto',
-        eq_strain_desc: 'o desastre está testando a capacidade de resposta do governo de transição, uma abertura que os patrocinadores podem explorar via ajuda-como-acesso.',
-    }
-};
+    };
 
 // =============================================
 // LANG / THEME / SIDEBAR
