@@ -468,11 +468,11 @@
     </div>
 </header>
 
-<!-- THEATRE SCORE BANNER -->
+<!-- THEATRE LEVEL BANNER -->
 <div class="theatre-banner">
     <div>
         <div class="theatre-score" id="theatreScore" style="color:var(--text-muted);">--</div>
-        <div class="theatre-score-label" data-i18n="scoreLabel">RHETORIC SCORE / 100</div>
+        <div class="theatre-score-label" data-i18n="scoreLabel">RHETORIC LEVEL (L0–L6)</div>
     </div>
     <div class="theatre-info-block">
         <div class="theatre-escalation-label-text" data-i18n="escalationLabel">THEATRE ESCALATION LEVEL</div>
@@ -670,7 +670,7 @@
             loading: 'Loading...',
             refreshScan: 'Refresh Scan',
             themeLabel: 'THEME',
-            scoreLabel: 'RHETORIC SCORE / 100',
+            scoreLabel: 'RHETORIC LEVEL (L0–L6)',
             escalationLabel: 'THEATRE ESCALATION LEVEL',
             axisTitle: 'CROSS-THEATER AXIS ACTIVATIONS',
             axisIran: 'Iran-axis',
@@ -783,14 +783,13 @@
     }
 
     function renderTheatreBanner(data) {
-        const score = data.theatre_score || data.rhetoric_score || 0;
         const level = data.theatre_level || 0;
         const lv = ESCALATION_LEVELS[Math.min(level, 5)] || ESCALATION_LEVELS[0];
 
         const t = T[currentLang] || T.en;
         const labels = { en: lv.label,  };  // English labels in all langs (analyst convention)
 
-        document.getElementById('theatreScore').textContent = score;
+        document.getElementById('theatreScore').textContent = 'L' + level;
         document.getElementById('theatreScore').style.color = lv.color;
         const badge = document.getElementById('theatreBadge');
         badge.textContent = lv.label.toUpperCase();

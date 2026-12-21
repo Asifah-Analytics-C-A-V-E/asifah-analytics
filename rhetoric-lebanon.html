@@ -1333,7 +1333,7 @@
         <div class="theatre-left">
             <div class="theatre-score" id="theatreScore" style="color:#6b7280;">--</div>
             <div>
-                <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);font-weight:600;margin-bottom:6px;" data-i18n="theatreScoreLabel">RHETORIC SCORE / 100</div>
+                <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);font-weight:600;margin-bottom:6px;" data-i18n="theatreScoreLabel">RHETORIC LEVEL (L0–L6)</div>
                 <span class="theatre-label-badge" id="theatreLabelBadge" style="background:#6b7280;">--</span>
             </div>
         </div>
@@ -1341,13 +1341,6 @@
             <div class="theatre-meta-title" data-i18n="theatreEscalation">THEATRE ESCALATION LEVEL</div>
             <div style="font-size:28px;font-weight:bold;color:var(--text-primary);" id="theatreLevel">--</div>
             <div class="theatre-meta-sub" id="theatreLevelDesc">--</div>
-            <div class="specificity-wrap" id="specificityWrap" style="display:none;">
-                <span class="specificity-label">Signal Specificity</span>
-                <div class="specificity-track">
-                    <div class="specificity-fill" id="specificityFill" style="width:0%;"></div>
-                </div>
-                <span class="specificity-value" id="specificityValue">0/10</span>
-            </div>
             <div class="theatre-scan-info" id="theatreScanInfo">--</div>
         </div>
     </div>
@@ -1503,21 +1496,14 @@
                     <div style="font-size:1.4rem;font-weight:900;color:#84cc16;" id="greenLineSignaledCount">0</div>
                     <div style="font-size:0.6rem;color:#94a3b8;font-family:'Courier New',monospace;">SIGNALED</div>
                 </div>
-                <div style="text-align:right;" id="pressureModifierWrap">
-                    <div style="font-size:1.4rem;font-weight:900;color:#16a34a;" id="diplomaticModifierValue">--</div>
-                    <div style="font-size:0.6rem;color:#94a3b8;font-family:'Courier New',monospace;">PRESSURE</div>
-                </div>
             </div>
         </div>
         
-        <!-- Diplomatic momentum score bar -->
+        <!-- Diplomatic momentum: count of off-ramp signals (Dec 21 2026: no 0-100 score) -->
         <div style="margin-bottom:14px;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
                 <span style="font-size:0.6rem;letter-spacing:2px;text-transform:uppercase;color:#065f46;font-family:'Courier New',monospace;">DIPLOMATIC MOMENTUM</span>
-                <span style="font-size:0.85rem;font-weight:800;color:#10b981;" id="diplomaticScore">0/100</span>
-            </div>
-            <div class="diplomatic-score-bar">
-                <div class="diplomatic-score-fill" id="diplomaticScoreFill" style="width:0%;"></div>
+                <span style="font-size:0.85rem;font-weight:800;color:#10b981;" id="diplomaticScore">0 signals</span>
             </div>
             <div style="font-size:0.72rem;font-weight:700;font-family:'Times New Roman',serif;" id="diplomaticScenario"></div>
         </div>
@@ -1538,10 +1524,10 @@
         <div style="font-size:0.62rem;color:#065f46;font-family:'Courier New',monospace;margin-top:10px;font-style:italic;">
             Green lines track diplomatic off-ramp signals. ACTIVE = confirmed in current scan. SIGNALED = contextual signal present.
         </div>
-        <!-- v2.3: Pressure Modifier explainer — quantitative effect on rhetoric score -->
+        <!-- v2.3: Diplomatic pressure explainer (Dec 21 2026: no score shown) -->
         <div id="pressureModifierBlock" style="display:none;margin-top:12px;padding-top:10px;border-top:1px dashed rgba(34,197,94,0.30);">
             <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
-                <span style="font-size:0.62rem;letter-spacing:2px;text-transform:uppercase;color:#065f46;font-family:'Courier New',monospace;font-weight:700;">Score Impact</span>
+                <span style="font-size:0.62rem;letter-spacing:2px;text-transform:uppercase;color:#065f46;font-family:'Courier New',monospace;font-weight:700;">Diplomatic Pressure</span>
                 <span id="diplomaticLabelDetailed" style="font-size:0.78rem;font-weight:700;color:var(--text-primary);">--</span>
             </div>
             <div id="pressureModifierExplainer" style="font-size:0.7rem;color:var(--text-secondary);font-style:italic;line-height:1.5;">--</div>
@@ -1627,7 +1613,7 @@
     <div class="section-card" id="trendCard" style="display:none;">
         <div class="section-title" data-i18n="trendTitle">📈 30-DAY RHETORIC TREND</div>
         <div class="sparkline-wrapper">
-            <span class="sparkline-label" data-i18n="trendLabel">Rhetoric Score:</span>
+            <span class="sparkline-label" data-i18n="trendLabel">Rhetoric Level:</span>
             <canvas id="rhetoricSparkline" style="flex-grow:1;max-height:60px;"></canvas>
         </div>
     </div>
@@ -1729,7 +1715,7 @@
                 <div style="font-size:0.78em; line-height:1.6; color:var(--text-secondary);">
                     Multi-language OSINT (English, Arabic, Hebrew, Farsi) classified into a four-vector
                     escalation ladder: ground operations, rockets, ceasefire/diplomacy, cross-border.
-                    Red lines and green lines (diplomatic off-ramps) score independently — both can
+                    Red lines and green lines (diplomatic off-ramps) are tracked independently — both can
                     fire simultaneously when Hezbollah (Hizbullah) escalates kinetics specifically to derail
                     diplomatic talks. Refresh every 12 hours.
                 </div>
@@ -1795,12 +1781,14 @@
     let _historyChart = null;
     let _historyView  = '7d';
 
+    // Dec 21 2026: chart plots the theatre LEVEL (L0-L6), not a 0-100 score
     const LEVEL_ZONES = [
-        { yMin: 0,  yMax: 20,  color: 'rgba(107,114,128,0.08)' },
-        { yMin: 20, yMax: 40,  color: 'rgba(59,130,246,0.08)'  },
-        { yMin: 40, yMax: 60,  color: 'rgba(245,158,11,0.10)'  },
-        { yMin: 60, yMax: 80,  color: 'rgba(249,115,22,0.12)'  },
-        { yMin: 80, yMax: 100, color: 'rgba(220,38,38,0.14)'   },
+        { yMin: 0, yMax: 1, color: 'rgba(107,114,128,0.08)' },
+        { yMin: 1, yMax: 2, color: 'rgba(59,130,246,0.08)'  },
+        { yMin: 2, yMax: 3, color: 'rgba(245,158,11,0.10)'  },
+        { yMin: 3, yMax: 4, color: 'rgba(249,115,22,0.12)'  },
+        { yMin: 4, yMax: 5, color: 'rgba(239,68,68,0.13)'   },
+        { yMin: 5, yMax: 6, color: 'rgba(153,27,27,0.15)'   },
     ];
 
     const zoneBandPlugin = {
@@ -1851,12 +1839,12 @@
                         borderColor:isDark?'rgba(56,189,248,0.3)':'rgba(0,0,0,0.1)',
                         borderWidth:1, titleColor:isDark?'#e2f0fb':'#0a1628', bodyColor:isDark?'#93c5fd':'#1e3a5f',
                         titleFont:{family:fontFam,size:11,weight:'bold'}, bodyFont:{family:fontFam,size:10},
-                        callbacks:{label(ctx){const l=['Baseline','Rhetoric','Tension','Confrontation','Incident','Active Conflict']; return ` ${ctx.dataset.label||'Score'}: ${ctx.parsed.y} — ${l[Math.min(Math.floor(ctx.parsed.y/20),5)]||''}`;}}
+                        callbacks:{label(ctx){return ` ${ctx.dataset.label||'Level'}: L${ctx.parsed.y}`;}}
                     }
                 },
                 scales:{
                     x:{grid:{color:gridColor},ticks:{color:tickColor,font:{family:fontFam,size:9},maxTicksLimit:8,maxRotation:0}},
-                    y:{min:0,max:100,grid:{color:gridColor},ticks:{color:tickColor,font:{family:fontFam,size:9},stepSize:20,callback:v=>['BL','RH','TN','CF','IC','AC'][v/20]||v}}
+                    y:{min:0,max:6,grid:{color:gridColor},ticks:{color:tickColor,font:{family:fontFam,size:9},stepSize:1,callback:v=>'L'+v}}
                 }
             }
         });
@@ -1880,7 +1868,7 @@
             if (legendEl) legendEl.innerHTML = `<div class="history-legend-item"><div class="history-legend-dot" style="background:${HISTORY_CONFIG.color};"></div> ${HISTORY_CONFIG.theatre}</div>`;
             renderHistoryChart([{
                 label: HISTORY_CONFIG.theatre,
-                data: entries.map(e => e.score ?? 0),
+                data: entries.map(e => e.level ?? 0),
                 borderColor: HISTORY_CONFIG.color,
                 backgroundColor: 'rgba(100,149,237,0.07)',
                 borderWidth: 2,
@@ -1906,7 +1894,7 @@
             const datasets = HISTORY_CONFIG.compareTheatres.map((t, i) => {
                 const e = results[i].status==='fulfilled' && results[i].value?.entries
                     ? _sliceEntries(results[i].value.entries, _historyView) : [];
-                return { label:t.label, data:e.map(x=>x.score??0), borderColor:t.color,
+                return { label:t.label, data:e.map(x=>x.level??0), borderColor:t.color,
                           backgroundColor:'transparent', borderWidth:2,
                           pointRadius:e.length<15?3:0, pointHoverRadius:4, fill:false, tension:0.35 };
             });
@@ -1943,13 +1931,13 @@
             lastUpdated: "Last updated: ",
             backLink: "← Back to Lebanon",
             themeToggle: "Theme",
-            theatreScoreLabel: "RHETORIC SCORE / 100",
+            theatreScoreLabel: "RHETORIC LEVEL (L0–L6)",
             theatreEscalation: "THEATRE ESCALATION LEVEL",
             escalationLadder: "🪜 ESCALATION LADDER",
             articlesClassified: "Articles classified: --",
             refreshScan: "Refresh Scan",
             trendTitle: "📈 30-DAY RHETORIC TREND",
-            trendLabel: "Rhetoric Score:",
+            trendLabel: "Rhetoric Level:",
             activeAlerts: "🚨 ACTIVE ALERTS",
             coordAlerts: "⚡ COORDINATION SIGNALS",
             actorStatus: "🎯 ACTOR STATUS",
@@ -2287,15 +2275,10 @@
             document.getElementById('greenLineActiveCount').textContent = gl.active_count || 0;
             document.getElementById('greenLineSignaledCount').textContent = gl.signaled_count || 0;
 
-            // Score bar
-            const dscore = dt.score || 0;
-            document.getElementById('diplomaticScore').textContent = `${dscore}/100`;
+            // Signal count (Dec 21 2026: replaces the 0-100 momentum score)
+            const nSig = gl.triggered.length;
+            document.getElementById('diplomaticScore').textContent = `${nSig} signal${nSig === 1 ? '' : 's'}`;
             document.getElementById('diplomaticScore').style.color = dt.scenario_color || '#10b981';
-            document.getElementById('diplomaticScoreFill').style.width = `${dscore}%`;
-            document.getElementById('diplomaticScoreFill').style.background =
-                dscore >= 75 ? 'linear-gradient(90deg,#10b981,#22c55e)' :
-                dscore >= 50 ? 'linear-gradient(90deg,#22c55e,#84cc16)' :
-                               'linear-gradient(90deg,#84cc16,#f59e0b)';
             const scenEl = document.getElementById('diplomaticScenario');
             scenEl.textContent = dt.scenario || '';
             scenEl.style.color = dt.scenario_color || '#10b981';
@@ -2305,28 +2288,26 @@
                 document.getElementById('diplomaticDisruptionAlert').style.display = 'flex';
             }
 
-            // ── v2.3: Pressure Modifier (quantitative effect on rhetoric score) ──
+            // ── v2.3: Diplomatic pressure (label only; no score shown) ──
             const modifier = data.diplomatic_modifier || 0;
             const modLabel = data.diplomatic_label_detailed || 'Quiet';
             const modBlock = document.getElementById('pressureModifierBlock');
-            const modValEl = document.getElementById('diplomaticModifierValue');
             const modLabelEl = document.getElementById('diplomaticLabelDetailed');
             const modExplainEl = document.getElementById('pressureModifierExplainer');
 
             if (modifier !== 0) {
-                if (modValEl) modValEl.textContent = (modifier > 0 ? '+' : '') + modifier;
                 if (modLabelEl) modLabelEl.textContent = modLabel;
                 if (modBlock) modBlock.style.display = 'block';
                 if (modExplainEl) {
                     let msg;
                     if (modifier <= -10) {
-                        msg = 'Direct talks or active negotiations are reducing the rhetoric score significantly. Threat vectors above remain ground truth on what fighters are doing.';
+                        msg = 'Direct talks or active negotiations are under way. Threat vectors above remain ground truth on what fighters are doing.';
                     } else if (modifier <= -6) {
-                        msg = 'Mediator activity (envoys, shuttle diplomacy, third-party brokering) is moderately reducing the score.';
+                        msg = 'Mediator activity (envoys, shuttle diplomacy, third-party brokering) is under way.';
                     } else if (modifier <= -3) {
-                        msg = 'Diplomatic push detected — calls for ceasefire, pre-negotiation positioning. Slight downward pressure.';
+                        msg = 'Diplomatic push detected — calls for ceasefire, pre-negotiation positioning.';
                     } else {
-                        msg = 'Background diplomatic mentions — minimal effect on the score.';
+                        msg = 'Background diplomatic mentions only.';
                     }
                     modExplainEl.textContent = msg;
                 }
@@ -2495,11 +2476,10 @@
 
     // ── THEATRE BANNER ──
     function renderTheatre(data) {
-        const score = data.rhetoric_score || 0;
         const level = data.theatre_escalation_level || 0;
         const lv = ESCALATION_LEVELS[level] || ESCALATION_LEVELS[0];
 
-        document.getElementById('theatreScore').textContent = score;
+        document.getElementById('theatreScore').textContent = 'L' + level;
         document.getElementById('theatreScore').style.color = lv.color;
         document.getElementById('theatreLabelBadge').textContent = data.theatre_escalation_label || lv.label;
         document.getElementById('theatreLabelBadge').style.background = lv.color;
@@ -2510,25 +2490,12 @@
         if (delta && delta.direction !== 'insufficient_data') {
             const arrows = { rising: '▲', falling: '▼', stable: '→' };
             const cls = { rising: 'delta-rising', falling: 'delta-falling', stable: 'delta-stable' };
-            const sc = delta.score_change > 0 ? `+${delta.score_change}` : delta.score_change;
-            deltaHtml = `<span class="delta-badge ${cls[delta.direction] || 'delta-stable'}">${arrows[delta.direction] || '→'} ${sc} pts vs ${delta.vs_period || 'prior scans'}</span>`;
+            deltaHtml = `<span class="delta-badge ${cls[delta.direction] || 'delta-stable'}">${arrows[delta.direction] || '→'} ${delta.direction} vs ${delta.vs_period || 'prior scans'}</span>`;
         }
 
         document.getElementById('theatreLevel').innerHTML = `Level ${level} — ${lv.label}${deltaHtml}`;
         document.getElementById('theatreLevel').style.color = lv.color;
         document.getElementById('theatreLevelDesc').textContent = lv.desc;
-
-        // Specificity bar
-        const spec = data.specificity_score;
-        const specWrap = document.getElementById('specificityWrap');
-        if (specWrap && spec !== undefined) {
-            const specColor = spec <= 3 ? '#22c55e' : spec <= 6 ? '#f97316' : '#ef4444';
-            specWrap.style.display = 'flex';
-            document.getElementById('specificityFill').style.width = `${Math.min(spec * 10, 100)}%`;
-            document.getElementById('specificityFill').style.background = specColor;
-            document.getElementById('specificityValue').textContent = `${spec}/10`;
-            document.getElementById('specificityValue').style.color = specColor;
-        }
 
         if (data.scanned_at) {
             const ago = Math.round((Date.now() - new Date(data.scanned_at).getTime()) / 60000);
@@ -2658,11 +2625,11 @@
 
     // ── SPARKLINE ──
     function renderSparkline(trends) {
-        if (!trends || !trends.rhetoric_score || trends.rhetoric_score.length < 2) return;
+        if (!trends || !trends.theatre_level || trends.theatre_level.length < 2) return;
         document.getElementById('trendCard').style.display = 'block';
         const ctx = document.getElementById('rhetoricSparkline').getContext('2d');
         if (sparklineChart) sparklineChart.destroy();
-        const scores = trends.rhetoric_score;
+        const scores = trends.theatre_level;
         sparklineChart = new Chart(ctx, {
             type: 'line',
             data: {
@@ -2681,7 +2648,7 @@
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: { legend: { display: false }, tooltip: { enabled: false } },
-                scales: { x: { display: false }, y: { display: false, min: 0, max: 100 } }
+                scales: { x: { display: false }, y: { display: false, min: 0, max: 6 } }
             }
         });
     }
@@ -2728,7 +2695,7 @@
             return `<div class="conditional-threat-item">
                 <div class="conditional-phrase">L${t.level} tripwire — "${t.phrase}"</div>
                 <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">${t.article || ''}</div>
-                <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">${date}${t.specificity > 0 ? ` · Specificity: ${t.specificity}/10` : ''}</div>
+                <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">${date}</div>
             </div>`;
         }).join('');
     }

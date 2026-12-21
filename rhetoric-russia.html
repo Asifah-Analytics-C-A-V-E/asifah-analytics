@@ -543,7 +543,7 @@
 <div class="theatre-banner" id="theatreBanner">
     <div>
         <div class="theatre-score-big" id="theatreScore" style="color:#38bdf8;">--</div>
-        <div class="theatre-score-label" data-i18n="scoreLabel">PRESSURE SCORE / 100</div>
+        <div class="theatre-score-label" data-i18n="scoreLabel">RHETORIC LEVEL (L0–L6)</div>
         <div class="theatre-badge" id="theatreBadge" style="background:#6b7280;">--</div>
     </div>
     <div style="display:flex;flex-direction:column;gap:8px;align-items:center;">
@@ -661,10 +661,7 @@
     <div style="margin-bottom:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
             <span style="font-size:0.6rem;letter-spacing:2px;text-transform:uppercase;color:#065f46;font-family:'Courier New',monospace;" data-i18n="diplomaticMomentumLabel">DIPLOMATIC MOMENTUM</span>
-            <span style="font-size:0.85rem;font-weight:800;color:#10b981;" id="diplomaticScoreDisplay">0/100</span>
-        </div>
-        <div class="diplomatic-score-bar">
-            <div class="diplomatic-score-fill" id="diplomaticScoreFill" style="width:0%;"></div>
+            <span style="font-size:0.85rem;font-weight:800;color:#10b981;" id="diplomaticScoreDisplay">0 signals</span>
         </div>
         <div style="font-size:0.72rem;font-weight:700;font-family:'Times New Roman',serif;" id="diplomaticScenarioLabel"></div>
     </div>
@@ -878,7 +875,7 @@ const T = {
         badgeLabel: 'MULTI-VECTOR PRESSURE',
         themeLabel: 'THEME',
         // Theatre banner
-        scoreLabel: 'PRESSURE SCORE / 100',
+        scoreLabel: 'RHETORIC LEVEL (L0–L6)',
         theatreLevel: 'THEATRE LEVEL',
         articlesLabel: 'articles analyzed',
         lastScanLabel: 'Last scan',
@@ -1113,11 +1110,10 @@ function renderActors(data) {
 // RENDER THEATRE BANNER + VECTORS
 // ══════════════════════════════════════════════════════════════
 function renderBanner(data) {
-    const score = data.theatre_score || data.rhetoric_score || 0;
     const level = data.theatre_level || 0;
     const lv    = lvl(level);
 
-    document.getElementById('theatreScore').textContent = score;
+    document.getElementById('theatreScore').textContent = 'L' + level;
     document.getElementById('theatreScore').style.color = lv.color;
 
     const badge = document.getElementById('theatreBadge');
@@ -1189,7 +1185,9 @@ function renderInterpretation(data) {
             const diplText = document.getElementById('diplomaticScenarioText');
             diplText.textContent = sw.diplomatic_scenario || '';
             diplText.style.color = sw.diplomatic_scenario_color || '#10b981';
-            document.getElementById('diplomaticScoreText').textContent = `${diplScore}/100`;
+            // Dec 21 2026: signal count, not the 0-100 momentum score
+            const nSigSw = ((interp.green_lines || {}).triggered || []).length;
+            document.getElementById('diplomaticScoreText').textContent = `${nSigSw} signal${nSigSw === 1 ? '' : 's'}`;
             document.getElementById('diplomaticScoreText').style.color = sw.diplomatic_scenario_color || '#10b981';
         }
 
@@ -1272,13 +1270,9 @@ function renderInterpretation(data) {
         document.getElementById('greenLineActiveCount').textContent   = gl?.active_count   || 0;
         document.getElementById('greenLineSignaledCount').textContent = gl?.signaled_count || 0;
 
-        const dscore = dt?.score || 0;
-        document.getElementById('diplomaticScoreDisplay').textContent = `${dscore}/100`;
-        document.getElementById('diplomaticScoreFill').style.width = `${dscore}%`;
-        document.getElementById('diplomaticScoreFill').style.background =
-            dscore >= 75 ? 'linear-gradient(90deg,#10b981,#22c55e)' :
-            dscore >= 50 ? 'linear-gradient(90deg,#22c55e,#84cc16)' :
-                           'linear-gradient(90deg,#84cc16,#f59e0b)';
+        // Dec 21 2026: signal count replaces the 0-100 momentum score and its bar
+        const nSig = (gl?.triggered || []).length;
+        document.getElementById('diplomaticScoreDisplay').textContent = `${nSig} signal${nSig === 1 ? '' : 's'}`;
 
         const scenLbl = document.getElementById('diplomaticScenarioLabel');
         scenLbl.textContent = dt?.scenario || '';
@@ -1413,12 +1407,14 @@ async function triggerScan() {
 // ══════════════════════════════════════════════════════════════
 // HISTORY CHART
 // ══════════════════════════════════════════════════════════════
+// Dec 21 2026: chart plots the theatre LEVEL (L0-L6), not a 0-100 score
 const LEVEL_ZONES = [
-    { yMin:0,  yMax:20,  color:'rgba(107,114,128,0.08)' },
-    { yMin:20, yMax:40,  color:'rgba(59,130,246,0.08)'  },
-    { yMin:40, yMax:60,  color:'rgba(245,158,11,0.10)'  },
-    { yMin:60, yMax:80,  color:'rgba(249,115,22,0.12)'  },
-    { yMin:80, yMax:100, color:'rgba(220,38,38,0.14)'   },
+    { yMin:0, yMax:1, color:'rgba(107,114,128,0.08)' },
+    { yMin:1, yMax:2, color:'rgba(59,130,246,0.08)'  },
+    { yMin:2, yMax:3, color:'rgba(245,158,11,0.10)'  },
+    { yMin:3, yMax:4, color:'rgba(249,115,22,0.12)'  },
+    { yMin:4, yMax:5, color:'rgba(239,68,68,0.13)'   },
+    { yMin:5, yMax:6, color:'rgba(153,27,27,0.15)'   },
 ];
 const zoneBandPlugin = {
     id: 'zoneBands',
@@ -1471,12 +1467,12 @@ function renderHistoryChart(datasets, labels) {
                     bodyColor: isDark ? '#93c5fd' : '#1e3a5f',
                     titleFont: { family: fontFam, size: 11, weight: 'bold' },
                     bodyFont: { family: fontFam, size: 10 },
-                    callbacks: { label: ctx => `Score: ${ctx.parsed.y}` }
+                    callbacks: { label: ctx => `${ctx.dataset.label || 'Level'}: L${ctx.parsed.y}` }
                 }
             },
             scales: {
                 x: { grid: { color: gridColor }, ticks: { color: tickColor, font: { family: fontFam, size: 9 }, maxRotation: 0, maxTicksLimit: 10 } },
-                y: { min: 0, max: 100, grid: { color: gridColor }, ticks: { color: tickColor, font: { family: fontFam, size: 9 }, stepSize: 20 } }
+                y: { min: 0, max: 6, grid: { color: gridColor }, ticks: { color: tickColor, font: { family: fontFam, size: 9 }, stepSize: 1, callback: v => 'L' + v } }
             }
         }
     });
@@ -1489,9 +1485,9 @@ async function loadHistoryData() {
         const data = await resp.json();
         const entries = _sliceEntries(data.history || data.entries || [], _historyView);
         const legendEl = document.getElementById('historyLegend');
-        if (legendEl) legendEl.innerHTML = `<div class="history-legend-item"><div class="history-legend-dot" style="background:#38bdf8;"></div> Russia Pressure Score</div>`;
+        if (legendEl) legendEl.innerHTML = `<div class="history-legend-item"><div class="history-legend-dot" style="background:#38bdf8;"></div> Russia Rhetoric Level</div>`;
         renderHistoryChart([{
-            label: 'Russia', data: entries.map(e => e.score ?? 0),
+            label: 'Russia', data: entries.map(e => e.theatre_level ?? e.level ?? 0),
             borderColor: '#38bdf8', backgroundColor: 'rgba(56,189,248,0.07)',
             borderWidth: 2, pointRadius: entries.length < 15 ? 3 : 0, pointHoverRadius: 4, fill: true, tension: 0.35
         }], entries.map(e => _fmtLabel(e.scanned_at)));
@@ -1515,7 +1511,7 @@ async function loadCompareData() {
         const labels = maxEntries.map(e => _fmtLabel(e.scanned_at));
         const datasets = compareTheatres.map((t, i) => {
             const e = results[i].status === 'fulfilled' && results[i].value?.history ? _sliceEntries(results[i].value.history, _historyView) : [];
-            return { label: t.label, data: e.map(x => x.score ?? 0), borderColor: t.color, backgroundColor: 'transparent', borderWidth: 2, pointRadius: e.length < 15 ? 3 : 0, pointHoverRadius: 4, fill: false, tension: 0.35 };
+            return { label: t.label, data: e.map(x => x.theatre_level ?? x.level ?? 0), borderColor: t.color, backgroundColor: 'transparent', borderWidth: 2, pointRadius: e.length < 15 ? 3 : 0, pointHoverRadius: 4, fill: false, tension: 0.35 };
         });
         const legendEl = document.getElementById('historyLegend');
         if (legendEl) legendEl.innerHTML = compareTheatres.map(t => `<div class="history-legend-item"><div class="history-legend-dot" style="background:${t.color};"></div> ${t.label}</div>`).join('');

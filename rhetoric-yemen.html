@@ -1042,7 +1042,7 @@
         <div class="theatre-left">
             <div class="theatre-score" id="theatreScore" style="color:#6b7280;">--</div>
             <div>
-                <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);font-weight:600;margin-bottom:6px;" data-i18n="theatreScoreLabel">RHETORIC SCORE / 100</div>
+                <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);font-weight:600;margin-bottom:6px;" data-i18n="theatreScoreLabel">RHETORIC LEVEL (L0–L6)</div>
                 <span class="theatre-label-badge" id="theatreLabelBadge" style="background:#6b7280;">--</span>
             </div>
         </div>
@@ -1053,13 +1053,6 @@
                 <span id="deltaBadge" style="display:none;"></span>
             </div>
             <div class="theatre-meta-sub" id="theatreLevelDesc">--</div>
-            <div class="specificity-wrap" id="specificityWrap" style="display:none;">
-                <span class="specificity-label">Signal Specificity</span>
-                <div class="specificity-track">
-                    <div class="specificity-fill" id="specificityFill" style="width:0%;background:#f97316;"></div>
-                </div>
-                <span class="specificity-value" id="specificityValue">0/10</span>
-            </div>
             <div class="theatre-scan-info" id="theatreScanInfo">--</div>
         </div>
     </div>
@@ -1126,21 +1119,17 @@
     </div>
 
     <!-- ── DIPLOMATIC TRACK CARD (v2.1) ── -->
-    <!-- Visible when ceasefire_level >= 2. Shows downward modifier from
-         active KSA-Houthi talks, Oman shuttle, UN envoy activity. -->
+    <!-- Visible when ceasefire_level >= 2. Shows active KSA-Houthi talks,
+         Oman shuttle, UN envoy activity (Dec 21 2026: modifier number no longer shown). -->
     <div class="diplomatic-track-card" id="diplomaticTrackCard" style="display:none;background:linear-gradient(135deg,rgba(34,197,94,0.08),rgba(16,185,129,0.04));border:1px solid rgba(34,197,94,0.35);border-radius:12px;padding:20px;margin-bottom:18px;">
         <div style="font-size:0.7rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#16a34a;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid rgba(34,197,94,0.2);">
             🕊️ Diplomatic Track Active
         </div>
         <div style="display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:12px;">
-            <div>
-                <div id="diplomaticModifierValue" style="font-size:2.5rem;font-weight:900;color:#16a34a;line-height:1;">--</div>
-                <div style="font-size:0.65rem;color:var(--text-muted);letter-spacing:1px;margin-top:4px;text-transform:uppercase;font-family:'Courier New',monospace;">Pressure</div>
-            </div>
             <div style="flex:1;">
                 <div id="diplomaticLabelDetailed" style="font-size:1rem;font-weight:700;color:var(--text-primary);margin-bottom:4px;">--</div>
                 <div id="diplomaticTrackExplainer" style="font-size:0.78rem;color:var(--text-secondary);font-style:italic;line-height:1.55;">
-                    Active diplomatic signals are reducing the rhetoric score.
+                    Active diplomatic signals detected.
                 </div>
             </div>
         </div>
@@ -1161,7 +1150,7 @@
             <span style="color:#16a34a;font-weight:700;">🇴🇲→🇾🇪</span>
             <span id="migReturnBadge" style="background:rgba(16,185,129,0.15);color:#16a34a;padding:2px 8px;border-radius:4px;font-size:0.72rem;font-weight:700;">L0</span>
         </span>
-        <span id="migNetEffect" style="margin-left:auto;font-size:0.75rem;color:var(--text-secondary);font-style:italic;">Net: 0</span>
+        <span id="migNetEffect" style="margin-left:auto;font-size:0.75rem;color:var(--text-secondary);font-style:italic;">Net: balanced</span>
     </div>
 
     <!-- ESCALATION LADDER -->
@@ -1327,12 +1316,14 @@
     let _historyChart = null;
     let _historyView  = '7d';
 
+    // Dec 21 2026: chart plots the theatre LEVEL (L0-L6), not a 0-100 score
     const LEVEL_ZONES = [
-        { yMin: 0,  yMax: 20,  color: 'rgba(107,114,128,0.08)' },
-        { yMin: 20, yMax: 40,  color: 'rgba(59,130,246,0.08)'  },
-        { yMin: 40, yMax: 60,  color: 'rgba(245,158,11,0.10)'  },
-        { yMin: 60, yMax: 80,  color: 'rgba(249,115,22,0.12)'  },
-        { yMin: 80, yMax: 100, color: 'rgba(220,38,38,0.14)'   },
+        { yMin: 0, yMax: 1, color: 'rgba(107,114,128,0.08)' },
+        { yMin: 1, yMax: 2, color: 'rgba(59,130,246,0.08)'  },
+        { yMin: 2, yMax: 3, color: 'rgba(245,158,11,0.10)'  },
+        { yMin: 3, yMax: 4, color: 'rgba(249,115,22,0.12)'  },
+        { yMin: 4, yMax: 5, color: 'rgba(239,68,68,0.13)'   },
+        { yMin: 5, yMax: 6, color: 'rgba(153,27,27,0.15)'   },
     ];
 
     const zoneBandPlugin = {
@@ -1383,12 +1374,12 @@
                         borderColor:isDark?'rgba(56,189,248,0.3)':'rgba(0,0,0,0.1)',
                         borderWidth:1, titleColor:isDark?'#e8d5a3':'#2c2416', bodyColor:isDark?'#c4a96d':'#5c4a2a',
                         titleFont:{family:fontFam,size:11,weight:'bold'}, bodyFont:{family:fontFam,size:10},
-                        callbacks:{label(ctx){const l=['Baseline','Rhetoric','Tension','Confrontation','Incident','Active Conflict']; return ` ${ctx.dataset.label||'Score'}: ${ctx.parsed.y} — ${l[Math.min(Math.floor(ctx.parsed.y/20),5)]||''}`;}}
+                        callbacks:{label(ctx){return ` ${ctx.dataset.label||'Level'}: L${ctx.parsed.y}`;}}
                     }
                 },
                 scales:{
                     x:{grid:{color:gridColor},ticks:{color:tickColor,font:{family:fontFam,size:9},maxTicksLimit:8,maxRotation:0}},
-                    y:{min:0,max:100,grid:{color:gridColor},ticks:{color:tickColor,font:{family:fontFam,size:9},stepSize:20,callback:v=>['BL','RH','TN','CF','IC','AC'][v/20]||v}}
+                    y:{min:0,max:6,grid:{color:gridColor},ticks:{color:tickColor,font:{family:fontFam,size:9},stepSize:1,callback:v=>'L'+v}}
                 }
             }
         });
@@ -1412,7 +1403,7 @@
             if (legendEl) legendEl.innerHTML = `<div class="history-legend-item"><div class="history-legend-dot" style="background:${HISTORY_CONFIG.color};"></div> ${HISTORY_CONFIG.theatre}</div>`;
             renderHistoryChart([{
                 label: HISTORY_CONFIG.theatre,
-                data: entries.map(e => e.score ?? 0),
+                data: entries.map(e => e.level ?? 0),
                 borderColor: HISTORY_CONFIG.color,
                 backgroundColor: 'rgba(249,115,22,0.07)',
                 borderWidth: 2,
@@ -1438,7 +1429,7 @@
             const datasets = HISTORY_CONFIG.compareTheatres.map((t, i) => {
                 const e = results[i].status==='fulfilled' && results[i].value?.entries
                     ? _sliceEntries(results[i].value.entries, _historyView) : [];
-                return { label:t.label, data:e.map(x=>x.score??0), borderColor:t.color,
+                return { label:t.label, data:e.map(x=>x.level??0), borderColor:t.color,
                           backgroundColor:'transparent', borderWidth:2,
                           pointRadius:e.length<15?3:0, pointHoverRadius:4, fill:false, tension:0.35 };
             });
@@ -1469,7 +1460,7 @@
             lastUpdated: "Last updated: ",
             backLink: "← Back to Yemen",
             themeToggle: "Theme",
-            theatreScoreLabel: "RHETORIC SCORE / 100",
+            theatreScoreLabel: "RHETORIC LEVEL (L0–L6)",
             theatreEscalation: "THEATRE ESCALATION LEVEL",
             escalationLadder: "🪜 ESCALATION LADDER",
             articlesClassified: "📰 Corresponding articles in Top Articles by Actor below",
@@ -1729,9 +1720,6 @@
 
         card.style.display = 'block';
 
-        const valueEl = document.getElementById('diplomaticModifierValue');
-        if (valueEl) valueEl.textContent = (modifier > 0 ? '+' : '') + modifier;
-
         const labelEl = document.getElementById('diplomaticLabelDetailed');
         if (labelEl) labelEl.textContent = label;
 
@@ -1739,13 +1727,13 @@
         if (explainerEl) {
             let msg;
             if (modifier <= -10) {
-                msg = 'Direct talks or active negotiations detected — Riyadh delegation, Houthi political committee meetings, or framework discussions. Score reduced significantly. Threat vectors above remain ground truth on Houthi maritime posture.';
+                msg = 'Direct talks or active negotiations detected — Riyadh delegation, Houthi political committee meetings, or framework discussions. Threat vectors above remain ground truth on Houthi maritime posture.';
             } else if (modifier <= -6) {
-                msg = 'Mediator activity detected — Oman shuttle diplomacy, UN envoy Grundberg engagement, or Saudi brokerage. Pressure score moderately reduced.';
+                msg = 'Mediator activity detected — Oman shuttle diplomacy, UN envoy Grundberg engagement, or Saudi brokerage.';
             } else if (modifier <= -3) {
-                msg = 'Diplomatic push detected — peace talks language, ceasefire offers, or pre-negotiation positioning. Slight downward pressure on the score.';
+                msg = 'Diplomatic push detected — peace talks language, ceasefire offers, or pre-negotiation positioning.';
             } else {
-                msg = 'Background diplomatic mentions — minimal effect on the score.';
+                msg = 'Background diplomatic mentions only.';
             }
             explainerEl.textContent = msg;
         }
@@ -1776,19 +1764,18 @@
 
         const netEl = document.getElementById('migNetEffect');
         if (netEl) {
-            const sign = netMod > 0 ? '+' : '';
             const color = netMod > 0 ? '#dc2626' : netMod < 0 ? '#16a34a' : 'var(--text-secondary)';
             const desc = netMod > 0 ? 'pressure' : netMod < 0 ? 'relief' : 'balanced';
-            netEl.innerHTML = `Net: <strong style="color:${color};">${sign}${netMod}</strong> ${desc}`;
+            netEl.innerHTML = `Net: <strong style="color:${color};">${desc}</strong>`;
         }
     }
 
     function renderTheatre(data) {
-        const score = data.theatre_score || 0;
-        const level = Math.round(score / 20);
+        // NOTE (Dec 21 2026): the level is still derived from theatre_score in-page; the score is no longer shown.
+        const level = Math.round((data.theatre_score || 0) / 20);
         const lv = ESCALATION_LEVELS[Math.min(level, 5)] || ESCALATION_LEVELS[0];
 
-        document.getElementById('theatreScore').textContent = score;
+        document.getElementById('theatreScore').textContent = 'L' + Math.min(level, 5);
         document.getElementById('theatreScore').style.color = data.theatre_color || lv.color;
         document.getElementById('theatreLabelBadge').textContent = data.theatre_level || lv.label;
         document.getElementById('theatreLabelBadge').style.background = data.theatre_color || lv.color;
@@ -1846,26 +1833,9 @@
         const classes = { rising: 'delta-rising', falling: 'delta-falling', stable: 'delta-stable' };
         const arrow = arrows[delta.direction] || '→';
         const cls = classes[delta.direction] || 'delta-stable';
-        const scoreChange = delta.score_change > 0 ? `+${delta.score_change}` : delta.score_change;
         badge.className = `delta-badge ${cls}`;
-        badge.textContent = `${arrow} ${scoreChange} pts vs ${delta.vs_period || 'prior scans'}`;
+        badge.textContent = `${arrow} ${delta.direction} vs ${delta.vs_period || 'prior scans'}`;
         badge.style.display = 'inline-flex';
-    }
-
-    // ── SPECIFICITY BAR ──
-    function renderSpecificity(score) {
-        const wrap = document.getElementById('specificityWrap');
-        const fill = document.getElementById('specificityFill');
-        const val  = document.getElementById('specificityValue');
-        if (score === undefined || score === null) { wrap.style.display = 'none'; return; }
-        wrap.style.display = 'flex';
-        const pct = Math.min(score * 10, 100);
-        // Color: green (low) → orange → red (high)
-        const color = score <= 3 ? '#22c55e' : score <= 6 ? '#f97316' : '#ef4444';
-        fill.style.width = pct + '%';
-        fill.style.background = color;
-        val.textContent = `${score}/10`;
-        val.style.color = color;
     }
 
     // ── SILENCE ANOMALIES ──
@@ -1947,7 +1917,7 @@
             return `<div class="conditional-threat-item">
                 <div class="conditional-threat-phrase">L${t.level} tripwire — "${t.phrase}"</div>
                 <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">${t.article || ''}</div>
-                <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">${date}${t.specificity > 0 ? ` · Specificity: ${t.specificity}/10` : ''}</div>
+                <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">${date}</div>
             </div>`;
         }).join('');
     }
@@ -2094,7 +2064,6 @@
 
             // ── New enriched fields ──
             renderDelta(data.delta);
-            renderSpecificity(data.specificity_score);
             renderCrosstheater(data.crosstheater_coordination);
             renderConditionalThreats(data.conditional_threats);
 

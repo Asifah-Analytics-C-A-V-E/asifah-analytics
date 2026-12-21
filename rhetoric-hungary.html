@@ -516,8 +516,8 @@ footer p { margin-bottom: 8px; font-size: 12px; line-height: 1.6; }
 <div class="card">
     <div class="card-title" data-i18n="cardDiplomatic">🕊️ WHAT'S MOVING FORWARD · GREEN LINES</div>
     <div class="diplomatic-track-header">
-        <div class="diplomatic-track-score" id="diplomaticScore">--/100</div>
-        <div class="diplomatic-track-scenario" id="diplomaticScenario">Loading diplomatic track score...</div>
+        <div class="diplomatic-track-score" id="diplomaticScore">--</div>
+        <div class="diplomatic-track-scenario" id="diplomaticScenario">Loading diplomatic track...</div>
     </div>
     <div class="green-line-list" id="greenLineList">
         <div style="color: var(--text-muted); font-style: italic; text-align: center; padding: 12px;">
@@ -612,7 +612,7 @@ footer p { margin-bottom: 8px; font-size: 12px; line-height: 1.6; }
 
     <div class="disclaimer">
         <strong>⚠️ DISCLAIMER:</strong>
-        <span>This index is an analytical tool for educational and research purposes only. Pressure scores are based on open-source news aggregation and keyword analysis. Measures pressure buildup toward instability, conflict, or political rupture. This tool does not represent official U.S. government assessments or policy positions. Users should consult official intelligence sources for operational decision-making.</span>
+        <span>This index is an analytical tool for educational and research purposes only. Pressure levels are based on open-source news aggregation and keyword analysis. Measures pressure buildup toward instability, conflict, or political rupture. This tool does not represent official U.S. government assessments or policy positions. Users should consult official intelligence sources for operational decision-making.</span>
     </div>
 
     <div class="copyright-footer">
@@ -776,7 +776,7 @@ function renderPostureBanner(data) {
     if (headline) headline.textContent = (interp.thin_read ? 'THIN READ -- ' : '') + label;
     const detail = document.getElementById('postureDetail');
     if (detail) detail.textContent = interp.top_indicator ||
-        `Theatre score ${data.theatre_score || 0}/100 (L${data.theatre_level || 0}); ${data.total_articles || 0} articles scanned.`;
+        `Theatre level L${data.theatre_level || 0}; ${data.total_articles || 0} articles scanned.`;
 }
 
 function renderVectorPills(data) {
@@ -871,7 +871,6 @@ function renderSoWhat(interp) {
 function renderDiplomaticTrack(interp) {
     const dt = interp.diplomatic_track || {};
     const gl = interp.green_lines || {};
-    const score = dt.score || 0;
     const scenario = dt.scenario || 'Track loading...';
     const triggered = gl.triggered || [];
 
@@ -879,7 +878,8 @@ function renderDiplomaticTrack(interp) {
     const scEl = document.getElementById('diplomaticScenario');
     const listEl = document.getElementById('greenLineList');
     if (scoreEl) {
-        scoreEl.textContent = `${score}/100`;
+        // Green-line COUNTS, not the 0-100 diplomatic score.
+        scoreEl.textContent = `${dt.active_count || 0} active · ${dt.signaled_count || 0} signaled`;
         scoreEl.style.color = dt.scenario_color || '#38bdf8';
     }
     if (scEl) scEl.textContent = `${dt.scenario_icon || ''} ${scenario}`;

@@ -719,7 +719,7 @@ footer .footer-copyright {
     <div class="theatre-score-block">
         <div class="theatre-score-circle" id="theatreScoreCircle">--</div>
         <div class="theatre-score-label">
-            <div class="theatre-score-name">Japan Theatre Score</div>
+            <div class="theatre-score-name">Japan Theatre Level</div>
             <div class="theatre-score-level" id="theatreLevelLabel">Loading...</div>
             <div class="theatre-score-flags">🇯🇵 🇨🇳 🇰🇵 🇷🇺 🇺🇸 · 11 actors tracked</div>
         </div>
@@ -815,8 +815,8 @@ footer .footer-copyright {
         <div class="dashboard-score-row">
             <div class="dashboard-score" id="inboundScore">--</div>
             <div>
-                <div class="dashboard-label">Inbound Threat Score / 100</div>
-                <div style="font-size:0.75rem;color:var(--text-muted);" id="inboundLevelLabel">Max L-- · Baseline</div>
+                <div class="dashboard-label">Inbound Threat Level (max)</div>
+                <div style="font-size:0.75rem;color:var(--text-muted);" id="inboundLevelLabel">Baseline</div>
             </div>
         </div>
         <div id="inboundRows">
@@ -833,8 +833,8 @@ footer .footer-copyright {
         <div class="dashboard-score-row">
             <div class="dashboard-score" id="outboundScore">--</div>
             <div>
-                <div class="dashboard-label">Outbound Posture Score / 100</div>
-                <div style="font-size:0.75rem;color:var(--text-muted);" id="outboundLevelLabel">Max L-- · Baseline</div>
+                <div class="dashboard-label">Outbound Posture Level (max)</div>
+                <div style="font-size:0.75rem;color:var(--text-muted);" id="outboundLevelLabel">Baseline</div>
             </div>
         </div>
         <div id="outboundRows">
@@ -971,19 +971,18 @@ function formatDate(iso) {
 
 // ── Render: Theatre Banner ──
 function renderBanner(data) {
-    const score = data.theatre_score || 0;
     const overall = data.overall_level || 0;
     const inbound = data.inbound_max_level || 0;
     const outbound = data.outbound_max_level || 0;
     const alert = data.alert_level || 'normal';
 
     const circle = el('theatreScoreCircle');
-    circle.textContent = score;
+    circle.textContent = 'L' + overall;
     circle.style.borderColor = LEVEL_COLORS[overall];
     circle.style.color = LEVEL_COLORS[overall];
     circle.style.boxShadow = '0 0 18px ' + LEVEL_COLORS[overall] + '55';
 
-    el('theatreLevelLabel').textContent = 'L' + overall + ' — ' + (LEVEL_LABELS[overall] || 'Baseline');
+    el('theatreLevelLabel').textContent = LEVEL_LABELS[overall] || 'Baseline';
     el('metaInbound').textContent = 'L' + inbound;
     el('metaOutbound').textContent = 'L' + outbound;
     el('metaArticles').textContent = (data.classified_articles || 0) + ' / ' + (data.total_articles || 0);
@@ -1105,13 +1104,11 @@ function renderDashboards(data) {
 
     const inboundMax = data.inbound_max_level || 0;
     const outboundMax = data.outbound_max_level || 0;
-    const inboundScore = inboundMax * 10 + ((inboundMax >= 3 && outboundMax >= 3) ? 5 : 0);
-    const outboundScore = outboundMax * 10;
-
-    el('inboundScore').textContent = inboundScore;
-    el('outboundScore').textContent = outboundScore;
-    el('inboundLevelLabel').textContent = 'Max L' + inboundMax + ' · ' + (LEVEL_LABELS[inboundMax] || 'Baseline');
-    el('outboundLevelLabel').textContent = 'Max L' + outboundMax + ' · ' + (LEVEL_LABELS[outboundMax] || 'Baseline');
+    // Levels only (the page no longer derives a /100 score from them).
+    el('inboundScore').textContent = 'L' + inboundMax;
+    el('outboundScore').textContent = 'L' + outboundMax;
+    el('inboundLevelLabel').textContent = LEVEL_LABELS[inboundMax] || 'Baseline';
+    el('outboundLevelLabel').textContent = LEVEL_LABELS[outboundMax] || 'Baseline';
 
     const inSorted = inboundKeys.slice().sort(function (a, b) {
         return ((actors[b] || {}).level || 0) - ((actors[a] || {}).level || 0);

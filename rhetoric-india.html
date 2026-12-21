@@ -510,7 +510,7 @@ header .subtitle { font-size: 11px; color: var(--text-muted); margin-top: 3px; l
 
 .actor-stats {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-columns: 1fr 1fr;
     gap: 8px;
     margin-bottom: 10px;
 }
@@ -866,7 +866,7 @@ footer .footer-version {
                 </div>
                 <div class="bluf-score-block">
                     <div>
-                        <div class="bluf-score-label" data-i18n="bluf_score_label">Theatre Score</div>
+                        <div class="bluf-score-label" data-i18n="bluf_score_label">Theatre Level</div>
                         <div class="bluf-score-num" id="blufScoreNum">—</div>
                         <div class="bluf-score-level" id="blufScoreLevel">—</div>
                     </div>
@@ -1022,7 +1022,7 @@ const translations = {
         loading_title: 'Loading India Rhetoric Scan',
         loading_sub: 'Connecting to Asia backend. This may take 20–40 seconds if cache is cold.',
         bluf_eyebrow: 'BLUF · So What Factor',
-        bluf_score_label: 'Theatre Score',
+        bluf_score_label: 'Theatre Level',
         bluf_evidence_title: 'Supporting Evidence — Cross-Theater Context',
         meta_scanned_at: 'Scanned:', meta_articles: 'Articles:', meta_duration: 'Duration:',
         refresh_btn: '↻ Refresh', refresh_btn_running: 'Refreshing…',
@@ -1058,8 +1058,8 @@ const translations = {
         opposition_aligned: 'Opposition: ALIGNED (rally-round-flag)',
         opposition_attacking: 'Opposition: ATTACKING (cohesion stress)',
         opposition_normal: 'Opposition: normal posture',
-        synth_baseline: 'India is at <strong>{level_label}</strong> posture (theatre score {score}). No absorption signatures are currently firing — the tracker is reading baseline rhetoric flow without convergence of upstream pressure and Indian own-signal response.',
-        synth_with_absorption: 'India is at <strong>{level_label}</strong> posture (theatre score {score}) with <strong>{absorption_count} absorption signature{plural} firing</strong>: <strong>{signature_names}</strong>. {lit_text} The convergence of upstream pressure and Indian rhetoric response is the signal — words doing the work of policy when policy levers are too slow or politically expensive.',
+        synth_baseline: 'India is at <strong>{level_label}</strong> posture. No absorption signatures are currently firing — the tracker is reading baseline rhetoric flow without convergence of upstream pressure and Indian own-signal response.',
+        synth_with_absorption: 'India is at <strong>{level_label}</strong> posture with <strong>{absorption_count} absorption signature{plural} firing</strong>: <strong>{signature_names}</strong>. {lit_text} The convergence of upstream pressure and Indian rhetoric response is the signal — words doing the work of policy when policy levers are too slow or politically expensive.',
         lit_one: 'One dashboard is lit at L3+,',
         lit_two: 'Two dashboards are simultaneously lit at L3+ (+5 convergence bonus),',
         lit_three: 'All three dashboards are simultaneously lit at L3+ (+10 convergence bonus — maximum),',
@@ -1174,12 +1174,10 @@ function buildSynthesisHTML(data) {
     const absorptionCount = (data.absorption && data.absorption.count) || 0;
     const sigIds = (data.absorption && data.absorption.signature_ids) || [];
     const levelLabel = data.theatre_label || 'Baseline';
-    const score = data.theatre_score || 0;
 
     if (absorptionCount === 0) {
         return t('synth_baseline')
-            .replace('{level_label}', levelLabel)
-            .replace('{score}', score);
+            .replace('{level_label}', levelLabel);
     }
 
     let litText = '';
@@ -1193,7 +1191,6 @@ function buildSynthesisHTML(data) {
 
     return t('synth_with_absorption')
         .replace('{level_label}', levelLabel)
-        .replace('{score}', score)
         .replace('{absorption_count}', absorptionCount)
         .replace('{plural}', plural)
         .replace('{signature_names}', sigNames)
@@ -1207,9 +1204,9 @@ function renderScanData(data) {
     document.getElementById('triDashboard').style.display = 'grid';
     document.getElementById('crosstheaterCard').style.display = 'block';
 
-    document.getElementById('blufScoreNum').textContent = data.theatre_score;
+    document.getElementById('blufScoreNum').textContent = `L${data.theatre_level ?? 0}`;
     document.getElementById('blufScoreNum').style.color = data.theatre_color || 'inherit';
-    document.getElementById('blufScoreLevel').textContent = `L${data.theatre_level} · ${data.theatre_label}`;
+    document.getElementById('blufScoreLevel').textContent = data.theatre_label || '';
     document.getElementById('blufScoreLevel').style.color = data.theatre_color || 'inherit';
     document.getElementById('blufTitle').textContent = `${data.theatre_label} posture — L${data.theatre_level} across ${data.lit_dashboards} dashboard${data.lit_dashboards === 1 ? '' : 's'}`;
 
@@ -1334,7 +1331,7 @@ function renderActors(actors) {
                 <div class="actor-level-badge" style="background:${a.level_color || '#6b7280'};">L${a.level || 0} · ${a.level_label || 'Baseline'}</div>
             </div>
             <div class="actor-stats">
-                <div class="actor-stat"><div class="actor-stat-num">${a.weighted_score || 0}</div><div class="actor-stat-label">${t('stat_score')}</div></div>
+
                 <div class="actor-stat"><div class="actor-stat-num">${a.article_count || 0}</div><div class="actor-stat-label">${t('stat_articles')}</div></div>
                 <div class="actor-stat"><div class="actor-stat-num">${(a.matched_triggers || []).length}</div><div class="actor-stat-label">${t('stat_triggers')}</div></div>
             </div>
