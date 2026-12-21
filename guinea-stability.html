@@ -502,14 +502,6 @@ header {
     <a id="advisoryLink" href="https://travel.state.gov/" target="_blank" rel="noopener" style="flex-shrink:0; padding:6px 14px; background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.3); border-radius:6px; color:white; text-decoration:none; font-size:11px; font-weight:bold; white-space:nowrap;">VIEW ADVISORY →</a>
 </div>
 
-<!-- ── RHETORIC TRACKER PLACEHOLDER (live tracker coming in future round) ── -->
-<div class="rhetoric-placeholder">
-    <div class="rh-icon">📡</div>
-    <div class="rh-title">Guinea Rhetoric &amp; Pressure Tracker</div>
-    <div class="rh-subtitle">Actor-level escalation signals, vector composite scoring, top-signals feed — coming with rhetoric_tracker_guinea.py</div>
-    <div class="rh-status">🔒 IN DEVELOPMENT</div>
-</div>
-
 <!-- ── COMMODITY EXPOSURE CARD — Gold Standard v2.0 (live tiles) ── -->
 <div class="commodity-card" id="commodityCard">
     <div class="commodity-card-title">📊 GUINEA — COMMODITY EXPOSURE: BAUXITE &amp; IRON ORE</div>
@@ -896,21 +888,12 @@ async function loadCommodity() {
                 : COUNTRY_DISPLAY + '\u2019s commodity profile is being wired in. Live tiles will populate once the backend has data for this country.');
     }
 
-    // Alert banner
+    // Exposure count line (Dec 21 2026: commodity pressure score and alert band removed from stability pages)
     const banner = document.getElementById('commodityAlertBanner');
-    const alertLevel = (data.alert_level || 'normal').toLowerCase();
-    const alertLabels = {
-        normal:   '\u2713 NO ACTIVE COMMODITY PRESSURE',
-        elevated: '\u25D0 ELEVATED COMMODITY PRESSURE',
-        high:     '\u25B2 HIGH COMMODITY PRESSURE',
-        surge:    '\uD83D\uDEA8 COMMODITY PRESSURE SURGE'
-    };
-    const pressure = (data.commodity_pressure || 0);
     if (banner) {
-        banner.className = 'commodity-alert-banner alert-' + alertLevel + ' show';
+        banner.className = 'commodity-alert-banner show';
         banner.innerHTML =
-            '<strong>' + (alertLabels[alertLevel] || alertLabels.normal) + '</strong>' +
-            '<span class="ab-meta">Pressure score: ' + Number(pressure).toFixed(1) + ' \u00b7 ' +
+            '<span class="ab-meta" style="margin-left:0;">' +
             summariesCount + ' exposures tracked' +
             (data.has_live_data === false ? ' \u00b7 awaiting live signals' : '') + '</span>';
     }
@@ -971,7 +954,6 @@ async function loadCommodity() {
                     '</div>' +
                 '</div>' +
                 '<div class="commodity-tile-badges">' +
-                    '<span class="commodity-tile-badge commodity-alert-' + globalAlert + '">' + globalAlert + '</span>' +
                     '<span class="commodity-tile-badge commodity-role-' + role + '">' + role + '</span>' +
                     (sigText ? '<span class="commodity-tile-signals">' + sigText + '</span>' : '') +
                 '</div>' +

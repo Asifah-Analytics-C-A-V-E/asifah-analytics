@@ -825,26 +825,22 @@
                 <div style="font-size:11px;color:rgba(255,255,255,0.7);margin-top:3px;" data-i18n="rhetoric_banner_actors">China at Sea · Beijing Coercion · Palace/DFA · AFP/Coast Guard · US Alliance · Partners · Duterte Camp (pull toward Beijing) · Bangsamoro</div>
             </div>
             <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
-                <span id="rhetoricLevelBadge" style="background:#6b7280;color:white;font-size:12px;font-weight:700;padding:5px 14px;border-radius:6px;letter-spacing:0.5px;">📡 Loading…</span>
                 <a href="rhetoric-philippines.html" style="padding:8px 18px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);border-radius:6px;color:white;text-decoration:none;font-size:12px;font-weight:bold;white-space:nowrap;" data-i18n="open_tracker">Open Tracker →</a>
             </div>
         </div>
 
-        <!-- RHETORIC CARD — standard size: level + key actors + link. Analysis lives on the rhetoric pages. -->
+        <!-- RHETORIC CARD — top indicator + link. Levels and analysis live on the rhetoric pages. -->
         <div style="background:var(--container-bg);border-radius:12px;padding:20px;margin-bottom:20px;border:1px solid var(--card-border);box-shadow:0 4px 12px rgba(0,0,0,0.08);">
             <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-secondary);margin-bottom:12px;" data-i18n="rhetoric_card_title">📡 WEST PHILIPPINE SEA TRACKER</div>
             <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:6px;flex-wrap:wrap;">
-                <div style="font-size:32px;font-weight:700;color:var(--text-primary);" id="rhetoricScore">--</div>
-                <span id="rhetoricTheatreLabel" style="font-size:13px;font-weight:bold;padding:3px 10px;border-radius:4px;background:#6b7280;color:white;">--</span>
                 <span id="corpusBadge" style="display:none;font-size:12px;font-weight:bold;padding:3px 10px;border-radius:4px;background:#374151;color:#e5e7eb;">📡 THIN READ</span>
             </div>
-            <div style="font-size:11px;color:var(--text-secondary);margin-bottom:12px;" data-i18n="rhetoric_card_subtitle">Theatre level · Updated every 6h</div>
+            <div style="font-size:11px;color:var(--text-secondary);margin-bottom:12px;" data-i18n="rhetoric_card_subtitle">Updated every 6h</div>
             <!-- TOP INDICATOR: one plain-language line from the tracker (site-wide card standard) -->
             <div id="rhetoricTopIndicator" style="display:none;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.25);border-left:3px solid #38bdf8;border-radius:8px;padding:10px 12px;margin-bottom:12px;">
                 <div style="font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#38bdf8;margin-bottom:4px;" data-i18n="top_indicator_label">Top indicator</div>
                 <div style="font-size:12.5px;line-height:1.5;color:var(--text-primary);" id="rhetoricTopIndicatorText"></div>
             </div>
-            <div id="rhetoricActorList" style="font-size:12px;color:var(--text-secondary);"><span style="font-style:italic;">Loading...</span></div>
             <div style="margin-top:15px;padding-top:12px;border-top:1px solid var(--card-border);text-align:center;">
                 <a href="rhetoric-philippines.html" style="color:#7dd3fc;text-decoration:none;font-size:12px;font-weight:600;" data-i18n="view_full_rhetoric">Full analysis on the Philippines Rhetoric Tracker →</a>
             </div>
@@ -1064,8 +1060,6 @@
     <script>
         const BACKEND_URL = 'https://asifah-asia-backend.onrender.com';
         const RTL_LANGS = [];
-        const LEVEL_COLORS = { 0:'#6b7280',1:'#3b82f6',2:'#f59e0b',3:'#f97316',4:'#ef4444',5:'#991b1b',6:'#3b0764' };
-        const LEVEL_LABELS = { 0:'Baseline',1:'Rhetoric',2:'Warning',3:'Confrontation',4:'High Alert',5:'Active Conflict' };
         function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
         // Theme
@@ -1187,32 +1181,16 @@
         }
 
         // ── WEST PHILIPPINE SEA TRACKER — standard card: level + key actors (no analysis here) ──
-        const ACTOR_ORDER = [
-            ['china_scs_pressure', '🇨🇳 China at sea (CCG / militia)'],
-            ['beijing_coercion',   '🇨🇳 Beijing political coercion'],
-            ['afp_pcg',            '⚓ AFP / Philippine Coast Guard'],
-            ['us_alliance',        '🇺🇸 US alliance (MDT / EDCA)'],
-            ['duterte_faction',    '🧲 Duterte camp — pull toward Beijing'],
-            ['bangsamoro_security','🕊️ Bangsamoro peace process & militancy'],
-        ];
         async function loadRhetoricData() {
-            const badge = document.getElementById('rhetoricLevelBadge');
             try {
                 const r = await fetch(BACKEND_URL + '/api/rhetoric/philippines');
                 const data = await r.json();
                 if (!r.ok || !data || data.success === false) throw new Error((data && data.error) || ('HTTP ' + r.status));
-                const level = data.overall_level || 0;
-                const color = LEVEL_COLORS[level];
-                badge.style.background = color;
-                badge.textContent = `⚡ Level ${level} — ${LEVEL_LABELS[level] || ''}`;
-                document.getElementById('rhetoricScore').textContent = `L${level}`;
-                const lab = document.getElementById('rhetoricTheatreLabel');
-                lab.textContent = LEVEL_LABELS[level] || '--'; lab.style.background = color;
                 const ch = data.corpus_health || {};
                 if (ch.status === 'degraded') {
                     const cb = document.getElementById('corpusBadge');
                     cb.style.display = 'inline-block';
-                    cb.title = `${ch.articles || 0} articles from ${ch.live_sources || 0} live sources -- low levels mean less evidence, not a calm sea`;
+                    cb.title = `${ch.articles || 0} articles from ${ch.live_sources || 0} live sources -- a thin read means less evidence, not a calm sea`;
                 }
                 // Top indicator: the tracker's own plain-language line (v1.1); older
                 // payloads fall back to the first top signal.
@@ -1221,12 +1199,6 @@
                     document.getElementById('rhetoricTopIndicatorText').textContent = ti;
                     document.getElementById('rhetoricTopIndicator').style.display = 'block';
                 }
-                const actors = data.actors || {};
-                document.getElementById('rhetoricActorList').innerHTML = ACTOR_ORDER.filter(([k]) => actors[k]).map(([k, lbl]) => {
-                    const lv = actors[k].level || 0;
-                    return `<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--card-border);">
-                        <span>${lbl}</span><span style="font-weight:700;color:${LEVEL_COLORS[lv]};">L${lv}</span></div>`;
-                }).join('');
                 if (data.scanned_at) {
                     const ago = Math.round((Date.now() - new Date(data.scanned_at)) / 60000);
                     document.getElementById('rhetoricScanInfo').textContent =
@@ -1234,9 +1206,7 @@
                 }
             } catch (e) {
                 console.warn('[Philippines tracker]', e.message);
-                badge.textContent = '📡 Unread';
-                document.getElementById('rhetoricActorList').innerHTML =
-                    '<span style="font-style:italic;">No tracker read yet. Unread is not quiet.</span>';
+                document.getElementById('rhetoricScanInfo').textContent = 'No tracker read yet. Unread is not quiet.';
             }
         }
 
@@ -1315,14 +1285,12 @@
             document.getElementById('commodityProse').textContent = data.prose ||
                 `The Philippines tracks ${(data.commodity_summaries || []).length} strategic commodity exposures. See the tiles for live status and the Strategic Linkage for why they matter.`;
             const banner = document.getElementById('commodityAlertBanner');
-            const lvl = (data.alert_level || 'normal').toLowerCase();
-            const labels = { normal:'✓ NO ACTIVE COMMODITY PRESSURE', elevated:'◐ ELEVATED COMMODITY PRESSURE', high:'▲ HIGH COMMODITY PRESSURE', surge:'🚨 COMMODITY PRESSURE SURGE' };
-            banner.className = `commodity-alert-banner alert-${lvl} show`;
-            banner.innerHTML = `<strong>${labels[lvl] || labels.normal}</strong><span class="ab-meta">Pressure score: ${Number(data.commodity_pressure || 0).toFixed(1)} · ${(data.commodity_summaries || []).length} exposures tracked${data.has_live_data === false ? ' · awaiting live signals' : ''}</span>`;
+            // Pressure score and alert band removed (stability pages carry no scores).
+            banner.className = 'commodity-alert-banner show';
+            banner.innerHTML = `<span style="color:var(--text-muted);font-weight:400;">${(data.commodity_summaries || []).length} exposures tracked${data.has_live_data === false ? ' · awaiting live signals' : ''}</span>`;
             const grid = document.getElementById('commodityGrid');
             grid.innerHTML = '';
             (data.commodity_summaries || []).forEach(c => {
-                const g = (c.global_alert_level || 'normal').toLowerCase();
                 let spark = '', price = '';
                 if (c.sparkline && c.sparkline.spark && c.sparkline.spark.length > 1) {
                     const s = c.sparkline.spark, mn = Math.min(...s), mx = Math.max(...s), rg = mx - mn || 1;
@@ -1336,7 +1304,7 @@
                 tile.href = `commodities.html#${c.commodity}`;
                 tile.innerHTML = `<div class="commodity-pill-header"><div class="commodity-pill-icon">${c.icon || '📊'}</div><div style="flex:1;">
                         <div class="commodity-pill-name">${esc(c.name || c.commodity)}</div>${c.rank ? `<div class="commodity-pill-rank">#${c.rank} globally</div>` : ''}</div></div>
-                    <div class="commodity-pill-row"><span class="commodity-pill-alert commodity-alert-${g}">${g}</span><span class="commodity-pill-role-badge">${esc(c.role || 'consumer')}</span>
+                    <div class="commodity-pill-row"><span class="commodity-pill-role-badge">${esc(c.role || 'consumer')}</span>
                     ${c.signal_count > 0 ? `<span class="commodity-pill-signal-count">${c.signal_count} signal${c.signal_count !== 1 ? 's' : ''}</span>` : ''}</div>
                     ${price}${spark}${c.note ? `<div class="commodity-pill-note">${esc(c.note.slice(0, 180))}${c.note.length > 180 ? '…' : ''}</div>` : ''}`;
                 grid.appendChild(tile);

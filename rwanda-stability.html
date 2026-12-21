@@ -855,22 +855,13 @@ function renderAdvisory() {
 // ════════════════════════════════════════════════════════════
 function renderRhetoric() {
     fetchJson(EP.rhetoric).then(function (d) {
-        var lvl = num(d.overall_level);
-        if (lvl === null) lvl = num(d.theatre_level_platform);
-        if (lvl === null) lvl = num(d.theatre_level);
-        var label = d.theatre_label || d.level_label || d.posture_label || '';
+        /* The platform level lives on rhetoric-rwanda.html only. */
         /* so_what may be a LIST of {bullet} (Niger/CAR tracker pattern); lead
            with the first bullet, never print an object. */
         var sw = Array.isArray(d.so_what) ? ((d.so_what[0] || {}).bullet || '') : (d.so_what || '');
         var wh = d.wheel || {}, frTxt = (wh.lit_count != null) ? (wh.lit_count + ' of ' + (wh.spoke_count || 3) + ' spokes lit' + (wh.converged ? ' · CONVERGED' : '')) : '';
-        var html = '<div class="stat-grid"><div class="stat">'
-            + '<div class="stat-value">' + (lvl === null ? '—' : 'L' + lvl) + '</div>'
-            + '<div class="stat-label">' + esc(label || 'Platform level') + '</div>'
-            + '<div class="stat-src">rhetoric_tracker_rwanda' + (d.version ? ' v' + esc(d.version) : '') + '</div>'
-            + '</div>'
-            + (frTxt ? '<div class="stat"><div class="stat-value" style="font-size:1rem;">' + esc(frTxt) + '</div>'
-                     + '<div class="stat-label">The Rwanda wheel</div></div>' : '')
-            + '</div>'
+        var html = (frTxt ? '<div class="stat-grid"><div class="stat"><div class="stat-value" style="font-size:1rem;">' + esc(frTxt) + '</div>'
+                     + '<div class="stat-label">The Rwanda wheel</div></div></div>' : '')
             + '<div class="prose" style="margin-bottom:8px;">' + esc(d.executive_summary || d.summary || '') + '</div>'
             + (sw ? '<div class="sensor-voice">' + esc(sw) + '</div>' : '')
             + '<div class="sub"><a href="rhetoric-rwanda.html" style="color:var(--accent);">'
@@ -888,7 +879,7 @@ function renderRhetoric() {
         el('rhetBody').innerHTML =
             '<div class="errbox"><strong>TRACKER NOT ANSWERING.</strong> The Rwanda hub tracker did not '
           + 'respond just now (the backend may be waking up). That is different from reporting calm: '
-          + 'treat it as <em>unread</em>, not as level 0.</div>'
+          + 'treat it as <em>unread</em>.</div>'
           + '<div class="sensor-voice">What it reads: the Rwanda wheel (CAR, the DRC and Mozambique as spokes), '
           + 'Kigali\'s own posture, US sanctions and AGOA, the 3T minerals and gold trade, the Burundi rivalry and '
           + 'the EU return-hub plan — with the ripple of each across the region.</div>'
@@ -1029,15 +1020,11 @@ function renderCommodities() {
         if (tiles.length) {
             html += '<div class="tile-grid">';
             tiles.forEach(function (t) {
-                var alert = t.global_alert_level || 'normal';
-                var pill = (alert === 'surge' || alert === 'high') ? 'pill-warn'
-                         : (alert === 'elevated' ? 'pill-info' : 'pill-mute');
                 html += '<div class="tile">'
                      + '<div class="tile-top"><span class="tile-name">' + esc(t.icon || '📊') + ' '
                      + esc(t.name) + '</span><span class="tile-ticker">' + esc(t.role || '')
                      + (t.rank ? ' #' + esc(t.rank) : '') + '</span></div>'
-                     + '<div><span class="pill ' + pill + '">' + esc(alert) + '</span> '
-                     + '<span class="tile-meta">' + (num(t.signal_count) || 0) + ' country signal(s) · '
+                     + '<div><span class="tile-meta">' + (num(t.signal_count) || 0) + ' country signal(s) · '
                      + (num(t.global_signal_count) || 0) + ' global</span></div>'
                      + sparkline(t.sparkline)
                      + (t.note ? '<div class="tile-note">' + esc(t.note) + '</div>' : '')

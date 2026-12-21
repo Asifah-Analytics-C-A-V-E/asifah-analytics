@@ -855,7 +855,6 @@ footer .footer-copyright {
         <h3>Honduras Rhetoric &amp; Pressure Tracker</h3>
         <div class="subnote">This page holds the stats and facts. The analysis (red lines, the China, Russia and US spokes, the So What) is on the rhetoric page.</div>
     </div>
-    <span class="level-pill" id="rhBannerPill">LOADING…</span>
     <a href="rhetoric-honduras.html" class="open-tracker-btn">Open Tracker →</a>
 </div>
 
@@ -871,12 +870,11 @@ footer .footer-copyright {
 <!-- ── LIVE NEWS READ (regional sweep) ── -->
 <div class="metric-card" id="hnLiveCard" style="border-left: 4px solid #38bdf8;">
     <div class="section-title">📡 Live News Read</div>
-    <div class="ar-sub">What the WHA regional scanner sees this cycle; the rhetoric tracker below gives the evidence-graded read.</div>
+    <div class="ar-sub">What the WHA regional scanner sees this cycle; the evidence-graded read is on the rhetoric page.</div>
     <div class="ar-live-grid">
-        <div class="ar-stat"><div class="ar-stat-label">Scanner read</div><div class="ar-stat-value" id="hnLiveLevel">—</div></div>
         <div class="ar-stat"><div class="ar-stat-label">Articles</div><div class="ar-stat-value" id="hnLiveArticles">—</div></div>
         <div class="ar-stat"><div class="ar-stat-label">Separate outlets</div><div class="ar-stat-value" id="hnLiveSources">—</div></div>
-        <div class="ar-stat"><div class="ar-stat-label">Military tracker</div><div class="ar-stat-value" id="hnLiveMil">—</div></div>
+        <div class="ar-stat"><div class="ar-stat-label">Military signals</div><div class="ar-stat-value" id="hnLiveMil">—</div></div>
     </div>
     <div class="ar-coverage" id="hnCoverage"></div>
 </div>
@@ -1034,18 +1032,7 @@ footer .footer-copyright {
     <div class="strategic-linkage"><strong>🎯 What it means:</strong> Honduras sells coffee, palm oil, shrimp and gold, and imports all its fuel. Coffee prices decide smallholder incomes in the highlands; a rise in oil prices hits power and transport costs straight away. Remittances, not commodities, are the biggest source of dollars.</div>
 </div>
 
-<!-- ── RHETORIC TRACKER ── -->
-<div class="metric-card" id="rhLiveCard" style="border-left: 4px solid #4ade80;">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <div class="section-title" style="margin-bottom:0;">📡 🇭🇳 Honduras Rhetoric &amp; Pressure Tracker</div>
-        <span id="rhLivePill" class="pa-pill">LOADING…</span>
-    </div>
-    <div id="rhLiveRead" style="font-size:13.5px; line-height:1.55; margin:10px 0 6px; color:var(--text-primary, #e2f0fb);">Reading the tracker…</div>
-    <div id="rhLiveMeta" style="font-size:12px; color:var(--text-muted, #64748b);"></div>
-    <a href="rhetoric-honduras.html" style="display:inline-block; margin-top:12px; padding:8px 16px; border:1px solid #4ade80; color:#4ade80; border-radius:6px; text-decoration:none; font-weight:800; font-size:12px; letter-spacing:1px;">OPEN THE RHETORIC TRACKER →</a>
-</div>
-<div id="trackerExtras" style="margin:14px 0;"></div>
-
+<!-- Dec 21 2026: rhetoric tracker card (escalation level) removed; the banner at the top links to rhetoric-honduras.html -->
 <div class="map-section">
     <h2>🗺️ Honduras — Strategic Overview</h2>
     <div class="map-subtitle">Tegucigalpa (marked) and Soto Cano air base near Comayagua in the centre; San Pedro Sula, the industrial and gang centre, in the northwest; the San Andrés gold mine in Copán by the Guatemalan border; Tocoa and the Bajo Aguán in Colón; La Mosquitia in the east, where cocaine flights land.</div>
@@ -1160,7 +1147,6 @@ async function loadLive() {
         const d = await getJSON('/api/wha/threat/' + COUNTRY);
         const sb = d.scoring_breakdown || {};
         const n = d.articles_scanned || 0, src = sb.unique_sources || 0;
-        el('hnLiveLevel').textContent = d.level_label || d.level || '—';
         el('hnLiveArticles').textContent = n;
         el('hnLiveSources').textContent = src;
         let cov;
@@ -1179,17 +1165,14 @@ async function loadLive() {
 async function loadMilitary() {
     try {
         const d = await getJSON('/api/military-posture/' + COUNTRY);
-        const has = (d.top_signals || []).length > 0 || (d.military_bonus || 0) > 0;
-        el('hnLiveMil').textContent = has ? String(d.alert_label || d.alert_level || 'Normal') : 'No signals';
+        const nSig = (d.top_signals || []).length;
+        el('hnLiveMil').textContent = nSig ? String(nSig) : 'None';
         el('hnLiveMil').title = 'Military activity reported in or around Honduras, including Soto Cano air base (JTF-Bravo).';
     } catch (e) { el('hnLiveMil').textContent = 'Unread'; }
 }
 
 // ── rhetoric tracker (also feeds the topic cards and the article list) ──
-const LVL = ['Monitoring', 'Rhetoric', 'Warning', 'Direct Threat', 'Imminent Crisis'];
-const COL = ['#38bdf8', '#38bdf8', '#f59e0b', '#f97316', '#ef4444'];
-const NAMED = {low: 0, normal: 1, elevated: 2, high: 3, surge: 4};
-const LEVEL_WORDS = {low: 'quiet', normal: 'routine', elevated: 'busier than usual', high: 'high', surge: 'surging'};
+// Dec 21 2026: no levels or volume bands on stability pages; the topic cards show counts and graded events only.
 const TW = {
     deadly_protest: 'deaths at a protest', general_strike: 'a general strike', cabinet_crisis: 'a cabinet crisis',
     political_crisis: 'an institutional crisis', taiwan_switch: 'a switch of recognition to Taiwan',
@@ -1212,13 +1195,11 @@ const ACTOR_BOX = {
 function actorLine(boxId, a) {
     const box = el(boxId); if (!box) return;
     if (!a) { box.innerHTML = '<div class="ar-muted">Tracker not reporting yet — unread, not calm.</div>'; return; }
-    const lv = NAMED[a.level] != null ? NAMED[a.level] : 0;
     const tws = (a.tripwires || []).map(function (t) {
         const g = t.grade === 'corroborated' ? 'confirmed by 2+ outlets' : (t.grade === 'single_source' ? 'one outlet so far' : 'rumour only');
         return '<li>' + esc(TW[t.id] || t.id.replace(/_/g, ' ')) + ' — <em>' + esc(g) + '</em></li>';
     }).join('');
-    box.innerHTML = '<div class="pa-live-head"><span class="pa-dot" style="background:' + COL[lv] + '"></span>Live: reporting is <strong>' +
-        esc(LEVEL_WORDS[a.level] || a.level) + '</strong> (' + (a.article_count || 0) + ' articles, ' + (a.outlet_count || 0) + ' outlets)</div>' +
+    box.innerHTML = '<div class="pa-live-head">Live: ' + (a.article_count || 0) + ' articles from ' + (a.outlet_count || 0) + ' outlets this scan</div>' +
         (tws ? '<ul class="pa-items">' + tws + '</ul>' : '');
 }
 let _trackerArticles = [];
@@ -1226,19 +1207,9 @@ async function loadRhetoric() {
     let d = null;
     try { d = await getJSON('/api/rhetoric/' + COUNTRY); } catch (e) {}
     if (!d || !d.success) {
-        pill('rhLivePill', d && d.scan_in_progress ? 'FIRST SCAN RUNNING' : 'UNREAD', '#6b7280');
-        pill('rhBannerPill', d && d.scan_in_progress ? 'FIRST SCAN RUNNING' : 'UNREAD', '#6b7280');
-        el('rhLiveRead').textContent = 'The tracker has not reported yet — its first scan runs a few minutes after a deploy.';
         Object.keys(ACTOR_BOX).forEach(function (k) { actorLine(ACTOR_BOX[k], null); });
         return;
     }
-    const lv = Math.max(0, Math.min(4, parseInt(d.theatre_level || 0, 10)));
-    pill('rhLivePill', 'L' + lv + ' — ' + (d.theatre_label || LVL[lv]), COL[lv]);
-    pill('rhBannerPill', 'L' + lv + ' — ' + (d.theatre_label || LVL[lv]), COL[lv]);
-    el('rhLiveRead').textContent = (d.top_indicator || '').replace(/--/g, '—');
-    const crossed = (d.red_lines || []).filter(function (r) { return r.status === 'BREACHED'; }).length;
-    el('rhLiveMeta').textContent = (d.total_articles_scanned || 0) + ' articles · red lines crossed: ' + crossed + ' of ' +
-        (d.red_lines || []).length + ' watched · evidence-graded (2+ outlets to confirm)';
     const A = d.actor_summaries || {};
     Object.keys(ACTOR_BOX).forEach(function (k) { actorLine(ACTOR_BOX[k], A[k]); });
     const line = el('hnLiveLine');
@@ -1402,18 +1373,14 @@ async function loadCommodity() {
         return;
     }
     if (data.prose) el('commodityProse').textContent = data.prose;
-    const banner = el('commodityAlertBanner'), al = (data.alert_level || 'normal').toLowerCase();
-    if (banner && al !== 'normal') {
-        banner.className = 'commodity-alert-banner show alert-' + al;
-        banner.innerHTML = '<strong>' + esc(al.toUpperCase()) + '</strong> Commodity news pressure (how much is being written, not prices) ' +
-            '<span class="ab-meta">' + (data.profile_count || 0) + ' commodities tracked</span>';
-    }
+    // Dec 21 2026: commodity pressure band removed from stability pages (the alert level only gates the signals list).
+    const al = (data.alert_level || 'normal').toLowerCase();
     grid.innerHTML = data.commodity_summaries.map(function (t) {
         const a = (t.global_alert_level || 'normal').toLowerCase();
         return '<div class="commodity-pill"><div class="commodity-pill-header"><span class="commodity-pill-icon">' + esc(t.icon || '🛢️') + '</span>' +
             '<div class="commodity-pill-name">' + esc(t.name || t.commodity) + '</div>' +
             (t.rank ? '<span class="commodity-pill-rank">#' + esc(t.rank) + '</span>' : '') + '</div>' +
-            '<div class="commodity-pill-row"><span class="commodity-pill-alert commodity-alert-' + esc(a) + '">' + esc(a) + '</span>' +
+            '<div class="commodity-pill-row">' +
             (t.role ? '<span class="commodity-pill-role-badge">' + esc(String(t.role).toUpperCase()) + '</span>' : '') + '</div>' +
             (t.note ? '<div class="commodity-pill-note">' + esc(t.note) + '</div>' : '') + '</div>';
     }).join('');
@@ -1480,6 +1447,5 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 <script src="resources/asifah-country-voice.js" data-country="honduras" defer></script>
-<script src="resources/asifah-tracker-extras.js" data-endpoint="https://asifah-wha-backend.onrender.com/api/rhetoric/honduras" data-card-class="metric-card" data-title-class="section-title" defer></script>
 </body>
 </html>

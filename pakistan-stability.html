@@ -368,7 +368,6 @@
     <div class="rhetoric-banner-text">
         <div style="display:flex; align-items:center; gap:10px; margin-bottom:4px; flex-wrap:wrap;">
             <span class="rhetoric-banner-label" data-i18n="rhetoricLabel">PAKISTAN RHETORIC TRACKER — LIVE</span>
-            <span id="rhetoricBannerLevel" style="font-size:11px; font-weight:bold; padding:2px 10px; border-radius:4px; background:#374151; color:white; letter-spacing:0.5px;" data-i18n="loading">LOADING</span>
         </div>
         <span class="rhetoric-banner-title" data-i18n="rhetoricTitle">9-actor / 7-vector matrix · Cross-axis fingerprints to Iran, China, India</span>
     </div>
@@ -381,41 +380,9 @@
 <div class="rhetoric-card" id="rhetoricCard">
     <div class="rhetoric-card-header">
         <div class="rhetoric-card-title">📡 <span data-i18n="rhetoricCardTitle">Rhetoric Snapshot</span></div>
-        <span id="rhetoricLevelBadge" class="rhetoric-card-level-badge" style="background:#374151;" data-i18n="loading">LOADING</span>
     </div>
     <div class="rhetoric-card-summary" id="rhetoricSummary"><span class="loading-dot">●</span><span class="loading-dot">●</span><span class="loading-dot">●</span></div>
     <div class="rhetoric-card-axes" id="rhetoricAxes"></div>
-</div>
-
-<!-- COMPOSITE STABILITY BANNER -->
-<div class="section">
-    <h2 class="section-heading">📊 <span data-i18n="stabTitle">Composite Stability Index</span></h2>
-    <div class="stab-banner">
-        <div>
-            <div class="stab-score" id="stabScore" style="color:var(--text-muted);">--</div>
-            <div class="stab-score-label" data-i18n="stabScoreLabel">INSTABILITY / 100</div>
-        </div>
-        <div class="stab-info-block">
-            <div class="stab-label-text" data-i18n="stabClassLabel">STABILITY CLASSIFICATION</div>
-            <div class="stab-label-display" id="stabLabel" style="color:var(--text-muted);">
-                <span class="loading-dot">●</span><span class="loading-dot">●</span><span class="loading-dot">●</span>
-            </div>
-            <div style="font-size:0.8em;color:var(--text-muted);" data-i18n="stabSubLabel">Weighted average across 6 vectors</div>
-        </div>
-        <div>
-            <div id="stabBadge" class="stab-badge" style="background:#374151;" data-i18n="loading">LOADING</div>
-        </div>
-    </div>
-</div>
-
-<!-- VECTORS GRID -->
-<div class="section">
-    <h2 class="section-heading">🧭 <span data-i18n="vectorsTitle">Stability Vectors</span></h2>
-    <div class="vectors-grid" id="vectorsGrid">
-        <div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:30px;">
-            <span class="loading-dot">●</span><span class="loading-dot">●</span><span class="loading-dot">●</span>
-        </div>
-    </div>
 </div>
 
 <!-- MAP -->
@@ -550,15 +517,6 @@
             </div>
         </div>
         <div>
-            <div style="font-weight:700; color:var(--accent); margin-bottom:8px; font-size:0.85em; text-transform:uppercase; letter-spacing:1px;">🔬 <span data-i18n="footMethodTitle">Methodology</span></div>
-            <div style="font-size:0.78em; line-height:1.6; color:var(--text-secondary);" data-i18n="footMethodText">
-                Six-vector stability index — sectarian violence, Karachi crime, Balochistan insurgency, economic
-                crisis, climate disaster, and civil-military legitimacy — weighted-averaged into a composite
-                instability score (0–100). Three vectors cross-read from the rhetoric tracker; three are
-                independently scored from direct article fetch. Refresh every 12 hours.
-            </div>
-        </div>
-        <div>
             <div style="font-weight:700; color:var(--accent); margin-bottom:8px; font-size:0.85em; text-transform:uppercase; letter-spacing:1px;">✉️ <span data-i18n="footContactTitle">Contact</span></div>
             <div style="font-size:0.78em; line-height:1.6; color:var(--text-secondary);">
                 <span data-i18n="footContactText">Questions, corrections, or research collaboration:</span><br>
@@ -588,32 +546,6 @@
 <script>
     const API_BASE = 'https://asifah-asia-backend.onrender.com';
 
-    const STABILITY_PALETTE = {
-        'Resilient':            '#16a34a',
-        'Stressed':             '#f59e0b',
-        'Fractured':            '#f97316',
-        'Crisis Mode':          '#dc2626',
-        'Constitutional Crisis':'#7f1d1d',
-    };
-
-    const ESCALATION_LEVELS = {
-        0: { color: '#6b7280', label: 'Monitoring' },
-        1: { color: '#16a34a', label: 'Routine' },
-        2: { color: '#facc15', label: 'Elevated' },
-        3: { color: '#f59e0b', label: 'Heightened' },
-        4: { color: '#f97316', label: 'Active Signaling' },
-        5: { color: '#dc2626', label: 'Active Conflict' },
-    };
-
-    const VECTOR_DESCRIPTIONS = {
-        sectarian_violence:        'Attacks on religious minorities, blasphemy mob events, ISIS-K / TTP sectarian targeting.',
-        karachi_crime:             'Karachi street crime, target killings, kidnapping for ransom, MQM violence.',
-        balochistan_insurgency:    'BLA / BLF attacks, CPEC site incidents, Gwadar tensions, missing-persons protests.',
-        economic_crisis:           'IMF program status, foreign reserves, rupee, fuel/food inflation, default risk.',
-        climate_disaster:          'Floods (2022 precedent: 33M displaced), heat waves, glacial lake outburst floods.',
-        civil_military_legitimacy: 'Imran Khan / PTI suppression, judicial-military clashes, election legitimacy.',
-    };
-
     // ── TRANSLATIONS ──
     const T = {
         en: {
@@ -632,11 +564,6 @@
             openTrackerBtn: 'Open Tracker →',
             rhetoricTitle: '9-actor / 7-vector matrix · Cross-axis fingerprints to Iran, China, India',
             rhetoricCardTitle: 'Rhetoric Snapshot',
-            stabTitle: 'Composite Stability Index',
-            stabScoreLabel: 'INSTABILITY / 100',
-            stabClassLabel: 'STABILITY CLASSIFICATION',
-            stabSubLabel: 'Weighted average across 6 vectors',
-            vectorsTitle: 'Stability Vectors',
             mapTitle: 'Pakistan — Vector Geography',
             mapNote: 'Color-coded markers indicate where each stability vector concentrates geographically.',
             kbTitle: 'Knowledge Library',
@@ -660,8 +587,6 @@
             tabAll: 'All', tabEn: 'English', tabUr: 'Urdu', tabRegional: 'Regional', tabSocial: 'Social',
             footDataTitle: 'Data Sources',
             footDataText: 'Dawn, The News International, Express Tribune, Geo News, ARY News, The Hindu, Hindustan Times, Reuters, FT, GDELT, NewsAPI, plus curated Telegram and Bluesky channels covering ISPR (Pakistan Army public affairs), KP / Balochistan OSINT, and Kashmir LoC monitoring.',
-            footMethodTitle: 'Methodology',
-            footMethodText: 'Six-vector stability index — sectarian violence, Karachi crime, Balochistan insurgency, economic crisis, climate disaster, and civil-military legitimacy — weighted-averaged into a composite instability score (0–100). Three vectors cross-read from the rhetoric tracker; three are independently scored from direct article fetch. Refresh every 12 hours.',
             footContactTitle: 'Contact',
             footContactText: 'Questions, corrections, or research collaboration:',
             footPrivacy: 'Privacy Policy',
@@ -678,7 +603,6 @@
     };
 
     let currentLang = 'en';
-    let currentStability = null;
     let currentRhetoric = null;
     let articleStore = { all: [], en: [], ur: [], regional: [], social: [] };
 
@@ -695,7 +619,6 @@
             const labels = { en:'EN', zh:'中文', ja:'日本語', ko:'한국어' };
             btn.classList.toggle('active', btn.textContent.trim() === labels[lang]);
         });
-        if (currentStability) renderStability(currentStability);
         if (currentRhetoric)  renderRhetoricCard(currentRhetoric);
     }
     function toggleTheme() {
@@ -710,16 +633,6 @@
     }
 
     // ── DATA LOAD ──
-    async function loadStability(force=false) {
-        try {
-            const url = API_BASE + '/api/stability/pakistan' + (force ? '?force=true' : '');
-            const resp = await fetch(url);
-            const data = await resp.json();
-            if (!data.success) return;
-            currentStability = data;
-            renderStability(data);
-        } catch (e) { console.error('[Pakistan Stability] fetch error', e); }
-    }
     async function loadRhetoric(force=false) {
         try {
             const url = API_BASE + '/api/rhetoric/pakistan' + (force ? '?force=true' : '');
@@ -734,67 +647,12 @@
     async function refreshAll() {
         const btn = document.getElementById('refreshBtn');
         btn.disabled = true; btn.textContent = '...';
-        await Promise.all([loadStability(true), loadRhetoric(true)]);
+        await loadRhetoric(true);
         btn.disabled = false; setLanguage(currentLang);
-    }
-
-    // ── RENDER STABILITY ──
-    function renderStability(data) {
-        const score = data.composite_score || 0;
-        const label = data.composite_label || 'Resilient';
-        const color = STABILITY_PALETTE[label] || data.composite_color || '#6b7280';
-
-        document.getElementById('stabScore').textContent = score;
-        document.getElementById('stabScore').style.color = color;
-        document.getElementById('stabLabel').textContent = label;
-        document.getElementById('stabLabel').style.color = color;
-        const badge = document.getElementById('stabBadge');
-        badge.textContent = label.toUpperCase();
-        badge.style.background = color;
-
-        const grid = document.getElementById('vectorsGrid');
-        grid.innerHTML = '';
-        const vectors = data.vectors || {};
-        Object.entries(vectors).forEach(([id, vec]) => {
-            const sLabel = scoreToLabel(vec.score);
-            const sColor = STABILITY_PALETTE[sLabel] || '#6b7280';
-            const card = document.createElement('div');
-            card.className = 'vector-card';
-            card.style.borderLeftColor = sColor;
-            card.innerHTML = `
-                <div class="vector-card-name">${vec.name || id}</div>
-                <div class="vector-card-score-row">
-                    <span class="vector-card-score" style="color:${sColor};">${vec.score || 0}</span>
-                    <span class="vector-card-weight">weight ×${vec.weight || 1.0}</span>
-                </div>
-                <div class="vector-card-desc">${VECTOR_DESCRIPTIONS[id] || ''}</div>
-            `;
-            grid.appendChild(card);
-        });
-    }
-    function scoreToLabel(s) {
-        if (s >= 80) return 'Constitutional Crisis';
-        if (s >= 60) return 'Crisis Mode';
-        if (s >= 40) return 'Fractured';
-        if (s >= 20) return 'Stressed';
-        return 'Resilient';
     }
 
     // ── RENDER RHETORIC CARD ──
     function renderRhetoricCard(data) {
-        const lvl = data.theatre_level || 0;
-        const elv = ESCALATION_LEVELS[Math.min(lvl, 5)] || ESCALATION_LEVELS[0];
-        const badge = document.getElementById('rhetoricLevelBadge');
-        badge.textContent = `L${lvl} — ${elv.label}`;
-        badge.style.background = elv.color;
-
-        // v2.1.0 — Also update the banner badge above to match (Israel pattern)
-        const bannerBadge = document.getElementById('rhetoricBannerLevel');
-        if (bannerBadge) {
-            bannerBadge.textContent = `L${lvl} — ${elv.label}`;
-            bannerBadge.style.background = elv.color;
-        }
-
         const interp  = data.interpretation || {};
         const so_what = interp.so_what || {};
         const summaryEl = document.getElementById('rhetoricSummary');
@@ -975,7 +833,6 @@
     document.addEventListener('DOMContentLoaded', function() {
         loadTheme();
         buildMap();
-        loadStability();
         loadRhetoric();
     });
 </script>

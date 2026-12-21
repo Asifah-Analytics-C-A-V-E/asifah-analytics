@@ -870,104 +870,21 @@ function safeUrl(u) { const s = String(u || '').trim(); return /^https?:\/\//i.t
     <a href="https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories/russia-travel-advisory.html" target="_blank" rel="noopener" style="flex-shrink:0;padding:6px 14px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);border-radius:6px;color:white;text-decoration:none;font-size:11px;font-weight:bold;white-space:nowrap;" data-i18n="viewAdvisory">VIEW ADVISORY →</a>
 </div>
 
-<!-- RUSSIA RHETORIC TRACKER BANNER (canonical green pattern) -->
-<div style="display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#052e16,#14532d);border:2px solid #22c55e;border-radius:10px;padding:14px 20px;margin-bottom:15px;box-shadow:0 4px 12px rgba(0,0,0,0.15);flex-wrap:wrap;">
-    <div style="font-size:24px;flex-shrink:0;">📡</div>
-    <div style="flex:1;">
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;flex-wrap:wrap;">
-            <span style="font-size:11px;font-weight:bold;color:#86efac;text-transform:uppercase;letter-spacing:1.5px;" data-i18n="rhetoricTitle">Russia Rhetoric Tracker — Live</span>
-            <span id="russiaRhetoricBadge" style="background:#6b7280;color:white;font-size:10px;font-weight:800;padding:2px 8px;border-radius:3px;letter-spacing:1px;text-transform:uppercase;font-family:'Courier New',monospace;">📡 Loading…</span>
-        </div>
-        <div style="font-size:12px;color:#d1fae5;line-height:1.4;" data-i18n="rhetoricSubtitle">Military · Nuclear · NATO Flank · Arctic · Hybrid · Cross-Theater</div>
-    </div>
-    <a href="rhetoric-russia.html" style="flex-shrink:0;padding:6px 14px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);border-radius:6px;color:white;text-decoration:none;font-size:11px;font-weight:bold;white-space:nowrap;" data-i18n="openTracker">Open Tracker →</a>
-</div>
+<!-- Escalation levels live on the rhetoric page (stability pages carry no score) -->
+<div style="margin-bottom:15px;font-size:12px;"><a href="rhetoric-russia.html" style="color:#4ade80;text-decoration:none;font-weight:600;">Analysis and escalation level: Russia rhetoric tracker →</a></div>
 
-<!-- RUSSIA STRATEGIC CONTEXT — Stability Score absorbed (canonical blue-base palette) -->
+<!-- RUSSIA STRATEGIC CONTEXT (canonical blue-base palette; no score on this page) -->
 <div style="background:linear-gradient(135deg,#0d1b2e,#1e3a5f);border:2px solid rgba(56,189,248,0.4);border-radius:12px;padding:18px 22px;margin-bottom:15px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:18px;">
     <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
         <div>
-            <div class="stab-score-big" id="stabScore" style="color:#22c55e;font-size:3rem;font-weight:900;line-height:1;font-family:'Times New Roman',serif;">--</div>
-            <div class="stab-score-label" data-i18n="stabScoreLabel" style="font-size:0.6rem;letter-spacing:2px;color:var(--text-muted);margin-top:4px;text-transform:uppercase;font-family:'Courier New',monospace;">STABILITY INDEX / 100</div>
-            <div class="stab-badge" id="stabLabel" style="background:#22c55e;display:inline-block;padding:3px 10px;border-radius:4px;font-size:0.6rem;font-weight:800;letter-spacing:2px;color:white;margin-top:6px;text-transform:uppercase;font-family:'Courier New',monospace;">--</div>
-        </div>
-        <div style="border-left:1px solid rgba(56,189,248,0.2);padding-left:18px;">
             <div style="font-size:0.6rem;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);font-family:'Courier New',monospace;margin-bottom:3px;" data-i18n="contextLabel">📡 STRATEGIC CONTEXT — RUSSIA</div>
             <div style="font-size:0.85rem;color:var(--text-primary);font-weight:700;line-height:1.4;" data-i18n="contextHeadline">5th year of war in Ukraine · Abu Dhabi talks round · Mobilization pressure · Mounting Western sanctions · Elevated nuclear rhetoric · Arctic posture</div>
-            <div style="font-size:0.72rem;color:var(--text-secondary);margin-top:3px;line-height:1.4;" data-i18n="contextSub">Composite stability index drawing on sanctions impact, military posture, internal cohesion, leadership signals, and global alignment. Updated every 12 hours · Open-source signals only.</div>
+            <div style="font-size:0.72rem;color:var(--text-secondary);margin-top:3px;line-height:1.4;" data-i18n="contextSub">Open-source signals on sanctions impact, military posture, internal cohesion, leadership and global alignment. Updated every 12 hours.</div>
         </div>
     </div>
     <div class="stab-right" style="text-align:right;min-width:200px;">
-        <div style="font-size:0.58rem;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);font-family:'Courier New',monospace;margin-bottom:7px;" data-i18n="vectorsLabel">PRESSURE VECTORS</div>
-        <div id="vectorRows"></div>
         <div class="stab-scan-info" id="stabScanInfo" style="font-size:0.65rem;color:var(--text-muted);margin-top:8px;font-family:'Courier New',monospace;" data-i18n="loading">Loading...</div>
     </div>
-</div>
-
-<!-- RHETORIC DETAIL CARD — v1.1.0 Rich Strategic Surface -->
-<!-- Surfaces full BLUF intelligence: scenario, situation, assessment, watch list,    -->
-<!-- top red lines, and diplomatic track — pulled from /api/rhetoric/russia/summary.  -->
-<div class="rhetoric-card">
-    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:#38bdf8;margin-bottom:11px;">📡 <span data-i18n="rhetoricCardTitle">RUSSIA PRESSURE TRACKER</span></div>
-    <div style="display:flex;align-items:baseline;gap:9px;margin-bottom:5px;">
-        <div style="font-size:30px;font-weight:700;color:var(--text);" id="russiaRhetoricScore">--</div>
-        <span id="russiaRhetoricLabel" style="font-size:12px;font-weight:700;padding:3px 9px;border-radius:4px;background:#6b7280;color:white;">--</span>
-    </div>
-    <div style="font-size:11px;color:var(--text-2);margin-bottom:11px;" data-i18n="rhetoricDesc">Five-vector pressure score — Nuclear · Ground Ops · NATO Flank · Arctic · Hybrid · Updated every 12h</div>
-
-    <!-- ── Strategic Assessment block (so_what) ── -->
-    <div class="rhet-strategic-block" id="rhetStrategicBlock" style="display:none;">
-        <div class="rhet-scenario-header">
-            <span class="rhet-scenario-icon" id="rhetScenarioIcon">⚪</span>
-            <div style="flex:1;">
-                <div class="rhet-section-title" data-i18n="rhetStrategicLabel">RUSSIA STRATEGIC ASSESSMENT — MILITARY TRACK</div>
-                <div class="rhet-scenario-text" id="rhetScenarioText" style="color:#6b7280;">--</div>
-            </div>
-        </div>
-        <div class="rhet-section-title" data-i18n="rhetSituationLabel">SITUATION</div>
-        <div class="rhet-prose" id="rhetSituation"></div>
-        <div class="rhet-section-title" data-i18n="rhetAssessmentLabel">ASSESSMENT</div>
-        <div class="rhet-prose" id="rhetAssessment"></div>
-        <div class="rhet-section-title" data-i18n="rhetWatchLabel">WATCH FOR</div>
-        <div id="rhetWatchList"></div>
-    </div>
-
-    <!-- ── Red Lines block (top 3) ── -->
-    <div class="rhet-strategic-block" id="rhetRedLinesBlock" style="display:none;border-left-color:#dc2626;">
-        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
-            <span class="rhet-section-title" style="color:#fca5a5;" data-i18n="rhetRedLinesLabel">🚨 RED LINE PROXIMITY</span>
-            <span style="font-size:10px;color:var(--text-muted);font-family:'Courier New',monospace;">
-                <span style="color:#dc2626;font-weight:800;" id="rhetBreachedCount">0</span> BREACHED ·
-                <span style="color:#38bdf8;font-weight:800;" id="rhetApproachingCount">0</span> APPROACHING
-            </span>
-        </div>
-        <div id="rhetRedLineItems"></div>
-    </div>
-
-    <!-- ── Diplomatic Track block ── -->
-    <div class="rhet-diplomatic-block" id="rhetDiplomaticBlock" style="display:none;">
-        <div class="rhet-diplomatic-header">
-            <span class="rhet-diplomatic-title" data-i18n="rhetDiplomaticLabel">🕊️ DIPLOMATIC TRACK</span>
-            <span class="rhet-diplomatic-score" id="rhetDiplomaticScore">0/100</span>
-        </div>
-        <div class="rhet-diplomatic-bar">
-            <div class="rhet-diplomatic-fill" id="rhetDiplomaticFill" style="width:0%;"></div>
-        </div>
-        <div class="rhet-diplomatic-scenario" id="rhetDiplomaticScenario" style="color:#10b981;"></div>
-        <div class="rhet-max-pressure-alert" id="rhetMaxPressureAlert" style="display:none;">
-            <strong style="color:#fca5a5;">⚠️ MAXIMUM PRESSURE</strong> — Multiple vectors elevated with no active diplomatic channel.
-        </div>
-    </div>
-
-    <!-- ── Actor levels (compact, retained as supplemental detail) ── -->
-    <div class="rhet-actor-list" id="russiaRhetoricActorList" style="font-size:12px;color:var(--text-2);">
-        <span style="font-style:italic;" data-i18n="loading">Loading...</span>
-    </div>
-
-    <div style="margin-top:13px;padding-top:11px;border-top:1px solid var(--border);text-align:center;">
-        <a href="rhetoric-russia.html" style="color:#38bdf8;text-decoration:none;font-size:12px;font-weight:600;" data-i18n="viewFullTracker">View Full Pressure Analysis →</a>
-    </div>
-    <div id="russiaRhetoricScanInfo" style="margin-top:7px;font-size:10px;color:var(--text-muted);text-align:center;">--</div>
 </div>
 
 <!-- ═══ COMMODITY EXPOSURE CARD — Gold Standard v1.0 (May 6, 2026) ═══ -->
@@ -1585,46 +1502,8 @@ function initMap() {
     } catch(e) { console.warn('[Map]', e); }
 }
 
-// ── STABILITY BANNER ──
-const STAB_CONFIGS = [
-    [80, 'Consolidated',      '#22c55e'],
-    [60, 'Managed Tension',   '#f59e0b'],
-    [40, 'Elevated Stress',   '#f97316'],
-    [20, 'Systemic Pressure', '#ef4444'],
-    [0,  'Crisis Risk',       '#dc2626'],
-];
-function getStabCfg(score) {
-    for (const [floor, label, color] of STAB_CONFIGS) {
-        if (score >= floor) return { label, color };
-    }
-    return { label:'Crisis Risk', color:'#dc2626' };
-}
+// ── SCAN INFO (no score on this page; levels live on rhetoric-russia.html) ──
 function renderStabilityBanner(data) {
-    const score = data.stability_score ?? 0;
-    const { label, color } = getStabCfg(score);
-    document.getElementById('stabScore').textContent = score;
-    document.getElementById('stabScore').style.color = color;
-    document.getElementById('stabLabel').textContent = label;
-    document.getElementById('stabLabel').style.background = color;
-
-    const vectors = [
-        ['Sanctions/Economy', data.econ_level     || 0],
-        ['Military Posture',  data.military_level  || 0],
-        ['Internal Cohesion', data.cohesion_level  || 0],
-        ['Leadership',        data.leadership_level|| 0],
-        ['Global Alignment',  data.alignment_level || 0],
-    ];
-    const vColors = ['#22c55e','#f59e0b','#f97316','#ef4444','#dc2626'];
-    document.getElementById('vectorRows').innerHTML = vectors.map(([lbl, lvl]) => {
-        const pct = Math.round((lvl / 5) * 100);
-        const col = vColors[Math.min(Math.floor(lvl), 4)];
-        return `<div class="stab-vector-row">
-            <span style="color:var(--text-muted);font-size:0.63rem;">${lbl}</span>
-            <div class="stab-bar-wrap"><div class="stab-bar-fill" style="width:${pct}%;background:${col};"></div></div>
-            <span style="font-size:0.63rem;color:${col};min-width:18px;">L${lvl}</span>
-        </div>`;
-    }).join('');
-
     if (data.scanned_at) {
         const ago = Math.round((Date.now() - new Date(data.scanned_at)) / 60000);
         document.getElementById('stabScanInfo').textContent =
@@ -1870,18 +1749,9 @@ async function loadCommodity() {
 
     // ── Adaptive alert banner ──
     const banner = document.getElementById('commodityAlertBanner');
-    const alertLevel = (data.alert_level || 'normal').toLowerCase();
-    const alertLabels = {
-        normal:   '✓ NO ACTIVE COMMODITY PRESSURE',
-        elevated: '◐ ELEVATED COMMODITY PRESSURE',
-        high:     '▲ HIGH COMMODITY PRESSURE',
-        surge:    '🚨 COMMODITY PRESSURE SURGE'
-    };
-    const pressure = (data.commodity_pressure || 0);
-    banner.className = `commodity-alert-banner alert-${alertLevel} show`;
+    banner.className = 'commodity-alert-banner show';
     banner.innerHTML = `
-        <strong>${alertLabels[alertLevel] || alertLabels.normal}</strong>
-        <span class="ab-meta">Pressure score: ${pressure.toFixed(1)} · ${data.commodity_summaries?.length || 0} exposures tracked${data.has_live_data ? '' : ' · awaiting live signals'}</span>
+        <span class="ab-meta" style="margin-left:0">${data.commodity_summaries?.length || 0} exposures tracked${data.has_live_data ? '' : ' · awaiting live signals'}</span>
     `;
 
     // ── Commodity tiles ──
@@ -1925,7 +1795,6 @@ async function loadCommodity() {
                 </div>
             </div>
             <div class="commodity-pill-row">
-                <span class="commodity-pill-alert commodity-alert-${globalAlert}">${globalAlert}</span>
                 <span class="commodity-pill-role-badge">${role}</span>
                 ${signalText ? `<span class="commodity-pill-signal-count">${signalText}</span>` : ''}
             </div>
@@ -1962,121 +1831,6 @@ async function loadCommodity() {
     }
     const cacheEl = document.getElementById('commodityCacheNote');
     if (cacheEl) cacheEl.textContent = cacheText;
-}
-
-// ════════════════════════════════════════════════════════════
-// RHETORIC v1.1.0 — Rich Strategic Surface
-// Renders full BLUF: scenario + situation + assessment + watch list
-// + top red lines + diplomatic track — same data the rhetoric tracker
-// page shows, surfaced here so stability page is a real BLUF.
-// ════════════════════════════════════════════════════════════
-async function loadRhetoric() {
-    const LEVELS = {0:'#6b7280',1:'#3b82f6',2:'#f59e0b',3:'#f97316',4:'#ef4444',5:'#991b1b'};
-    const LABELS = {0:'Baseline',1:'Rhetoric',2:'Warning',3:'Confrontation',4:'Coercion',5:'Active Conflict'};
-    const RL_CAT_LABELS = {
-        nuclear:'☢️ NUCLEAR', nato_flank:'🛡️ NATO FLANK', ukraine_front:'🇺🇦 UKRAINE',
-        arctic:'🧊 ARCTIC', hybrid:'💻 HYBRID', cross_theater:'🌐 CROSS-THEATER',
-        deescalation:'✅ DE-ESCALATION'
-    };
-    try {
-        const r = await fetch(API_BASE + '/api/rhetoric/russia/summary');
-        if (!r.ok) return;
-        const data = await r.json();
-        if (!data.success) return;
-
-        // ── Header score + badge ──
-        const level = data.theatre_level || 0;
-        const color = LEVELS[level] || '#6b7280';
-        const label = LABELS[level] || 'Baseline';
-        const badge = document.getElementById('russiaRhetoricBadge');
-        if (badge) { badge.style.background = color; badge.textContent = '🇷🇺 Level ' + level + ' — ' + label; }
-        const scoreEl = document.getElementById('russiaRhetoricScore');
-        if (scoreEl) { scoreEl.textContent = (data.theatre_score||0) + '/100'; scoreEl.style.color = color; }
-        const labelEl = document.getElementById('russiaRhetoricLabel');
-        if (labelEl) { labelEl.textContent = label; labelEl.style.background = color; }
-
-        // ── Strategic Assessment (so_what) ──
-        if (data.so_what_scenario) {
-            document.getElementById('rhetStrategicBlock').style.display = 'block';
-            document.getElementById('rhetScenarioIcon').textContent = data.so_what_scenario_icon || '⚪';
-            const scenEl = document.getElementById('rhetScenarioText');
-            scenEl.textContent = data.so_what_scenario;
-            scenEl.style.color = data.so_what_scenario_color || '#6b7280';
-            document.getElementById('rhetSituation').textContent = data.so_what_situation || '';
-            document.getElementById('rhetAssessment').textContent = data.so_what_assessment || '';
-            const wlEl = document.getElementById('rhetWatchList');
-            wlEl.innerHTML = '';
-            (data.so_what_watch_list || []).forEach(item => {
-                const div = document.createElement('div');
-                div.className = 'rhet-watch-item';
-                div.textContent = '→ ' + item;
-                wlEl.appendChild(div);
-            });
-        }
-
-        // ── Red Lines (top 3) ──
-        const rls = data.top_red_lines || [];
-        if (rls.length > 0) {
-            document.getElementById('rhetRedLinesBlock').style.display = 'block';
-            document.getElementById('rhetBreachedCount').textContent = data.red_lines_breached || 0;
-            document.getElementById('rhetApproachingCount').textContent = data.red_lines_approaching || 0;
-            const rlEl = document.getElementById('rhetRedLineItems');
-            rlEl.innerHTML = '';
-            rls.forEach(rl => {
-                const statusClass = rl.status === 'BREACHED' ? 'breached' : 'approaching';
-                const catLbl = RL_CAT_LABELS[rl.category] || (rl.category || '').toUpperCase();
-                const div = document.createElement('div');
-                div.className = 'rhet-redline-item ' + statusClass;
-                div.innerHTML = `
-                    <span class="rhet-redline-icon">${rl.icon || '⚠️'}</span>
-                    <div style="flex:1;min-width:0;">
-                        <div class="rhet-redline-label">${rl.label || ''}</div>
-                        <div class="rhet-redline-meta">
-                            <span class="rhet-redline-status-badge ${statusClass}">${rl.status || ''}</span>
-                            <span>${catLbl}</span>
-                            <span>SEV ${rl.severity || '?'}/3</span>
-                        </div>
-                    </div>`;
-                rlEl.appendChild(div);
-            });
-        }
-
-        // ── Diplomatic Track ──
-        if (data.diplomatic_score > 0 || data.diplomatic_scenario) {
-            document.getElementById('rhetDiplomaticBlock').style.display = 'block';
-            const dscore = data.diplomatic_score || 0;
-            document.getElementById('rhetDiplomaticScore').textContent = dscore + '/100';
-            document.getElementById('rhetDiplomaticFill').style.width = dscore + '%';
-            const dscenEl = document.getElementById('rhetDiplomaticScenario');
-            dscenEl.textContent = data.diplomatic_scenario || '';
-            dscenEl.style.color = data.diplomatic_color || '#10b981';
-            if (data.maximum_pressure) {
-                document.getElementById('rhetMaxPressureAlert').style.display = 'block';
-            }
-        }
-
-        // ── Actor levels (compact supplemental detail) ──
-        const actorEl = document.getElementById('russiaRhetoricActorList');
-        if (actorEl) {
-            const actors = [
-                {label:'⚔️ Russia Military',   level: data.russia_military_level||0},
-                {label:'🏛️ Russia Government', level: data.russia_gov_level||0},
-                {label:'☢️ Nuclear Vector',     level: data.nuclear_level||0},
-                {label:'🧊 Arctic Vector',      level: data.arctic_level||0},
-                {label:'🇺🇦 Ukraine',            level: data.ukraine_level||0},
-            ];
-            actorEl.innerHTML = actors.map(a =>
-                `<div class="rhetoric-actor-row"><span>${a.label}</span><span style="font-weight:700;color:${LEVELS[a.level]||'#6b7280'};">L${a.level} — ${LABELS[a.level]||'Baseline'}</span></div>`
-            ).join('');
-        }
-
-        // ── Scan info ──
-        const scanEl = document.getElementById('russiaRhetoricScanInfo');
-        if (scanEl && data.scanned_at) {
-            const ago = Math.round((Date.now() - new Date(data.scanned_at)) / 60000);
-            scanEl.textContent = 'Last scan: ' + (ago<60?ago+'m':Math.round(ago/60)+'h') + ' ago · ' + (data.total_articles||0) + ' articles analyzed';
-        }
-    } catch(e) { console.warn('[Russia Rhetoric]', e); }
 }
 
 // ── MAIN STABILITY LOAD ──
@@ -2128,19 +1882,13 @@ const T = {
         step1:'Fetching live market signals...', step2:'Scanning sanctions & economic indicators...',
         step3:'Analyzing military posture & OSINT signals...', step4:'Rendering dashboard...',
         loadingProgress:'This may take 20–40 seconds...',
-        stabScoreLabel:'STABILITY INDEX / 100', vectorsLabel:'PRESSURE VECTORS',
-        contextLabel:'📡 STRATEGIC CONTEXT — RUSSIA', contextHeadline:'5th year of war in Ukraine · Abu Dhabi talks round · Mobilization pressure · Mounting Western sanctions · Elevated nuclear rhetoric · Arctic posture', contextSub:'Composite stability index drawing on sanctions impact, military posture, internal cohesion, leadership signals, and global alignment. Updated every 12 hours · Open-source signals only.',
+        contextLabel:'📡 STRATEGIC CONTEXT — RUSSIA', contextHeadline:'5th year of war in Ukraine · Abu Dhabi talks round · Mobilization pressure · Mounting Western sanctions · Elevated nuclear rhetoric · Arctic posture', contextSub:'Open-source signals on sanctions impact, military posture, internal cohesion, leadership and global alignment. Updated every 12 hours.',
         cautionLabel:'U.S. STATE DEPARTMENT — WORLDWIDE CAUTION',
         cautionText:'U.S. citizens worldwide should remain vigilant. Terrorist groups, criminals, and other violent actors continue to plot attacks globally. Monitor local media, heed official guidance, and enroll in STEP.',
         viewCaution:'VIEW CAUTION →',
         advisoryLabel:'U.S. STATE DEPARTMENT — RUSSIA TRAVEL ADVISORY',
         advisoryLevel:'LEVEL 4', viewAdvisory:'VIEW ADVISORY →',
         advisoryText:'Do Not Travel to Russia due to the ongoing war with Ukraine, risk of wrongful detention, and limited consular assistance.',
-        rhetoricTitle:'Russia Rhetoric Tracker — Live',
-        rhetoricSubtitle:'Military · Nuclear · NATO Flank · Arctic · Hybrid · Cross-Theater',
-        rhetoricCardTitle:'RUSSIA PRESSURE TRACKER',
-        rhetoricDesc:'Five-vector pressure score — Nuclear · Ground Ops · NATO Flank · Arctic · Hybrid · Updated every 12h',
-        viewFullTracker:'View Full Pressure Analysis →', openTracker:'Open Tracker →',
         warTitle:'UKRAINE WAR — CURRENT STATUS',
         warTerritory:'Territory Held', warTerritoryNote:'of Ukraine incl. Crimea · ISW Apr 2026',
         warCasualties:'Est. Casualties', warCasualtiesNote:'KIA + WIA since Feb 2022',
@@ -2235,7 +1983,6 @@ let _currentLang = 'en';
 document.addEventListener('DOMContentLoaded', () => {
     startLoading();
     initMap();
-    loadRhetoric();
     loadCommodity();
     loadStability();
 });

@@ -245,39 +245,6 @@ header h1 {
     margin-bottom: 10px;
 }
 
-/* ── STABILITY SCORE PLACEHOLDER ── */
-.stability-score-big {
-    font-size: 3rem; font-weight: 700; line-height: 1;
-    color: var(--accent);
-}
-.stability-score-row {
-    display: flex; align-items: baseline; gap: 12px;
-    margin-bottom: 10px;
-}
-.stability-label {
-    font-size: 0.8rem; font-weight: 700; padding: 4px 12px;
-    border-radius: 4px; text-transform: uppercase; letter-spacing: 1px;
-    color: white;
-}
-.stability-meta-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-    margin-top: 14px;
-    font-size: 0.8rem;
-}
-.stability-meta-item {
-    padding: 8px 10px;
-    background: var(--article-bg);
-    border-radius: 6px;
-}
-.stability-meta-label {
-    font-size: 0.65rem; color: var(--text-muted);
-    text-transform: uppercase; letter-spacing: 1px;
-    margin-bottom: 2px;
-}
-.stability-meta-value { font-weight: 700; color: var(--text-primary); font-size: 0.85rem; }
-
 /* ── MAP SECTION ── */
 .map-section {
     background: var(--card-bg);
@@ -985,7 +952,6 @@ footer .footer-copyright {
 .rhetoric-link-banner .subnote { font-size: 12px; color: var(--text-muted); }
 .rhetoric-link-banner .open-tracker-btn { background: rgba(34,197,94,0.20); border: 1px solid rgba(34,197,94,0.5); color: #4ade80; padding: 8px 14px; border-radius: 6px; font-size: 12px; font-family: 'Courier New', monospace; letter-spacing: 1px; font-weight: 700; text-transform: uppercase; text-decoration: none; }
 .rhetoric-link-banner .open-tracker-btn:hover { background: rgba(34,197,94,0.30); }
-.rhetoric-link-banner .level-pill { background: rgba(56,189,248,0.20); color: #38bdf8; padding: 4px 10px; border-radius: 4px; font-size: 11px; font-family: 'Courier New', monospace; letter-spacing: 1px; font-weight: 700; }
 </style>
 <div class="rhetoric-link-banner" id="rhetoricLinkBanner">
     <span class="icon">📡</span>
@@ -993,22 +959,8 @@ footer .footer-copyright {
         <h3>Mexico Rhetoric &amp; Pressure Tracker</h3>
         <div class="subnote">This page holds the stats and facts. The analysis (red lines, the outside powers, the So What) is on the rhetoric page.</div>
     </div>
-    <span class="level-pill" id="rhBannerPill">LOADING…</span>
     <a href="rhetoric-mexico.html" class="open-tracker-btn">Open Tracker →</a>
 </div>
-<script>
-// Mirror the rhetoric card's level pill (further down the page) onto this banner.
-document.addEventListener('DOMContentLoaded', function () {
-    var src = document.getElementById('rhLivePill'), dst = document.getElementById('rhBannerPill');
-    if (!src || !dst) return;
-    function copy() {
-        dst.textContent = src.textContent;
-        if (src.style.background) { dst.style.background = src.style.background; dst.style.color = src.style.color || '#fff'; }
-    }
-    new MutationObserver(copy).observe(src, { childList: true, characterData: true, subtree: true, attributes: true });
-    copy();
-});
-</script>
 
 <!-- ── v2.1.0 (Nov 4 2026): SITUATION + US PRESSURE TRIAD (dated) ── -->
 <style>
@@ -1037,7 +989,6 @@ document.addEventListener('DOMContentLoaded', function () {
 <div class="metric-card" id="rhLiveCard" style="border-left: 4px solid #4ade80;">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
         <div class="section-title" style="margin-bottom:0;" data-i18n="rh_live_title">📡 🇲🇽 Mexico Rhetoric &amp; Pressure Tracker</div>
-        <span id="rhLivePill" style="font-size:11px; font-weight:800; letter-spacing:1px; padding:4px 10px; border-radius:4px; background:#374151; color:#fff;">LOADING…</span>
     </div>
     <div id="rhLiveRead" style="font-size:13.5px; line-height:1.55; margin:10px 0 6px; color:var(--text-primary, #e2f0fb);">Reading the tracker…</div>
     <div id="rhLiveMeta" style="font-size:12px; color:var(--text-muted, #64748b);"></div>
@@ -1045,20 +996,14 @@ document.addEventListener('DOMContentLoaded', function () {
 </div>
 <script>
 (function () {
-    var LBL = ['Monitoring', 'Rhetoric', 'Warning', 'Direct Threat', 'Imminent Crisis'];
-    var COL = ['#38bdf8', '#38bdf8', '#f59e0b', '#f97316', '#ef4444'];
     function set(id, t) { var e = document.getElementById(id); if (e) e.textContent = t; }
     fetch('https://asifah-wha-backend.onrender.com/api/rhetoric/mexico').then(function (r) { return r.json(); }).then(function (d) {
-        if (!d || !d.success || d.pending) { set('rhLivePill', 'FIRST SCAN PENDING'); set('rhLiveRead', 'The tracker is running its first scan — check back in a few minutes.'); return; }
-        var lv = Math.max(0, Math.min(4, parseInt(d.theatre_level || 0, 10)));
-        var pill = document.getElementById('rhLivePill');
-        if (pill) { pill.textContent = 'L' + lv + ' — ' + (d.theatre_label || LBL[lv]); pill.style.background = COL[lv]; pill.style.color = lv >= 2 ? '#1a0f05' : '#04111f'; }
+        if (!d || !d.success || d.pending) { set('rhLiveRead', 'The tracker is running its first scan — check back in a few minutes.'); return; }
         set('rhLiveRead', (d.top_indicator || '').replace(/--/g, '\u2014'));
         var crossed = (d.red_lines || []).filter(function (r) { return r.status === 'BREACHED'; }).length;
         var watching = (d.red_lines || []).length;
         set('rhLiveMeta', (d.total_articles_scanned || 0) + ' articles · red lines crossed: ' + crossed + ' of ' + watching + ' watched · evidence-graded (2+ outlets to confirm)');
-        var meta = document.getElementById('metaRhetoric'); if (meta) meta.textContent = 'L' + lv + ' — ' + (d.theatre_label || LBL[lv]);
-    }).catch(function () { set('rhLivePill', 'UNREAD'); set('rhLiveRead', 'Tracker unavailable this load — unread, not calm.'); });
+    }).catch(function () { set('rhLiveRead', 'Tracker unavailable this load — unread, not calm.'); });
 })();
 </script>
 
@@ -1085,8 +1030,6 @@ document.addEventListener('DOMContentLoaded', function () {
             Mexico is self-sufficient in white corn (tortillas) but imports the bulk of its yellow corn from the U.S. — one of the world's largest corn import dependencies. Tortilla price shocks are a documented social-stress trigger: the 2007 tortilla crisis put tens of thousands on the streets. Sustained corn price stress co-occurring with peso weakness is the compound pattern to watch.
         </div>
     </div>
-
-    <div class="commodity-alert-banner" id="commodityAlertBanner"></div>
 
     <div class="commodity-grid" id="commodityGrid">
         <div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:20px;font-size:12px;" data-i18n="commodity_loading">
@@ -1119,38 +1062,6 @@ document.addEventListener('DOMContentLoaded', function () {
         <div class="nyse-empty-state" data-i18n="pulse_loading">Loading financial pulse…</div>
     </div>
     <div id="pulseRead" style="display:none;margin-top:12px;font-size:0.84rem;line-height:1.55;color:var(--text-primary);padding:10px 12px;border-radius:6px;background:rgba(56,189,248,0.06);border:1px solid rgba(56,189,248,0.2);"></div>
-</div>
-
-<!-- ── STABILITY SCORE PLACEHOLDER (scaffolding for future full scoring) ── -->
-<div class="metric-card">
-    <div class="subsection-title" data-i18n="stability_card_title">🇲🇽 Mexico Stability Index</div>
-    <div class="stability-score-row">
-        <div class="stability-score-big" id="stabilityScore">--</div>
-        <span id="stabilityLevelLabel" class="stability-label level-0">Pending</span>
-    </div>
-    <div style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:14px;line-height:1.55;" data-i18n-html="stability_card_text">
-        Multi-factor stability assessment combining cartel-conflict posture, state capacity, U.S. border dynamics, commodity exposure (oil/corn), and financial pulse (IPC · USD/MXN · WTI).
-        <br><br>
-        <em style="color:var(--text-muted);">The financial pulse backend (mexico_stability.py) is live above. Full composite stability scoring is in development. Until then, draw stability inferences from the commodity, financial pulse, and Knowledge Library cards. The rhetoric tracker is live: its level shows in “Rhetoric Tier” below.</em>
-    </div>
-    <div class="stability-meta-grid">
-        <div class="stability-meta-item">
-            <div class="stability-meta-label" data-i18n="meta_mil_posture">Military Posture</div>
-            <div class="stability-meta-value" id="metaMilPosture">--</div>
-        </div>
-        <div class="stability-meta-item">
-            <div class="stability-meta-label" data-i18n="meta_rhetoric">Rhetoric Tier</div>
-            <div class="stability-meta-value" id="metaRhetoric">Pending</div>
-        </div>
-        <div class="stability-meta-item">
-            <div class="stability-meta-label" data-i18n="meta_commodity">Commodity Pressure</div>
-            <div class="stability-meta-value" id="metaCommodity">--</div>
-        </div>
-        <div class="stability-meta-item">
-            <div class="stability-meta-label" data-i18n="meta_alert">Alert Level</div>
-            <div class="stability-meta-value" id="metaAlert">--</div>
-        </div>
-    </div>
 </div>
 
 <!-- ── MAP SECTION (Leaflet — donor: mexico shell) ── -->
@@ -1398,10 +1309,7 @@ const TRANSLATIONS = {
         travel_level: "LOADING…",
         travel_text: "<strong style='color: #f97316;'>Reconsider Travel (advisory varies by state).</strong> Violent crime — homicide, kidnapping, carjacking, and robbery — is widespread. Six states including Colima, Guerrero, Michoacán, Sinaloa, Tamaulipas, and Zacatecas are <strong>Level 4: Do Not Travel</strong>. The U.S. government has limited ability to provide emergency services in many areas.",
         travel_button: "VIEW ADVISORY →",
-        rhetoric_ph_title: "📡 🇲🇽 Mexico Rhetoric & Pressure Tracker",
-        rhetoric_ph_subtitle: "Coming soon: Sheinbaum Government · SEDENA / Guardia Nacional · Cartel Communications · US Border Track · FTO Designation Pressure",
         rhetoric_in_dev: "🔧 In Development",
-        rhetoric_ph_text: "The dedicated Mexico rhetoric tracker is queued on the WHA build roadmap. Until it ships, read Mexico's pressure load through the commodity exposure and financial pulse cards below — both are live sensors. When the tracker is live, this card will populate with a composite gauge, vector scores, and top signals.",
         commodity_title: "🛢️ Commodity Exposure & Strategic Pressure",
         commodity_prose_loading: "Loading commodity exposure profile…",
         commodity_loading: "⏳ Loading commodity exposure tiles…",
@@ -1415,12 +1323,6 @@ const TRANSLATIONS = {
         pulse_loading_pill: "Loading...",
         pulse_loading: "Loading financial pulse…",
         pulse_prose: "Three live signals tracking Mexico's financial stability. <strong>S&amp;P/BMV IPC</strong> is the Bolsa Mexicana equity benchmark — domestic institutional confidence. <strong>USD/MXN</strong> shows peso FX stress (rising = weaker peso — <strong>INVERTED polarity</strong>), the fastest-moving readout of tariff rhetoric and capital-flow pressure. <strong>WTI (CL=F)</strong> is the Pemex state-oil-revenue proxy — Mexican export crude prices off WTI-linked formulas. Updated every 12 hours.",
-        stability_card_title: "🇲🇽 Mexico Stability Index",
-        stability_card_text: "Multi-factor stability assessment combining cartel-conflict posture, state capacity, U.S. border dynamics, commodity exposure (oil/corn), and financial pulse (IPC · USD/MXN · WTI).<br><br><em style=\"color:var(--text-muted);\">The financial pulse backend (mexico_stability.py) is live above. Full composite stability scoring is in development. Until then, draw stability inferences from the commodity, financial pulse, and Knowledge Library cards. The rhetoric tracker is live: its level shows in “Rhetoric Tier” below.</em>",
-        meta_mil_posture: "Military Posture",
-        meta_rhetoric: "Rhetoric Tier",
-        meta_commodity: "Commodity Pressure",
-        meta_alert: "Alert Level",
         map_title: "🗺️ Mexico — Strategic Overview",
         map_subtitle: "Key conflict zones, cartel territorial control areas, and U.S. border crossing points. Data based on open-source reporting.",
         articles_title: "📰 Recent Mexico, Border & Regional Articles",
@@ -1592,18 +1494,8 @@ async function loadCommodity() {
     }
 
     renderCommodityProse(data);
-    renderCommodityAlertBanner(data);
     renderCommodityTiles(data);
     renderCommodityTopSignals(data);
-
-    // Update stability scaffold meta
-    const cm = el('metaCommodity');
-    if (cm) {
-        const al = (data.alert_level || 'normal').toUpperCase();
-        cm.textContent = al + ' (' + (data.commodity_pressure || 0).toFixed(1) + ')';
-    }
-    const ma = el('metaAlert');
-    if (ma) ma.textContent = (data.alert_level || 'normal').toUpperCase();
 
     // Show convergence alerts based on tiles (heuristic: oil or corn at elevated+)
     const tiles = data.commodity_summaries || [];
@@ -1626,19 +1518,6 @@ function renderCommodityProse(data) {
     if (prose) proseEl.textContent = prose;
 }
 
-function renderCommodityAlertBanner(data) {
-    const banner = el('commodityAlertBanner');
-    if (!banner) return;
-    const alertLevel = (data.alert_level || 'normal').toLowerCase();
-    if (alertLevel === 'normal') {
-        banner.classList.remove('show');
-        return;
-    }
-    banner.className = 'commodity-alert-banner show alert-' + alertLevel;
-    banner.innerHTML = '<strong>' + alertLevel.toUpperCase() + '</strong> Composite commodity pressure: ' + alertLevel +
-        '<span class="ab-meta">' + ((data.commodity_pressure || 0).toFixed(1)) + ' pts · ' + (data.profile_count || 0) + ' commodities tracked</span>';
-}
-
 function renderCommodityTiles(data) {
     const grid = el('commodityGrid');
     if (!grid) return;
@@ -1648,7 +1527,6 @@ function renderCommodityTiles(data) {
         return;
     }
     grid.innerHTML = tiles.map(function (t) {
-        const alertCls = 'commodity-alert-' + (t.global_alert_level || 'normal').toLowerCase();
         const role = (t.role || '').toUpperCase();
         const rank = t.rank ? '#' + t.rank : '';
         const sigCount = t.signal_count || 0;
@@ -1670,7 +1548,6 @@ function renderCommodityTiles(data) {
                 (rank ? '<span class="commodity-pill-rank">' + rank + '</span>' : '') +
             '</div>' +
             '<div class="commodity-pill-row">' +
-                '<span class="commodity-pill-alert ' + alertCls + '">' + (t.global_alert_level || 'normal') + '</span>' +
                 (role ? '<span class="commodity-pill-role-badge">' + role + '</span>' : '') +
                 (sigCount ? '<span class="commodity-pill-signal-count">' + sigCount + ' sig</span>' : '') +
             '</div>' +
@@ -1697,24 +1574,6 @@ function renderCommodityTopSignals(data) {
         return '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener">▸ ' +
             escapeHtml(title) + ' <span class="ts-source">' + escapeHtml(src) + '</span></a>';
     }).join('');
-}
-
-// ════════════════════════════════════════════════════════════
-// MILITARY POSTURE (scaffold — pulls from ME backend if available)
-// ════════════════════════════════════════════════════════════
-async function loadMilitaryPosture() {
-    try {
-        const r = await fetch(WHA_BACKEND + '/api/military-posture/mexico');
-        if (!r.ok) return;
-        const data = await r.json();
-        const mp = el('metaMilPosture');
-        if (mp) {
-            const lvl = (data.alert_level || 'normal').toUpperCase();
-            mp.textContent = lvl + ' (' + (data.military_bonus || 0).toFixed(1) + ')';
-        }
-    } catch (e) {
-        // silent fail — military backend may not have Mexico yet
-    }
 }
 
 // ════════════════════════════════════════════════════════════
@@ -1954,7 +1813,6 @@ async function loadData() {
         loadTravelAdvisory(),
         loadCommodity(),
         loadFinancialPulse(),
-        loadMilitaryPosture(),
         loadArticles(),
     ]);
 

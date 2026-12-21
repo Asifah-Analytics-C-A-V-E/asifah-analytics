@@ -334,12 +334,15 @@
     forPage: function () { return pageLadder(); }
   };
 
-  /** Pages that actually carry levels. Mission/privacy/index get no rail. */
+  /** Pages that actually carry levels. Mission/privacy/index get no rail.
+      Dec 21 2026: stability pages carry no levels or scores (they provide
+      information; rhetoric pages analyze it), so they get no ladder rail. */
   function pageHasLevels(file) {
     if (/^(index|mission|privacy)\.html$/.test(file)) return false;
+    if (isStabilityPage(file)) return false;
     var known = REGION_DASHBOARDS.concat(GLOBAL_TRACKERS, REGIONAL_RHETORIC)
       .some(function (item) { return item[0].toLowerCase() === file; });
-    return known || isRhetoricPage(file) || isStabilityPage(file);
+    return known || isRhetoricPage(file);
   }
 
   function ladderRailHtml() {
@@ -375,7 +378,7 @@
              (isIndexPage()
                ? '<div class="asifah-ladder-axis">' +
                    '<div class="asifah-ladder-axis-title">Why the index differs</div>' +
-                   '<div class="asifah-ladder-axis-note">Country pages score how intense a theatre is. ' +
+                   '<div class="asifah-ladder-axis-note">Rhetoric pages grade how intense a theatre is. ' +
                    'This index scores whether the WORLD is getting worse: a long war with nothing new ' +
                    'added reads L4 here while its own page stays L5. Severity there, motion here.</div>' +
                  '</div>'
@@ -385,7 +388,7 @@
                '<div class="asifah-ladder-axis-note">The ladder scores intensity. What a level ' +
                'MEANS depends on which axis it sits on.</div>' +
              '</div>' +
-             '<div class="asifah-ladder-foot">Scores are convergence indicators from publicly ' +
+             '<div class="asifah-ladder-foot">Levels are convergence indicators from publicly ' +
              'observable signals — not event counts and not predictions.</div>' +
            '</div>';
   }
@@ -1018,7 +1021,7 @@
       '</div>' +
       socialsHtml() +
       '<div class="asifah-footer-translate">Reading in another language? Your browser can translate this page. Source headlines stay in their original language.</div>' +
-      '<div class="asifah-footer-disclaimer">Asifah Analytics is an open-source OSINT platform. Scores are convergence indicators based on publicly observable signals, not operational guidance or predictions of action.</div>' +
+      '<div class="asifah-footer-disclaimer">Asifah Analytics is an open-source OSINT platform. Levels and the Pressure Index are convergence indicators based on publicly observable signals, not operational guidance or predictions of action.</div>' +
       '<div class="asifah-footer-links">' +
       '<a href="mission.html">Mission Statement</a>' +
       '<a href="privacy.html">Privacy Policy</a>' +

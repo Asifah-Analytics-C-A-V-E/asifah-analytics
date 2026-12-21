@@ -828,22 +828,8 @@ footer .footer-copyright {
         <h3>Canada Rhetoric &amp; Pressure Tracker</h3>
         <div class="subnote">This page holds the stats and facts. The analysis (red lines, the outside powers, the So What) is on the rhetoric page.</div>
     </div>
-    <span class="level-pill" id="rhBannerPill">LOADING…</span>
     <a href="rhetoric-canada.html" class="open-tracker-btn">Open Tracker →</a>
 </div>
-<script>
-// Mirror the rhetoric card's level pill (further down the page) onto this banner.
-document.addEventListener('DOMContentLoaded', function () {
-    var src = document.getElementById('rhLivePill'), dst = document.getElementById('rhBannerPill');
-    if (!src || !dst) return;
-    function copy() {
-        dst.textContent = src.textContent;
-        if (src.style.background) { dst.style.background = src.style.background; dst.style.color = src.style.color || '#fff'; }
-    }
-    new MutationObserver(copy).observe(src, { childList: true, characterData: true, subtree: true, attributes: true });
-    copy();
-});
-</script>
 
 <!-- ── SITUATION (dated) ── -->
 <div class="metric-card ar-situation" id="arSituationCard">
@@ -857,10 +843,8 @@ document.addEventListener('DOMContentLoaded', function () {
     <div class="section-title" data-i18n="live_title">📡 Live News Read</div>
     <div class="ar-sub" data-i18n="live_sub">What the WHA scanner sees this cycle. This is the regional sweep, not a full rhetoric tracker.</div>
     <div class="ar-live-grid">
-        <div class="ar-stat"><div class="ar-stat-label" data-i18n="live_level">Scanner read</div><div class="ar-stat-value" id="arLiveLevel">—</div></div>
         <div class="ar-stat"><div class="ar-stat-label" data-i18n="live_articles">Articles</div><div class="ar-stat-value" id="arLiveArticles">—</div></div>
         <div class="ar-stat"><div class="ar-stat-label" data-i18n="live_sources">Separate outlets</div><div class="ar-stat-value" id="arLiveSources">—</div></div>
-        <div class="ar-stat"><div class="ar-stat-label" data-i18n="live_military">Military posture</div><div class="ar-stat-value" id="arLiveMil">—</div></div>
     </div>
     <div class="ar-coverage" id="arCoverage"></div>
 </div>
@@ -895,35 +879,6 @@ document.addEventListener('DOMContentLoaded', function () {
     <div class="strategic-linkage" data-i18n-html="strategic_linkage"><strong>🎯 What it means:</strong> Canada is the <strong>largest foreign supplier of US crude oil</strong> and a top producer of potash, uranium, nickel, aluminium and lumber. Oil and gas flow south by pipeline with few other outlets, which is why the trade war hurts Alberta most — and why new pipelines to the coasts are now a unity question as much as an energy one.</div>
 </div>
 
-<!-- ── RHETORIC TRACKER (live, Nov 4 2026) ── -->
-<div class="metric-card" id="rhLiveCard" style="border-left: 4px solid #4ade80;">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <div class="section-title" style="margin-bottom:0;" data-i18n="rh_live_title">📡 🇨🇦 Canada Rhetoric &amp; Pressure Tracker</div>
-        <span id="rhLivePill" style="font-size:11px; font-weight:800; letter-spacing:1px; padding:4px 10px; border-radius:4px; background:#374151; color:#fff;">LOADING…</span>
-    </div>
-    <div id="rhLiveRead" style="font-size:13.5px; line-height:1.55; margin:10px 0 6px; color:var(--text-primary, #e2f0fb);">Reading the tracker…</div>
-    <div id="rhLiveMeta" style="font-size:12px; color:var(--text-muted, #64748b);"></div>
-    <a href="rhetoric-canada.html" style="display:inline-block; margin-top:12px; padding:8px 16px; border:1px solid #4ade80; color:#4ade80; border-radius:6px; text-decoration:none; font-weight:800; font-size:12px; letter-spacing:1px;" data-i18n="rh_live_open">OPEN THE RHETORIC TRACKER →</a>
-</div>
-<script>
-(function () {
-    var LBL = ['Monitoring', 'Rhetoric', 'Warning', 'Direct Threat', 'Imminent Crisis'];
-    var COL = ['#38bdf8', '#38bdf8', '#f59e0b', '#f97316', '#ef4444'];
-    function set(id, t) { var e = document.getElementById(id); if (e) e.textContent = t; }
-    fetch('https://asifah-wha-backend.onrender.com/api/rhetoric/canada').then(function (r) { return r.json(); }).then(function (d) {
-        if (!d || !d.success || d.pending) { set('rhLivePill', 'FIRST SCAN PENDING'); set('rhLiveRead', 'The tracker is running its first scan — check back in a few minutes.'); return; }
-        var lv = Math.max(0, Math.min(4, parseInt(d.theatre_level || 0, 10)));
-        var pill = document.getElementById('rhLivePill');
-        if (pill) { pill.textContent = 'L' + lv + ' — ' + (d.theatre_label || LBL[lv]); pill.style.background = COL[lv]; pill.style.color = lv >= 2 ? '#1a0f05' : '#04111f'; }
-        set('rhLiveRead', (d.top_indicator || '').replace(/--/g, '\u2014'));
-        var crossed = (d.red_lines || []).filter(function (r) { return r.status === 'BREACHED'; }).length;
-        var watching = (d.red_lines || []).length;
-        set('rhLiveMeta', (d.total_articles_scanned || 0) + ' articles · red lines crossed: ' + crossed + ' of ' + watching + ' watched · evidence-graded (2+ outlets to confirm)');
-        var meta = document.getElementById('metaRhetoric'); if (meta) meta.textContent = 'L' + lv + ' — ' + (d.theatre_label || LBL[lv]);
-    }).catch(function () { set('rhLivePill', 'UNREAD'); set('rhLiveRead', 'Tracker unavailable this load — unread, not calm.'); });
-})();
-</script>
-
 
 <div class="map-section">
     <h2 data-i18n="map_title">🗺️ Canada — Strategic Overview</h2>
@@ -957,7 +912,7 @@ document.addEventListener('DOMContentLoaded', function () {
         <div class="asf-f-grid">
             <div><h4>About this page</h4><p>Backend: asifah-wha-backend.onrender.com · Scans refresh ~every 6–12 hours</p></div>
             <div><h4>Data Sources</h4><p>GDELT, RSS and Google News, NewsAPI, Brave fallback; Yahoo Finance market tiles (TSX, USD/CAD, WTI); the Commodities Tracker; US State Department travel advisories.</p></div>
-            <div><h4>Methodology</h4><p>Information, not analysis: dated cards re-verified on a 45-day cycle (last Dec 19, 2026; next ~Feb 2, 2027). The live read comes from the Canada rhetoric tracker and the regional WHA scanner.</p></div>
+            <div><h4>Methodology</h4><p>Information, not analysis: dated cards re-verified on a 45-day cycle (last Dec 19, 2026; next ~Feb 2, 2027). The live news read comes from the regional WHA scanner; the analysis lives on the Canada rhetoric tracker.</p></div>
         </div>
     </section>
     <!-- Fallback if the shared shell does not load; the shell replaces everything below. -->
@@ -1059,7 +1014,6 @@ async function loadTravelAdvisory() {
 function renderLive(d) {
     const sb = d.scoring_breakdown || {};
     const n = d.articles_scanned || 0, src = sb.unique_sources || 0;
-    el('arLiveLevel').textContent = d.level_label || d.level || '—';
     el('arLiveArticles').textContent = n;
     el('arLiveSources').textContent = src;
     let cov;
@@ -1072,8 +1026,8 @@ function renderLive(d) {
     const line = el('arLiveLine');
     if (line) {
         line.style.display = 'block';
-        line.textContent = L('Live: the regional scanner reads Canada as "' + (d.level_label || d.level || '—') + '" this cycle (' + n + ' articles, ' + src + ' outlet' + (src === 1 ? '' : 's') + ').',
-                             'En direct : le balayage régional lit le Canada comme « ' + (d.level_label || d.level || '—') + ' » ce cycle-ci (' + n + ' articles, ' + src + ' média(s)).');
+        line.textContent = L('Live: ' + n + ' Canada articles from ' + src + ' outlet' + (src === 1 ? '' : 's') + ' reached the regional scanner this cycle.',
+                             'En direct : ' + n + ' articles sur le Canada de ' + src + ' média(s) ont atteint le balayage régional ce cycle-ci.');
     }
     if (d.last_updated) el('lastUpdated').textContent = L('Last scan: ', 'Dernier balayage : ') + formatDate(d.last_updated);
 }
@@ -1099,18 +1053,6 @@ function renderArticles(list) {
             '<div class="articles-meta"><span class="article-source-pill">' + escapeHtml((a.feed_type || 'src').toUpperCase()) + '</span>' +
             escapeHtml(a.source || '') + (a.published ? ' · ' + escapeHtml(formatDate(a.published)) : '') + '</div></li>';
     }).join('');
-}
-
-// ── military posture ────────────────────────────────────────
-async function loadMilitary() {
-    try {
-        const d = await getJSON('/api/military-posture/canada');
-        const hasSignals = (d.top_signals || []).length > 0 || (d.military_bonus || 0) > 0;
-        el('arLiveMil').textContent = hasSignals ? String(d.alert_label || d.alert_level || 'Normal')
-                                                 : L('Not sensed yet', 'Pas encore capté');
-        el('arLiveMil').title = hasSignals ? '' : L('The military tracker has no Canada actors yet: no reading, not "calm".',
-                                                    'Le suivi militaire n’a pas encore d’acteurs canadiens : pas de lecture, pas « calme ».');
-    } catch (e) { el('arLiveMil').textContent = L('Not sensed yet', 'Pas encore capté'); }
 }
 
 // ── financial pulse ─────────────────────────────────────────
@@ -1170,17 +1112,17 @@ async function loadCommodity() {
     }
     if (data.prose) el('commodityProse').textContent = data.prose;
     const banner = el('commodityAlertBanner'), al = (data.alert_level || 'normal').toLowerCase();
-    if (banner && al !== 'normal') {
-        banner.className = 'commodity-alert-banner show alert-' + al;
-        banner.innerHTML = '<strong>' + escapeHtml(al.toUpperCase()) + '</strong> ' + escapeHtml(L('Commodity news pressure (how much is being written, not prices)', 'Pression médiatique sur les matières premières (volume d’articles, pas les prix)')) +
-            '<span class="ab-meta">' + (data.profile_count || 0) + ' ' + escapeHtml(L('commodities tracked', 'matières premières')) + '</span>';
+    if (banner) {
+        // Exposure count line only (no score or alert band on stability pages)
+        banner.className = 'commodity-alert-banner show';
+        banner.innerHTML = '<span class="ab-meta" style="margin-left:0;">' + (data.profile_count || data.commodity_summaries.length) + ' ' + escapeHtml(L('commodities tracked', 'matières premières')) + '</span>';
     }
     grid.innerHTML = data.commodity_summaries.map(function (t) {
         const a = (t.global_alert_level || 'normal').toLowerCase();
         return '<div class="commodity-pill"><div class="commodity-pill-header"><span class="commodity-pill-icon">' + (t.icon || '🛢️') + '</span>' +
             '<div class="commodity-pill-name">' + escapeHtml(t.name || t.commodity) + '</div>' +
             (t.rank ? '<span class="commodity-pill-rank">#' + escapeHtml(t.rank) + '</span>' : '') + '</div>' +
-            '<div class="commodity-pill-row"><span class="commodity-pill-alert commodity-alert-' + escapeHtml(a) + '">' + escapeHtml(a) + '</span>' +
+            '<div class="commodity-pill-row">' +
             (t.role ? '<span class="commodity-pill-role-badge">' + escapeHtml(String(t.role).toUpperCase()) + '</span>' : '') + '</div>' +
             (t.note ? '<div class="commodity-pill-note">' + escapeHtml(t.note) + '</div>' : '') + '</div>';
     }).join('');
@@ -1207,7 +1149,7 @@ async function loadTba(country) {
     let r = null;
     try { r = await getJSON('/api/wha/hizballah-latam/' + country); } catch (e) {}
     if (!r || r.success === false) return;      // module not deployed yet: keep the "not reporting" badge
-    const lvl = r.level || 0, col = ['#64748b', '#38bdf8', '#f59e0b', '#f97316', '#ef4444'][Math.min(4, lvl)];
+    const col = '#38bdf8';   // neutral: no level or level colour on stability pages
     const pend = el('arTbaPending');
     if (pend) { pend.textContent = L('LIVE — shared Hizballah Latin America module', 'EN VIVO — módulo compartido de Hezbolá en América Latina'); pend.style.color = col; }
     const ev = (r.events || []).map(function (e) {
@@ -1217,7 +1159,7 @@ async function loadTba(country) {
     const items = (r.items || []).slice(0, 3).map(function (a) {
         return '<li><a href="' + escapeHtml(a.url || '#') + '" target="_blank" rel="noopener">' + escapeHtml(a.title) + '</a> <span style="opacity:.7">— ' + escapeHtml(a.outlet || '') + '</span></li>';
     }).join('');
-    box.innerHTML = '<div class="ar-sowhat" style="border-color:' + col + ';background:transparent;"><strong>L' + lvl + '</strong> · ' + escapeHtml(r.sentence || '') + '</div>' +
+    box.innerHTML = (r.sentence ? '<div class="ar-sowhat" style="border-color:' + col + ';background:transparent;">' + escapeHtml(r.sentence) + '</div>' : '') +
         (ev ? '<div class="ar-watch"><div class="ar-watch-title">' + escapeHtml(L('Events this cycle', 'Eventos en este ciclo')) + '</div><ul>' + ev + '</ul></div>' : '') +
         (items ? '<div class="ar-watch"><div class="ar-watch-title">' + escapeHtml(L('Latest items', 'Últimas notas')) + '</div><ul>' + items + '</ul></div>' : '');
     box.style.display = 'block';
@@ -1228,7 +1170,7 @@ async function loadData() {
     captureDefaults();
     applyTranslations();
     document.querySelectorAll('.lang-btn').forEach(function (b) { b.classList.toggle('active', b.textContent.toLowerCase() === currentLang); });
-    await Promise.allSettled([loadTravelAdvisory(), loadLive(), loadPulse(), loadCommodity(), loadMilitary(), Promise.resolve()]);
+    await Promise.allSettled([loadTravelAdvisory(), loadLive(), loadPulse(), loadCommodity(), Promise.resolve()]);
     hideLoadingOverlay();
 }
 document.addEventListener('DOMContentLoaded', loadData);

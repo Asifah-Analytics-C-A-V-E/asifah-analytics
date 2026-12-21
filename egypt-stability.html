@@ -16,7 +16,6 @@
     <meta http-equiv="Expires" content="0">
     <title>Egypt Stability Index | Asifah Analytics v2.1.0</title>
     <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/SassAndSweet/asifah-analytics/main/Asifah_Analytics_1_25_26_V1_LOGO.png">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>
@@ -904,15 +903,8 @@
             <a id="advLink" href="https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories/egypt-travel-advisory.html" target="_blank" rel="noopener" data-i18n="advBtn">View advisory →</a>
         </div>
 
-        <!-- RHETORIC TRACKER BANNER (goes live automatically when /api/rhetoric/egypt ships) -->
-        <div class="eg-banner rhet" id="rhetBanner">
-            <div style="font-size:22px;">📡</div>
-            <div class="eg-banner-text">
-                <strong data-i18n="rhetTitle">Egypt Rhetoric &amp; Pressure Tracker</strong>
-                <span id="rhetBannerText" data-i18n="rhetSoon">Deploying next: six fronts (Gulf defence, Suez &amp; Red Sea, bread &amp; balance sheet, Sudan &amp; the Nile, Gaza/Sinai &amp; Israeli gas, Libya). This page reads conditions; the tracker will read what actors say.</span>
-            </div>
-            <span class="eg-pill" id="rhetPill" style="background:#6b7280;color:#fff;" data-i18n="rhetPillSoon">DEPLOYING</span>
-        </div>
+        <!-- Dec 21 2026: escalation level lives on the rhetoric page (no scores on stability pages) -->
+        <div style="margin:0 0 18px;"><a href="rhetoric-egypt.html" style="color:#38bdf8;text-decoration:none;font-size:12px;font-weight:600;">Analysis and escalation level: Egypt rhetoric tracker →</a></div>
 
         <div id="warmingBox" class="eg-section eg-warming" style="display:none;"></div>
 
@@ -924,24 +916,6 @@
                 <div class="eg-sowhat-head" id="soWhatHead">—</div>
                 <ul id="soWhatLines"></ul>
                 <div class="eg-meta-line" id="coverageLine"></div>
-            </div>
-
-            <!-- STABILITY INDEX (compact, v2.1.0) -->
-            <div class="stability-index-card eg-compact">
-                <div class="eg-idx-row">
-                    <div class="eg-idx-left">
-                        <div class="stability-title" data-i18n="stabilityTitle">EGYPT STABILITY INDEX</div>
-                        <div class="stability-score" id="stabilityScore">--</div>
-                        <div class="stability-label" id="stabilityLabel">—</div>
-                    </div>
-                    <div class="eg-idx-right">
-                        <div class="stability-bar"><div class="stability-fill" id="stabilityFill" style="width:0%"></div></div>
-                        <div class="stability-legend" data-i18n="stabilityLegend">100 = Stable · 0 = Critical. Unsensed dimensions are left out, never counted as calm.</div>
-                        <div class="score-breakdown" id="excludedChips"></div>
-                        <div class="eg-trend-wrap"><canvas id="trendChart"></canvas></div>
-                        <div class="eg-meta-line" id="trendNote"></div>
-                    </div>
-                </div>
             </div>
 
             <!-- SIX DIMENSIONS -->
@@ -1128,7 +1102,7 @@
                 </div>
                 <div>
                     <div class="asifah-footer-col-title">🔬 <span data-i18n="footMethodTitle">Methodology</span></div>
-                    <div class="asifah-footer-col-text" data-i18n="footMethodText">Six dimensions scored from reported stress, relief and independent instruments. One story can raise a dimension to watch; strained needs two or more. Unsensed dimensions are excluded. Social signal is structurally under-sensed in Egypt. Refreshed every 6 hours. Analysis text is in English.</div>
+                    <div class="asifah-footer-col-text" data-i18n="footMethodText">Six dimensions read from reported stress, relief and independent instruments, shown as counts and evidence, not scores. Unsensed dimensions say so. Social signal is structurally under-sensed in Egypt. Refreshed every 6 hours. Analysis text is in English.</div>
                 </div>
                 <div>
                     <div class="asifah-footer-col-title">✉️ <span data-i18n="footContactTitle">Contact</span></div>
@@ -1140,7 +1114,7 @@
             </div>
             <div class="asifah-disclaimer">
                 <strong style="color:#dc2626;">⚠️ <span data-i18n="footDisclaimerLabel">Disclaimer:</span></strong>
-                <span data-i18n="footDisclaimerText">Asifah Analytics is an independent open-source OSINT project. Scores are convergence indicators built from public signals, not predictions and not official assessments. Not for operational use.</span>
+                <span data-i18n="footDisclaimerText">Asifah Analytics is an independent open-source OSINT project. Figures here are counts and readings from public signals, not predictions and not official assessments. Not for operational use.</span>
             </div>
             <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin:18px 0 14px;">
                 <a href="https://www.buymeacoffee.com/asifahanalytics" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; gap:6px; padding:10px 22px; background:linear-gradient(180deg, #fbbf24 0%, #d97706 100%); color:#fff; border:2px solid rgba(255,255,255,0.2); border-radius:6px; font-weight:bold; font-size:14px; text-decoration:none;" data-i18n="footer_bmc_pill">☕ Buy Me a Coffee</a>
@@ -1165,7 +1139,6 @@
         const articleStore = { all: [], en: [], ar: [] };
         let currentLang = 'en';
         let lastData = null;
-        let trendChart = null;
         let warmPolls = 0;
 
         const translations = {
@@ -1198,14 +1171,7 @@
   "advText": "Advisory levels change; read them at the source rather than from a copy on this page.",
   "advEgypt": "Egypt advisory →",
   "advWorldwide": "Worldwide Caution →",
-  "rhetTitle": "Egypt Rhetoric & Pressure Tracker",
-  "rhetSoon": "Deploying next: six fronts (Gulf defence, Suez & Red Sea, bread & balance sheet, Sudan & the Nile, Gaza/Sinai & Israeli gas, Libya). This page reads conditions; the tracker will read what actors say.",
-  "rhetPillSoon": "DEPLOYING",
-  "rhetLive": "Live: what Egyptian and regional actors are saying, on six fronts.",
-  "live": "LIVE",
   "soWhatLabel": "So what",
-  "stabilityTitle": "EGYPT STABILITY INDEX",
-  "stabilityLegend": "100 = Stable · 0 = Critical. Unsensed dimensions are left out, never counted as calm.",
   "dimsTitle": "Six load-bearing walls",
   "pulseTitle": "Egypt Financial Pulse",
   "pulseProse": "The pound (pounds per US dollar, so a higher number is a weaker pound) and the EGX30 index. Sparklines show the last month. A market we could not read says so; we never fill in a number.",
@@ -1230,11 +1196,11 @@
   "footDataTitle": "Data Sources",
   "footDataText": "Ahram Online, Google News (English and Arabic), GDELT, NewsAPI, Yahoo Finance (USD/EGP, EGX30), WFP food prices (HDX), World Bank WDI, IMF, CBE, Suez Canal Authority.",
   "footMethodTitle": "Methodology",
-  "footMethodText": "Six dimensions scored from reported stress, relief and independent instruments. One story can raise a dimension to watch; strained needs two or more. Unsensed dimensions are excluded. Social signal is structurally under-sensed in Egypt. Refreshed every 6 hours. Analysis text is in English.",
+  "footMethodText": "Six dimensions read from reported stress, relief and independent instruments, shown as counts and evidence, not scores. Unsensed dimensions say so. Social signal is structurally under-sensed in Egypt. Refreshed every 6 hours. Analysis text is in English.",
   "footContactTitle": "Contact",
   "footContactText": "Questions, corrections, or research collaboration:",
   "footDisclaimerLabel": "Disclaimer:",
-  "footDisclaimerText": "Asifah Analytics is an independent open-source OSINT project. Scores are convergence indicators built from public signals, not predictions and not official assessments. Not for operational use.",
+  "footDisclaimerText": "Asifah Analytics is an independent open-source OSINT project. Figures here are counts and readings from public signals, not predictions and not official assessments. Not for operational use.",
   "footer_bmc_pill": "☕ Buy Me a Coffee",
   "footer_contact_pill": "✉️ Contact Asifah",
   "footer_mission_link": "Mission Statement",
@@ -1248,10 +1214,6 @@
   "covEgypt": "Egypt articles",
   "covCommentary": "commentary pieces set aside",
   "notSensed": "Not Sensed",
-  "notCounted": "Not counted",
-  "driver": "Main driver",
-  "trendBuilding": "Building history ({n} day so far). The trendline appears after two days.",
-  "trendNote": "Stability over the last {n} days of scans.",
   "cStress": "stress",
   "cRelief": "relief",
   "cMooted": "talked about",
@@ -1260,8 +1222,6 @@
   "unreadThisCycle": "Unread this cycle",
   "fxName": "USD / EGP",
   "egxName": "EGX30",
-  "mktStress": "Market stress",
-  "noMarketMove": "no move above threshold",
   "asOf": "as of",
   "pulseAllRead": "Both read",
   "pulsePartial": "Partly read",
@@ -1280,7 +1240,6 @@
   "staple": "Staple",
   "month": "Month",
   "wfpNote": "Bands compare each staple with its own trailing year. A convergence indicator, not a forecast.",
-  "severity": "Severity",
   "stressors": "Stressors",
   "wbNote": "Annual structural data. The extreme flag (⚠️) is the structural stressor, not this week's news.",
   "corrNote": "Unread means no sensor record, not open.",
@@ -1291,25 +1250,14 @@
   "reviewed": "Reviewed",
   "reviewDue": "Review due",
   "commodityUnavailable": "Commodity exposure data temporarily unavailable.",
-  "newsPressure": "News-signal pressure on commodities Egypt touches",
-  "newsPressureNote": "Weighted volume of reporting worldwide, not prices and not Egyptian stress.",
-  "loudest": "Loudest",
+  "loudestNews": "Most-reported commodity Egypt touches",
   "signals": "signals",
-  "band_Stable": "Stable",
-  "band_Pressured": "Pressured",
-  "band_Strained": "Strained",
-  "band_Fragile": "Fragile",
-  "band_Critical": "Critical",
   "dim_macro_fx": "Macro & currency",
   "dim_food_bread": "Food & bread",
   "dim_energy_grid": "Energy & grid",
   "dim_external_rev": "Suez & external revenue",
   "dim_security": "Security & borders",
   "dim_social": "Social & political",
-  "lvl_calm": "Calm",
-  "lvl_watch": "Watch",
-  "lvl_strained": "Strained",
-  "lvl_acute": "Acute",
   "lvl_not_sensed": "Not sensed",
   "lvl_under_sensed": "Under-sensed",
   "dir_stress": "stress",
@@ -1395,7 +1343,6 @@
             lastData = data;
             renderAll(data);
             hideLoadingOverlay();
-            loadTrends();
         }
 
         function showWarming(msg) {
@@ -1409,7 +1356,6 @@
             const stale = data.stale ? ' · ' + t('staleNote') : '';
             document.getElementById('lastUpdated').textContent = t('lastScan') + ' ' + fmtDate(data.scanned_at) + stale;
             renderSoWhat(data);
-            renderStability(data.stability || {});
             renderDimensions(data.dimensions || {});
             renderPulse(data.markets || {});
             renderCalendar(data.calendar || {});
@@ -1436,57 +1382,15 @@
             document.getElementById('coverageLine').textContent = bits.join(' · ');
         }
 
-        // ===== STABILITY =====
-        const BAND_CLASS = { Stable: 'green', Pressured: 'yellow', Strained: 'orange', Fragile: 'red', Critical: 'red' };
-        function renderStability(st) {
-            const scoreEl = document.getElementById('stabilityScore');
-            const labelEl = document.getElementById('stabilityLabel');
-            const cls = BAND_CLASS[st.label] || '';
-            scoreEl.className = 'stability-score ' + cls;
-            labelEl.className = 'stability-label ' + cls;
-            if (st.score == null) {
-                scoreEl.textContent = '—';
-                labelEl.textContent = t('notSensed');
-                document.getElementById('stabilityFill').style.width = '0%';
-            } else {
-                scoreEl.textContent = st.score;
-                labelEl.textContent = t('band_' + st.label) || st.label;
-                document.getElementById('stabilityFill').style.width = st.score + '%';
-            }
-            const chips = [];
-            (st.excluded || []).forEach(id => chips.push(`<span class="score-component neutral">${esc(t('notCounted'))}: ${esc(t('dim_' + id))}</span>`));
-            if (st.driver) chips.push(`<span class="score-component negative">${esc(t('driver'))}: ${esc(t('dim_' + st.driver))}</span>`);
-            document.getElementById('excludedChips').innerHTML = chips.join('');
-        }
-
-        async function loadTrends() {
-            try {
-                const r = await fetch(`${BACKEND_URL}/api/egypt/stability/trends?days=60`);
-                const j = await r.json();
-                const pts = (j.points || []).map((p, i) => ({ d: j.dates[i], v: p.stability }));
-                const note = document.getElementById('trendNote');
-                if (pts.length < 2) { note.textContent = t('trendBuilding').replace('{n}', pts.length); return; }
-                note.textContent = t('trendNote').replace('{n}', pts.length);
-                if (typeof Chart === 'undefined') return;
-                const ctx = document.getElementById('trendChart');
-                if (trendChart) trendChart.destroy();
-                trendChart = new Chart(ctx, {
-                    type: 'line',
-                    data: { labels: pts.map(p => p.d), datasets: [{ data: pts.map(p => p.v), borderColor: '#38bdf8', backgroundColor: 'rgba(56,189,248,0.12)', fill: true, tension: 0.3, pointRadius: 2, spanGaps: false }] },
-                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { min: 0, max: 100 } } }
-                });
-            } catch (e) { /* trend is optional */ }
-        }
-
         // ===== DIMENSIONS =====
         const DIM_ORDER = ['macro_fx', 'food_bread', 'energy_grid', 'external_rev', 'security', 'social'];
         function renderDimensions(dims) {
             const grid = document.getElementById('dimGrid');
             grid.innerHTML = DIM_ORDER.filter(k => dims[k]).map(k => {
                 const d = dims[k];
-                const color = d.color || '#6b7280';
                 const sensed = d.sensed && d.score != null;
-                const levelTxt = t('lvl_' + d.level) || d.level;
+                // Dec 21 2026: no dimension scores, bars or bands on stability pages; only sensing gaps are flagged.
+                const gapTxt = (d.level === 'not_sensed' || d.level === 'under_sensed') ? t('lvl_' + d.level) : '';
                 const counts = sensed
                     ? `${d.stress_count} ${t('cStress')} · ${d.relief_count} ${t('cRelief')} · ${d.mooted_count} ${t('cMooted')} · ${d.topic_articles} ${t('cOnTopic')}`
                     : `${d.topic_articles} ${t('cOnTopic')}`;
@@ -1498,15 +1402,11 @@
                     ` <span style="color:var(--text-muted);font-size:10px;">${esc(e.source || '')}</span></div>`).join('');
                 const cal = d.calendar_note ? `<span class="eg-chip warn">⏱ ${esc(d.calendar_note)}</span>` : '';
                 const note = d.note ? `<div class="eg-dim-note">${esc(d.note)}</div>` : '';
-                return `<div class="eg-dim" style="border-left:4px solid ${color};">
+                return `<div class="eg-dim" style="border-left:4px solid var(--card-border);">
                     <div class="eg-dim-head">
                         <span class="eg-dim-icon">${d.icon || ''}</span>
                         <span class="eg-dim-name">${esc(t('dim_' + k))}</span>
-                        <span class="eg-pill" style="background:${color};color:#fff;">${esc(levelTxt)}</span>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:10px;">
-                        <span class="eg-dim-score" style="color:${color};">${sensed ? d.score : '—'}</span>
-                        <div class="eg-dim-bar" style="flex:1;"><div class="eg-dim-fill" style="width:${sensed ? d.score : 0}%;background:${color};"></div></div>
+                        ${gapTxt ? `<span class="eg-chip grey">${esc(gapTxt)}</span>` : ''}
                     </div>
                     <div class="eg-dim-counts">${counts}</div>
                     ${note}
@@ -1531,12 +1431,6 @@
             // USD/EGP: higher = WEAKER pound, so "up" is stress.
             tiles.push(pulseTile(t('fxName'), 'EGP=X', fx, true));
             tiles.push(pulseTile(t('egxName'), '^CASE30', egx, false));
-            const s = m.stress;
-            tiles.push(`<div class="financial-pulse-tile ${s == null ? '' : (s >= 50 ? 'tile-stress' : s >= 25 ? 'tile-warning' : 'tile-stable')}">
-                <div class="financial-pulse-tile-header"><span class="financial-pulse-tile-name">${esc(t('mktStress'))}</span></div>
-                <div class="financial-pulse-tile-value">${s == null ? '—' : s + '/100'}</div>
-                <div class="financial-pulse-tile-meta"><span>${esc((m.notes || []).join('; ') || t('noMarketMove'))}</span></div>
-            </div>`);
             document.getElementById('pulseGrid').innerHTML = tiles.join('');
             const pill = document.getElementById('pulseStatus');
             const sensed = [fx, egx].filter(x => x.sensed).length;
@@ -1599,7 +1493,7 @@
                 const rows = Object.entries(ind).map(([k, v]) =>
                     `<tr><td>${esc(k.replace(/_/g, ' '))}${(sr.extreme || []).includes(k) ? ' ⚠️' : ''}</td><td class="num">${esc(v.value)}${esc(v.unit === '%' ? '%' : ' ' + (v.unit || ''))}</td><td class="num">${esc(v.year || '')}</td></tr>`).join('');
                 out.push(`<div class="eg-inst"><div class="eg-inst-title">🏦 ${esc(t('instWb'))}</div>
-                    ${esc(t('severity'))}: <strong>${sr.stress_severity}/3</strong> · ${esc(t('stressors'))}: ${esc((sr.stressed || []).join(', ') || '—')}
+                    ${esc(t('stressors'))}: ${esc((sr.stressed || []).join(', ') || '—')}
                     ${rows ? `<table>${rows}</table>` : ''}
                     <div class="eg-meta-line">${esc(t('wbNote'))}</div></div>`);
             } else {
@@ -1659,13 +1553,17 @@
                 return;
             }
             proseEl.textContent = data.prose || '';
-            const lvl = (data.alert_level || 'normal').toLowerCase();
             const banner = document.getElementById('commodityAlertBanner');
             const sums = data.commodity_summaries || [];
             const loud = sums.slice().sort((a, b) => (b.signal_count || 0) - (a.signal_count || 0))[0];
-            banner.className = `commodity-alert-banner alert-${lvl} show`;
-            banner.innerHTML = `<strong>${esc(t('newsPressure'))}: ${esc(lvl.toUpperCase())}</strong>
-                <span class="ab-meta">${esc(t('newsPressureNote'))}${loud ? ' ' + esc(t('loudest')) + ': ' + esc(loud.name || loud.commodity) + ' (' + (loud.signal_count || 0) + ')' : ''}</span>`;
+            // Dec 21 2026: commodity pressure band removed from stability pages; keep the plain signal count.
+            if (loud && loud.signal_count) {
+                banner.className = 'commodity-alert-banner show';
+                banner.innerHTML = `<span class="ab-meta" style="margin-left:0;">${esc(t('loudestNews'))}: ${esc(loud.name || loud.commodity)} (${loud.signal_count} ${esc(t('signals'))})</span>`;
+            } else {
+                banner.className = 'commodity-alert-banner';
+                banner.innerHTML = '';
+            }
             const grid = document.getElementById('commodityGrid');
             grid.innerHTML = '';
             sums.forEach(c => {
@@ -1675,7 +1573,7 @@
                 a.href = `commodities.html#${encodeURIComponent(c.commodity)}`;
                 a.innerHTML = `<div class="commodity-pill-header"><div class="commodity-pill-icon">${c.icon || '📊'}</div>
                     <div style="flex:1;"><div class="commodity-pill-name">${esc(c.name || c.commodity)}</div></div></div>
-                    <div class="commodity-pill-row"><span class="commodity-pill-alert commodity-alert-${esc(ga)}">${esc(ga)}</span>
+                    <div class="commodity-pill-row">
                     <span class="commodity-pill-role-badge">${esc(c.role || '')}</span>
                     ${c.signal_count ? `<span class="commodity-pill-signal-count">${c.signal_count} ${esc(t('signals'))}</span>` : ''}</div>
                     ${c.note ? `<div class="commodity-pill-note">${esc(c.note.slice(0, 170))}${c.note.length > 170 ? '…' : ''}</div>` : ''}`;
@@ -1709,20 +1607,6 @@
                 txt.removeAttribute('data-i18n');
                 txt.textContent = t('advUnavailable');
             }
-        }
-
-        // ===== RHETORIC BANNER =====
-        async function checkRhetoric() {
-            try {
-                const r = await fetch(`${BACKEND_URL}/api/rhetoric/egypt`);
-                if (!r.ok) return;
-                const j = await r.json();
-                if (!j || j.success === false || j.warming || j.theatre_level == null) return;
-                const pill = document.getElementById('rhetPill');
-                pill.textContent = 'L' + (j.theatre_level ?? j.theatre_escalation_level ?? '?') + ' · ' + t('live');
-                pill.style.background = '#16a34a';
-                document.getElementById('rhetBannerText').innerHTML = esc(t('rhetLive')) + ' <a href="rhetoric-egypt.html">rhetoric-egypt.html →</a>';
-            } catch (e) { /* tracker not deployed yet */ }
         }
 
         // ===== ARTICLES =====
@@ -1800,7 +1684,6 @@
             initEgyptMap();
             loadEgyptData();
             updateEgyptCommodityCard();
-            checkRhetoric();
             loadAdvisory();
         });
     </script>

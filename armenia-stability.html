@@ -471,20 +471,8 @@ function safeUrl(u) { const s = String(u || '').trim(); return /^https?:\/\//i.t
     <a href="https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories/armenia-travel-advisory.html" target="_blank" rel="noopener" style="flex-shrink:0;padding:6px 14px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);border-radius:6px;color:white;text-decoration:none;font-size:11px;font-weight:bold;white-space:nowrap;" data-i18n="viewAdvisory">VIEW ADVISORY →</a>
 </div>
 
-<!-- ARMENIA RHETORIC TRACKER BANNER (canonical green pattern) -->
-<div class="rhetoric-banner-canonical" id="rhetoricPressureCard" style="display:none;">
-    <div style="font-size:24px;flex-shrink:0;">📡</div>
-    <div style="flex:1;">
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;flex-wrap:wrap;">
-            <span style="font-size:11px;font-weight:bold;color:#86efac;text-transform:uppercase;letter-spacing:1.5px;" data-i18n="rhetoricLabel">Armenia Rhetoric Tracker — Live</span>
-            <span class="rhet-banner-badge" id="rhetoricPill">LOADING</span>
-            <span class="rhet-banner-badge" id="rhetoricScore" style="background:rgba(34,197,94,0.25);color:#86efac;">--</span>
-        </div>
-        <div style="font-size:12px;color:#d1fae5;line-height:1.4;" id="rhetoricHeadline">Loading Armenia pressure assessment...</div>
-        <div style="font-size:11px;color:#a7f3d0;line-height:1.4;margin-top:3px;" id="rhetoricDetail"></div>
-    </div>
-    <a href="rhetoric-armenia.html" class="rhet-banner-link" data-i18n="rhetoricLink">Open Tracker →</a>
-</div>
+<!-- Escalation level lives on the rhetoric page (stability pages carry no score) -->
+<div style="margin: 0 0 16px; font-size: 13px;"><a href="rhetoric-armenia.html" style="color: var(--accent); font-weight: 600; text-decoration: none;">Analysis and escalation level: Armenia rhetoric tracker →</a></div>
 
 <!-- ARMENIA STRATEGIC CONTEXT BANNER -->
 <div style="background:linear-gradient(135deg,#0d1b2e,#1e3a5f);border:2px solid rgba(56,189,248,0.4);border-radius:12px;padding:16px 20px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
@@ -520,21 +508,6 @@ function safeUrl(u) { const s = String(u || '').trim(); return /^https?:\/\//i.t
     <h3>☸️ Wheels on Armenia — which outside hubs are pressing this cycle</h3>
     <div id="wheelGrid" class="wheel-grid"></div>
     <div class="facts-src">Each tile is this country's tracker writing its read to that hub's wheel (30h freshness). L0 = quiet this cycle, not absent. <a href="rhetoric-armenia.html#evLayer">Full read →</a></div>
-</div>
-
-<!-- ARMENIA PRESSURE TRACKER DETAIL CARD (canonical Russia pattern) -->
-<div class="rhetoric-card" id="armeniaRhetoricCard" style="display:none;">
-    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:#38bdf8;margin-bottom:11px;">📡 <span data-i18n="rhetoricCardTitle">ARMENIA PRESSURE TRACKER</span></div>
-    <div style="display:flex;align-items:baseline;gap:9px;margin-bottom:5px;">
-        <div style="font-size:40px;font-weight:800;color:var(--text-primary);" id="armeniaRhetoricScoreFull">--</div>
-        <span id="armeniaRhetoricLevelLabel" style="font-size:12px;font-weight:700;padding:3px 9px;border-radius:4px;background:#6b7280;color:white;">--</span>
-    </div>
-    <div style="font-size:11px;color:var(--text-secondary);margin-bottom:11px;" data-i18n="rhetoricCardDesc">Multi-vector pressure — TRIPP Corridor · Treaty/Referendum · Russia Pressure · Westward Drift · Iran Buffer · Türkiye Track · Updated every 6h</div>
-    <div id="armeniaRhetoricSignalList" style="font-size:12px;color:var(--text-secondary);"><span style="font-style:italic;" data-i18n="loading">Loading…</span></div>
-    <div style="margin-top:13px;padding-top:11px;border-top:1px solid var(--card-border);text-align:center;">
-        <a href="rhetoric-armenia.html" style="color:#38bdf8;text-decoration:none;font-size:12px;font-weight:600;" data-i18n="viewFullTracker">View Full Pressure Analysis →</a>
-    </div>
-    <div id="armeniaRhetoricScanInfo" style="margin-top:7px;font-size:10px;color:var(--text-muted);text-align:center;">--</div>
 </div>
 
 <div class="card">
@@ -970,7 +943,7 @@ function renderTopIndicator(d, failed) {
     if (failed || !d) { t.textContent = 'The Armenia tracker did not answer this visit — the cards below are unread, not calm.'; box.classList.add('thin'); return; }
     t.textContent = d.top_indicator || ((d.so_what || {}).scenario || 'Armenia tracker read');
     const hot = Object.entries(d.spokes || {}).filter(([h, s]) => (s.level || 0) >= 2).map(([h]) => (_HUB_ArmeniaS[h] || h).replace(/^\S+\s/, ''));
-    w.textContent = hot.length ? ('Hubs pressing this cycle: ' + hot.join(', ') + '.') : 'No outside hub is above L1 this cycle.';
+    w.textContent = hot.length ? ('Hubs pressing this cycle: ' + hot.join(', ') + '.') : 'No outside hub is pressing this cycle.';
     const bits = [];
     if (d.cached_at) bits.push('Scan ' + new Date(d.cached_at).toLocaleString('en-US', {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}));
     if (d.total_articles != null) bits.push(d.total_articles + ' articles');
@@ -987,92 +960,10 @@ async function loadRhetoric() {
     } catch(e) { console.warn('[Armenia] Rhetoric fetch failed:', e.message); renderTopIndicator(null, true); return; }
     if (d.theatre_score === undefined || d.theatre_score === null) return;
 
-    const score = d.theatre_score || 0;
-    const alert = (d.alert_level || 'normal').toLowerCase();
-    const ALERT_COLORS = { normal: '#38bdf8', elevated: '#3b82f6', high: '#f59e0b', critical: '#dc2626' };
-    const ALERT_LEVEL_NUM = { normal: 1, elevated: 2, high: 3, critical: 4 };
-    const ALERT_LABEL = { normal: 'Baseline', elevated: 'Elevated', high: 'High', critical: 'Critical' };
-    const alertColor = ALERT_COLORS[alert] || '#38bdf8';
-    const sw = d.so_what || {};
+    // Stability page: the tracker feeds only the top indicator and the wheels card (no score or level here).
     renderTopIndicator(d);
     renderWheels(d.spokes);
-
-    // ── Green banner (top) ──
-    const card = document.getElementById('rhetoricPressureCard');
-    if (card) {
-        card.style.display = 'flex';
-        document.getElementById('rhetoricScore').textContent = `Score: ${score}`;
-        const pill = document.getElementById('rhetoricPill');
-        pill.textContent = alert.toUpperCase();
-        pill.style.background = alertColor;
-        document.getElementById('rhetoricHeadline').textContent =
-            sw.scenario || 'Armenia Pressure Tracker — Live';
-        const detail = (sw.assessment || '');
-        document.getElementById('rhetoricDetail').textContent =
-            detail.length > 190 ? detail.slice(0, 190) + '…' : detail;
-    }
-
-    // ── Detail card (Gold Standard rhetoric card) ──
-    const detailCard = document.getElementById('armeniaRhetoricCard');
-    if (detailCard) {
-        detailCard.style.display = 'block';
-        const scoreEl = document.getElementById('armeniaRhetoricScoreFull');
-        if (scoreEl) { scoreEl.textContent = score; scoreEl.style.color = alertColor; }
-        const lvlEl = document.getElementById('armeniaRhetoricLevelLabel');
-        if (lvlEl) {
-            const n = ALERT_LEVEL_NUM[alert] || 1;
-            lvlEl.textContent = `L${n} — ${ALERT_LABEL[alert] || 'Baseline'}`;
-            lvlEl.style.background = alertColor;
-        }
-
-        // Body: top BLUF items from the interpreter (top_signals), each row
-        // bordered in its own priority color; diplomatic green lines read
-        // green even at baseline (Gold Standard rhetoric-card spec).
-        const signalEl = document.getElementById('armeniaRhetoricSignalList');
-        if (signalEl) {
-            const PRIORITY_COLORS = { 1: '#dc2626', 2: '#f59e0b', 3: '#38bdf8' };
-            const top = (d.top_signals || []).slice(0, 5);
-            if (top.length) {
-                signalEl.innerHTML = top.map(s => {
-                    const isDip = (s.pressure_type === 'diplomatic'
-                        && String(s.short_text || '').indexOf('GREEN') === 0);
-                    const rowColor = isDip ? '#10b981' : (PRIORITY_COLORS[s.priority] || '#38bdf8');
-                    return `<div class="rhetoric-signal-row" style="border-left:3px solid ${rowColor};padding-left:9px;">`
-                        + `<span class="rhetoric-signal-label" style="color:${rowColor};">P${s.priority || 3}</span>`
-                        + `${esc(s.short_text || '')}</div>`;
-                }).join('');
-            } else {
-                // Absence-honest quiet-tape read: vector states, not manufactured signal
-                const tripp = d.tripp_corridor || {};
-                const drift = d.westward_drift || {};
-                const iran = d.iran_buffer || {};
-                const ru = d.russia_pressure || {};
-                const rows = [
-                    { label: '🛤️ TRIPP Corridor',  val: tripp.stage_name || 'Dormant', color: '#38bdf8' },
-                    { label: '🐻 Russia Pressure', val: (ru.band || 'quiet'),          color: '#38bdf8' },
-                    { label: '🧭 Alignment Drift', val: (drift.band || 'contested').replace('_',' '), color: '#38bdf8' },
-                    { label: '⚖️ Iran Buffer',     val: (iran.posture || 'quiet').replace('_',' '),   color: '#22c55e' },
-                ];
-                signalEl.innerHTML = rows.map(r =>
-                    `<div class="rhetoric-actor-row"><span>${r.label}</span>`
-                    + `<span style="font-weight:700;color:${r.color};">${r.val}</span></div>`).join('')
-                    + `<div style="font-size:10px;color:var(--text-muted);font-style:italic;padding-top:6px;">All vectors quiet this cycle — no manufactured signal.</div>`;
-            }
-        }
-
-        // Scan info footer
-        const scanEl = document.getElementById('armeniaRhetoricScanInfo');
-        if (scanEl) {
-            let ageStr = '';
-            if (d.cached_at) {
-                const ageMin = Math.floor((Date.now() - new Date(d.cached_at).getTime()) / 60000);
-                ageStr = ageMin < 60 ? `${ageMin}m ago` : `${Math.floor(ageMin/60)}h ${ageMin%60}m ago`;
-            }
-            scanEl.textContent = `Scanned ${ageStr} · ${d.total_articles || 0} articles · interpreter v${d.interpreter_version || '--'}`;
-        }
-    }
 }
-
 
 // ── TRANSLATIONS ──
 const T = {

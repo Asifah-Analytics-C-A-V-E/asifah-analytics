@@ -427,20 +427,8 @@
     <a href="https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories/moldova-travel-advisory.html" target="_blank" rel="noopener" style="padding:7px 14px;background:rgba(249,115,22,0.18);border:1px solid rgba(249,115,22,0.45);border-radius:6px;color:#fed7aa;text-decoration:none;font-size:0.63rem;font-weight:700;white-space:nowrap;" data-i18n="viewAdvisory">VIEW ADVISORY →</a>
 </div>
 
-<!-- MOLDOVA RHETORIC TRACKER BANNER (canonical green shell — hidden until /api/rhetoric/moldova exists) -->
-<div class="rhetoric-banner-canonical" id="rhetoricPressureCard" style="display:none;">
-    <div style="font-size:24px;flex-shrink:0;">📡</div>
-    <div style="flex:1;">
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;flex-wrap:wrap;">
-            <span style="font-size:11px;font-weight:bold;color:#86efac;text-transform:uppercase;letter-spacing:1.5px;" data-i18n="rhetoricLabel">Moldova Pressure Tracker — Live</span>
-            <span class="rhet-banner-badge" id="rhetoricPill">LOADING</span>
-            <span class="rhet-banner-badge" id="rhetoricScore" style="background:rgba(34,197,94,0.25);color:#86efac;">--</span>
-        </div>
-        <div style="font-size:12px;color:#d1fae5;line-height:1.4;" id="rhetoricHeadline">Loading Moldova pressure assessment...</div>
-        <div style="font-size:11px;color:#a7f3d0;line-height:1.4;margin-top:3px;" id="rhetoricDetail"></div>
-    </div>
-    <a href="rhetoric-moldova.html" class="rhet-banner-link" data-i18n="rhetoricLink">Open Tracker →</a>
-</div>
+<!-- MOLDOVA RHETORIC TRACKER LINK (score and level live on the rhetoric page) -->
+<div style="margin-bottom:16px;font-size:0.85rem;"><a href="rhetoric-moldova.html" style="color:#86efac;text-decoration:none;font-weight:700;">Analysis and escalation level: Moldova rhetoric tracker →</a></div>
 
 <!-- ══ AIRSPACE BANNER (Nov 3 2026) -- Russian drones over Moldova. Hidden when quiet.
      Replaces a Poland "casualty tripwire" banner that read fields Moldova never emits. ══ -->
@@ -461,17 +449,6 @@
     <div class="card-title">📡 <span data-i18n="rhetoricCardTitle">🇲🇩 MOLDOVA CAPTURE-vs-ANCHOR TRACKER</span></div>
     <div style="font-size:11px;color:var(--text-muted);margin-bottom:14px;" data-i18n="rhetoricCardDesc">Transnistria · Drones over Moldova · Energy · Interference · Gagauzia · EU anchor · Updated every 6h</div>
     <div id="moldovaTopIndicator" style="display:none;margin:0 0 12px;padding:9px 12px;border-radius:8px;background:rgba(56,189,248,0.08);border-left:3px solid #38bdf8;font-size:12.5px;font-weight:600;line-height:1.5;"></div>
-    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px;">
-        <div>
-            <div style="font-size:40px;font-weight:800;line-height:1;color:var(--text);" id="moldovaRhetoricScoreFull">--</div>
-            <div style="font-size:9px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-top:3px;" data-i18n="pressureLabel">Pressure level</div>
-        </div>
-        <div class="pl-consensus-block">
-            <div style="font-size:26px;font-weight:800;line-height:1;" id="moldovaConsensusValue">--</div>
-            <div style="font-size:9px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-top:3px;" data-i18n="consensusLabel">Capture vs anchor</div>
-        </div>
-        <span class="rhetoric-level-pill" id="moldovaRhetoricLevelLabel">--</span>
-    </div>
     <div id="moldovaRhetoricSignalList"></div>
     <div style="font-size:10px;color:var(--text-muted);margin-top:10px;font-style:italic;" id="moldovaRhetoricScanInfo"></div>
     <a href="rhetoric-moldova.html" class="commodity-link" data-i18n="rhetoricFullLink">Open Full Tracker →</a>
@@ -854,24 +831,13 @@ async function loadCommodity() {
         data.prose || 'No exposure profile available.';
 
     const banner = document.getElementById('commodityAlertBanner');
-    const alertLevel = (data.alert_level || 'normal').toLowerCase();
-    const alertLabels = {
-        normal:   '✓ NO ACTIVE COMMODITY PRESSURE',
-        elevated: '◐ ELEVATED COMMODITY PRESSURE',
-        high:     '▲ HIGH COMMODITY PRESSURE',
-        surge:    '🚨 COMMODITY PRESSURE SURGE'
-    };
-    const pressure = (data.commodity_pressure || 0);
-    banner.className = `commodity-alert-banner alert-${alertLevel} show`;
-    banner.innerHTML = `
-        <strong>${alertLabels[alertLevel] || alertLabels.normal}</strong>
-        <span class="ab-meta">Pressure score: ${pressure.toFixed(1)} · ${data.commodity_summaries?.length || 0} exposures tracked${data.has_live_data ? '' : ' · awaiting live signals'}</span>
-    `;
+    // Pressure score and alert band removed (stability pages carry no scores).
+    banner.className = 'commodity-alert-banner show';
+    banner.innerHTML = `<span style="color:var(--text-muted);font-weight:400;">${data.commodity_summaries?.length || 0} exposures tracked${data.has_live_data ? '' : ' · awaiting live signals'}</span>`;
 
     const grid = document.getElementById('commodityGrid');
     grid.innerHTML = '';
     (data.commodity_summaries || []).forEach(c => {
-        const globalAlert = (c.global_alert_level || 'normal').toLowerCase();
         const role = (c.role || 'producer').toLowerCase();
         const rankText = c.rank ? `#${c.rank} globally` : '';
         const signalText = c.signal_count > 0 ? `${c.signal_count} signal${c.signal_count !== 1 ? 's' : ''}` : '';
@@ -908,7 +874,6 @@ async function loadCommodity() {
                 </div>
             </div>
             <div class="commodity-pill-row">
-                <span class="commodity-pill-alert commodity-alert-${globalAlert}">${globalAlert}</span>
                 <span class="commodity-pill-role-badge">${role}</span>
                 ${signalText ? `<span class="commodity-pill-signal-count">${signalText}</span>` : ''}
             </div>
@@ -1044,10 +1009,8 @@ async function loadRefugees() {
 
 /* ── RHETORIC PRESSURE (404-tolerant shell — activates when /api/rhetoric/moldova ships) ── */
 // ── RHETORIC (v1.0 LIVE — /api/rhetoric/moldova) ──
-// Banner + Gold Standard detail card + the CASUALTY BLACK SWAN banner.
-// The headline number here is CONSENSUS INTEGRITY: Moldova is not drifting, so
-// the question is not "which way" but "is the consensus holding, and at what
-// rate is it being spent."
+// Detail card (lever statuses, top indicator) + airspace banner. Score, level and
+// the capture-vs-anchor balance number live on rhetoric-moldova.html only.
 async function loadRhetoric() {
     // Rebuilt Nov 3 2026 for Moldova's own payload (tracker v1.2): top indicator,
     // the strongest corroborated capture lever, capture-vs-anchor, the six levers,
@@ -1058,34 +1021,12 @@ async function loadRhetoric() {
         if (!r.ok) return;
         d = await r.json();
     } catch(e) { console.warn('[Moldova] Rhetoric fetch failed:', e.message); return; }
-    if (d.theatre_score === undefined || d.theatre_score === null) return;
+    if (!d) return;
     const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-    const LVL = { 0:['Baseline','#38bdf8'], 1:['Rhetoric','#3b82f6'], 2:['Warning','#f59e0b'], 3:['Confrontation','#f97316'], 4:['Coercion','#ef4444'] };
-    const rp = d.russia_pressure || {};
-    const level = (typeof rp.level === 'number') ? Math.min(4, rp.level)
-        : ({ normal:0, elevated:2, high:3, critical:4 }[(d.alert_level || 'normal').toLowerCase()] || 0);
-    const [lvlLabel, lvlColor] = LVL[level] || LVL[0];
     const thin = !!d.thin_read;
     const sw = d.so_what || {};
     const cva = d.capture_vs_anchor || {};
-
-    // ── Green banner ──
-    const card = document.getElementById('rhetoricPressureCard');
-    if (card) {
-        card.style.display = 'flex';
-        const sEl = document.getElementById('rhetoricScore');
-        if (sEl) sEl.textContent = thin ? 'Thin read' : `L${level} ${lvlLabel}`;
-        const pill = document.getElementById('rhetoricPill');
-        if (pill) { pill.textContent = (cva.tilt || 'live').toUpperCase(); pill.style.background = thin ? '#94a3b8' : lvlColor; }
-        const hEl = document.getElementById('rhetoricHeadline');
-        if (hEl) hEl.textContent = d.top_indicator || sw.scenario || 'Moldova Capture-vs-Anchor Tracker — Live';
-        const dEl = document.getElementById('rhetoricDetail');
-        if (dEl) {
-            const a = sw.situation || sw.assessment || '';
-            dEl.textContent = a.length > 220 ? a.slice(0, 220) + '…' : a;
-        }
-    }
 
     // ── Airspace banner — hidden when the line is INACTIVE ──
     const air = d.airspace_watch || {};
@@ -1111,22 +1052,6 @@ async function loadRhetoric() {
 
     const ti = document.getElementById('moldovaTopIndicator');
     if (ti && d.top_indicator) { ti.textContent = (thin ? '⚠ ' : '') + 'Top indicator: ' + d.top_indicator; ti.style.display = 'block'; }
-
-    const scoreEl = document.getElementById('moldovaRhetoricScoreFull');
-    if (scoreEl) { scoreEl.textContent = thin && level === 0 ? '—' : `L${level}`; scoreEl.style.color = thin ? '#94a3b8' : lvlColor; }
-
-    const consEl = document.getElementById('moldovaConsensusValue');
-    if (consEl) {
-        const CC = { capture:'#ef4444', contested:'#f59e0b', anchor:'#22c55e', unread:'#94a3b8' };
-        consEl.textContent = cva.tilt ? (cva.tilt === 'unread' ? 'UNREAD' : `${cva.tilt.toUpperCase()} ${cva.balance > 0 ? '+' : ''}${cva.balance}`) : '--';
-        consEl.style.color = CC[cva.tilt] || '#6b7280';
-    }
-
-    const lvlEl = document.getElementById('moldovaRhetoricLevelLabel');
-    if (lvlEl) {
-        lvlEl.textContent = thin ? 'THIN READ' : (rp.lever ? `${lvlLabel} — ${rp.lever.replace(/_/g, ' ')}` : lvlLabel);
-        lvlEl.style.background = thin ? '#94a3b8' : lvlColor;
-    }
 
     const listEl = document.getElementById('moldovaRhetoricSignalList');
     if (listEl) {
@@ -1169,7 +1094,7 @@ async function loadRhetoric() {
 
 /* ── i18n (EN/FR/RU/DE — key parity enforced) ── */
 const T = {
-    en: { airspaceLabel:'Russian drones over Moldova', rhetoricCardTitle:'🇲🇩 MOLDOVA CAPTURE-vs-ANCHOR TRACKER', rhetoricCardDesc:'Transnistria · Drones over Moldova · Energy · Interference · Gagauzia · EU anchor · Updated every 6h', pressureLabel:'Pressure level', consensusLabel:'Capture vs anchor', rhetoricFullLink:'Open Full Tracker →', pageFlag:'MOLDOVA', pageTitle:'MOLDOVA STABILITY INDEX', pageSubtitle:'Russian Interference Frontline · Transnistria · Gagauzia · Energy Blackmail · Refugee Absorption · EU Accession', backLink:'← Back to Europe', cautionLabel:'U.S. STATE DEPARTMENT — WORLDWIDE CAUTION', cautionText:'U.S. citizens worldwide should remain vigilant. Monitor local media and enroll in STEP.', viewCaution:'VIEW CAUTION →', advisoryLabel:'U.S. STATE DEPARTMENT — MOLDOVA TRAVEL ADVISORY', advisoryLevel:'LEVEL 2', viewAdvisory:'VIEW ADVISORY →', advisoryText:'Exercise increased caution in Moldova due to the proximity to the Russia-Ukraine war, including Russian drones crossing Moldovan airspace. Do not travel to the Transnistria region. Check the advisory link for the current level.', rhetoricLabel:'Moldova Pressure Tracker — Live', rhetoricLink:'Open Tracker →', commodityTitle:'MOLDOVA COMMODITY EXPOSURE', commodityLinkage:'Strategic Linkage: Moldova is an acute ENERGY importer — historically ~100% dependent on Russian gas via Moldovagaz, with the Cuciurgan (MGRES) plant in Transnistria supplying most right-bank electricity until the January 2025 end of Russian gas transit through Ukraine. The tariff→inflation→protest chain is the most reliable pressure transmission in Moldovan politics.', commodityFullLink:'View Full Commodity Tracker →', refugeeTitle:'MIGRATION PRESSURE — DUAL READ', refugeeDesc:'Two independent dials · UNHCR + Eurostat + World Bank · Refreshed daily · sensor voice: the dial, not the diagnosis', inflowLabel:'INFLOW · Ukrainians hosted', outflowLabel:'OUTFLOW · Emigration & remittances', mapTitle:'MOLDOVA — STRATEGIC OVERVIEW', mapSubtitle:"Between Romania and Ukraine's Odesa region. Transnistria (east of the Dniester) hosts a Russian garrison and the Cobasna depot; Gagauzia, in the south, is the second pressure point. Marker: Chișinău.", knowledgeTitle:'KNOWLEDGE LIBRARY', catGovernment:'Government & Political Dynamics', catTransnistria:'Transnistria & the Russian Garrison', catGagauzia:'Gagauzia & the Shor Network', catEnergy:"Energy: Moscow's Most Reliable Lever", catEU:'EU Accession: the Anchor', catSpillover:'The War Next Door: Drones, Refugees, the Dniester', catSecurity:'Neutrality, Defence & Western Partners', articlesTitle:'RECENT MOLDOVA SECURITY & STABILITY ARTICLES', articlesDesc:'NewsAPI + GDELT · Last 7 days' },
+    en: { airspaceLabel:'Russian drones over Moldova', rhetoricCardTitle:'🇲🇩 MOLDOVA CAPTURE-vs-ANCHOR TRACKER', rhetoricCardDesc:'Transnistria · Drones over Moldova · Energy · Interference · Gagauzia · EU anchor · Updated every 6h', rhetoricFullLink:'Open Full Tracker →', pageFlag:'MOLDOVA', pageTitle:'MOLDOVA STABILITY INDEX', pageSubtitle:'Russian Interference Frontline · Transnistria · Gagauzia · Energy Blackmail · Refugee Absorption · EU Accession', backLink:'← Back to Europe', cautionLabel:'U.S. STATE DEPARTMENT — WORLDWIDE CAUTION', cautionText:'U.S. citizens worldwide should remain vigilant. Monitor local media and enroll in STEP.', viewCaution:'VIEW CAUTION →', advisoryLabel:'U.S. STATE DEPARTMENT — MOLDOVA TRAVEL ADVISORY', advisoryLevel:'LEVEL 2', viewAdvisory:'VIEW ADVISORY →', advisoryText:'Exercise increased caution in Moldova due to the proximity to the Russia-Ukraine war, including Russian drones crossing Moldovan airspace. Do not travel to the Transnistria region. Check the advisory link for the current level.', commodityTitle:'MOLDOVA COMMODITY EXPOSURE', commodityLinkage:'Strategic Linkage: Moldova is an acute ENERGY importer — historically ~100% dependent on Russian gas via Moldovagaz, with the Cuciurgan (MGRES) plant in Transnistria supplying most right-bank electricity until the January 2025 end of Russian gas transit through Ukraine. The tariff→inflation→protest chain is the most reliable pressure transmission in Moldovan politics.', commodityFullLink:'View Full Commodity Tracker →', refugeeTitle:'MIGRATION PRESSURE — DUAL READ', refugeeDesc:'Two independent dials · UNHCR + Eurostat + World Bank · Refreshed daily · sensor voice: the dial, not the diagnosis', inflowLabel:'INFLOW · Ukrainians hosted', outflowLabel:'OUTFLOW · Emigration & remittances', mapTitle:'MOLDOVA — STRATEGIC OVERVIEW', mapSubtitle:"Between Romania and Ukraine's Odesa region. Transnistria (east of the Dniester) hosts a Russian garrison and the Cobasna depot; Gagauzia, in the south, is the second pressure point. Marker: Chișinău.", knowledgeTitle:'KNOWLEDGE LIBRARY', catGovernment:'Government & Political Dynamics', catTransnistria:'Transnistria & the Russian Garrison', catGagauzia:'Gagauzia & the Shor Network', catEnergy:"Energy: Moscow's Most Reliable Lever", catEU:'EU Accession: the Anchor', catSpillover:'The War Next Door: Drones, Refugees, the Dniester', catSecurity:'Neutrality, Defence & Western Partners', articlesTitle:'RECENT MOLDOVA SECURITY & STABILITY ARTICLES', articlesDesc:'NewsAPI + GDELT · Last 7 days' },
     
     };
 
