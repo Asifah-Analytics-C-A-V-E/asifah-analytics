@@ -582,6 +582,11 @@
     <div class="nav-divider"></div>
     <a href="rhetoric-us.html" class="nav-btn rhetoric-btn"><span class="nav-btn-label">🇺🇸 U.S. Rhetoric Tracker</span><span class="nav-btn-status" data-i18n="navLive">● Live</span></a>
     <a href="us-stability.html" class="nav-btn active-nav"><span class="nav-btn-label">📊 U.S. Stability</span><span class="nav-btn-status" data-i18n="navLive">● Live</span></a>
+    <div class="nav-divider"></div>
+    <!-- Dec 21 2026: stability pages that have no rhetoric tracker yet -->
+    <a href="colombia-stability.html" class="nav-btn active-nav"><span class="nav-btn-label">📊 Colombia Stability</span><span class="nav-btn-status" data-i18n="navLive">● Live</span></a>
+    <a href="brazil-stability.html" class="nav-btn active-nav"><span class="nav-btn-label">📊 Brazil Stability</span><span class="nav-btn-status" data-i18n="navLive">● Live</span></a>
+    <a href="haiti-stability.html" class="nav-btn active-nav"><span class="nav-btn-label">📊 Haiti Stability</span><span class="nav-btn-status" data-i18n="navLive">● Live</span></a>
 </nav>
 
 <!-- MAIN CONTENT -->
@@ -651,25 +656,27 @@
 
 <!-- COMING SOON -->
 <div class="section-title" style="margin-top:24px;">🔜 <span data-i18n="comingSoonTitle">In Development</span></div>
+<!-- Dec 21 2026: Mexico and Panama went live, so they left this list. Keep it in step with the
+     roadmap note in asifah-wha-backend/wha_regional_bluf.py. -->
 <div class="trackers-list">
     <div class="coming-soon-banner">
-        <div class="coming-soon-name">🇲🇽 <span data-i18n="soon_mx">Mexico Rhetoric Tracker</span></div>
+        <div class="coming-soon-name">🇨🇴 <span data-i18n="soon_co">Colombia Rhetoric Tracker</span> <a href="colombia-stability.html" style="font-size:11px;font-weight:normal;margin-left:8px;color:var(--text-muted);">📊 Stability page live</a></div>
         <span class="coming-soon-badge" data-i18n="soon_badge">In Development</span>
     </div>
     <div class="coming-soon-banner">
-        <div class="coming-soon-name">🇨🇴 <span data-i18n="soon_co">Colombia Rhetoric Tracker</span></div>
+        <div class="coming-soon-name">🇧🇷 <span data-i18n="soon_br">Brazil Rhetoric Tracker</span> <a href="brazil-stability.html" style="font-size:11px;font-weight:normal;margin-left:8px;color:var(--text-muted);">📊 Stability page live</a></div>
         <span class="coming-soon-badge" data-i18n="soon_badge">In Development</span>
     </div>
     <div class="coming-soon-banner">
-        <div class="coming-soon-name">🇧🇷 <span data-i18n="soon_br">Brazil Rhetoric Tracker</span></div>
+        <div class="coming-soon-name">🇭🇹 <span data-i18n="soon_ht">Haiti Rhetoric Tracker</span> <a href="haiti-stability.html" style="font-size:11px;font-weight:normal;margin-left:8px;color:var(--text-muted);">📊 Stability page live</a></div>
         <span class="coming-soon-badge" data-i18n="soon_badge">In Development</span>
     </div>
     <div class="coming-soon-banner">
-        <div class="coming-soon-name">🇭🇹 <span data-i18n="soon_ht">Haiti Rhetoric Tracker</span></div>
+        <div class="coming-soon-name">🇸🇻 <span data-i18n="soon_sv">El Salvador Rhetoric & Stability</span></div>
         <span class="coming-soon-badge" data-i18n="soon_badge">In Development</span>
     </div>
     <div class="coming-soon-banner">
-        <div class="coming-soon-name">🇵🇦 <span data-i18n="soon_pa">Panama Rhetoric Tracker</span></div>
+        <div class="coming-soon-name">🇬🇹 <span data-i18n="soon_gt">Guatemala Rhetoric & Stability</span></div>
         <span class="coming-soon-badge" data-i18n="soon_badge">In Development</span>
     </div>
 </div>
@@ -680,7 +687,7 @@
 <!-- FOOTER -->
 <footer>
     <p style="margin:0 0 6px;"><strong>ASIFAH ANALYTICS · WESTERN HEMISPHERE RHETORIC MONITOR</strong></p>
-    <p style="margin:0 0 6px;">asifah-wha-backend.onrender.com · Updates every 12 hours · Force refresh via Scan OSINT</p>
+    <p style="margin:0 0 6px;">asifah-wha-backend.onrender.com · Country trackers scan every 12 hours · Regional summary rebuilds every 2 hours · Force refresh via Scan OSINT</p>
     <p style="margin:0;" data-i18n="footerSources">Data Sources: RSS (EN/ES/PT), GDELT, NewsAPI, Telegram OSINT channels, Bluesky mirrors</p>
 
     <!-- Support + Contact CTAs -->
@@ -866,12 +873,11 @@
             blufSource:         'Asifah Analytics · Western Hemisphere Regional Synthesis · Open-source signals only',
             activeTitle:        'Active Rhetoric Trackers — Western Hemisphere',
             comingSoonTitle:    'In Development',
-            soon_mx:            'Mexico Rhetoric Tracker',
-            soon_ve:            'Venezuela Rhetoric Tracker',
             soon_co:            'Colombia Rhetoric Tracker',
             soon_br:            'Brazil Rhetoric Tracker',
             soon_ht:            'Haiti Rhetoric Tracker',
-            soon_pa:            'Panama Rhetoric Tracker',
+            soon_sv:            'El Salvador Rhetoric & Stability',
+            soon_gt:            'Guatemala Rhetoric & Stability',
             soon_badge:         'In Development',
             footerSources:      'Data Sources: RSS (EN/ES/PT), GDELT, NewsAPI, Telegram OSINT channels, Bluesky mirrors',
             footerMethodology:  'Methodology: Three-question analytical frame (U.S. pressure · Regime fracture · Adversary access) · Red Lines · So What factor · Cross-theater fingerprints',
@@ -1070,14 +1076,17 @@
                 signalsEl.innerHTML = '';
                 return;
             }
-            // Cuba-centric legacy fallback
-            const cubaData = loaded.find(r => r.tracker.id === 'cuba')?.data;
-            const cu_level = cubaData ? (cubaData.theatre_level ?? 0) : 0;
-            const cu_label = cubaData ? (ESCALATION_LEVELS[Math.min(cu_level, 5)].label) : 'Baseline';
-            const cu_color = cubaData ? (ESCALATION_LEVELS[Math.min(cu_level, 5)].color) : '#6b7280';
-            pillEl.textContent = (cu_label || 'BASELINE').toUpperCase();
-            pillEl.style.background = cu_color;
-            blufProseEl.textContent = `WHA Rhetoric Monitor (server BLUF unavailable, fallback view): ${loaded.length} tracker live — Cuba posture at L${cu_level} (${cu_label}). Mexico, Colombia, Brazil, Haiti, Panama trackers in development.`;
+            // Dec 21 2026: generic fallback (was Cuba-only, and listed Mexico and
+            // Panama as "in development" after both went live). Names every
+            // tracker that answered, highest level first.
+            const _lv = r => (r.data && (r.data.theatre_level ?? r.data.overall_level ?? r.data.threat_level)) ?? 0;
+            const byLevel = loaded.slice().sort((a, b) => _lv(b) - _lv(a));
+            const topLv = Math.min(_lv(byLevel[0]), 5);
+            const topLabel = (ESCALATION_LEVELS[topLv] || ESCALATION_LEVELS[0]).label;
+            pillEl.textContent = (topLabel || 'BASELINE').toUpperCase();
+            pillEl.style.background = (ESCALATION_LEVELS[topLv] || ESCALATION_LEVELS[0]).color;
+            const listTxt = byLevel.map(r => `${r.tracker.flag || ''} ${(r.tracker.name || r.tracker.id).replace(/ Rhetoric.*$/, '')} L${_lv(r)}`.trim()).join(' · ');
+            blufProseEl.textContent = `Regional summary is unavailable right now, so this is a simple fallback view. ${loaded.length} of ${resolvedTrackers.length} trackers answered: ${listTxt}.`;
             signalsEl.innerHTML = '';
             timestampEl.textContent = `Generated: ${new Date().toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true})}`;
             return;
