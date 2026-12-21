@@ -1533,31 +1533,47 @@ function renderConvergencePanel(panel) {
     // rides to the GPI, so it is rendered as an outbound flow, not a tile.
     var emEl = document.getElementById('cvgEmanating');
     if (eman.length || silent.length) {
-        emEl.innerHTML = '<div class="cvg-emanating">' +
-            '<div class="cvg-wheel-label">\u2197 EMANATING \u2014 local spokes feeding hubs elsewhere</div>' +
-            eman.map(function (e) {
+        // Dec 21 2026 (Rachel's review): lit links first; QUIET links stay on the
+        // page under their own heading, because a patron that usually shows up
+        // and has gone quiet can itself be the story. Names follow the graph.
+        var NAME_FIX = { 'US': 'USA', 'Turkey': 'T\u00fcrkiye', 'Cote D Ivoire': "C\u00f4te d'Ivoire",
+                         'Ivory Coast': "C\u00f4te d'Ivoire" };
+        var nm = function (x) { return NAME_FIX[x] || x; };
+        var emRow = function (e) {
                 var lv = cvgLvl(e.level);
+                var sig = e.top_signal || e.relationship_note || '';
                 return '<div class="cvg-eman-row">' +
-                    '<b>' + cvgEsc(e.display || e.country) + '</b>' +
+                    '<b>' + cvgEsc(nm(e.display || e.country)) + '</b>' +
                     '<span class="cvg-eman-arrow">\u2192</span>' +
-                    '<span>' + cvgEsc(e.hub_icon || '') + ' ' + cvgEsc(e.hub_display || e.hub) + '</span>' +
-                    '<span style="color:' + lv.color + ';font-weight:800;">L' +
+                    '<span>' + cvgEsc(e.hub_icon || '') + ' ' + cvgEsc(nm(e.hub_display || e.hub)) + '</span>' +
+                    '<span style="color:' + (e.state === 'lit' ? lv.color : 'var(--text-muted)') + ';font-weight:800;">L' +
                         (parseInt(e.level, 10) || 0) + '</span>' +
-                    (e.top_signal ? '<span style="color:var(--text-muted);font-size:0.7rem;">' +
-                        cvgEsc(String(e.top_signal).slice(0, 84)) + '</span>' : '') +
+                    (sig ? '<span style="color:var(--text-muted);font-size:0.7rem;">' +
+                        cvgEsc(String(sig).slice(0, 110)) + '</span>' : '') +
                     '</div>';
-            }).join('') +
-            // Silent outbound spokes collapse the same way rim spokes do.
+        };
+        var litE = eman.filter(function (e) { return e.state === 'lit'; });
+        var quietE = eman.filter(function (e) { return e.state !== 'lit'; });
+        emEl.innerHTML = '<div class="cvg-emanating">' +
+            '<div class="cvg-wheel-label">\u2197 EMANATING \u2014 countries here that hubs elsewhere are pulling on</div>' +
+            (litE.length ? litE.map(emRow).join('') :
+                '<div class="cvg-note">No outside hub is lit on this region this cycle.</div>') +
+            (quietE.length
+              ? '<div class="cvg-wheel-label" style="margin-top:10px;">\u25CB QUIET THIS CYCLE \u2014 ' + quietE.length +
+                ' known link' + (quietE.length > 1 ? 's' : '') + ' with nothing new. Where a hub is usually active, quiet can be worth asking why.</div>' +
+                quietE.map(emRow).join('')
+              : '') +
+            // Links with no tracker reporting collapse: that is a coverage gap, not quiet.
             (silent.length
               ? '<details class="cvg-silent"><summary>\u25B8 ' + silent.length +
-                ' outbound spoke' + (silent.length > 1 ? 's' : '') + ' not reporting' +
-                ' \u2014 not emitting yet, or stale beyond the freshness gate</summary>' +
+                ' link' + (silent.length > 1 ? 's' : '') + ' with no tracker reporting' +
+                ' \u2014 a gap in coverage, not a sign of calm</summary>' +
                 '<div class="cvg-silent-list">' + silent.map(function (s) {
                     var why = s.reason === 'stale'
-                        ? ' \u00b7 stale' + (s.age_hours ? ' ' + Math.round(s.age_hours) + 'h' : '')
+                        ? ' \u00b7 last read ' + (s.age_hours ? Math.round(s.age_hours) + 'h ago' : 'a while ago')
                         : '';
-                    return '<span class="cvg-silent-chip">' + cvgEsc(s.display || s.country) +
-                           ' \u2192 ' + cvgEsc(s.hub_display || s.hub) + why + '</span>';
+                    return '<span class="cvg-silent-chip">' + cvgEsc(nm(s.display || s.country)) +
+                           ' \u2192 ' + cvgEsc(nm(s.hub_display || s.hub)) + why + '</span>';
                 }).join('') + '</div></details>'
               : '') +
             '</div>';
