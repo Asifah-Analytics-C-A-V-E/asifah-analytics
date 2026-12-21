@@ -2187,7 +2187,7 @@
             <div class="commodity-alert-banner" id="commodityAlertBanner"></div>
             <div class="commodity-grid" id="commodityGrid"></div>
             <div class="commodity-top-signals" id="commodityTopSignals" style="display:none;"></div>
-            <div style="font-size:11px;color:var(--text-muted);font-style:italic;margin-top:12px;">News-signal pressure (weighted volume/severity of matched reporting), not price. Morocco anchors global phosphate supply via OCP; watch fertilizer, sulfur, and energy-import exposure.</div>
+            <div style="font-size:11px;color:var(--text-muted);font-style:italic;margin-top:12px;">Morocco anchors global phosphate supply via OCP; watch fertilizer, sulfur, and energy-import exposure.</div>
         </div>
 
         <!-- MOROCCO MAP -->
@@ -2354,27 +2354,16 @@
             const proseEl = document.getElementById('commodityProse');
             proseEl.textContent = data.prose || 'No exposure profile available.';
 
-            // ── Adaptive alert banner ──
+            // ── Exposure count line ──
             const banner = document.getElementById('commodityAlertBanner');
-            const alertLevel = (data.alert_level || 'normal').toLowerCase();
-            const alertLabels = {
-                normal:   '✓ NO ACTIVE COMMODITY PRESSURE',
-                elevated: '◐ ELEVATED COMMODITY PRESSURE',
-                high:     '▲ HIGH COMMODITY PRESSURE',
-                surge:    '🚨 COMMODITY PRESSURE SURGE'
-            };
-            const pressure = (data.commodity_pressure || 0);
-            banner.className = `commodity-alert-banner alert-${alertLevel} show`;
-            banner.innerHTML = `
-                <strong>${alertLabels[alertLevel] || alertLabels.normal}</strong>
-                <span class="ab-meta">Pressure score: ${pressure.toFixed(1)} · ${data.commodity_summaries?.length || 0} exposures tracked${data.has_live_data ? '' : ' · awaiting live signals'}</span>
-            `;
+            // Pressure score and alert band removed (stability pages carry no scores).
+            banner.className = 'commodity-alert-banner show';
+            banner.innerHTML = `<span style="color:var(--text-muted);font-weight:400;">${data.commodity_summaries?.length || 0} exposures tracked${data.has_live_data ? '' : ' · awaiting live signals'}</span>`;
 
             // ── Commodity tiles ──
             const grid = document.getElementById('commodityGrid');
             grid.innerHTML = '';
             (data.commodity_summaries || []).forEach(c => {
-                const globalAlert = (c.global_alert_level || 'normal').toLowerCase();
                 const role = (c.role || 'consumer').toLowerCase();
                 const rankText = c.rank ? `#${c.rank} globally` : '';
                 const signalText = c.signal_count > 0 ? `${c.signal_count} signal${c.signal_count !== 1 ? 's' : ''}` : '';
@@ -2416,7 +2405,6 @@
                         </div>
                     </div>
                     <div class="commodity-pill-row">
-                        <span class="commodity-pill-alert commodity-alert-${globalAlert}">${globalAlert}</span>
                         <span class="commodity-pill-role-badge">${role}</span>
                         ${signalText ? `<span class="commodity-pill-signal-count">${signalText}</span>` : ''}
                     </div>

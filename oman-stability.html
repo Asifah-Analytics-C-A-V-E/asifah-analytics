@@ -670,26 +670,8 @@
     <a href="https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories/oman-travel-advisory.html" target="_blank" rel="noopener" class="alert-banner-link" data-i18n="viewAdvisoryLink">VIEW ADVISORY →</a>
 </div>
 
-<!-- LIVE RHETORIC BANNER (from /api/rhetoric/oman) -->
-<div class="rhetoric-banner quiet-mode" id="rhetoricBanner">
-    <div class="rhetoric-icon" id="rhetoricIcon">🟢</div>
-    <div class="rhetoric-body">
-        <div class="rhetoric-label" data-i18n="rhetoricBannerLabel">OMAN RHETORIC TRACKER — LIVE</div>
-        <div class="rhetoric-mode" id="rhetoricMode" data-i18n="rhetoricLoading">Loading rhetoric scan...</div>
-        <div class="rhetoric-detail" id="rhetoricDetail">—</div>
-    </div>
-    <div class="rhetoric-stats">
-        <div>
-            <div class="rhetoric-stat-num" id="rhetoricThreat">--</div>
-            <div class="rhetoric-stat-label" data-i18n="threatStatLabel">Threat</div>
-        </div>
-        <div>
-            <div class="rhetoric-stat-num" id="rhetoricInfluence">--</div>
-            <div class="rhetoric-stat-label" data-i18n="influenceStatLabel">Influence</div>
-        </div>
-    </div>
-    <a href="rhetoric-oman.html" class="rhetoric-cta" data-i18n="viewTrackerLink">VIEW TRACKER →</a>
-</div>
+<!-- RHETORIC TRACKER LINK (threat/influence levels live on the rhetoric page) -->
+<div style="margin-bottom:16px;font-size:0.85rem;"><a href="rhetoric-oman.html" style="color:#16a34a;text-decoration:none;font-weight:700;">Analysis and escalation level: Oman rhetoric tracker →</a></div>
 
 <!-- METRIC CARDS ROW -->
 <div class="metric-row">
@@ -711,7 +693,7 @@
     <div class="metric-card mediation">
         <div class="metric-card-label" data-i18n="mediationLabel">🕊️ MEDIATION</div>
         <div class="metric-card-value" id="mediationValue" data-i18n="mediationValue">Standby</div>
-        <div class="metric-card-detail" data-i18n="mediationDetail">Iran-US back-channel, Yemen mediation, Hamas indirect contacts. Activity boosts Influence Vector.</div>
+        <div class="metric-card-detail" data-i18n="mediationDetail">Iran-US back-channel, Yemen mediation, Hamas indirect contacts..</div>
     </div>
 </div>
 
@@ -900,7 +882,6 @@
                 <span class="collapse-icon">▼</span>
             </div>
             <div class="knowledge-content">
-                <p data-i18n="kbMethodP1"><strong>Dual-axis architecture:</strong> Unlike standard pressure trackers (Iran, Yemen, Lebanon) that score escalation 0-5 along a single threat dimension, the Oman tracker uses <strong>two independent vectors</strong> — Threat (instability signals) and Influence (diplomatic activity). Both score 0-5. The banner color follows the dominant axis: green = quiet, blue = monitoring, purple = influence active, orange/red = threat active.</p>
                 <p data-i18n="kbMethodP2"><strong>Cross-theater fingerprint architecture:</strong> Oman <em>reads</em> from Iran (Salalah/Duqm/Muscat targeting), Yemen (Dhofar pressure), Pakistan (Balochistan), and Zanzibar (placeholder). Oman <em>writes</em> its own fingerprints — most importantly <code>oman:mediation_active</code>, which the Iran tracker reads as a de-escalation modifier.</p>
                 <p data-i18n="kbMethodP3"><strong>Sultan health caveat:</strong> Open-source detection of Sultan illness is inherently weak — Omani state media will not report illness. Asifah uses absence patterns, Crown Prince profile movements, and royal decree volume changes as forward indicators. Confidence is appropriately calibrated.</p>
                 <p data-i18n="kbMethodP4"><strong>Source coverage:</strong> RSS (12 feeds: EN/AR/FA/HE), GDELT (4 languages), NewsAPI (English fallback), Brave Search (multi-language tertiary fallback when primary sources are starving). 12-hour background refresh cycle.</p>
@@ -992,11 +973,6 @@ const T = {
         level2Badge:           'LEVEL 2',
         travelAdvisoryText:    'Exercise Increased Caution in Oman due to the ongoing regional security situation.',
         viewAdvisoryLink:      'VIEW ADVISORY →',
-        rhetoricBannerLabel:   'OMAN RHETORIC TRACKER — LIVE',
-        rhetoricLoading:       'Loading rhetoric scan...',
-        threatStatLabel:       'Threat',
-        influenceStatLabel:    'Influence',
-        viewTrackerLink:       'VIEW TRACKER →',
         brentLabel:            '⛽ BRENT CRUDE',
         brentDetail:           'Oman fiscal breakeven ~$70/bbl. Current price = healthy treasury, reduced domestic stress.',
         sultanLabel:           '👑 SULTAN STATUS',
@@ -1007,7 +983,7 @@ const T = {
         salalahDetail:         'Strategic ports outside Strait of Hormuz. Iran rhetoric naming Salalah/Duqm tracked via Iran fingerprints.',
         mediationLabel:        '🕊️ MEDIATION',
         mediationValue:        'Standby',
-        mediationDetail:       'Iran-US back-channel, Yemen mediation, Hamas indirect contacts. Activity boosts Influence Vector.',
+        mediationDetail:       'Iran-US back-channel, Yemen mediation, Hamas indirect contacts..',
         mapTitle:              '🗺️ Oman — Strategic Overview',
         mapSubtitle:           'Interactive map centered on Muscat. Strait of Hormuz, Salalah container port, Duqm UK base, and Dhofar/Yemen border.',
         kbTitle:               'Knowledge Library',
@@ -1086,29 +1062,7 @@ function toggleKnowledgeCard(cardId) {
 // ════════════════════════════════════════════════════════
 function renderRhetoricBanner(data) {
     const tr = T[currentLang] || T.en;
-    const banner = document.getElementById('rhetoricBanner');
-    const mode = (data.banner_mode || 'QUIET').toLowerCase();
-
-    // Reset banner mode classes
-    banner.className = 'rhetoric-banner ' + mode + '-mode';
-
-    // Icon based on mode
-    const icons = { quiet: '🟢', monitoring: '🔵', influence: '🟣', threat: '🟠' };
-    document.getElementById('rhetoricIcon').textContent = icons[mode] || '⚪';
-
-    // Mode label (use backend's banner_label or fallback)
-    document.getElementById('rhetoricMode').textContent =
-        data.banner_label || (data.banner_mode + ' MODE');
-
-    // Detail line — pull from so_what.scenario or fallback
-    const scenario = (data.so_what && data.so_what.scenario) || '';
-    document.getElementById('rhetoricDetail').textContent =
-        scenario || `T:${data.threat_level || 0} · I:${data.influence_level || 0}`;
-
-    // Threat / Influence numeric
-    document.getElementById('rhetoricThreat').textContent = data.threat_level || 0;
-    document.getElementById('rhetoricInfluence').textContent = data.influence_level || 0;
-
+    // Banner (mode, threat/influence levels) removed: levels live on rhetoric-oman.html.
     // Update Salalah / Mediation cards based on actor levels
     const actors = data.actors || {};
     const salalahLevel = (actors.external_threats_inbound || {}).escalation_level || 0;

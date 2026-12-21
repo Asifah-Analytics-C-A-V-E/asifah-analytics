@@ -1049,18 +1049,6 @@
                 </div>
             </div>
 
-            <!-- COMING SOON: NIGERIA RHETORIC TRACKER -->
-            <div class="rhetoric-coming-soon">
-                <div class="rcs-icon">🕊️</div>
-                <div class="rcs-body">
-                    <div class="rcs-title">Nigeria Rhetoric Tracker</div>
-                    <div class="rcs-text">
-                        Coming soon: actor-level escalation scoring for the Tinubu administration, Nigerian Armed Forces, NNPC leadership, IPOB/Biafran movement, Boko Haram/ISWAP communications, Niger Delta militants, and northern bandit networks — with currency-crisis, mass-kidnapping, and oil-theft tripwires. Will mirror the canonical Iraq/Iran/Lebanon rhetoric tracker pattern (0–5 escalation scale).
-                    </div>
-                </div>
-                <div class="rcs-pill">In Development</div>
-            </div>
-
             <!-- COMMODITY EXPOSURE CARD (live from /api/africa/commodity/nigeria) -->
             <div class="commodity-card">
                 <div class="commodity-card-header">
@@ -1073,16 +1061,13 @@
                     Nigeria is structurally the largest African oil producer (~1.4-1.7M bpd, well below ~2.5M bpd capacity due to theft + pipeline sabotage). Hydrocarbon revenues account for roughly <strong>50% of government income</strong> and ~80% of foreign exchange earnings. The <strong>Dangote Refinery</strong> (Lekki, 650k bpd — world's largest single-train) operational from 2024 transforms West Africa from gasoline-importer to potential exporter. NLNG (Bonny Island) makes Nigeria Africa's #1 LNG exporter. <strong>Structural losses of 250-400k bpd</strong> to oil theft in the Niger Delta — among the highest theft rates globally — directly degrade fiscal headroom. Tinubu administration (May 2023-) removed fuel subsidies and floated the naira, dramatically reshaping domestic oil economics.
                 </div>
 
-                <!-- Live commodity-pressure alert banner (hidden when normal) -->
-                <div class="commodity-alert-banner" id="commodityAlertBanner"></div>
-
                 <!-- Live commodity-exposure pills (populated from /api/africa/commodity/nigeria) -->
                 <div class="commodity-grid" id="commodityGrid">
                     <div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:20px;font-size:12px;">Loading commodity exposure profile…</div>
                 </div>
 
                 <div class="commodity-footnote">
-                    Live commodity exposure data from Asifah Commodity Tracker (via Africa backend proxy). Static notes + roles + ranks from `commodity_tracker.py` registry. Alert levels and signal counts update every 6 hours.
+                    Live commodity exposure data from Asifah Commodity Tracker (via Africa backend proxy). Static notes + roles + ranks from `commodity_tracker.py` registry. Signal counts update every 6 hours.
                 </div>
             </div>
 
@@ -1477,19 +1462,6 @@
         });
     }
 
-    function renderCommodityAlertBanner(data) {
-        const banner = document.getElementById('commodityAlertBanner');
-        if (!banner) return;
-        const alertLevel = (data.alert_level || 'normal').toLowerCase();
-        if (alertLevel === 'normal') {
-            banner.classList.remove('show');
-            return;
-        }
-        banner.className = 'commodity-alert-banner show alert-' + alertLevel;
-        banner.innerHTML = '<strong>' + alertLevel.toUpperCase() + '</strong> Composite commodity pressure: ' + alertLevel +
-            '<span class="ab-meta">' + ((data.commodity_pressure || 0).toFixed(1)) + ' pts · ' + (data.profile_count || 0) + ' commodities tracked</span>';
-    }
-
     function renderCommodityTiles(data) {
         const grid = document.getElementById('commodityGrid');
         if (!grid) return;
@@ -1499,7 +1471,6 @@
             return;
         }
         grid.innerHTML = tiles.map(function (t) {
-            const alertCls = 'commodity-alert-' + (t.global_alert_level || 'normal').toLowerCase();
             const role = (t.role || '').toUpperCase();
             const rank = t.rank ? '#' + t.rank : '';
             const sigCount = t.signal_count || 0;
@@ -1521,7 +1492,6 @@
                     (rank ? '<span class="commodity-pill-rank">' + rank + '</span>' : '') +
                 '</div>' +
                 '<div class="commodity-pill-row">' +
-                    '<span class="commodity-pill-alert ' + alertCls + '">' + (t.global_alert_level || 'normal') + '</span>' +
                     (role ? '<span class="commodity-pill-role-badge">' + role + '</span>' : '') +
                     (sigCount ? '<span class="commodity-pill-signal-count">' + sigCount + ' sig</span>' : '') +
                 '</div>' +
@@ -1541,7 +1511,6 @@
                 if (!resp.ok) throw new Error('HTTP ' + resp.status);
             }
             const data = await resp.json();
-            renderCommodityAlertBanner(data);
             renderCommodityTiles(data);
         } catch (err) {
             console.error('[Nigeria Commodity] Load error:', err);

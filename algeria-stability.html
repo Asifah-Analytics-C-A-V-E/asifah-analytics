@@ -2361,21 +2361,12 @@
             const proseEl = document.getElementById('commodityProse');
             proseEl.textContent = data.prose || 'No exposure profile available.';
 
-            // ── Adaptive alert banner ──
+            // ── Exposure count line (no score or alert band on stability pages) ──
             const banner = document.getElementById('commodityAlertBanner');
-            const alertLevel = (data.alert_level || 'normal').toLowerCase();
-            const alertLabels = {
-                normal:   '✓ NO ACTIVE COMMODITY PRESSURE',
-                elevated: '◐ ELEVATED COMMODITY PRESSURE',
-                high:     '▲ HIGH COMMODITY PRESSURE',
-                surge:    '🚨 COMMODITY PRESSURE SURGE'
-            };
-            const pressure = (data.commodity_pressure || 0);
-            banner.className = `commodity-alert-banner alert-${alertLevel} show`;
-            banner.innerHTML = `
-                <strong>${alertLabels[alertLevel] || alertLabels.normal}</strong>
-                <span class="ab-meta">Pressure score: ${pressure.toFixed(1)} · ${data.commodity_summaries?.length || 0} exposures tracked${data.has_live_data ? '' : ' · awaiting live signals'}</span>
-            `;
+            if (banner) {
+                banner.className = 'commodity-alert-banner show';
+                banner.innerHTML = `<span class="ab-meta" style="margin-left:0;">${data.commodity_summaries?.length || 0} exposures tracked${data.has_live_data ? '' : ' · awaiting live signals'}</span>`;
+            }
 
             // ── Commodity tiles ──
             const grid = document.getElementById('commodityGrid');
@@ -2423,7 +2414,6 @@
                         </div>
                     </div>
                     <div class="commodity-pill-row">
-                        <span class="commodity-pill-alert commodity-alert-${globalAlert}">${globalAlert}</span>
                         <span class="commodity-pill-role-badge">${role}</span>
                         ${signalText ? `<span class="commodity-pill-signal-count">${signalText}</span>` : ''}
                     </div>

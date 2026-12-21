@@ -421,20 +421,8 @@
     <a href="https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories/poland-travel-advisory.html" target="_blank" rel="noopener" style="padding:7px 14px;background:rgba(249,115,22,0.18);border:1px solid rgba(249,115,22,0.45);border-radius:6px;color:#fed7aa;text-decoration:none;font-size:0.63rem;font-weight:700;white-space:nowrap;" data-i18n="viewAdvisory">VIEW ADVISORY →</a>
 </div>
 
-<!-- POLAND RHETORIC TRACKER BANNER (canonical green shell — hidden until /api/rhetoric/poland exists) -->
-<div class="rhetoric-banner-canonical" id="rhetoricPressureCard" style="display:none;">
-    <div style="font-size:24px;flex-shrink:0;">📡</div>
-    <div style="flex:1;">
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;flex-wrap:wrap;">
-            <span style="font-size:11px;font-weight:bold;color:#86efac;text-transform:uppercase;letter-spacing:1.5px;" data-i18n="rhetoricLabel">Poland Pressure Tracker — Live</span>
-            <span class="rhet-banner-badge" id="rhetoricPill">LOADING</span>
-            <span class="rhet-banner-badge" id="rhetoricScore" style="background:rgba(34,197,94,0.25);color:#86efac;">--</span>
-        </div>
-        <div style="font-size:12px;color:#d1fae5;line-height:1.4;" id="rhetoricHeadline">Loading Poland pressure assessment...</div>
-        <div style="font-size:11px;color:#a7f3d0;line-height:1.4;margin-top:3px;" id="rhetoricDetail"></div>
-    </div>
-    <a href="rhetoric-poland.html" class="rhet-banner-link" data-i18n="rhetoricLink">Open Tracker →</a>
-</div>
+<!-- Escalation levels live on the rhetoric page (stability pages carry no score) -->
+<div style="margin-bottom:15px;font-size:12px;"><a href="rhetoric-poland.html" style="color:#4ade80;text-decoration:none;font-weight:600;">Analysis and escalation level: Poland rhetoric tracker →</a></div>
 
 <!-- ══ CASUALTY TRIPWIRE BANNER — the Black Swan. Hidden at QUIET. ══
      Sub-threshold deniability is what has made Russia's campaign in Poland
@@ -448,26 +436,6 @@
         </div>
         <div style="font-size:11.5px;color:#fecaca;line-height:1.5;" id="polandCasualtyBody"></div>
     </div>
-</div>
-
-<!-- ══ RHETORIC DETAIL CARD (Gold Standard — /api/rhetoric/poland) ══ -->
-<div class="rhetoric-card" id="polandRhetoricCard" style="display:none;">
-    <div class="card-title">📡 <span data-i18n="rhetoricCardTitle">🇵🇱 POLAND CONSENSUS TRACKER</span></div>
-    <div style="font-size:11px;color:var(--text-muted);margin-bottom:14px;" data-i18n="rhetoricCardDesc">Consensus Integrity · Hybrid Tempo (Kinetic/Cyber/Cognitive) · Casualty Tripwire · Ukraine Wedge · Logistics Spine · Cohabitation · Updated every 12h</div>
-    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px;">
-        <div>
-            <div style="font-size:40px;font-weight:800;line-height:1;color:var(--text);" id="polandRhetoricScoreFull">--</div>
-            <div style="font-size:9px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-top:3px;" data-i18n="pressureLabel">Pressure</div>
-        </div>
-        <div class="pl-consensus-block">
-            <div style="font-size:26px;font-weight:800;line-height:1;" id="polandConsensusValue">--</div>
-            <div style="font-size:9px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-top:3px;" data-i18n="consensusLabel">Consensus Integrity</div>
-        </div>
-        <span class="rhetoric-level-pill" id="polandRhetoricLevelLabel">--</span>
-    </div>
-    <div id="polandRhetoricSignalList"></div>
-    <div style="font-size:10px;color:var(--text-muted);margin-top:10px;font-style:italic;" id="polandRhetoricScanInfo"></div>
-    <a href="rhetoric-poland.html" class="commodity-link" data-i18n="rhetoricFullLink">Open Full Consensus Tracker →</a>
 </div>
 
 <!-- COMMODITY EXPOSURE CARD (Gold Standard clone — /api/europe/commodity/poland) -->
@@ -843,18 +811,9 @@ async function loadCommodity() {
         data.prose || 'No exposure profile available.';
 
     const banner = document.getElementById('commodityAlertBanner');
-    const alertLevel = (data.alert_level || 'normal').toLowerCase();
-    const alertLabels = {
-        normal:   '✓ NO ACTIVE COMMODITY PRESSURE',
-        elevated: '◐ ELEVATED COMMODITY PRESSURE',
-        high:     '▲ HIGH COMMODITY PRESSURE',
-        surge:    '🚨 COMMODITY PRESSURE SURGE'
-    };
-    const pressure = (data.commodity_pressure || 0);
-    banner.className = `commodity-alert-banner alert-${alertLevel} show`;
+    banner.className = 'commodity-alert-banner show';
     banner.innerHTML = `
-        <strong>${alertLabels[alertLevel] || alertLabels.normal}</strong>
-        <span class="ab-meta">Pressure score: ${pressure.toFixed(1)} · ${data.commodity_summaries?.length || 0} exposures tracked${data.has_live_data ? '' : ' · awaiting live signals'}</span>
+        <span class="ab-meta" style="margin-left:0">${data.commodity_summaries?.length || 0} exposures tracked${data.has_live_data ? '' : ' · awaiting live signals'}</span>
     `;
 
     const grid = document.getElementById('commodityGrid');
@@ -897,7 +856,6 @@ async function loadCommodity() {
                 </div>
             </div>
             <div class="commodity-pill-row">
-                <span class="commodity-pill-alert commodity-alert-${globalAlert}">${globalAlert}</span>
                 <span class="commodity-pill-role-badge">${role}</span>
                 ${signalText ? `<span class="commodity-pill-signal-count">${signalText}</span>` : ''}
             </div>
@@ -1016,12 +974,8 @@ async function loadRefugees() {
     sourceEl.textContent = srcText;
 }
 
-/* ── RHETORIC PRESSURE (404-tolerant shell — activates when /api/rhetoric/poland ships) ── */
-// ── RHETORIC (v1.0 LIVE — /api/rhetoric/poland) ──
-// Banner + Gold Standard detail card + the CASUALTY BLACK SWAN banner.
-// The headline number here is CONSENSUS INTEGRITY: Poland is not drifting, so
-// the question is not "which way" but "is the consensus holding, and at what
-// rate is it being spent."
+// ── RHETORIC FEED (/api/rhetoric/poland) — only the casualty tripwire banner is
+// shown here; the score, consensus integrity and levels live on rhetoric-poland.html.
 async function loadRhetoric() {
     let d;
     try {
@@ -1029,34 +983,7 @@ async function loadRhetoric() {
         if (!r.ok) return;
         d = await r.json();
     } catch(e) { console.warn('[Poland] Rhetoric fetch failed:', e.message); return; }
-    if (d.theatre_score === undefined || d.theatre_score === null) return;
-
-    const score = d.theatre_score || 0;
-    const alert = (d.alert_level || 'normal').toLowerCase();
-    const ALERT_COLORS    = { normal:'#38bdf8', elevated:'#3b82f6', high:'#f59e0b', critical:'#dc2626' };
-    const ALERT_LEVEL_NUM = { normal:1, elevated:2, high:3, critical:4 };
-    const ALERT_LABEL     = { normal:'Baseline', elevated:'Elevated', high:'High', critical:'Critical' };
-    const alertColor = ALERT_COLORS[alert] || '#38bdf8';
-    const sw   = d.so_what || {};
-    const cons = d.consensus_integrity || {};
-
-    // ── Green banner ──
-    const card = document.getElementById('rhetoricPressureCard');
-    if (card) {
-        card.style.display = 'flex';
-        const sEl = document.getElementById('rhetoricScore');
-        if (sEl) sEl.textContent = (cons.integrity !== undefined && cons.integrity !== null)
-            ? `Consensus: ${cons.integrity}/100` : `Score: ${score}`;
-        const pill = document.getElementById('rhetoricPill');
-        if (pill) { pill.textContent = alert.toUpperCase(); pill.style.background = alertColor; }
-        const hEl = document.getElementById('rhetoricHeadline');
-        if (hEl) hEl.textContent = sw.scenario || 'Poland Consensus Tracker — Live';
-        const dEl = document.getElementById('rhetoricDetail');
-        if (dEl) {
-            const a = sw.assessment || '';
-            dEl.textContent = a.length > 200 ? a.slice(0, 200) + '\u2026' : a;
-        }
-    }
+    if (!d) return;
 
     // ── CASUALTY BLACK SWAN banner — hidden at QUIET ──
     const cas = d.casualty_tripwire || {};
@@ -1081,78 +1008,6 @@ async function loadRhetoric() {
             if (pEl) { pEl.textContent = cl; pEl.style.background = cc; }
             if (bEl) bEl.textContent = cas.reading || '';
         }
-    }
-
-    // ── Gold Standard detail card ──
-    const detail = document.getElementById('polandRhetoricCard');
-    if (!detail) return;
-    detail.style.display = 'block';
-
-    const scoreEl = document.getElementById('polandRhetoricScoreFull');
-    if (scoreEl) { scoreEl.textContent = score; scoreEl.style.color = alertColor; }
-
-    // Consensus integrity — the instrument. HIGH is GOOD here (inverted from a
-    // pressure score), so the colour scale runs the other way.
-    const consEl = document.getElementById('polandConsensusValue');
-    if (consEl) {
-        const CS = { holding:'#22c55e', strained:'#f59e0b', fracturing:'#ef4444', contested:'#dc2626' };
-        consEl.textContent = (cons.integrity !== undefined && cons.integrity !== null)
-            ? `${cons.integrity}/100` : '--';
-        consEl.style.color = CS[cons.state] || '#6b7280';
-    }
-
-    const lvlEl = document.getElementById('polandRhetoricLevelLabel');
-    if (lvlEl) {
-        const n = ALERT_LEVEL_NUM[alert] || 1;
-        lvlEl.textContent = cons.state
-            ? `L${n} \u2014 ${cons.state.toUpperCase()}`
-            : `L${n} \u2014 ${ALERT_LABEL[alert] || 'Baseline'}`;
-        lvlEl.style.background = alertColor;
-    }
-
-    const listEl = document.getElementById('polandRhetoricSignalList');
-    if (listEl) {
-        const PC = { 1:'#dc2626', 2:'#f59e0b', 3:'#38bdf8' };
-        const top = (d.top_signals || []).slice(0, 5);
-        if (top.length) {
-            listEl.innerHTML = top.map(s => {
-                const isGreen = String(s.short_text || '').indexOf('GREEN') === 0;
-                const isSwan  = s.category === 'casualty_tripwire';
-                const col = isGreen ? '#10b981' : isSwan ? '#dc2626' : (PC[s.priority] || '#38bdf8');
-                const tag = isSwan ? '\u26d4' : `P${s.priority || 3}`;
-                return `<div class="rhetoric-signal-row" style="border-left:3px solid ${col};">`
-                    + `<span class="rhetoric-signal-label" style="color:${col};">${tag}</span>`
-                    + `<span>${s.short_text || ''}</span></div>`;
-            }).join('');
-        } else {
-            // Absence-honest: the vector states, no manufactured signal.
-            const h = d.hybrid_tempo || {}, w = d.ukraine_wedge || {};
-            const sp = d.logistics_spine || {}, ch = d.cohabitation || {};
-            const rows = [
-                { l:'\u2694\ufe0f Hybrid Tempo',   v:(h.band || 'quiet') + (h.dominant_domain ? ` (${h.dominant_domain})` : '') },
-                { l:'\ud83e\ude78 Ukraine Wedge',  v:(w.band || 'quiet') + ((w.axes || []).length ? ` \u00b7 ${w.axes.length} axes` : '') },
-                { l:'\ud83d\ude82 Logistics Spine', v:(sp.stage_name || 'Dormant') },
-                { l:'\ud83c\udfdb\ufe0f Cohabitation', v:(ch.band || 'quiet') },
-            ];
-            listEl.innerHTML = rows.map(r =>
-                `<div class="rhetoric-actor-row"><span>${r.l}</span>`
-                + `<span style="font-weight:700;color:#38bdf8;">${r.v}</span></div>`).join('')
-                + `<div style="font-size:10px;color:var(--text-muted);font-style:italic;padding-top:6px;">All vectors quiet this cycle \u2014 no manufactured signal.</div>`;
-        }
-    }
-
-    const scanEl = document.getElementById('polandRhetoricScanInfo');
-    if (scanEl) {
-        let age = '';
-        if (d.cached_at) {
-            const m = Math.floor((Date.now() - new Date(d.cached_at).getTime()) / 60000);
-            age = m < 60 ? `${m}m ago` : `${Math.floor(m/60)}h ${m%60}m ago`;
-        }
-        const tb = d.tempo_baseline || {};
-        const tempo = tb.ready ? ' \u00b7 tempo baseline ready'
-                     : ' \u00b7 tempo baseline accumulating';
-        scanEl.textContent = `Scanned ${age} \u00b7 ${d.total_articles || 0} articles \u00b7 `
-            + `tracker v${d.tracker_version || '--'}${tempo}`;
     }
 }
 
@@ -1266,7 +1121,7 @@ async function loadFinancial() {
 
 /* ── i18n (EN/FR/RU/DE — key parity enforced) ── */
 const T = {
-    en: { casualtyLabel:'Casualty Tripwire', rhetoricCardTitle:'🇵🇱 POLAND CONSENSUS TRACKER', rhetoricCardDesc:'Consensus Integrity · Hybrid Tempo (Kinetic/Cyber/Cognitive) · Casualty Tripwire · Ukraine Wedge · Logistics Spine · Cohabitation · Updated every 12h', pressureLabel:'Pressure', consensusLabel:'Consensus Integrity', rhetoricFullLink:'Open Full Consensus Tracker →', pulseLoading:'Loading market data…', pageFlag:'POLAND', pageTitle:'POLAND STABILITY INDEX', pageSubtitle:'NATO Eastern Flank · Defense Modernization · Border Security · Refugee Absorption · EU-Poland Dynamics', backLink:'← Back to Europe', cautionLabel:'U.S. STATE DEPARTMENT — WORLDWIDE CAUTION', cautionText:'U.S. citizens worldwide should remain vigilant. Monitor local media and enroll in STEP.', viewCaution:'VIEW CAUTION →', advisoryLabel:'U.S. STATE DEPARTMENT — POLAND TRAVEL ADVISORY', advisoryLevel:'LEVEL 2', viewAdvisory:'VIEW ADVISORY →', advisoryText:'Exercise Increased Caution in Poland due to proximity to the Russia-Ukraine war.', rhetoricLabel:'Poland Pressure Tracker — Live', rhetoricLink:'Open Tracker →', commodityTitle:'POLAND COMMODITY EXPOSURE', commodityLinkage:'Strategic Linkage: Poland is the world\'s #2 silver producer (KGHM) and a top-10 copper producer. As the primary overland grain-transit corridor from the war zone, Polish logistics chokepoints couple regional commodity pressure to domestic politics.', commodityFullLink:'View Full Commodity Tracker →', refugeeTitle:'REFUGEE PRESSURE — UKRAINE SITUATION', refugeeDesc:'People displaced from Ukraine currently hosted in Poland · UNHCR + Eurostat · Refreshed daily', financialTitle:'POLAND FINANCIAL PULSE', financialDesc:'Four live signals. WIG20 = Warsaw blue-chips (domestic risk appetite). USD/PLN = zloty FX stress (INVERTED: rising = weaker zloty). The attrition tile is the cost of the armament spiral — 4.83% of GDP on defence against a 6.3% deficit, debt-financed, so the market prices the cost imposed whether or not a shot is fired. Orlen = energy security after the break with Russian gas: achieved, and paid for.', mapTitle:'POLAND — STRATEGIC OVERVIEW', mapSubtitle:"NATO's primary eastern frontier — bordering Russia (Kaliningrad), Belarus, Ukraine, and Lithuania.", knowledgeTitle:'KNOWLEDGE LIBRARY', catGovernment:'Government & Political Dynamics', catCohabitation:'Cohabitation & Veto Politics', catMilitary:'Military Modernization & NATO Eastern Flank', catBorder:'Border Security & Belarus Migration Crisis', catEconomy:'Economy & EU Relations', catRefugees:'Ukraine Refugee Integration', catUS:'U.S.-Poland Defense Partnership', articlesTitle:'RECENT POLAND SECURITY & STABILITY ARTICLES', articlesDesc:'NewsAPI + GDELT · Last 7 days' },
+    en: { casualtyLabel:'Casualty Tripwire', pulseLoading:'Loading market data…', pageFlag:'POLAND', pageTitle:'POLAND STABILITY INDEX', pageSubtitle:'NATO Eastern Flank · Defense Modernization · Border Security · Refugee Absorption · EU-Poland Dynamics', backLink:'← Back to Europe', cautionLabel:'U.S. STATE DEPARTMENT — WORLDWIDE CAUTION', cautionText:'U.S. citizens worldwide should remain vigilant. Monitor local media and enroll in STEP.', viewCaution:'VIEW CAUTION →', advisoryLabel:'U.S. STATE DEPARTMENT — POLAND TRAVEL ADVISORY', advisoryLevel:'LEVEL 2', viewAdvisory:'VIEW ADVISORY →', advisoryText:'Exercise Increased Caution in Poland due to proximity to the Russia-Ukraine war.', rhetoricLabel:'Poland Pressure Tracker — Live', rhetoricLink:'Open Tracker →', commodityTitle:'POLAND COMMODITY EXPOSURE', commodityLinkage:'Strategic Linkage: Poland is the world\'s #2 silver producer (KGHM) and a top-10 copper producer. As the primary overland grain-transit corridor from the war zone, Polish logistics chokepoints couple regional commodity pressure to domestic politics.', commodityFullLink:'View Full Commodity Tracker →', refugeeTitle:'REFUGEE PRESSURE — UKRAINE SITUATION', refugeeDesc:'People displaced from Ukraine currently hosted in Poland · UNHCR + Eurostat · Refreshed daily', financialTitle:'POLAND FINANCIAL PULSE', financialDesc:'Four live signals. WIG20 = Warsaw blue-chips (domestic risk appetite). USD/PLN = zloty FX stress (INVERTED: rising = weaker zloty). The attrition tile is the cost of the armament spiral — 4.83% of GDP on defence against a 6.3% deficit, debt-financed, so the market prices the cost imposed whether or not a shot is fired. Orlen = energy security after the break with Russian gas: achieved, and paid for.', mapTitle:'POLAND — STRATEGIC OVERVIEW', mapSubtitle:"NATO's primary eastern frontier — bordering Russia (Kaliningrad), Belarus, Ukraine, and Lithuania.", knowledgeTitle:'KNOWLEDGE LIBRARY', catGovernment:'Government & Political Dynamics', catCohabitation:'Cohabitation & Veto Politics', catMilitary:'Military Modernization & NATO Eastern Flank', catBorder:'Border Security & Belarus Migration Crisis', catEconomy:'Economy & EU Relations', catRefugees:'Ukraine Refugee Integration', catUS:'U.S.-Poland Defense Partnership', articlesTitle:'RECENT POLAND SECURITY & STABILITY ARTICLES', articlesDesc:'NewsAPI + GDELT · Last 7 days' },
     
     };
 

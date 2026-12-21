@@ -1,6 +1,6 @@
 <!-- Asifah Analytics — DR Congo Stability v2.0.0 — 27 November 2026 (rebuilt on the CAR/Niger canon) -->
 <!-- SENSOR PAGE: dials and dated facts, not analysis. The analyst layer lives on rhetoric-drc.html. -->
-<!-- CARD ORDER (canonical): banners · rhetoric · what the DRC depends on · humanitarian · commodities · financial · map · knowledge library · footer -->
+<!-- CARD ORDER (canonical): banners · what the DRC depends on · humanitarian · commodities · financial · map · knowledge library · footer -->
 <!-- v2.0.0 replaces the May 2026 v1.0.0 shell (placeholder rhetoric card, no humanitarian or financial sensors, a May Ebola count). -->
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
@@ -423,13 +423,13 @@ ul.tl li b { color: var(--text-primary); margin-right: 6px; }
     </div>
 
     <!-- The green door to the analyst layer: rhetoric-drc.html.
-         The chip reads LIVE once the tracker answers; if it does not, UNREAD. -->
+         Dec 21 2026: the escalation level and its live chip were removed from this
+         stability page; the level lives on the rhetoric page. -->
     <div class="banner banner-green">
         <div class="banner-icon">📡</div>
         <div class="banner-main">
             <div class="banner-head">
                 <span>DR Congo Rhetoric Tracker</span>
-                <span class="level-chip" id="rhetChip">LOADING</span>
             </div>
             <div class="banner-body">
                 This page is a set of <strong>dials</strong>: counted figures and dated facts, with
@@ -440,15 +440,6 @@ ul.tl li b { color: var(--text-primary); margin-right: 6px; }
         </div>
         <a class="banner-action" href="rhetoric-drc.html">OPEN TRACKER →</a>
     </div>
-</section>
-
-<!-- ════════════════════ 2. RHETORIC CARD ════════════════════ -->
-<section class="card" id="cardRhetoric">
-    <div class="card-title">
-        <span>Rhetoric &amp; Pressure</span>
-        <span class="stamp" id="rhetStamp">—</span>
-    </div>
-    <div id="rhetBody"><div class="loading">Querying rhetoric tracker…</div></div>
 </section>
 
 <!-- ════════════════════ 3. WHAT THE DRC DEPENDS ON (DRC-specific) ════════════════════ -->
@@ -694,8 +685,7 @@ var EP = {
     // Africa namespace, NOT /api/commodity-pressure/ -- commodity_proxy_africa.py
     // renames the ME backend's canonical route on the way through.
     commodities:  API_BASE + '/api/africa/commodity/drc',
-    advisories:   API_BASE + '/api/africa/travel-advisories',
-    rhetoric:     API_BASE + '/api/rhetoric/drc'
+    advisories:   API_BASE + '/api/africa/travel-advisories'
 };
 
 // The ONE hardcoded fact on this page, because the Worldwide Caution is global
@@ -797,7 +787,7 @@ function fetchJson(url) {
    stuck on "loading…" after everything has failed is a diagnostic that lies. */
 var _stamps = [];
 var _settled = 0;
-var _FETCH_COUNT = 5;   // advisory · rhetoric · humanitarian · commodities · financial
+var _FETCH_COUNT = 4;   // advisory · humanitarian · commodities · financial
 function registerStamp(label, iso) {
     _settled++;
     if (iso) _stamps.push(label + ' ' + fmtDate(iso));
@@ -865,58 +855,6 @@ function renderAdvisory() {
         el('advBody').innerHTML = 'Advisory feed unreachable (' + esc(e.message) + '). '
             + 'The DRC’s advisory level is not being asserted from a stale copy here.';
         registerStamp('advisory', null);
-    });
-}
-
-// ════════════════════════════════════════════════════════════
-// RHETORIC CARD
-// ════════════════════════════════════════════════════════════
-function renderRhetoric() {
-    fetchJson(EP.rhetoric).then(function (d) {
-        var lvl = num(d.overall_level);
-        if (lvl === null) lvl = num(d.theatre_level_platform);
-        if (lvl === null) lvl = num(d.theatre_level);
-        var label = d.theatre_label || d.level_label || d.posture_label || '';
-        /* so_what may be a LIST of {bullet} (Niger/CAR tracker pattern); lead
-           with the first bullet, never print an object. */
-        var sw = Array.isArray(d.so_what) ? ((d.so_what[0] || {}).bullet || '') : (d.so_what || '');
-        var fr = d.fronts || {}, frTxt = ['south_kivu', 'north_kivu', 'ituri'].filter(function (k) { return fr[k]; })
-            .map(function (k) { return fr[k].name + ' L' + fr[k].level; }).join(' · ');
-        var html = '<div class="stat-grid"><div class="stat">'
-            + '<div class="stat-value">' + (lvl === null ? '—' : 'L' + lvl) + '</div>'
-            + '<div class="stat-label">' + esc(label || 'Platform level') + '</div>'
-            + '<div class="stat-src">rhetoric_tracker_drc' + (d.version ? ' v' + esc(d.version) : '') + '</div>'
-            + '</div>'
-            + (frTxt ? '<div class="stat"><div class="stat-value" style="font-size:1rem;">' + esc(frTxt) + '</div>'
-                     + '<div class="stat-label">Fronts, by kinetic ladder</div></div>' : '')
-            + '</div>'
-            + '<div class="prose" style="margin-bottom:8px;">' + esc(d.executive_summary || d.summary || '') + '</div>'
-            + (sw ? '<div class="sensor-voice">' + esc(sw) + '</div>' : '')
-            + '<div class="sub"><a href="rhetoric-drc.html" style="color:var(--accent);">'
-            + 'Open the rhetoric tracker →</a></div>';
-        el('rhetBody').innerHTML = html;
-        el('rhetStamp').textContent = d.last_updated ? fmtDate(d.last_updated) : '';
-        var chip = el('rhetChip');
-        if (chip) { chip.textContent = 'LIVE'; }
-        registerStamp('rhetoric', d.last_updated);
-    }).catch(function () {
-        /* NOT a zero, NOT a quiet country. The tracker did not answer (asleep,
-           first boot, or a failed scan), and the page says exactly that. A silent
-           sensor reading "level 0" would be a diagnostic that lies. */
-        el('rhetStamp').textContent = 'no answer';
-        el('rhetBody').innerHTML =
-            '<div class="errbox"><strong>TRACKER NOT ANSWERING.</strong> The DRC rhetoric tracker did not '
-          + 'respond just now (the backend may be waking up). That is different from reporting calm: '
-          + 'treat it as <em>unread</em>, not as level 0.</div>'
-          + '<div class="sensor-voice">What it reads: whether the Washington and Doha deals hold on the ground, '
-          + 'the FRN (Kabila\'s coalition with M23 inside it), Rwanda, Uganda and Burundi, the cobalt and copper '
-          + 'contest between the US and China, MONUSCO, and three fronts — South Kivu, North Kivu and Ituri — '
-          + 'on kinetic ladders.</div>'
-          + '<div class="sub"><a href="rhetoric-drc.html" style="color:var(--accent);">'
-          + 'Open the rhetoric tracker →</a></div>';
-        var chip = el('rhetChip');
-        if (chip) { chip.textContent = 'UNREAD'; }
-        registerStamp('rhetoric', null);
     });
 }
 
@@ -1057,7 +995,7 @@ function renderCommodities() {
                      + '<div class="tile-top"><span class="tile-name">' + esc(t.icon || '📊') + ' '
                      + esc(t.name) + '</span><span class="tile-ticker">' + esc(t.role || '')
                      + (t.rank ? ' #' + esc(t.rank) : '') + '</span></div>'
-                     + '<div><span class="pill ' + pill + '">' + esc(alert) + '</span> '
+                     + '<div>'
                      + '<span class="tile-meta">' + (num(t.signal_count) || 0) + ' country signal(s) · '
                      + (num(t.global_signal_count) || 0) + ' global</span></div>'
                      + sparkline(t.sparkline)
@@ -1400,7 +1338,6 @@ function renderMap() {
 renderDepends();
 renderMap();
 renderAdvisory();
-renderRhetoric();
 renderHumanitarian();
 renderCommodities();
 renderFinancial();

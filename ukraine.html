@@ -280,37 +280,11 @@
             <a href="https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories/ukraine-travel-advisory.html" target="_blank" rel="noopener" style="flex-shrink:0;padding:6px 14px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:6px;color:white;text-decoration:none;font-size:11px;font-weight:bold;white-space:nowrap;">VIEW ADVISORY →</a>
         </div>
 
-        <!-- UKRAINE RHETORIC TRACKER BANNER (canonical green pattern) -->
-        <div class="rhetoric-banner-canonical" id="rhetoricPressureCard" style="display:none;">
-            <div style="font-size:24px;flex-shrink:0;">📡</div>
-            <div style="flex:1;">
-                <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;flex-wrap:wrap;">
-                    <span style="font-size:11px;font-weight:bold;color:#86efac;text-transform:uppercase;letter-spacing:1.5px;" data-i18n="rhetoricLabel">Ukraine Rhetoric Tracker — Live</span>
-                    <span class="rhet-banner-badge" id="rhetoricPill">LOADING</span>
-                    <span class="rhet-banner-badge" id="rhetoricScore" style="background:rgba(34,197,94,0.25);color:#86efac;">--</span>
-                </div>
-                <div style="font-size:12px;color:#d1fae5;line-height:1.4;" id="rhetoricHeadline">Loading Ukraine pressure assessment...</div>
-                <div style="font-size:11px;color:#a7f3d0;line-height:1.4;margin-top:3px;" id="rhetoricDetail"></div>
-            </div>
-            <a href="rhetoric-ukraine.html" class="rhet-banner-link" data-i18n="rhetoricLink">Open Tracker →</a>
-        </div>
-
-        <!-- UKRAINE PRESSURE TRACKER DETAIL CARD (canonical Russia pattern) -->
-        <div class="rhetoric-card" id="ukraineRhetoricCard" style="display:none;">
-            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:#38bdf8;margin-bottom:11px;">📡 🇺🇦 <span data-i18n="rhetoricCardTitle">UKRAINE PRESSURE TRACKER</span></div>
-            <div style="display:flex;align-items:baseline;gap:11px;margin-bottom:5px;">
-                <div style="font-size:40px;font-weight:800;letter-spacing:-1px;color:var(--text-primary);" id="ukraineRhetoricScoreFull">--</div>
-                <span id="ukraineRhetoricLevelLabel" style="font-size:12px;font-weight:800;padding:4px 12px;border-radius:5px;background:#6b7280;color:white;letter-spacing:0.5px;">--</span>
-            </div>
-            <div style="font-size:11px;color:var(--text-secondary);margin-bottom:11px;" data-i18n="rhetoricCardDesc">Multi-vector pressure score — Frontline · US Aid · Strikes · DIB · Ceasefire — Updated every 6h</div>
-            <div id="ukraineTopIndicator" style="display:none;margin:0 0 11px;padding:9px 12px;border-radius:8px;background:rgba(56,189,248,0.08);border-left:3px solid #38bdf8;font-size:12.5px;font-weight:600;line-height:1.5;"></div>
-            <div id="ukraineOutsideRow" style="display:none;margin:0 0 11px;font-size:11px;line-height:1.7;color:var(--text-secondary);"></div>
-            <div id="ukraineRhetoricSignalList" style="font-size:12px;color:var(--text-secondary);"><span style="font-style:italic;" data-i18n="loading">Loading…</span></div>
-            <div style="margin-top:13px;padding-top:11px;border-top:1px solid var(--card-border);text-align:center;">
-                <a href="rhetoric-ukraine.html" style="color:#38bdf8;text-decoration:none;font-size:12px;font-weight:600;" data-i18n="viewFullTracker">View Full Pressure Analysis →</a>
-            </div>
-            <div id="ukraineRhetoricScanInfo" style="margin-top:7px;font-size:10px;color:var(--text-muted);text-align:center;">--</div>
-        </div>
+        <!-- Escalation levels live on the rhetoric page (stability pages carry no score) -->
+        <div style="margin-bottom:12px;font-size:12px;"><a href="rhetoric-ukraine.html" style="color:#4ade80;text-decoration:none;font-weight:600;">Analysis and escalation level: Ukraine rhetoric tracker →</a></div>
+        <!-- Top indicator + outside-capitals row (plain-language lines from the tracker; no score/level) -->
+        <div id="ukraineTopIndicator" style="display:none;margin:0 0 11px;padding:9px 12px;border-radius:8px;background:rgba(56,189,248,0.08);border-left:3px solid #38bdf8;font-size:12.5px;font-weight:600;line-height:1.5;"></div>
+        <div id="ukraineOutsideRow" style="display:none;margin:0 0 15px;font-size:11px;line-height:1.7;color:var(--text-secondary);"></div>
 
         <!-- ═══ COMMODITY EXPOSURE CARD — Gold Standard v1.0 (May 6, 2026) ═══ -->
         <div class="commodity-card" id="ukraineCommodityCard">
@@ -945,18 +919,9 @@
 
         // ── Adaptive alert banner ──
         const banner = document.getElementById('commodityAlertBanner');
-        const alertLevel = (data.alert_level || 'normal').toLowerCase();
-        const alertLabels = {
-            normal:   '✓ NO ACTIVE COMMODITY PRESSURE',
-            elevated: '◐ ELEVATED COMMODITY PRESSURE',
-            high:     '▲ HIGH COMMODITY PRESSURE',
-            surge:    '🚨 COMMODITY PRESSURE SURGE'
-        };
-        const pressure = (data.commodity_pressure || 0);
-        banner.className = `commodity-alert-banner alert-${alertLevel} show`;
+        banner.className = 'commodity-alert-banner show';
         banner.innerHTML = `
-            <strong>${alertLabels[alertLevel] || alertLabels.normal}</strong>
-            <span class="ab-meta">Pressure score: ${pressure.toFixed(1)} · ${data.commodity_summaries?.length || 0} exposures tracked${data.has_live_data ? '' : ' · awaiting live signals'}</span>
+            <span class="ab-meta" style="margin-left:0">${data.commodity_summaries?.length || 0} exposures tracked${data.has_live_data ? '' : ' · awaiting live signals'}</span>
         `;
 
         // ── Commodity tiles ──
@@ -1000,7 +965,6 @@
                     </div>
                 </div>
                 <div class="commodity-pill-row">
-                    <span class="commodity-pill-alert commodity-alert-${globalAlert}">${globalAlert}</span>
                     <span class="commodity-pill-role-badge">${role}</span>
                     ${signalText ? `<span class="commodity-pill-signal-count">${signalText}</span>` : ''}
                 </div>
@@ -1039,120 +1003,31 @@
         if (cacheEl) cacheEl.textContent = cacheText;
     }
 
-    // ── RHETORIC PRESSURE (live tracker summary card) ──
+    // ── TRACKER LINES (top indicator + Washington/NATO row; score and levels live on rhetoric-ukraine.html) ──
     async function loadRhetoric() {
-        const ALERT_COLORS = { normal: '#6b7280', elevated: '#3b82f6', high: '#f59e0b', critical: '#dc2626', surge: '#ef4444' };
-        const ALERT_TO_LEVEL = { normal: 0, elevated: 1, high: 2, surge: 3, critical: 4 };
-        const LEVEL_LABELS = { 0: 'Baseline', 1: 'Rhetoric', 2: 'Warning', 3: 'Confrontation', 4: 'Coercion', 5: 'Active Conflict' };
         try {
             const r = await fetch(`${API_BASE}/api/rhetoric/ukraine`);
             if (!r.ok) return;
             const d = await r.json();
             const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-            const score = d.theatre_score || d.pressure_score || 0;
-            const alert = (d.alert_level || 'normal').toLowerCase();
-            const alertColor = ALERT_COLORS[alert] || '#6b7280';
-            // Nov 3 2026: an active war's floor is L4. 'elevated' IS the war floor on this
-            // tracker; the evidence-based Russia read (russia_pressure) wins when present.
-            const rp = d.russia_pressure;
-            const level = (rp && typeof rp.level === 'number') ? Math.min(5, rp.level) : (alert === 'critical' ? 5 : 4);
-            const levelLabel = LEVEL_LABELS[level] || 'Baseline';
-            // Calm-blue baseline (Jun 2026): gray reads as "no data". A healthy
-            // baseline renders arctic blue; L1-L5 keep the canonical palette.
-            const displayColor = (alert === 'normal') ? '#38bdf8' : alertColor;
-
-            // ── Green banner (top) ──
-            const card = document.getElementById('rhetoricPressureCard');
-            if (card) {
-                card.style.display = 'flex';
-                document.getElementById('rhetoricScore').textContent = `Score: ${score}`;
-                const pill = document.getElementById('rhetoricPill');
-                pill.textContent = alert.toUpperCase();
-                pill.style.background = displayColor;
-                const sw = d.so_what || {};
-                document.getElementById('rhetoricHeadline').textContent = d.top_indicator || sw.scenario || 'Ukraine Pressure Tracker — Live';
-                const rl = d.red_lines || {};
-                const dt = d.diplomatic_track || {};
-                const breached = rl.breached_count || 0;
-                const approaching = rl.approaching_count || 0;
-                const greenActive = (d.green_lines || {}).active_count || 0;
-                document.getElementById('rhetoricDetail').textContent =
-                    `${breached} breached · ${approaching} approaching · ${greenActive} active diplomatic signals · Diplomatic track: ${dt.scenario || 'No Active Track'} (${dt.score || 0} signal${(dt.score || 0) === 1 ? '' : 's'}). ${sw.assessment || ''}`;
+            // TOP INDICATOR (stability-page ruling: one plain-language line)
+            const ti = document.getElementById('ukraineTopIndicator');
+            if (ti && d.top_indicator) {
+                ti.textContent = (d.thin_read ? '⚠ ' : '') + 'Top indicator: ' + d.top_indicator;
+                ti.style.display = 'block';
             }
-
-            // ── Ukraine pressure tracker detail card ──
-            const detailCard = document.getElementById('ukraineRhetoricCard');
-            if (detailCard) {
-                detailCard.style.display = 'block';
-                // TOP INDICATOR (stability-page ruling: one plain-language line)
-                const ti = document.getElementById('ukraineTopIndicator');
-                if (ti && d.top_indicator) {
-                    ti.textContent = (d.thin_read ? '⚠ ' : '') + 'Top indicator: ' + d.top_indicator;
-                    ti.style.display = 'block';
-                }
-                // Washington · NATO · the Iran link (tracker v1.2)
-                const orow = document.getElementById('ukraineOutsideRow');
-                const us = d.us_vector, nt = d.nato_track, dr = d.drone_diplomacy;
-                if (orow && (us || nt || dr)) {
-                    const P = { pressing_kyiv: 'leaning on Kyiv', pressing_both: 'leaning on both capitals', pressing_moscow: 'leaning on Moscow', mediating: 'mediating', quiet: 'quiet' };
-                    const parts = [];
-                    if (us) parts.push(`🇺🇸 <strong>Washington:</strong> ${esc(P[us.posture] || us.posture)} · aid ${esc(String(us.aid_pipeline || '').replace(/_/g, ' '))}`);
-                    if (nt) parts.push(`🛡️ <strong>NATO bid:</strong> ${esc(String(nt.status || '').replace(/_/g, ' '))}`);
-                    if (dr) parts.push(`🛸 <strong>Iran link:</strong> L${dr.level || 0}`);
-                    orow.innerHTML = parts.join('<br>') + ' · <a href="rhetoric-ukraine.html#spokesCard" style="color:#38bdf8;">detail →</a>';
-                    orow.style.display = 'block';
-                }
-                const scoreEl = document.getElementById('ukraineRhetoricScoreFull');
-                if (scoreEl) { scoreEl.textContent = score + '/100'; scoreEl.style.color = displayColor; }
-                const lvlEl = document.getElementById('ukraineRhetoricLevelLabel');
-                const LVL_COL = { 0:'#38bdf8', 1:'#3b82f6', 2:'#f59e0b', 3:'#f97316', 4:'#ef4444', 5:'#991b1b' };
-                if (lvlEl) { lvlEl.textContent = 'L' + level + ' \u2014 ' + levelLabel; lvlEl.style.background = LVL_COL[level] || displayColor; }
-
-                // Body: top_signals (preferred) or fallback to so_what + counts
-                const signalEl = document.getElementById('ukraineRhetoricSignalList');
-                if (signalEl) {
-                    const signals = (d.top_signals || []).slice(0, 5);
-                    if (signals.length) {
-                        // Each signal carries its own temperature -- chip + left
-                        // border take the signal's level color even when the card
-                        // overall sits at baseline (SURGE glows red, diplomatic green).
-                        const LVL_COLORS = { 0:'#6b7280', 1:'#3b82f6', 2:'#f59e0b', 3:'#f97316', 4:'#ef4444', 5:'#991b1b',
-                                             normal:'#38bdf8', elevated:'#3b82f6', high:'#f59e0b', critical:'#dc2626', surge:'#ef4444' };
-                        signalEl.innerHTML = signals.map(s => {
-                            const txt = s.short_text || s.text || s.long_text || '';
-                            const cat = s.category ? s.category.toUpperCase().replace(/_/g, ' ') : '';
-                            let sc = s.color || LVL_COLORS[s.level];
-                            if (!sc || sc === '#6b7280') sc = '#38bdf8';
-                            if (s.category === 'diplomatic') sc = '#10b981';
-                            return `<div class="rhetoric-signal-row" style="border-left:3px solid ${sc};padding-left:9px;">${cat ? `<span class="rhetoric-signal-label" style="color:${sc};">${esc(cat)}</span>` : ''}${esc(txt)}</div>`;
-                        }).join('');
-                    } else {
-                        // Fallback: red/green/diplomatic counts as actor-row entries
-                        const rl = d.red_lines || {};
-                        const gl = d.green_lines || {};
-                        const dt = d.diplomatic_track || {};
-                        const sw = d.so_what || {};
-                        const rows = [
-                            { label: '🚨 Red Lines Breached',     val: rl.breached_count || 0,   color: '#dc2626' },
-                            { label: '⚠️ Red Lines Approaching',  val: rl.approaching_count || 0, color: '#f59e0b' },
-                            { label: '🕊️ Active Diplomatic',      val: gl.active_count || 0,     color: '#10b981' },
-                            { label: '📊 Diplomatic Signals',     val: (dt.score || 0), color: '#38bdf8' },
-                        ];
-                        let html = rows.map(r => `<div class="rhetoric-actor-row"><span>${r.label}</span><span style="font-weight:700;color:${r.color};">${r.val}</span></div>`).join('');
-                        if (sw.scenario) html += `<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--card-border);font-style:italic;color:var(--text-muted);font-size:11px;line-height:1.5;">${sw.scenario}</div>`;
-                        signalEl.innerHTML = html;
-                    }
-                }
-
-                // Scan info footer
-                const scanEl = document.getElementById('ukraineRhetoricScanInfo');
-                if (scanEl && d.cached_at) {
-                    const ago = Math.round((Date.now() - new Date(d.cached_at)) / 60000);
-                    const agoStr = ago < 60 ? `${ago}m` : `${Math.round(ago / 60)}h`;
-                    scanEl.textContent = `Last scan: ${agoStr} ago · ${d.total_articles || 0} articles analyzed`;
-                }
+            // Washington · NATO (tracker v1.2)
+            const orow = document.getElementById('ukraineOutsideRow');
+            const us = d.us_vector, nt = d.nato_track;
+            if (orow && (us || nt)) {
+                const P = { pressing_kyiv: 'leaning on Kyiv', pressing_both: 'leaning on both capitals', pressing_moscow: 'leaning on Moscow', mediating: 'mediating', quiet: 'quiet' };
+                const parts = [];
+                if (us) parts.push(`🇺🇸 <strong>Washington:</strong> ${esc(P[us.posture] || us.posture)} · aid ${esc(String(us.aid_pipeline || '').replace(/_/g, ' '))}`);
+                if (nt) parts.push(`🛡️ <strong>NATO bid:</strong> ${esc(String(nt.status || '').replace(/_/g, ' '))}`);
+                orow.innerHTML = parts.join('<br>') + ' · <a href="rhetoric-ukraine.html#spokesCard" style="color:#38bdf8;">detail →</a>';
+                orow.style.display = 'block';
             }
-        } catch(e) { console.warn('[Ukraine] Rhetoric pressure fetch failed:', e.message); }
+        } catch(e) { console.warn('[Ukraine] Tracker fetch failed:', e.message); }
     }
 
     document.addEventListener('DOMContentLoaded',()=>{

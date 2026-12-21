@@ -446,20 +446,8 @@
     <a href="https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories/greece-travel-advisory.html" target="_blank" rel="noopener" style="flex-shrink:0;padding:6px 14px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);border-radius:6px;color:white;text-decoration:none;font-size:11px;font-weight:bold;white-space:nowrap;" data-i18n="viewAdvisory">VIEW ADVISORY →</a>
 </div>
 
-<!-- GREECE RHETORIC TRACKER BANNER (canonical green pattern) -->
-<div class="rhetoric-banner-canonical" id="rhetoricPressureCard" style="display:none;">
-    <div style="font-size:24px;flex-shrink:0;">📡</div>
-    <div style="flex:1;">
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;flex-wrap:wrap;">
-            <span style="font-size:11px;font-weight:bold;color:#86efac;text-transform:uppercase;letter-spacing:1.5px;" data-i18n="rhetoricLabel">Greece Rhetoric Tracker — Live</span>
-            <span class="rhet-banner-badge" id="rhetoricPill">LOADING</span>
-            <span class="rhet-banner-badge" id="rhetoricScore" style="background:rgba(34,197,94,0.25);color:#86efac;">--</span>
-        </div>
-        <div style="font-size:12px;color:#d1fae5;line-height:1.4;" id="rhetoricHeadline">Loading Greece pressure assessment...</div>
-        <div style="font-size:11px;color:#a7f3d0;line-height:1.4;margin-top:3px;" id="rhetoricDetail"></div>
-    </div>
-    <a href="rhetoric-greece.html" class="rhet-banner-link" data-i18n="rhetoricLink">Open Tracker →</a>
-</div>
+<!-- Dec 21 2026: escalation level lives on the rhetoric page (no scores on stability pages) -->
+<div style="margin:0 0 18px;"><a href="rhetoric-greece.html" style="color:#38bdf8;text-decoration:none;font-size:12px;font-weight:600;">Analysis and escalation level: Greece rhetoric tracker →</a></div>
 
 <!-- GREECE STRATEGIC CONTEXT BANNER -->
 <div style="background:linear-gradient(135deg,#0d1b2e,#1e3a5f);border:2px solid rgba(56,189,248,0.4);border-radius:12px;padding:16px 20px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
@@ -474,21 +462,6 @@
     </div>
 </div>
 
-<!-- GREECE PRESSURE TRACKER DETAIL CARD (canonical Russia pattern) -->
-<div class="rhetoric-card" id="greeceRhetoricCard" style="display:none;">
-    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:#38bdf8;margin-bottom:11px;">📡 <span data-i18n="rhetoricCardTitle">GREECE PRESSURE TRACKER</span></div>
-    <div style="display:flex;align-items:baseline;gap:9px;margin-bottom:5px;">
-        <div style="font-size:30px;font-weight:700;color:var(--text-primary);" id="greeceRhetoricScoreFull">--</div>
-        <span id="greeceRhetoricLevelLabel" style="font-size:12px;font-weight:700;padding:3px 9px;border-radius:4px;background:#6b7280;color:white;">--</span>
-    </div>
-    <div style="font-size:11px;color:var(--text-secondary);margin-bottom:11px;" data-i18n="rhetoricCardDesc">Multi-vector pressure score — Aegean / Greece-Turkey · Eastern-Med Energy & EEZ · NATO Posture · Cyprus Reinforcement · Evros Border · Updated every 6h</div>
-    <div id="greeceRhetoricSignalList" style="font-size:12px;color:var(--text-secondary);"><span style="font-style:italic;" data-i18n="loading">Loading…</span></div>
-    <div style="margin-top:13px;padding-top:11px;border-top:1px solid var(--card-border);text-align:center;">
-        <a href="rhetoric-greece.html" style="color:#38bdf8;text-decoration:none;font-size:12px;font-weight:600;" data-i18n="viewFullTracker">View Full Pressure Analysis →</a>
-    </div>
-    <div id="greeceRhetoricScanInfo" style="margin-top:7px;font-size:10px;color:var(--text-muted);text-align:center;">--</div>
-</div>
-
 <!-- COMMODITY EXPOSURE CARD (above map per spec) -->
 <div class="card" id="commodityCard" style="display:none;">
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:6px;">
@@ -497,7 +470,7 @@
     </div>
     <div style="font-size:12px;color:var(--text-muted);margin-bottom:14px;font-style:italic;" data-i18n="commoditySubtitle">Strategic commodity exposure with live news signal counts. Click any row to deep-dive on commodities tracker.</div>
 
-    <!-- Pressure summary strip -->
+    <!-- Commodity count strip -->
     <div id="commodityPressureStrip" style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;font-size:11px;"></div>
 
     <!-- Per-commodity rows -->
@@ -1023,89 +996,10 @@ async function loadCommodity() {
     }
 }
 
-// ── RHETORIC PRESSURE — adapter for /api/europe/threat/<target> ──
-// Maps generic threat-scan output (probability, momentum, top_scoring_articles)
-// onto the canonical rhetoric banner + pressure detail card.
-async function loadRhetoric() {
-    // Greece rhetoric / pressure tracker -- convergence-framed, estimative voice.
-    // Reads the new /api/rhetoric/greece payload (theatre_* + so_what + top_signals
-    // + peak_vector). The PEAK vector is the headline -- it spills into the Europe
-    // Rhetoric BLUF (e.g. Turkey axis at Rupture even when the composite reads calm).
-    let d;
-    try {
-        const r = await fetch(`${API_BASE}/api/rhetoric/greece`);
-        if (!r.ok) return;
-        d = await r.json();
-    } catch (e) { console.warn('[Greece] Rhetoric fetch failed:', e.message); return; }
-    if (!d || d.success === false) return;
-
-    const VLABEL = { turkey_axis: 'Turkey axis', migration_frontline: 'Migration frontline', domestic_pressure: 'Domestic pressure', eu_anchor: 'EU anchor', nato_us: 'NATO/US', regional_alignment: 'Regional alignment' };
-    const score   = d.theatre_score || 0;
-    const label   = d.theatre_label || 'Baseline';
-    const color   = d.theatre_color || '#6b7280';
-    const peakLvl = d.peak_vector_level || 0;
-    const peakVec = VLABEL[d.peak_vector] || d.peak_vector || '';
-    const sw      = d.so_what || {};
-    const sigs    = d.top_signals || [];
-    const dip     = (d.diplomatic_track && d.diplomatic_track.scenario) || d.diplomatic_scenario || 'No active track';
-
-    // Lead with the analyst BLUF / peak signal (the read that rolls into the Europe BLUF),
-    // NOT the diluted composite.
-    const headline = sw.bluf || (sigs[0] && sigs[0].short_text) || d.convergence_signal || `${label} -- peak vector at L${peakLvl}`;
-
-    // -- Green banner (top) --
-    const card = document.getElementById('rhetoricPressureCard');
-    if (card) {
-        card.style.display = 'flex';
-        const pill = document.getElementById('rhetoricPill');
-        if (pill) { pill.textContent = (label || '').toUpperCase(); pill.style.background = color; pill.style.color = '#fff'; }
-        const scEl = document.getElementById('rhetoricScore');
-        if (scEl) { scEl.textContent = `${score}/100`; }
-        const hEl = document.getElementById('rhetoricHeadline');
-        if (hEl) hEl.textContent = headline;
-        const dEl = document.getElementById('rhetoricDetail');
-        if (dEl) dEl.textContent =
-            `${d.total_articles || 0} articles analyzed${peakVec ? ` \u00b7 peak vector: ${peakVec} (L${peakLvl})` : ''} \u00b7 diplomatic track: ${dip}`;
-    }
-
-    // -- Topline pressure card --
-    const detailCard = document.getElementById('greeceRhetoricCard');
-    if (detailCard) {
-        detailCard.style.display = 'block';
-        const scoreEl = document.getElementById('greeceRhetoricScoreFull');
-        if (scoreEl) { scoreEl.textContent = `${score}/100`; scoreEl.style.color = color; }
-        const lvlEl = document.getElementById('greeceRhetoricLevelLabel');
-        if (lvlEl) { lvlEl.textContent = label; lvlEl.style.background = color; }
-        const signalEl = document.getElementById('greeceRhetoricSignalList');
-        if (signalEl) {
-            if (sigs.length) {
-                signalEl.innerHTML = sigs.slice(0, 5).map(sgl => {
-                    const cat = (sgl.category || '').replace(/_/g, ' ');
-                    return `<div class="rhetoric-signal-row">${cat ? `<span class="rhetoric-signal-label">${cat}</span> ` : ''}${sgl.short_text || ''}</div>`;
-                }).join('');
-            } else {
-                signalEl.innerHTML = `<div class="rhetoric-signal-row">${d.convergence_signal || 'No active signals this scan.'}</div>`;
-            }
-        }
-        const scanEl = document.getElementById('greeceRhetoricScanInfo');
-        if (scanEl) {
-            let ageStr = 'fresh scan';
-            if (d.scanned_at) {
-                const mins = Math.max(0, Math.round((Date.now() - new Date(d.scanned_at).getTime()) / 60000));
-                ageStr = mins < 60 ? `${mins}m ago` : `${Math.round(mins / 60)}h ago`;
-            }
-            scanEl.textContent = `${ageStr} \u00b7 ${d.total_articles || 0} articles analyzed \u00b7 convergence, not prediction`;
-        }
-    }
-}
 // ── COMMODITY HELPER RENDERERS ──
 function renderCommodityCard(d) {
-    const pressure = d.commodity_pressure || 0;
-    const alert = (d.alert_level || 'normal').toLowerCase();
-    const alertLabel = alert.toUpperCase();
+    // Dec 21 2026: commodity pressure score and alert band removed from stability pages.
     const stripHtml = `
-        <div class="commodity-pressure-pill alert-${alert}">PRESSURE: ${Math.round(pressure)}</div>
-        <div class="commodity-pressure-pill alert-${alert}">ALERT: ${alertLabel}</div>
         <div style="display:flex;align-items:center;color:var(--text-muted);font-size:10.5px;letter-spacing:1px;">
             ${(d.commodity_summaries || []).length} commodities tracked
         </div>
@@ -1173,7 +1067,6 @@ function renderCommodityCard(d) {
                     </div>
                 </div>
                 <div class="commodity-pill-row">
-                    <span class="commodity-pill-alert commodity-alert-${globalAlert}">${globalAlert}</span>
                     <span class="commodity-pill-role-badge">${role}</span>
                     ${signalText ? `<span class="commodity-pill-signal-count">${signalText}</span>` : ''}
                 </div>
@@ -1255,16 +1148,12 @@ const T = {
         advisoryLabel:'U.S. STATE DEPARTMENT — GREECE TRAVEL ADVISORY',
         advisoryLevel:'LEVEL 2', viewAdvisory:'VIEW ADVISORY →',
         advisoryText:'<strong style="color:#f59e0b;">Exercise Increased Caution</strong> — Greece is a stable NATO member; this level reflects the broader Eastern-Mediterranean security environment rather than country-specific instability.',
-        rhetoricLabel:'Greece Rhetoric Tracker — Live',
-        rhetoricLink:'Open Tracker →',
         contextLabel:'📡 STRATEGIC SIGNAL',
         contextHeadline:'Aegean Friction · Eastern-Med Energy · NATO Forward Posture',
         contextSub:'Greece sits at the intersection of Aegean Greece-Turkey friction, Eastern-Mediterranean energy and EEZ delimitation disputes, NATO forward basing and a Libya-to-Crete migration corridor that has overtaken the eastern-Aegean route.',
         contextTagLabel:'Source:',
         contextQuote:'"Eastern Mediterranean — standing watch"',
-        rhetoricCardTitle:'GREECE PRESSURE TRACKER',
-        rhetoricCardDesc:'Multi-vector pressure score — Aegean / Greece-Turkey · Eastern-Med Energy & EEZ · NATO Posture · Cyprus Reinforcement · Evros Border · Updated every 6h',
-        loading:'Loading…', viewFullTracker:'View Full Pressure Analysis →',
+        loading:'Loading…',
         commodityTitle:'COMMODITY EXPOSURE — GREECE',
         commodityFullLink:'View Full Commodity Tracker →',
         commoditySubtitle:'Strategic commodity exposure with live news signal counts. Click any row to deep-dive on commodities tracker.',
@@ -1457,7 +1346,6 @@ document.addEventListener('DOMContentLoaded', () => {
     startLoading();
     loadArticles();
     loadCommodity();
-    loadRhetoric();
     loadFinancialPulse();
     loadMigration();
 });
