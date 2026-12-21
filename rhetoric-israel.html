@@ -775,8 +775,7 @@
     <!-- THEATRE BANNER -->
     <div class="theatre-banner" id="theatreBanner">
         <div>
-            <div class="theatre-score-big" id="theatreScore">--</div>
-            <div class="theatre-score-label" data-i18n="scoreLabel">THEATRE SCORE / 100</div>
+
             <div class="theatre-badge" id="theatreBadge" style="background:#6b7280;">--</div>
         </div>
         <div class="theatre-right">
@@ -868,7 +867,7 @@
     <!-- ── DIPLOMATIC DE-ESCALATION CARD (v1.1) ── -->
     <!-- Visible when one or more Iran-axis theaters are in active diplomatic tracks.
          Shows parallel tracks: Iran negotiating here, Lebanon negotiating there.
-         Aggregate modifier reduces inbound score (still capped at 0). -->
+         Each parallel track eases inbound pressure. -->
     <div class="diplomatic-deescalation-card" id="diplomaticDeescCard" style="display:none;">
         <div class="deesc-header">
             <span style="font-size:1rem;">🕊️</span>
@@ -878,7 +877,7 @@
             </div>
             <div class="deesc-modifier-badge">
                 <div class="deesc-modifier-value" id="deescAggregateModifier">--</div>
-                <div class="deesc-modifier-label">INBOUND PRESSURE</div>
+                <div class="deesc-modifier-label">EASING TRACKS</div>
             </div>
         </div>
         <div id="deescTrackItems"></div>
@@ -896,7 +895,7 @@
             <div style="display:flex;align-items:flex-end;gap:14px;margin-bottom:16px;">
                 <div>
                     <div class="dashboard-score" id="inboundScore">--</div>
-                    <div class="dashboard-label" data-i18n="inboundScoreLabel">INBOUND THREAT SCORE / 100</div>
+                    <div class="dashboard-label" data-i18n="inboundScoreLabel">INBOUND THREAT LEVEL</div>
                 </div>
                 <div style="flex:1;">
                     <div style="font-size:0.6rem;color:var(--text-muted);margin-bottom:6px;" data-i18n="inboundQ">Q: Is Iran/proxy going to strike Israel?</div>
@@ -911,7 +910,7 @@
             <div style="display:flex;align-items:flex-end;gap:14px;margin-bottom:16px;">
                 <div>
                     <div class="dashboard-score" id="outboundScore">--</div>
-                    <div class="dashboard-label" data-i18n="outboundScoreLabel">OUTBOUND POSTURE SCORE / 100</div>
+                    <div class="dashboard-label" data-i18n="outboundScoreLabel">OUTBOUND POSTURE LEVEL</div>
                 </div>
                 <div style="flex:1;">
                     <div style="font-size:0.6rem;color:var(--text-muted);margin-bottom:6px;" data-i18n="outboundQ">Q: Is Israel gearing up to strike/invade/annex?</div>
@@ -1006,7 +1005,7 @@
     <!-- RHETORIC HISTORY CHART -->
     <div class="history-chart-card">
         <div class="history-chart-header">
-            <span class="history-chart-title">📈 <span data-i18n="trendTitle">RHETORIC TREND</span></span>
+            <span class="history-chart-title">📈 <span data-i18n="trendTitle">RHETORIC LEVEL TREND (L0-L6)</span></span>
             <div class="history-toggle-group">
                 <button class="history-toggle-btn active" id="btn7d" onclick="setHistoryView('7d')">7 DAY</button>
                 <button class="history-toggle-btn" id="btn30d" onclick="setHistoryView('30d')">30 DAY</button>
@@ -1214,13 +1213,13 @@
         pageSubtitle: 'Inbound Threats · Outbound Posture · Pikud HaOref · Cross-Theater',
         strikeActorLabel: 'STRIKE ACTOR',
         loading: 'Loading...',
-        scoreLabel: 'THEATRE SCORE / 100',
+
         escalationLabel: 'THEATRE ESCALATION LEVEL',
         inboundTitle: 'INBOUND THREAT DASHBOARD',
-        inboundScoreLabel: 'INBOUND THREAT SCORE / 100',
+        inboundScoreLabel: 'INBOUND THREAT LEVEL',
         inboundQ: 'Q: Is Iran/proxy going to strike Israel?',
         outboundTitle: 'OUTBOUND POSTURE DASHBOARD',
-        outboundScoreLabel: 'OUTBOUND POSTURE SCORE / 100',
+        outboundScoreLabel: 'OUTBOUND POSTURE LEVEL',
         outboundQ: 'Q: Is Israel gearing up to strike/invade/annex?',
         alertTitle: 'PIKUD HAOREF — TZEVA ADOM ALERTS (24H)',
         tciTitle: 'THREAT CONVERGENCE INDEX',
@@ -1233,7 +1232,7 @@
         ladderTitle: '🪜 ESCALATION LADDER',
         articlesClassified: '📰 Corresponding articles below',
         refreshScan: 'Refresh Scan',
-        trendTitle: 'RHETORIC TREND',
+        trendTitle: 'RHETORIC LEVEL TREND (L0-L6)',
         chartEmpty: 'Collecting data — first snapshot saves on next scan cycle',
         coordTitle: '🤝 US / INTERNATIONAL COORDINATION SIGNALS',
         actorTitle: '🎯 ACTOR STATUS',
@@ -1278,9 +1277,9 @@
     };
 
     const LEVEL_ZONES = [
-        {yMin:0,yMax:20,color:'rgba(107,114,128,0.08)'},{yMin:20,yMax:40,color:'rgba(59,130,246,0.08)'},
-        {yMin:40,yMax:60,color:'rgba(245,158,11,0.10)'},{yMin:60,yMax:80,color:'rgba(249,115,22,0.12)'},
-        {yMin:80,yMax:100,color:'rgba(220,38,38,0.14)'},
+        {yMin:0,yMax:1,color:'rgba(107,114,128,0.08)'},{yMin:1,yMax:2,color:'rgba(59,130,246,0.08)'},
+        {yMin:2,yMax:3,color:'rgba(245,158,11,0.10)'},{yMin:3,yMax:4,color:'rgba(249,115,22,0.12)'},
+        {yMin:4,yMax:5,color:'rgba(239,68,68,0.13)'},{yMin:5,yMax:6,color:'rgba(220,38,38,0.16)'},
     ];
     const zoneBandPlugin = {
         id:'zoneBands',
@@ -1311,9 +1310,9 @@
                 interaction:{mode:'index',intersect:false},
                 plugins:{
                     legend:{display:datasets.length>1,labels:{color:tickColor,font:{family:fontFam,size:10},boxWidth:20,boxHeight:2,usePointStyle:true,pointStyle:'line'}},
-                    tooltip:{backgroundColor:isDark?'#0d1b2e':'#fff',borderColor:isDark?'rgba(56,189,248,0.3)':'rgba(0,0,0,0.1)',borderWidth:1,titleColor:isDark?'#e2f0fb':'#0a1628',bodyColor:isDark?'#93c5fd':'#1e3a5f',titleFont:{family:fontFam,size:11,weight:'bold'},bodyFont:{family:fontFam,size:10},callbacks:{label:ctx=>`Score: ${ctx.parsed.y}`}}
+                    tooltip:{backgroundColor:isDark?'#0d1b2e':'#fff',borderColor:isDark?'rgba(56,189,248,0.3)':'rgba(0,0,0,0.1)',borderWidth:1,titleColor:isDark?'#e2f0fb':'#0a1628',bodyColor:isDark?'#93c5fd':'#1e3a5f',titleFont:{family:fontFam,size:11,weight:'bold'},bodyFont:{family:fontFam,size:10},callbacks:{label:ctx=>`${ctx.dataset.label}: L${ctx.parsed.y}`}}
                 },
-                scales:{x:{grid:{color:gridColor},ticks:{color:tickColor,font:{family:fontFam,size:9},maxRotation:0,maxTicksLimit:10}},y:{min:0,max:100,grid:{color:gridColor},ticks:{color:tickColor,font:{family:fontFam,size:9},stepSize:20}}}
+                scales:{x:{grid:{color:gridColor},ticks:{color:tickColor,font:{family:fontFam,size:9},maxRotation:0,maxTicksLimit:10}},y:{min:0,max:6,grid:{color:gridColor},ticks:{color:tickColor,font:{family:fontFam,size:9},stepSize:1,callback:v=>'L'+v}}}
             }
         });
     }
@@ -1325,7 +1324,7 @@
             const entries=_sliceEntries(data.entries||[],_historyView);
             const legendEl=document.getElementById('historyLegend');
             if(legendEl)legendEl.innerHTML=`<div class="history-legend-item"><div class="history-legend-dot" style="background:${HISTORY_CONFIG.color};"></div> Israel (Strike Actor)</div>`;
-            renderHistoryChart([{label:'Israel',data:entries.map(e=>e.score??0),borderColor:HISTORY_CONFIG.color,backgroundColor:'rgba(59,130,246,0.07)',borderWidth:2,pointRadius:entries.length<15?3:0,pointHoverRadius:4,fill:true,tension:0.35}],entries.map(e=>_fmtLabel(e.ts)));
+            renderHistoryChart([{label:'Israel',data:entries.map(e=>e.level??null),borderColor:HISTORY_CONFIG.color,backgroundColor:'rgba(59,130,246,0.07)',borderWidth:2,pointRadius:entries.length<15?3:0,pointHoverRadius:4,fill:true,stepped:true}],entries.map(e=>_fmtLabel(e.ts)));
         }catch(e){console.warn('[HistoryChart]',e);}
     }
     async function loadCompareData(){
@@ -1334,7 +1333,7 @@
             let maxEntries=[];
             results.forEach(r=>{const e=r.status==='fulfilled'&&r.value?.entries?_sliceEntries(r.value.entries,_historyView):[];if(e.length>maxEntries.length)maxEntries=e;});
             const labels=maxEntries.map(e=>_fmtLabel(e.ts));
-            const datasets=HISTORY_CONFIG.compareTheatres.map((t,i)=>{const e=results[i].status==='fulfilled'&&results[i].value?.entries?_sliceEntries(results[i].value.entries,_historyView):[];return{label:t.label,data:e.map(x=>x.score??0),borderColor:t.color,backgroundColor:'transparent',borderWidth:2,pointRadius:e.length<15?3:0,pointHoverRadius:4,fill:false,tension:0.35};});
+            const datasets=HISTORY_CONFIG.compareTheatres.map((t,i)=>{const e=results[i].status==='fulfilled'&&results[i].value?.entries?_sliceEntries(results[i].value.entries,_historyView):[];return{label:t.label,data:e.map(x=>x.level??x.theatre_level??null),borderColor:t.color,backgroundColor:'transparent',borderWidth:2,pointRadius:e.length<15?3:0,pointHoverRadius:4,fill:false,stepped:true};});
             const legendEl=document.getElementById('historyLegend');
             if(legendEl)legendEl.innerHTML=HISTORY_CONFIG.compareTheatres.map(t=>`<div class="history-legend-item"><div class="history-legend-dot" style="background:${t.color};"></div> ${t.label}</div>`).join('');
             renderHistoryChart(datasets,labels);
@@ -1413,8 +1412,6 @@
     function renderTheatre(data){
         const level=data.theatre_escalation_level||0;
         const lv=ESCALATION_LEVELS[level]||ESCALATION_LEVELS[0];
-        document.getElementById('theatreScore').textContent=data.theatre_score||0;
-        document.getElementById('theatreScore').style.color=lv.color;
         const badge=document.getElementById('theatreBadge');
         badge.textContent=lv.label;badge.style.background=lv.color;
         document.getElementById('theatreLevelDisplay').textContent=`Level ${level} — ${lv.label}`;
@@ -1426,23 +1423,13 @@
         if(delta&&delta.direction!=='insufficient_data'&&!document.getElementById('ilDeltaBadge')){
             const arrows={rising:'▲',falling:'▼',stable:'→'};
             const cls={rising:'delta-rising',falling:'delta-falling',stable:'delta-stable'};
-            const sc=delta.score_change>0?`+${delta.score_change}`:delta.score_change;
             const badge2=document.createElement('span');
             badge2.id='ilDeltaBadge';
             badge2.className=`delta-badge ${cls[delta.direction]||'delta-stable'}`;
-            badge2.textContent=`${arrows[delta.direction]||'→'} ${sc} pts vs ${delta.vs_period||'prior scans'}`;
+            badge2.textContent=`${arrows[delta.direction]||'→'} ${delta.direction} vs ${delta.vs_period||'prior scans'}`;
             document.getElementById('theatreLevelDisplay').appendChild(badge2);
         }
 
-        // Specificity bar
-        const spec=data.specificity_score;
-        if(spec!==undefined&&!document.getElementById('ilSpecWrap')){
-            const specColor=spec<=3?'#22c55e':spec<=6?'#f97316':'#ef4444';
-            const wrap=document.createElement('div');
-            wrap.id='ilSpecWrap';wrap.className='specificity-wrap';
-            wrap.innerHTML=`<span class="specificity-label">Signal Specificity</span><div class="specificity-track"><div class="specificity-fill" style="width:${Math.min(spec*10,100)}%;background:${specColor};"></div></div><span class="specificity-value" style="color:${specColor};">${spec}/10</span>`;
-            document.getElementById('theatreScanInfo').parentNode.insertBefore(wrap,document.getElementById('theatreScanInfo'));
-        }
 
         if(data.scanned_at||data.timestamp){
             const ts=new Date(data.scanned_at||data.timestamp);
@@ -1460,7 +1447,9 @@
         const t=T[currentLang]||T.en;
 
         // Inbound
-        document.getElementById('inboundScore').textContent=data.inbound_score||0;
+        const inLvl=data.inbound_max_level||0;
+        document.getElementById('inboundScore').textContent='L'+inLvl;
+        document.getElementById('inboundScore').style.color=(ESCALATION_LEVELS[inLvl]||ESCALATION_LEVELS[0]).color;
         const inboundRows=[
             {label:'🇮🇷 Iran (Command Node)',level:data.iran_threat_level||0,note:data.iran_is_command_node?'⚡ CMD NODE':''},
             {label:'🇱🇧 Hezbollah (Hizbullah) / Lebanon',level:data.hezbollah_threat_level||0,note:''},
@@ -1478,7 +1467,9 @@
         }).join('');
 
         // Outbound
-        document.getElementById('outboundScore').textContent=data.outbound_score||0;
+        const outLvl=data.outbound_max_level||0;
+        document.getElementById('outboundScore').textContent='L'+outLvl;
+        document.getElementById('outboundScore').style.color=(ESCALATION_LEVELS[outLvl]||ESCALATION_LEVELS[0]).color;
         const outboundRows=[
             {label:'⚔️ IDF Strike Posture',level:data.strike_posture_level||0},
             {label:'🗺️ Annexation / Expansion',level:data.annexation_level||0},
@@ -2215,7 +2206,8 @@
         // Aggregate modifier badge
         const aggEl = document.getElementById('deescAggregateModifier');
         if (aggEl) {
-            aggEl.textContent = (aggModifier > 0 ? '+' : '') + aggModifier;
+            // Count of parallel tracks, not the score modifier.
+            aggEl.textContent = String(tracks.length);
         }
 
         // Per-theater track items
@@ -2233,7 +2225,6 @@
             const theater  = (t.theater || '').toLowerCase();
             const display  = t.theater_display || theater.charAt(0).toUpperCase() + theater.slice(1);
             const label    = t.label || 'Quiet';
-            const modifier = t.modifier || 0;
             const flag     = theaterFlag[theater] || '🕊️';
 
             const item = document.createElement('div');
@@ -2244,7 +2235,7 @@
                     <div class="deesc-track-header-row">
                         <span class="deesc-track-theater">${display}</span>
                         <span class="deesc-track-status-badge">${label.toUpperCase()}</span>
-                        <span class="deesc-track-modifier">${modifier > 0 ? '+' : ''}${modifier} pressure</span>
+
                     </div>
                     <div class="deesc-track-detail">
                         Diplomatic track active in ${display} — reducing inbound threat pressure on Israel.

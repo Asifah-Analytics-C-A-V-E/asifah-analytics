@@ -917,20 +917,22 @@ function renderConvergencePanel(panel) {
             `<span class="vector-pill">${v}</span>`
         ).join('');
 
-        // Tracker-specific score display
+        // Tracker-specific detail line (levels and counts only; no numeric scores)
         let scoreLine = '';
+        // Outbound / inbound LEVELS, shown only when the tracker reports them.
+        const ioLevels = (outName, inName) => {
+            const parts = [];
+            if (data.outbound_max_level != null) parts.push(`${outName} L${data.outbound_max_level}`);
+            if (data.inbound_max_level != null)  parts.push(`${inName} L${data.inbound_max_level}`);
+            return parts.length ? parts.join(' · ') + ' · ' : '';
+        };
         if (data && data.success) {
             if (tracker.id === 'china') {
-                const out = data.outbound_score ?? 0;
-                const inb = data.inbound_score ?? 0;
-                scoreLine = `<span style="font-size:10px;color:var(--text-muted);">Outbound ${out}/100 · Coalition Response ${inb}/100 · ${data.total_articles ?? 0} articles</span>`;
+                scoreLine = `<span style="font-size:10px;color:var(--text-muted);">${ioLevels('Outbound', 'Coalition Response')}${data.total_articles ?? 0} articles</span>`;
             } else if (tracker.id === 'taiwan') {
-                const out = data.outbound_score ?? 0;
-                const inb = data.inbound_score ?? 0;
-                scoreLine = `<span style="font-size:10px;color:var(--text-muted);">Outbound ${out}/100 · China Pressure ${inb}/100 · ${data.total_articles ?? 0} articles</span>`;
+                scoreLine = `<span style="font-size:10px;color:var(--text-muted);">${ioLevels('Outbound', 'China Pressure')}${data.total_articles ?? 0} articles</span>`;
             } else if (tracker.id === 'pakistan') {
-                // Pakistan score line — includes axis activations
-                const score = data.theatre_score ?? 0;
+                // Pakistan detail line — includes axis activations
                 const axes = [];
                 if (data.pakistan_iran_active)  axes.push('🇮🇷');
                 if (data.pakistan_china_active) axes.push('🇨🇳');
@@ -938,29 +940,24 @@ function renderConvergencePanel(panel) {
                 if (data.pakistan_mediating_iran_us) axes.push('🤝');
                 if (data.pakistan_nuclear_signaling) axes.push('☢️');
                 const axisStr = axes.length ? ' · Axes: ' + axes.join(' ') : '';
-                scoreLine = `<span style="font-size:10px;color:var(--text-muted);">Composite ${score}/100${axisStr}</span>`;
+                scoreLine = `<span style="font-size:10px;color:var(--text-muted);">${data.total_articles ?? 0} articles${axisStr}</span>`;
             } else if (tracker.id === 'vietnam') {
-                const out = data.outbound_score ?? 0;
-                const inb = data.inbound_score ?? 0;
-                scoreLine = `<span style="font-size:10px;color:var(--text-muted);">Outbound ${out}/100 · China SCS Pressure ${inb}/100 · ${data.total_articles ?? 0} articles</span>`;
+                scoreLine = `<span style="font-size:10px;color:var(--text-muted);">${ioLevels('Outbound', 'China SCS Pressure')}${data.total_articles ?? 0} articles</span>`;
             } else if (tracker.id === 'philippines') {
                 const pp  = data.push_pull || {};
                 const st  = { contested:'⚖️ contested ground', china_push:'🇨🇳 China pushing', us_anchor:'🇺🇸 US anchor active', quiet:'both wheels quiet' }[pp.state] || 'push-pull unread';
-                scoreLine = `<span style="font-size:10px;color:var(--text-muted);">China pressure ${data.inbound_score ?? 0}/100 · Manila + allies ${data.outbound_score ?? 0}/100 · ${st} · Duterte pull L${data.duterte_pull_level ?? 0} · Mindanao L${data.bangsamoro_level ?? 0}${data.mdt_watch ? ' · 🛡️ MDT band' : ''}</span>`;
+                scoreLine = `<span style="font-size:10px;color:var(--text-muted);">${ioLevels('Manila + allies', 'China pressure')}${st} · Duterte pull L${data.duterte_pull_level ?? 0} · Mindanao L${data.bangsamoro_level ?? 0}${data.mdt_watch ? ' · 🛡️ MDT band' : ''}</span>`;
             } else if (tracker.id === 'dprk') {
-                // DPRK score line — leverage is INVERTED (low = dangerous), so we
-                // show the leverage STATE, not just a number, plus any live provocation.
-                const lev   = data.leverage_integrity ?? '--';
+                // DPRK detail line — show the leverage STATE (no number), plus any live provocation.
                 const state = (data.leverage_state || 'unread').toUpperCase();
                 const axes  = [];
                 if (data.provocation_active)  axes.push('🚀');
                 if (data.nuclear_tripwire && data.nuclear_tripwire !== 'QUIET') axes.push('☢️');
                 const axisStr = axes.length ? ' · ' + axes.join(' ') : '';
-                scoreLine = `<span style="font-size:10px;color:var(--text-muted);">Leverage ${lev}/100 · ${state}${axisStr} <span style="opacity:0.7;">(inverted: low = pressure)</span></span>`;
+                scoreLine = `<span style="font-size:10px;color:var(--text-muted);">Leverage ${state}${axisStr}</span>`;
             } else if (tracker.id === 'afghanistan') {
-                const comp = (data.composite_score ?? 0).toFixed(1);
                 const lvl  = (data.composite_level ?? 'low').toUpperCase();
-                scoreLine = `<span style="font-size:10px;color:var(--text-muted);">Composite ${comp}/10 · ${lvl} · four-wheel contested node · ${data.total_articles ?? 0} articles</span>`;
+                scoreLine = `<span style="font-size:10px;color:var(--text-muted);">${lvl} · four-wheel contested node · ${data.total_articles ?? 0} articles</span>`;
             }
         }
 
@@ -999,8 +996,7 @@ function renderConvergencePanel(panel) {
 
         const levels  = loaded.map(r => r.data.overall_level ?? r.data.outbound_max_level ?? 0);
         const maxLevel = Math.max(...levels);
-        const scores = loaded.map(r => Math.max(r.data.outbound_score || 0, r.data.inbound_score || 0));
-        const avgScore = Math.round(scores.reduce((s, n) => s + n, 0) / scores.length);
+
         const elevated = levels.filter(l => l >= 3).length;
 
         let postureLabel, postureColor;
@@ -1021,10 +1017,7 @@ function renderConvergencePanel(panel) {
                 <div class="posture-stat-num" style="color:${(ESCALATION_LEVELS[Math.min(maxLevel,5)] || ESCALATION_LEVELS[0]).color};">${maxLevel}</div>
                 <div class="posture-stat-label">Peak Level</div>
             </div>
-            <div class="posture-stat">
-                <div class="posture-stat-num" style="color:${postureColor};">${avgScore}</div>
-                <div class="posture-stat-label">Avg Score</div>
-            </div>
+
             <div class="posture-stat">
                 <div class="posture-stat-num" style="color:${elevated > 0 ? '#ef4444' : cyanColor};">${elevated}</div>
                 <div class="posture-stat-label">Theaters L3+</div>
@@ -1239,7 +1232,6 @@ function renderConvergencePanel(panel) {
             theatre_escalation_level: s.level,
             theatre_label:            s.tracker_label || s.label,
             theatre_color:            s.color,
-            rhetoric_score:           s.score,
             article_count:            s.article_count,
             vector_levels:            s.vector_levels || {},
             scanned_at:               s.timestamp,

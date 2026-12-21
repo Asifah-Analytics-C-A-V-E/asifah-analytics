@@ -1214,10 +1214,6 @@
         <div class="composite-strip">
             <div class="composite-card">
                 <div class="composite-label" data-i18n="comp_label">U.S. Rhetoric Composite</div>
-                <div class="composite-score-block">
-                    <div class="composite-score" id="compositeScore">—</div>
-                    <div class="composite-out-of">/ 100</div>
-                </div>
                 <div class="composite-band-label">
                     <span class="composite-band-icon" id="compositeBandIcon">—</span>
                     <span id="compositeBandText">—</span>
@@ -1231,25 +1227,21 @@
             <div class="composite-vectors">
                 <div class="vector-card exec">
                     <div class="vector-label" data-i18n="vec_executive">Executive Branch</div>
-                    <div class="vector-score" id="vecExecScore">—</div>
                     <div class="vector-read" id="vecExecScoreRead"></div>
                     <div class="vector-context" id="vecExecContext" data-i18n="vec_executive_ctx">WH + cabinet rhetoric</div>
                 </div>
                 <div class="vector-card legi">
                     <div class="vector-label" data-i18n="vec_legislative">Legislative Branch</div>
-                    <div class="vector-score" id="vecLegiScore">—</div>
                     <div class="vector-read" id="vecLegiScoreRead"></div>
                     <div class="vector-context" id="vecLegiContext" data-i18n="vec_legislative_ctx">House + Senate divergence</div>
                 </div>
                 <div class="vector-card inst">
                     <div class="vector-label" data-i18n="vec_institutional">Institutional</div>
-                    <div class="vector-score" id="vecInstScore">—</div>
                     <div class="vector-read" id="vecInstScoreRead"></div>
                     <div class="vector-context" id="vecInstContext" data-i18n="vec_institutional_ctx">Courts + DHS + Fed + States</div>
                 </div>
                 <div class="vector-card cross">
                     <div class="vector-label" data-i18n="vec_fracture">Domestic Fracture</div>
-                    <div class="vector-score" id="vecFractureScore">—</div>
                     <div class="vector-read" id="vecFractureScoreRead"></div>
                     <div class="vector-context" data-i18n="vec_fracture_ctx">Cross-spectrum divergence</div>
                 </div>
@@ -1348,7 +1340,7 @@
                 ⚖️ <span data-i18n="bal_title">Cross-Spectrum Balance (Transparency)</span>
             </div>
             <div class="section-subtitle" data-i18n="bal_subtitle">
-                Asifah is apolitical infrastructure. We deliberately balance left/right/center voices so the score reflects volatility, not partisan judgment. This card shows our current balance.
+                Asifah is apolitical infrastructure. We deliberately balance left/right/center voices so the read reflects volatility, not partisan judgment. This card shows our current balance.
             </div>
             <div class="balance-grid">
                 <div class="balance-cell left">
@@ -1551,7 +1543,7 @@ const I18N = {
 
         // Cross-spectrum balance
         bal_title: 'Cross-Spectrum Balance (Transparency)',
-        bal_subtitle: 'Asifah is apolitical infrastructure. We deliberately balance left/right/center voices so the score reflects volatility, not partisan judgment. This card shows our current balance.',
+        bal_subtitle: 'Asifah is apolitical infrastructure. We deliberately balance left/right/center voices so the read reflects volatility, not partisan judgment. This card shows our current balance.',
         bal_left: 'Left-of-Center',
         bal_center: 'Center / Moderated',
         bal_right: 'Right-of-Center',
@@ -1700,15 +1692,11 @@ function renderAll(data) {
 }
 
 function renderComposite(data) {
-    const score = data.composite_score;
     const tier = data.tier_name || data.tier || 'Active';
     const band = data.tier_band || 'ACTIVE';
     const desc = data.tier_description || '';
     const icon = data.tier_icon || tierBandIcon(band);
 
-    const scoreEl = document.getElementById('compositeScore');
-    scoreEl.textContent = (score !== undefined && score !== null) ? Math.round(score) : '—';
-    scoreEl.className = 'composite-score ' + tierToClass(tier);
 
     document.getElementById('compositeBandIcon').textContent = icon;
     // v1.4.2: tier and band are often the same word ("ACTIVE — ACTIVE"); say it once.
@@ -1718,9 +1706,7 @@ function renderComposite(data) {
 
     const completed = data.scan_completed_at ? new Date(data.scan_completed_at).toLocaleString() : 'unknown';
     document.getElementById('compositeMeta').textContent =
-        'Last scan: ' + completed + ' · Articles: ' + (data.article_count || 0) +
-        ' · Branch divergence: ' + (data.branch_divergence_score || 0) +
-        ' · Domestic fracture: ' + (data.domestic_fracture_score || 0);
+        'Last scan: ' + completed + ' · Articles: ' + (data.article_count || 0);
 }
 
 function renderVectors(data) {
@@ -1729,11 +1715,8 @@ function renderVectors(data) {
     const legi = avgScore([actors.us_congress_majority, actors.us_congress_opposition]);
     const inst = avgScore([actors.us_judicial, actors.us_dhs_ice, actors.us_federal_reserve, actors.us_states]);
 
-    document.getElementById('vecExecScore').textContent = Math.round(exec);
-    document.getElementById('vecLegiScore').textContent = Math.round(legi);
-    document.getElementById('vecInstScore').textContent = Math.round(inst);
-    document.getElementById('vecFractureScore').textContent = Math.round(data.domestic_fracture_score || 0);
-    // v1.4.2: one plain word per card, so a number never stands alone.
+    // Dec 21 2026: the vector numbers are no longer shown; the plain word stays.
+    // NOTE: that word is still derived in-page from the actor scores (later fix).
     const word = v => v < 26 ? 'Quiet' : v < 38 ? 'Normal' : v < 51 ? 'Elevated' : v < 66 ? 'High' : 'Very high';
     [['vecExecScore', exec], ['vecLegiScore', legi], ['vecInstScore', inst],
      ['vecFractureScore', data.domestic_fracture_score || 0]].forEach(([id, v]) => {
@@ -2043,7 +2026,6 @@ function buildActorCard(key, a, layer) {
 
     const tierName = a.tier_name || a.tier || 'Active';
     const tierClass = tierToClass(tierName);
-    const score = a.actor_score !== undefined ? Math.round(a.actor_score) : '—';
     const stmtCount = a.statement_count || 0;
     const tripwires = a.tripwires || 0;
     const baseline = a.baseline_ratio !== undefined ? a.baseline_ratio.toFixed(1) + 'x' : '—';
@@ -2058,7 +2040,6 @@ function buildActorCard(key, a, layer) {
                 </div>
             </div>
             <div class="actor-score-block">
-                <span class="actor-score">${score}</span>
                 <span class="actor-tier-pill ${tierClass}">${escapeHtml(tierName)}</span>
             </div>
         </div>

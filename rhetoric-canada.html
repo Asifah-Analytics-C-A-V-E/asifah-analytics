@@ -1047,13 +1047,13 @@ function renderUpdated() {
     el('coverageNote').textContent = cov;
 }
 function renderComposite() {
-    const d = scanData; const vs = d.vector_scores || {}; const vl = d.vector_levels || {};
+    const d = scanData; const vl = d.vector_levels || {};
     let h = '<div class="gauge-card composite"><div class="gauge-label">' + escapeHtml(tr('composite_label')) + '</div>' +
             '<div class="gauge-value composite">L' + (d.theatre_level || 0) + '</div>' + pill(d.composite_level) +
             '<div class="gauge-label" style="margin-top:6px;">' + escapeHtml(tr('label_' + (d.theatre_level || 0))) + '</div></div>';
     (d.vectors_meta || []).forEach(v => {
         h += '<div class="gauge-card"><div class="gauge-label">' + escapeHtml(tr('vec_' + v.id) || v.name) + '</div>' +
-             '<div class="gauge-value">' + (vs[v.id] || 0).toFixed(1) + '</div>' + pill(vl[v.id]) + '</div>';
+             pill(vl[v.id]) + '</div>';
     });
     el('compositeStrip').innerHTML = h;
 }
@@ -1096,9 +1096,9 @@ function renderSignals() {
     }).join('');
 }
 function renderVectors() {
-    const d = scanData; const vs = d.vector_scores || {}; const vl = d.vector_levels || {}; const A = d.actor_summaries || {};
+    const d = scanData; const vl = d.vector_levels || {}; const A = d.actor_summaries || {};
     el('vectorGrid').innerHTML = (d.vectors_meta || []).map(v => '<div class="vector-card"><div class="vector-name">' + escapeHtml(tr('vec_' + v.id) || v.name) + '</div>' +
-        '<div style="display:flex;justify-content:space-between;align-items:baseline;"><span style="font-size:1.4rem;font-weight:700;color:var(--accent-cyan);">' + (vs[v.id] || 0).toFixed(1) + '</span>' + pill(vl[v.id]) + '</div>' +
+        '<div style="display:flex;justify-content:flex-end;align-items:baseline;">' + pill(vl[v.id]) + '</div>' +
         '<div class="vector-actors">' + escapeHtml(v.actors.map(a => (A[a] && A[a].name) || a).join(', ')) + '</div></div>').join('');
 }
 function renderActors() {

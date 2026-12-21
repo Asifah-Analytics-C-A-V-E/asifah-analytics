@@ -821,8 +821,7 @@
     <!-- THEATRE BANNER -->
     <div class="theatre-banner" id="theatreBanner">
         <div>
-            <div class="theatre-score-big" id="theatreScore">--</div>
-            <div class="theatre-score-label" data-i18n="scoreLabel">RHETORIC SCORE / 100</div>
+
             <div class="theatre-badge" id="theatreBadge" style="background:#6b7280;">--</div>
         </div>
         <div class="theatre-right">
@@ -850,10 +849,7 @@
                     <div class="strike-window-stat-label">Severity</div>
                     <div class="strike-window-stat-value" id="strikeWindowSeverity">--</div>
                 </div>
-                <div class="strike-window-stat">
-                    <div class="strike-window-stat-label">Composite</div>
-                    <div class="strike-window-stat-value" id="strikeWindowComposite">--</div>
-                </div>
+
                 <div class="strike-window-stat">
                     <div class="strike-window-stat-label">Signals</div>
                     <div class="strike-window-stat-value" id="strikeWindowSignalCount">--</div>
@@ -973,7 +969,7 @@
             <div style="flex:1;">
                 <div class="diplomatic-detailed-label" id="diplomaticLabelDetailed">--</div>
                 <div class="diplomatic-track-explainer" id="diplomaticTrackExplainer" data-i18n="diplomaticDefaultExplainer">
-                    Active negotiations are reducing the rhetoric score. Threat vectors above remain ground truth.
+                    Active negotiations are pulling the rhetoric level down. Threat vectors above remain ground truth.
                 </div>
             </div>
         </div>
@@ -1084,7 +1080,7 @@
     <!-- RHETORIC HISTORY CHART -->
     <div class="history-chart-card">
         <div class="history-chart-header">
-            <span class="history-chart-title">📈 <span data-i18n="trendTitle">RHETORIC TREND</span></span>
+            <span class="history-chart-title">📈 <span data-i18n="trendTitle">RHETORIC LEVEL TREND (L0-L6)</span></span>
             <div class="history-toggle-group">
                 <button class="history-toggle-btn active" id="btn7d" onclick="setHistoryView('7d')" data-i18n="btn7day">7 DAY</button>
                 <button class="history-toggle-btn" id="btn30d" onclick="setHistoryView('30d')" data-i18n="btn30day">30 DAY</button>
@@ -1191,7 +1187,7 @@
             pageSubtitle:'IRGC · Supreme Leader · Proxy Network · Nuclear · Hormuz · Domestic Signals',
             commandNodeLabel:'COMMAND NODE',
             lastUpdatedLabel:'Last updated',
-            loading:'Loading...', scoreLabel:'RHETORIC SCORE / 100',
+            loading:'Loading...',
             escalationLabel:'THEATRE ESCALATION LEVEL',
             // Regime card
             regimeEyebrow:'REGIME-LEVEL SIGNALS',
@@ -1230,7 +1226,7 @@
             diplomaticTrackTitle:'Diplomatic Track Active',
             ceasefireTrajectoryTitle:'Ceasefire Trajectory',
             diplomaticPressureLabel:'Pressure',
-            diplomaticDefaultExplainer:'Active negotiations are reducing the rhetoric score. Threat vectors above remain ground truth.',
+            diplomaticDefaultExplainer:'Active negotiations are pulling the rhetoric level down. Threat vectors above remain ground truth.',
             diplomaticNote:'ⓘ Diplomacy and threats coexist — IRGC posture, nuclear program, and proxy activation remain tracked independently above.',
             // Iran-specific cards
             proxyTitle:'PROXY NETWORK ACTIVATION INDEX',
@@ -1249,7 +1245,7 @@
             ladderTitle:'🪜 ESCALATION LADDER',
             articlesClassified:'📰 Corresponding articles in Top Articles by Actor below',
             refreshScan:'Refresh Scan',
-            trendTitle:'RHETORIC TREND',
+            trendTitle:'RHETORIC LEVEL TREND (L0-L6)',
             btn7day:'7 DAY', btn30day:'30 DAY', btnCompare:'COMPARE',
             chartEmpty:'Collecting data — first snapshot saves on next scan cycle',
             coordTitle:'🌐 PROXY COORDINATION SIGNALS',
@@ -1308,11 +1304,12 @@
     };
 
     const LEVEL_ZONES = [
-        { yMin:0,  yMax:20,  color:'rgba(107,114,128,0.08)' },
-        { yMin:20, yMax:40,  color:'rgba(59,130,246,0.08)'  },
-        { yMin:40, yMax:60,  color:'rgba(245,158,11,0.10)'  },
-        { yMin:60, yMax:80,  color:'rgba(249,115,22,0.12)'  },
-        { yMin:80, yMax:100, color:'rgba(220,38,38,0.14)'   },
+        { yMin:0, yMax:1, color:'rgba(107,114,128,0.08)' },
+        { yMin:1, yMax:2, color:'rgba(59,130,246,0.08)' },
+        { yMin:2, yMax:3, color:'rgba(245,158,11,0.10)' },
+        { yMin:3, yMax:4, color:'rgba(249,115,22,0.12)' },
+        { yMin:4, yMax:5, color:'rgba(239,68,68,0.13)' },
+        { yMin:5, yMax:6, color:'rgba(220,38,38,0.16)' },
     ];
 
     const zoneBandPlugin = {
@@ -1365,12 +1362,12 @@
                         bodyColor:isDark?'#93c5fd':'#1e3a5f',
                         titleFont:{family:fontFam,size:11,weight:'bold'},
                         bodyFont:{family:fontFam,size:10},
-                        callbacks:{label:ctx=>`Score: ${ctx.parsed.y}`}
+                        callbacks:{label:ctx=>`${ctx.dataset.label}: L${ctx.parsed.y}`}
                     }
                 },
                 scales:{
                     x:{grid:{color:gridColor},ticks:{color:tickColor,font:{family:fontFam,size:9},maxRotation:0,maxTicksLimit:10}},
-                    y:{min:0,max:100,grid:{color:gridColor},ticks:{color:tickColor,font:{family:fontFam,size:9},stepSize:20}}
+                    y:{min:0,max:6,grid:{color:gridColor},ticks:{color:tickColor,font:{family:fontFam,size:9},stepSize:1,callback:v=>'L'+v}}
                 }
             }
         });
@@ -1385,9 +1382,9 @@
             const legendEl = document.getElementById('historyLegend');
             if(legendEl) legendEl.innerHTML=`<div class="history-legend-item"><div class="history-legend-dot" style="background:${HISTORY_CONFIG.color};"></div> Iran (Command Node)</div>`;
             renderHistoryChart([{
-                label:'Iran', data:entries.map(e=>e.score??0),
+                label:'Iran', data:entries.map(e=>e.level??null),
                 borderColor:HISTORY_CONFIG.color, backgroundColor:'rgba(56,189,248,0.07)',
-                borderWidth:2, pointRadius:entries.length<15?3:0, pointHoverRadius:4, fill:true, tension:0.35
+                borderWidth:2, pointRadius:entries.length<15?3:0, pointHoverRadius:4, fill:true, stepped:true
             }], entries.map(e=>_fmtLabel(e.ts)));
         } catch(e){ console.warn('[HistoryChart]',e); }
     }
@@ -1402,7 +1399,8 @@
             const labels=maxEntries.map(e=>_fmtLabel(e.ts));
             const datasets=HISTORY_CONFIG.compareTheatres.map((t,i)=>{
                 const e=results[i].status==='fulfilled'&&results[i].value?.entries?_sliceEntries(results[i].value.entries,_historyView):[];
-                return{label:t.label,data:e.map(x=>x.score??0),borderColor:t.color,backgroundColor:'transparent',borderWidth:2,pointRadius:e.length<15?3:0,pointHoverRadius:4,fill:false,tension:0.35};
+                // L0-L6 level only; a theatre whose history has no level field draws no line.
+                return{label:t.label,data:e.map(x=>x.level??x.theatre_level??null),borderColor:t.color,backgroundColor:'transparent',borderWidth:2,pointRadius:e.length<15?3:0,pointHoverRadius:4,fill:false,stepped:true};
             });
             const legendEl=document.getElementById('historyLegend');
             if(legendEl) legendEl.innerHTML=HISTORY_CONFIG.compareTheatres.map(t=>`<div class="history-legend-item"><div class="history-legend-dot" style="background:${t.color};"></div> ${t.label}</div>`).join('');
@@ -1507,8 +1505,7 @@
         // Stats
         document.getElementById('strikeWindowSeverity').textContent =
             (sw.severity || 'unknown').toUpperCase();
-        document.getElementById('strikeWindowComposite').textContent =
-            (sw.composite_score || 0).toFixed(1);
+
         document.getElementById('strikeWindowSignalCount').textContent =
             sw.active_signal_count || 0;
 
@@ -1717,10 +1714,6 @@
     function renderTheatre(data) {
         const level = data.theatre_escalation_level || 0;
         const lv = ESCALATION_LEVELS[level] || ESCALATION_LEVELS[0];
-        const score = data.theatre_score || 0;
-
-        document.getElementById('theatreScore').textContent = score;
-        document.getElementById('theatreScore').style.color = lv.color;
 
         const badge = document.getElementById('theatreBadge');
         badge.textContent = lv.label;
@@ -1734,26 +1727,13 @@
         if (delta && delta.direction !== 'insufficient_data' && !document.getElementById('irDeltaBadge')) {
             const arrows = {rising:'▲',falling:'▼',stable:'→'};
             const cls = {rising:'delta-rising',falling:'delta-falling',stable:'delta-stable'};
-            const sc = delta.score_change > 0 ? `+${delta.score_change}` : delta.score_change;
             const badge2 = document.createElement('span');
             badge2.id = 'irDeltaBadge';
             badge2.className = `delta-badge ${cls[delta.direction]||'delta-stable'}`;
-            badge2.textContent = `${arrows[delta.direction]||'→'} ${sc} pts vs ${delta.vs_period||'prior scans'}`;
+            badge2.textContent = `${arrows[delta.direction]||'→'} ${delta.direction} vs ${delta.vs_period||'prior scans'}`;
             document.getElementById('theatreLevelDisplay').appendChild(badge2);
         }
 
-        const spec = data.specificity_score;
-        if (spec !== undefined && !document.getElementById('irSpecWrap')) {
-            const specColor = spec<=3?'#22c55e':spec<=6?'#f97316':'#ef4444';
-            const wrap = document.createElement('div');
-            wrap.id = 'irSpecWrap';
-            wrap.className = 'specificity-wrap';
-            wrap.innerHTML = `
-                <span class="specificity-label">Signal Specificity</span>
-                <div class="specificity-track"><div class="specificity-fill" style="width:${Math.min(spec*10,100)}%;background:${specColor};"></div></div>
-                <span class="specificity-value" style="color:${specColor};">${spec}/10</span>`;
-            document.getElementById('theatreScanInfo').parentNode.insertBefore(wrap, document.getElementById('theatreScanInfo'));
-        }
 
         if (data.scanned_at || data.timestamp) {
             const ts = new Date(data.scanned_at || data.timestamp);
@@ -1883,7 +1863,8 @@
         card.style.display = 'block';
 
         const valueEl = document.getElementById('diplomaticModifierValue');
-        if (valueEl) valueEl.textContent = (modifier > 0 ? '+' : '') + modifier;
+        // Show the strength of the diplomatic pull as a word, not the score modifier.
+        if (valueEl) valueEl.textContent = modifier <= -10 ? 'STRONG' : modifier <= -6 ? 'MODERATE' : modifier <= -3 ? 'SLIGHT' : 'MINIMAL';
 
         const labelEl = document.getElementById('diplomaticLabelDetailed');
         if (labelEl) labelEl.textContent = label;
@@ -1892,13 +1873,13 @@
         if (explainerEl) {
             let msg;
             if (modifier <= -10) {
-                msg = 'Direct talks or active negotiations detected — offers of direct talks, envoy contact, or framework discussions. Score reduced significantly. Threat vectors above remain ground truth on what IRGC and proxies are doing.';
+                msg = 'Direct talks or active negotiations detected — offers of direct talks, envoy contact, or framework discussions. Rhetoric level pulled down significantly. Threat vectors above remain ground truth on what IRGC and proxies are doing.';
             } else if (modifier <= -6) {
-                msg = 'Mediator activity detected — a third party (e.g. Qatar, Pakistan, Oman) carrying messages between Iran and the US. Pressure score is moderately reduced.';
+                msg = 'Mediator activity detected — a third party (e.g. Qatar, Pakistan, Oman) carrying messages between Iran and the US. Rhetoric level moderately pulled down.';
             } else if (modifier <= -3) {
-                msg = 'Diplomatic push detected — calls for talks, ceasefire offers, or pre-negotiation positioning. Slight downward pressure on the score.';
+                msg = 'Diplomatic push detected — calls for talks, ceasefire offers, or pre-negotiation positioning. Slight downward pull on the rhetoric level.';
             } else {
-                msg = 'Background diplomatic mentions — minimal effect on the threat score.';
+                msg = 'Background diplomatic mentions — minimal effect on the rhetoric level.';
             }
             explainerEl.textContent = msg;
         }
@@ -2042,7 +2023,7 @@
                 const dt = art.published ? new Date(art.published).toLocaleDateString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}) : '';
                 item.innerHTML = `
                     <a href="${art.url||'#'}" target="_blank" rel="noopener" class="article-link">${art.title||'Untitled'}</a>
-                    <div class="article-meta">${art.source||''} ${dt?'· '+dt:''} ${art.specificity_score>0?`· Specificity: ${art.specificity_score}`:''}</div>
+                    <div class="article-meta">${art.source||''} ${dt?'· '+dt:''}</div>
                 `;
                 section.appendChild(item);
             });

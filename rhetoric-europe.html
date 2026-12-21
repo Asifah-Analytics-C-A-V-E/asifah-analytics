@@ -1069,9 +1069,8 @@ function renderConvergencePanel(panel) {
         if (data?.delta && data.delta.direction !== 'insufficient_data') {
             const arrows = { rising:'▲', falling:'▼', stable:'→' };
             const cls    = { rising:'delta-rising', falling:'delta-falling', stable:'delta-stable' };
-            const sc     = data.delta.score_change > 0 ? `+${data.delta.score_change}` : data.delta.score_change;
             deltaHtml = `<span class="tracker-delta ${cls[data.delta.direction] || 'delta-stable'}">
-                ${arrows[data.delta.direction] || '→'} ${sc} pts vs prior scans
+                ${arrows[data.delta.direction] || '→'} ${data.delta.direction} vs prior scans
             </span>`;
         }
 
@@ -1116,9 +1115,7 @@ function renderConvergencePanel(panel) {
 
         const levels  = loaded.map(r => levelFromData(r.data));
         const maxLevel = Math.max(...levels);
-        const avgScore = Math.round(
-            loaded.reduce((s, r) => s + (r.data.theatre_score || 0), 0) / loaded.length
-        );
+
         const elevated = levels.filter(l => l >= 3).length;
 
         let postureLabel, postureColor;
@@ -1138,10 +1135,7 @@ function renderConvergencePanel(panel) {
                 <div class="posture-stat-num" style="color:${(ESCALATION_LEVELS[Math.min(maxLevel,5)] || ESCALATION_LEVELS[0]).color};">${maxLevel}</div>
                 <div class="posture-stat-label">Peak Level</div>
             </div>
-            <div class="posture-stat">
-                <div class="posture-stat-num" style="color:${postureColor};">${avgScore}</div>
-                <div class="posture-stat-label">Avg Score</div>
-            </div>
+
             <div class="posture-stat">
                 <div class="posture-stat-num" style="color:${elevated > 0 ? '#ef4444' : cyanColor};">${elevated}</div>
                 <div class="posture-stat-label">Theaters L3+</div>
@@ -1273,7 +1267,7 @@ async function updateBluf(_resolvedUnused) {
             }
 
             // Methodology note (backend v3.4+) — plain-language guide to what
-            // the scores measure. Hidden via :empty when backend predates it.
+            // the levels measure. Hidden via :empty when backend predates it.
             if (data.methodology_note) {
                 const mEl = document.getElementById('blufMethodology');
                 if (mEl) mEl.textContent = data.methodology_note;
@@ -1371,7 +1365,6 @@ async function updateBluf(_resolvedUnused) {
             theatre_escalation_level: s.level,
             theatre_label:            s.label,
             theatre_color:            s.color,
-            rhetoric_score:           s.score,
             article_count:            s.article_count,
             vector_levels:            s.vector_levels || {},
             scanned_at:               s.timestamp,

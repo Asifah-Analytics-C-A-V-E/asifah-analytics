@@ -893,27 +893,26 @@
         <div class="composite-strip">
             <div class="gauge-card composite">
                 <div class="gauge-label" data-i18n="composite_label">Afghanistan Composite Pressure</div>
-                <div class="gauge-value composite" id="compositeScore">—</div>
                 <span class="level-pill" id="compositeLevel">—</span>
             </div>
             <div class="gauge-card">
                 <div class="gauge-label" data-i18n="vec_kinetic">Af-Pak Kinetic</div>
-                <div class="gauge-value" id="vecKineticScore">—</div>
+
                 <span class="level-pill" id="vecKineticLevel">—</span>
             </div>
             <div class="gauge-card">
                 <div class="gauge-label" data-i18n="vec_repression">Repression &amp; Rights</div>
-                <div class="gauge-value" id="vecRepressionScore">—</div>
+
                 <span class="level-pill" id="vecRepressionLevel">—</span>
             </div>
             <div class="gauge-card">
                 <div class="gauge-label" data-i18n="vec_external">External Wheels</div>
-                <div class="gauge-value" id="vecExternalScore">—</div>
+
                 <span class="level-pill" id="vecExternalLevel">—</span>
             </div>
             <div class="gauge-card">
                 <div class="gauge-label" data-i18n="vec_illicit">Illicit Economy</div>
-                <div class="gauge-value" id="vecIllicitScore">—</div>
+
                 <span class="level-pill" id="vecIllicitLevel">—</span>
             </div>
         </div>
@@ -1028,7 +1027,6 @@ const T = {
         level_surge: 'Surge',
 
         // Actor card labels
-        actor_score: 'Score',
         actor_signals: 'Signals',
         actor_baseline: 'Baseline',
         actor_show_articles: 'Show top articles',
@@ -1171,18 +1169,12 @@ function maybeShowPendingBanner() {
 
 function renderComposite() {
     const t = T[currentLang] || T.en;
-    document.getElementById('compositeScore').textContent = (scanData.composite_score || 0).toFixed(1);
     setPill('compositeLevel', scanData.composite_level || 'low');
 
-    const vs = scanData.vector_scores || {};
     const vl = scanData.vector_levels || {};
-    document.getElementById('vecKineticScore').textContent = (vs.kinetic_afpak || 0).toFixed(1);
     setPill('vecKineticLevel', vl.kinetic_afpak || 'low');
-    document.getElementById('vecRepressionScore').textContent = (vs.repression_rights || 0).toFixed(1);
     setPill('vecRepressionLevel', vl.repression_rights || 'low');
-    document.getElementById('vecExternalScore').textContent = (vs.external_friction || 0).toFixed(1);
     setPill('vecExternalLevel', vl.external_friction || 'low');
-    document.getElementById('vecIllicitScore').textContent = (vs.illicit_economy || 0).toFixed(1);
     setPill('vecIllicitLevel', vl.illicit_economy || 'low');
 }
 
@@ -1295,7 +1287,6 @@ function renderSoWhat() {
 function renderVectors() {
     const t = T[currentLang] || T.en;
     const grid = document.getElementById('vectorGrid');
-    const vs = scanData.vector_scores || {};
     const vl = scanData.vector_levels || {};
     const actors = scanData.actor_summaries || {};
 
@@ -1315,13 +1306,11 @@ function renderVectors() {
     let html = '';
     Object.entries(vectorMembers).forEach(([vid, members]) => {
         const memberNames = members.map(a => (actors[a] && actors[a].name) || a).join(', ');
-        const score = (vs[vid] || 0).toFixed(1);
         const level = vl[vid] || 'low';
         html += `
             <div class="vector-card">
                 <div class="vector-name">${escapeHtml(vectorLabels[vid] || vid)}</div>
-                <div style="display:flex; justify-content:space-between; align-items:baseline;">
-                    <span style="font-size:1.4rem; font-weight:700; color:var(--accent-cyan);">${score}</span>
+                <div style="display:flex; justify-content:flex-end; align-items:baseline;">
                     <span class="level-pill level-${level}">${escapeHtml(t['level_' + level] || level)}</span>
                 </div>
                 <div class="vector-actors">${escapeHtml(memberNames)}</div>
@@ -1359,7 +1348,7 @@ function renderCommodityCoupling() {
         document.getElementById('ccaCompositeText').textContent =
             'Composite commodity pressure: ' + story.alert;
         document.getElementById('ccaCompositeMeta').textContent =
-            (story.points || 0) + ' pts \u00b7 ' + (story.profile_count || 0) + ' commodities tracked';
+            (story.profile_count || 0) + ' commodities tracked';
     } else {
         comp.style.display = 'none';
     }
@@ -1407,7 +1396,7 @@ function renderActors() {
                 </div>
                 <div class="actor-role">${escapeHtml(a.role || '')}</div>
                 <div class="actor-stats">
-                    <div><span>${escapeHtml(t.actor_score)}:</span> <strong>${(a.score || 0).toFixed(1)}</strong></div>
+
                     <div><span>${escapeHtml(t.actor_signals)}:</span> <strong>${a.article_count || 0}</strong></div>
                     <div><span>${escapeHtml(t.actor_baseline)}:</span> <strong>${a.baseline || 0}/wk</strong></div>
                 </div>

@@ -422,8 +422,7 @@
 <!-- THEATRE BANNER -->
 <div class="theatre-banner" id="theatreBanner">
     <div>
-        <div class="theatre-score-big" id="theatreScore">--</div>
-        <div class="theatre-score-label" data-i18n="scoreLabel">SOVEREIGNTY PRESSURE SCORE / 100</div>
+
         <div class="theatre-badge" id="theatreBadge" style="background:#6b7280;">--</div>
         <div class="rumint-pill" id="rumintPill" style="display:none;"></div>
     </div>
@@ -517,7 +516,7 @@
 <!-- HISTORY CHART -->
 <div class="history-chart-card">
     <div class="history-chart-header">
-        <div class="history-chart-title" data-i18n="trendTitle">📈 PRESSURE TREND</div>
+        <div class="history-chart-title" data-i18n="trendTitle">📈 LEVEL TREND (L0-L6)</div>
         <div class="history-toggle-group">
             <button class="history-toggle-btn active" id="btn7d" onclick="setHistoryView('7d')">7D</button>
             <button class="history-toggle-btn" id="btn30d" onclick="setHistoryView('30d')">30D</button>
@@ -581,12 +580,12 @@
             pageFlag: 'GREENLAND', themeLabel: 'THEME',
             pageTitle: 'SOVEREIGNTY RHETORIC TRACKER',
             pageSubtitle: 'U.S. Pressure · Inuit/Greenlandic Voice · Denmark/NATO Defense · Russia Arctic Opportunism',
-            loading: 'Loading...', scoreLabel: 'SOVEREIGNTY PRESSURE SCORE / 100',
+            loading: 'Loading...',
             escalationLabel: 'SOVEREIGNTY CRISIS LEVEL',
             convergenceQuiet: 'No active convergence signal — monitoring baseline conditions',
             convergenceSub: 'Convergence fires when U.S. pressure meets active sovereignty defense',
             ladderTitle: '🪜 SOVEREIGNTY CRISIS LADDER',
-            trendTitle: '📈 PRESSURE TREND',
+            trendTitle: '📈 LEVEL TREND (L0-L6)',
             chartEmpty: 'Collecting data — first snapshot saves on next scan cycle',
             articlesTitle: '📰 TOP ARTICLES BY ACTOR',
             refreshScan: 'Refresh Scan',
@@ -652,11 +651,6 @@
     function renderTheatre(data) {
         const level  = data.theatre_level || 0;
         const lv     = ESCALATION_LEVELS[level] || ESCALATION_LEVELS[0];
-        const score  = data.theatre_score || 0;
-
-        const scoreEl = document.getElementById('theatreScore');
-        scoreEl.textContent = score;
-        scoreEl.style.color = lv.color;
 
         const badge = document.getElementById('theatreBadge');
         badge.textContent  = lv.label;
@@ -704,8 +698,6 @@
             if (!a) return;
             const cfg = ACTOR_CONFIG[id] || {};
             const lv  = ESCALATION_LEVELS[a.level || 0] || ESCALATION_LEVELS[0];
-            const score = a.raw_score || 0;
-            const pct   = Math.min(100, score);
 
             // Top articles
             let artHtml = '';
@@ -734,15 +726,7 @@
                     </div>
                     <div class="actor-level-badge" style="background:${lv.color}">L${a.level} ${lv.label}</div>
                 </div>
-                <div class="actor-score-bar-wrap">
-                    <div class="actor-score-bar-label">
-                        <span>${cfg.label || a.name}</span>
-                        <span>${score}/100</span>
-                    </div>
-                    <div class="actor-score-bar">
-                        <div class="actor-score-fill" style="width:${pct}%;background:${cfg.barColor || lv.color};"></div>
-                    </div>
-                </div>
+
                 <div class="actor-stats">
                     <span>📰 ${a.article_hits || 0} ${t.articles}</span>
                     <span>🔑 ${a.keyword_hits || 0} ${t.hits}</span>
@@ -792,6 +776,7 @@
             options: {
                 responsive: true, maintainAspectRatio: false,
                 plugins: { legend: { display: false }, tooltip: {
+                    callbacks: { label: ctx => `${ctx.dataset.label}: L${ctx.parsed.y}` },
                     backgroundColor: isDark ? '#0d1b2e' : '#fff',
                     titleColor: isDark ? '#e2f0fb' : '#0f172a',
                     bodyColor:  isDark ? '#93c5fd'  : '#334155',
@@ -800,7 +785,7 @@
                 }},
                 scales: {
                     x: { grid: { color: gridColor }, ticks: { color: tickColor, font: { family: fontFam, size: 9 }, maxTicksLimit: 8 }},
-                    y: { min: 0, max: 100, grid: { color: gridColor }, ticks: { color: tickColor, font: { family: fontFam, size: 9 }, stepSize: 20 }},
+                    y: { min: 0, max: 6, grid: { color: gridColor }, ticks: { color: tickColor, font: { family: fontFam, size: 9 }, stepSize: 1, callback: v => 'L' + v }},
                 }
             }
         });
@@ -823,15 +808,16 @@
             const entries = _sliceEntries(data.entries || data.history || [], _historyView);
             const legendEl = document.getElementById('historyLegend');
             if (legendEl) legendEl.innerHTML = `
-                <div class="history-legend-item"><div class="history-legend-dot" style="background:#38bdf8;"></div> Theatre Score</div>
+                <div class="history-legend-item"><div class="history-legend-dot" style="background:#38bdf8;"></div> Theatre Level</div>
                 <div class="history-legend-item"><div class="history-legend-dot" style="background:#3b82f6;"></div> U.S. Pressure</div>
                 <div class="history-legend-item"><div class="history-legend-dot" style="background:#22c55e;"></div> Sovereignty Defense</div>
                 <div class="history-legend-item"><div class="history-legend-dot" style="background:#ef4444;"></div> Russia Arctic</div>`;
             renderHistoryChart([
-                { label:'Theatre',   data: entries.map(e => e.theatre_score    || 0), borderColor:'#38bdf8', backgroundColor:'rgba(56,189,248,0.07)',  borderWidth:2, pointRadius:entries.length<15?3:0, fill:true,  tension:0.35 },
-                { label:'US',        data: entries.map(e => e.us_pressure_level*20 || 0), borderColor:'#3b82f6', backgroundColor:'transparent', borderWidth:1.5, pointRadius:0, fill:false, tension:0.35 },
-                { label:'Greenland', data: entries.map(e => ((e.greenland_level||0) + (e.denmark_level||0))*10), borderColor:'#22c55e', backgroundColor:'transparent', borderWidth:1.5, pointRadius:0, fill:false, tension:0.35 },
-                { label:'Russia',    data: entries.map(e => e.russia_level*20   || 0), borderColor:'#ef4444', backgroundColor:'transparent', borderWidth:1.5, pointRadius:0, fill:false, tension:0.35 },
+                // L0-L6 levels only. Sovereignty Defense = the higher of the Greenland and Denmark levels.
+                { label:'Theatre',   data: entries.map(e => e.theatre_level ?? null), borderColor:'#38bdf8', backgroundColor:'rgba(56,189,248,0.07)',  borderWidth:2, pointRadius:entries.length<15?3:0, fill:true,  stepped:true },
+                { label:'US',        data: entries.map(e => e.us_pressure_level ?? null), borderColor:'#3b82f6', backgroundColor:'transparent', borderWidth:1.5, pointRadius:0, fill:false, stepped:true },
+                { label:'Sovereignty Defense', data: entries.map(e => Math.max(e.greenland_level || 0, e.denmark_level || 0)), borderColor:'#22c55e', backgroundColor:'transparent', borderWidth:1.5, pointRadius:0, fill:false, stepped:true },
+                { label:'Russia',    data: entries.map(e => e.russia_level ?? null), borderColor:'#ef4444', backgroundColor:'transparent', borderWidth:1.5, pointRadius:0, fill:false, stepped:true },
             ], entries.map(e => _fmtLabel(e.timestamp)));
         } catch(e) { console.warn('[Greenland History]', e); }
     }

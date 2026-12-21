@@ -538,7 +538,7 @@
         <div style="display:flex;align-items:flex-end;gap:14px;margin-bottom:16px;">
             <div>
                 <div class="dashboard-score" id="outboundScore">--</div>
-                <div class="dashboard-label" data-i18n="outboundScoreLabel">OUTBOUND SCORE / 100</div>
+                <div class="dashboard-label" data-i18n="outboundScoreLabel">HIGHEST OUTBOUND LEVEL</div>
             </div>
             <div style="flex:1;" id="outboundRows"></div>
         </div>
@@ -550,7 +550,7 @@
         <div style="display:flex;align-items:flex-end;gap:14px;margin-bottom:16px;">
             <div>
                 <div class="dashboard-score" id="inboundScore">--</div>
-                <div class="dashboard-label" data-i18n="inboundScoreLabel">INBOUND SCORE / 100</div>
+                <div class="dashboard-label" data-i18n="inboundScoreLabel">HIGHEST INBOUND LEVEL</div>
             </div>
             <div style="flex:1;" id="inboundRows"></div>
         </div>
@@ -643,10 +643,10 @@
             fingerprintTitle:'CHINA PRESSURE FINGERPRINT — Live Cross-Theater Feed',
             fingerprintNote:'Inbound data sourced directly from China Rhetoric Tracker Redis fingerprint — no re-scan needed. Updates every time China tracker runs.',
             outboundTitle:'OUTBOUND — TAIWAN POSTURE',
-            outboundScoreLabel:'OUTBOUND SCORE / 100',
+            outboundScoreLabel:'HIGHEST OUTBOUND LEVEL',
             outboundQ:'Q: Is Taiwan hardening its posture in ways that could trigger a PLA response?',
             inboundTitle:'INBOUND — CHINA PRESSURE',
-            inboundScoreLabel:'INBOUND SCORE / 100',
+            inboundScoreLabel:'HIGHEST INBOUND LEVEL',
             inboundQ:'Q: What is Beijing signaling at Taiwan right now?',
             ladderTitle:'🪜 ESCALATION LADDER',
             trendTitle:'📈 DETERRENCE TREND',
@@ -674,19 +674,19 @@
     const HISTORY_CONFIG = {
         historyUrl: API_BASE + '/api/rhetoric/taiwan/history',
         compareTheatres: [
-            { label:'Taiwan (Outbound)',  url: API_BASE + '/api/rhetoric/taiwan/history', color:'#7dd3fc', field:'outbound_score' },
-            { label:'Taiwan (Inbound)',   url: API_BASE + '/api/rhetoric/taiwan/history', color:'#ef4444', field:'inbound_score'  },
-            { label:'China (Outbound)',   url: API_BASE + '/api/rhetoric/china/history',  color:'#f97316', field:'outbound_score' },
-            { label:'China (Inbound)',    url: API_BASE + '/api/rhetoric/china/history',  color:'#a78bfa', field:'inbound_score'  },
+            { label:'Taiwan', url: API_BASE + '/api/rhetoric/taiwan/history', color:'#7dd3fc', field:'level' },
+            { label:'China',  url: API_BASE + '/api/rhetoric/china/history',  color:'#f97316', field:'level' },
         ]
     };
 
+    // Dec 21 2026: chart plots LEVELS (L0-L6), not 0-100 scores
     const LEVEL_ZONES = [
-        { yMin:0,  yMax:20,  color:'rgba(107,114,128,0.08)' },
-        { yMin:20, yMax:40,  color:'rgba(59,130,246,0.08)'  },
-        { yMin:40, yMax:60,  color:'rgba(245,158,11,0.10)'  },
-        { yMin:60, yMax:80,  color:'rgba(249,115,22,0.12)'  },
-        { yMin:80, yMax:100, color:'rgba(220,38,38,0.14)'   },
+        { yMin:0, yMax:1, color:'rgba(107,114,128,0.08)' },
+        { yMin:1, yMax:2, color:'rgba(59,130,246,0.08)'  },
+        { yMin:2, yMax:3, color:'rgba(245,158,11,0.10)'  },
+        { yMin:3, yMax:4, color:'rgba(249,115,22,0.12)'  },
+        { yMin:4, yMax:5, color:'rgba(239,68,68,0.13)'   },
+        { yMin:5, yMax:6, color:'rgba(153,27,27,0.15)'   },
     ];
 
     const zoneBandPlugin = {
@@ -739,12 +739,12 @@
                         bodyColor:isDark?'#94a3b8':'#204060',
                         titleFont:{family:fontFam,size:11,weight:'bold'},
                         bodyFont:{family:fontFam,size:10},
-                        callbacks:{label:ctx=>`${ctx.dataset.label}: ${ctx.parsed.y}`}
+                        callbacks:{label:ctx=>`${ctx.dataset.label}: L${ctx.parsed.y}`}
                     }
                 },
                 scales:{
                     x:{grid:{color:gridColor},ticks:{color:tickColor,font:{family:fontFam,size:9},maxRotation:0,maxTicksLimit:10}},
-                    y:{min:0,max:100,grid:{color:gridColor},ticks:{color:tickColor,font:{family:fontFam,size:9},stepSize:20}}
+                    y:{min:0,max:6,grid:{color:gridColor},ticks:{color:tickColor,font:{family:fontFam,size:9},stepSize:1,callback:v=>'L'+v}}
                 }
             }
         });
@@ -759,11 +759,11 @@
             const entries = _sliceEntries(history, _historyView);
             const legendEl = document.getElementById('historyLegend');
             if (legendEl) legendEl.innerHTML = `
-                <div class="history-legend-item"><div class="history-legend-dot" style="background:#7dd3fc;"></div> Outbound (Taiwan posture)</div>
-                <div class="history-legend-item"><div class="history-legend-dot" style="background:#ef4444;"></div> Inbound (China pressure)</div>`;
+                <div class="history-legend-item"><div class="history-legend-dot" style="background:#7dd3fc;"></div> Overall level</div>
+                <div class="history-legend-item"><div class="history-legend-dot" style="background:#ef4444;"></div> PLA posture (level)</div>`;
             renderHistoryChart([
-                { label:'Outbound', data:entries.map(e=>e.outbound_score??0), borderColor:'#7dd3fc', backgroundColor:'rgba(125,211,252,0.07)', borderWidth:2, pointRadius:entries.length<15?3:0, pointHoverRadius:4, fill:true, tension:0.35 },
-                { label:'Inbound',  data:entries.map(e=>e.inbound_score??0),  borderColor:'#ef4444', backgroundColor:'rgba(239,68,68,0.07)',    borderWidth:2, pointRadius:entries.length<15?3:0, pointHoverRadius:4, fill:true, tension:0.35 },
+                { label:'Overall level', data:entries.map(e=>e.level??0), borderColor:'#7dd3fc', backgroundColor:'rgba(125,211,252,0.07)', borderWidth:2, pointRadius:entries.length<15?3:0, pointHoverRadius:4, fill:true, tension:0.35 },
+                { label:'PLA posture', data:entries.map(e=>e.china_pla_level??0),  borderColor:'#ef4444', backgroundColor:'rgba(239,68,68,0.07)',    borderWidth:2, pointRadius:entries.length<15?3:0, pointHoverRadius:4, fill:true, tension:0.35 },
             ], entries.map(e=>_fmtLabel(e.ts)));
         } catch(e) { console.warn('[HistoryChart]', e); }
     }
@@ -781,7 +781,7 @@
             const labels = maxEntries.map(e => _fmtLabel(e.ts));
             const datasets = HISTORY_CONFIG.compareTheatres.map((t, i) => {
                 const h = results[i].status==='fulfilled' && results[i].value?.history ? _sliceEntries(results[i].value.history, _historyView) : [];
-                const field = t.field || 'outbound_score';
+                const field = t.field || 'level';
                 return { label:t.label, data:h.map(x=>x[field]??0), borderColor:t.color, backgroundColor:'transparent', borderWidth:2, pointRadius:h.length<15?3:0, pointHoverRadius:4, fill:false, tension:0.35 };
             });
             const legendEl = document.getElementById('historyLegend');
@@ -872,7 +872,7 @@
 
     // ── DUAL DASHBOARD ──
     function renderDualDashboard(data) {
-        document.getElementById('outboundScore').textContent = data.outbound_score || 0;
+        document.getElementById('outboundScore').textContent = 'L' + (data.outbound_max_level || 0);
         document.getElementById('outboundScore').style.color = '#7dd3fc';
 
         const outRows = [
@@ -890,7 +890,7 @@
             </div>`;
         }).join('');
 
-        document.getElementById('inboundScore').textContent = data.inbound_score || 0;
+        document.getElementById('inboundScore').textContent = 'L' + (data.inbound_max_level || 0);
         document.getElementById('inboundScore').style.color = (ESCALATION_LEVELS[data.inbound_max_level||0]||ESCALATION_LEVELS[0]).color;
 
         const inRows = [
@@ -958,7 +958,6 @@
                 <div class="actor-stats">
                     <span>📰 ${a.article_count||0} ${t.articles}</span>
                     <span>📊 ${t.maxLevel} ${level}</span>
-                    <span>⚖️ Score: ${a.weighted_score||0}</span>
                 </div>
                 ${triggers.length ? `<div class="matched-triggers">${triggerPills}</div>` : ''}
                 <div class="direction-tag ${isOut?'outbound':'inbound'}">${isOut?t.outboundTag:t.inboundTag}</div>
@@ -990,7 +989,7 @@
                 const triggerLabel = art.trigger ? `<span class="article-trigger">${art.trigger}</span>` : '';
                 item.innerHTML = `
                     <a href="${art.url||'#'}" target="_blank" rel="noopener" class="article-link">${art.title||'Untitled'}</a>${triggerLabel}
-                    <div class="article-meta">${art.source||''} ${dt?'· '+dt:''} · Contribution: ${(art.contribution||0).toFixed(2)}</div>
+                    <div class="article-meta">${art.source||''} ${dt?'· '+dt:''}</div>
                 `;
                 section.appendChild(item);
             });

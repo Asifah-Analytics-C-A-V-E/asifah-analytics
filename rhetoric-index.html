@@ -976,9 +976,8 @@ function renderConvergencePanel(panel) {
         if (data?.delta && data.delta.direction !== 'insufficient_data') {
             const arrows = { rising: '▲', falling: '▼', stable: '→' };
             const cls    = { rising: 'delta-rising', falling: 'delta-falling', stable: 'delta-stable' };
-            const sc = data.delta.score_change > 0 ? `+${data.delta.score_change}` : data.delta.score_change;
             deltaHtml = `<span class="tracker-delta ${cls[data.delta.direction] || 'delta-stable'}">
-                ${arrows[data.delta.direction] || '→'} ${sc} pts vs ${data.delta.vs_period || 'prior scans'}
+                ${arrows[data.delta.direction] || '→'} ${data.delta.direction} vs ${data.delta.vs_period || 'prior scans'}
             </span>`;
         }
 
@@ -987,7 +986,7 @@ function renderConvergencePanel(panel) {
         ).join('');
 
         const metaLine = data
-            ? `<span style="font-size:10px;color:var(--text-muted);">Specificity: ${data.specificity_score ?? '--'}/10 · ${data.total_articles ?? '--'} articles analyzed</span>`
+            ? `<span style="font-size:10px;color:var(--text-muted);">${data.total_articles ?? '--'} articles analyzed</span>`
             : '';
 
         // Special badges (Iran = command node, Israel = strike actor)
@@ -1056,7 +1055,7 @@ function renderConvergencePanel(panel) {
             return Math.min(5, Math.round(s / 20));
         });
         const maxLevel = Math.max(...levels);
-        const avgScore = Math.round(loaded.reduce((s, r) => s + (r.data.theatre_score || 0), 0) / loaded.length);
+
         const elevated = levels.filter(l => l >= 3).length;
 
         let postureLabel, postureColor;
@@ -1077,10 +1076,7 @@ function renderConvergencePanel(panel) {
                 <div class="posture-stat-num" style="color:${(ESCALATION_LEVELS[Math.min(maxLevel,5)] || ESCALATION_LEVELS[0]).color};">${maxLevel}</div>
                 <div class="posture-stat-label">Peak Level</div>
             </div>
-            <div class="posture-stat">
-                <div class="posture-stat-num" style="color:${postureColor};">${avgScore}</div>
-                <div class="posture-stat-label">Avg Score</div>
-            </div>
+
             <div class="posture-stat">
                 <div class="posture-stat-num" style="color:${elevated > 0 ? '#ef4444' : cyanColor};">${elevated}</div>
                 <div class="posture-stat-label">Theaters L3+</div>
@@ -1239,7 +1235,6 @@ function renderConvergencePanel(panel) {
             theatre_escalation_level: s.level,
             theatre_label:            s.label,
             theatre_color:            s.color,
-            rhetoric_score:           s.score,
             article_count:            s.article_count,
             vector_levels:            s.vector_levels || {},
             scanned_at:               s.timestamp,

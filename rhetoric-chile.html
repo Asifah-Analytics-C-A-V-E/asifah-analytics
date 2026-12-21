@@ -845,27 +845,27 @@
         <div class="composite-strip">
             <div class="gauge-card composite">
                 <div class="gauge-label" data-i18n="composite_label">Chile Composite Pressure</div>
-                <div class="gauge-value composite" id="compositeScore">—</div>
+
                 <span class="level-pill" id="compositeLevel">—</span>
             </div>
             <div class="gauge-card">
                 <div class="gauge-label" data-i18n="vec_domestic">Domestic Stability</div>
-                <div class="gauge-value" id="vecDomesticScore">—</div>
+
                 <span class="level-pill" id="vecDomesticLevel">—</span>
             </div>
             <div class="gauge-card">
                 <div class="gauge-label" data-i18n="vec_resource">Resource Sector</div>
-                <div class="gauge-value" id="vecResourceScore">—</div>
+
                 <span class="level-pill" id="vecResourceLevel">—</span>
             </div>
             <div class="gauge-card">
                 <div class="gauge-label" data-i18n="vec_us">US Alignment</div>
-                <div class="gauge-value" id="vecUsScore">—</div>
+
                 <span class="level-pill" id="vecUsLevel">—</span>
             </div>
             <div class="gauge-card">
                 <div class="gauge-label" data-i18n="vec_china">China Alignment</div>
-                <div class="gauge-value" id="vecChinaScore">—</div>
+
                 <span class="level-pill" id="vecChinaLevel">—</span>
             </div>
         </div>
@@ -1027,7 +1027,7 @@ const T = {
         level_surge: 'Surge',
 
         // Actor card labels
-        actor_score: 'Score',
+
         actor_signals: 'Signals',
         actor_baseline: 'Baseline',
         actor_show_articles: 'Show top articles',
@@ -1047,7 +1047,7 @@ const T = {
         ftr_sources: 'DATA SOURCES',
         ftr_sources_text: 'La Tercera, El Mercurio (Emol), BioBioChile, Cooperativa (native Spanish RSS); Reuters Americas; GDELT (English + Spanish queries); NewsAPI; Brave Search fallback. Cross-tracker fingerprints from commodity tracker (copper + lithium supply-risk).',
         ftr_method: 'METHODOLOGY',
-        ftr_method_text: '7-actor frame: Presidency, Cancillería, Mining sector, Mapuche conflict, Constitutional politics, US-Chile bilateral, China-Chile/lithium. 4-vector composite score: Domestic Stability, Resource-Sector Politics, US Alignment, China Alignment. Tripwire system flags low-base-rate high-impact events. Scan refreshes every 12 hours.',
+        ftr_method_text: '7-actor frame: Presidency, Cancillería, Mining sector, Mapuche conflict, Constitutional politics, US-Chile bilateral, China-Chile/lithium. 4-vector composite: Domestic Stability, Resource-Sector Politics, US Alignment, China Alignment. Tripwire system flags low-base-rate high-impact events. Scan refreshes every 12 hours.',
         ftr_connected: 'CONNECTED TRACKERS',
         ftr_disclaimer_label: '⚠️ DISCLAIMER',
         ftr_disclaimer_text: 'This page provides analytical estimates based on open-source intelligence aggregation. It does not constitute investment advice, intelligence assessments, or policy recommendations. Always consult authoritative sources for decision-making. Not for operational use.',
@@ -1172,18 +1172,12 @@ function maybeShowPendingBanner() {
 
 function renderComposite() {
     const t = T[currentLang] || T.en;
-    document.getElementById('compositeScore').textContent = (scanData.composite_score || 0).toFixed(1);
     setPill('compositeLevel', scanData.composite_level || 'low');
 
-    const vs = scanData.vector_scores || {};
     const vl = scanData.vector_levels || {};
-    document.getElementById('vecDomesticScore').textContent = (vs.domestic_stability || 0).toFixed(1);
     setPill('vecDomesticLevel', vl.domestic_stability || 'low');
-    document.getElementById('vecResourceScore').textContent = (vs.resource_sector || 0).toFixed(1);
     setPill('vecResourceLevel', vl.resource_sector || 'low');
-    document.getElementById('vecUsScore').textContent = (vs.us_alignment || 0).toFixed(1);
     setPill('vecUsLevel', vl.us_alignment || 'low');
-    document.getElementById('vecChinaScore').textContent = (vs.china_alignment || 0).toFixed(1);
     setPill('vecChinaLevel', vl.china_alignment || 'low');
 }
 
@@ -1304,7 +1298,6 @@ function renderSoWhat() {
 function renderVectors() {
     const t = T[currentLang] || T.en;
     const grid = document.getElementById('vectorGrid');
-    const vs = scanData.vector_scores || {};
     const vl = scanData.vector_levels || {};
     const actors = scanData.actor_summaries || {};
 
@@ -1324,13 +1317,11 @@ function renderVectors() {
     let html = '';
     Object.entries(vectorMembers).forEach(([vid, members]) => {
         const memberNames = members.map(a => (actors[a] && actors[a].name) || a).join(', ');
-        const score = (vs[vid] || 0).toFixed(1);
         const level = vl[vid] || 'low';
         html += `
             <div class="vector-card">
                 <div class="vector-name">${escapeHtml(vectorLabels[vid] || vid)}</div>
-                <div style="display:flex; justify-content:space-between; align-items:baseline;">
-                    <span style="font-size:1.4rem; font-weight:700; color:var(--accent-cyan);">${score}</span>
+                <div style="display:flex; justify-content:flex-end; align-items:baseline;">
                     <span class="level-pill level-${level}">${escapeHtml(t['level_' + level] || level)}</span>
                 </div>
                 <div class="vector-actors">${escapeHtml(memberNames)}</div>
@@ -1366,7 +1357,7 @@ function renderCommodityCoupling() {
                     <span class="level-pill level-${alert}">${escapeHtml(t['level_' + alert] || alert)}</span>
                 </div>
                 <div class="commodity-card-detail">
-                    ${sigCount} signals · weighted score ${risk.country_weighted_score || 0}
+                    ${sigCount} signals
                     ${top.title ? `<br><br>📰 <em>${escapeHtml(top.title)}</em> — ${escapeHtml(top.source || '')}` : ''}
                 </div>
             </div>`;
@@ -1416,7 +1407,7 @@ function renderActors() {
                 </div>
                 <div class="actor-role">${escapeHtml(a.role || '')}</div>
                 <div class="actor-stats">
-                    <div><span>${escapeHtml(t.actor_score)}:</span> <strong>${(a.score || 0).toFixed(1)}</strong></div>
+
                     <div><span>${escapeHtml(t.actor_signals)}:</span> <strong>${a.article_count || 0}</strong></div>
                     <div><span>${escapeHtml(t.actor_baseline)}:</span> <strong>${a.baseline || 0}/wk</strong></div>
                 </div>

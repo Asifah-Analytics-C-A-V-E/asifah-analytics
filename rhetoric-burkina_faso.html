@@ -298,10 +298,7 @@ header {
         <div class="posture-label" style="color:#6b7280;" id="postureLabel">🇧🇫 Burkina Faso Posture</div>
         <div class="posture-level" id="postureLevel">loading…</div>
     </div>
-    <div class="posture-right">
-        <div class="posture-score" id="postureScore">—</div>
-        <div class="posture-score-label">composite / 100</div>
-    </div>
+
 </div>
 
 <section class="card">
@@ -347,7 +344,7 @@ header {
     <div class="sub" style="margin-bottom:10px;">
         <strong>Refusal</strong> is the state taking the mines (SOPAMIB, the mining code, the 2026 refinery);
         <strong>capture</strong> is foreign positioning — above all the Gulf, the leading buyer. Refusal is not "low capture":
-        both can run at once, so both scores are shown.
+        both can run at once, so both are shown.
     </div>
     <div id="axisBody"><div class="loading">Reading the commercial axis…</div></div>
 </section>
@@ -480,8 +477,7 @@ function renderPosture(d){
     el('postureLabel').style.color = c;
     el('postureLevel').style.color = c;
     el('postureLevel').textContent = (lvl == null) ? 'UNREAD' : ('L' + lvl + ' · ' + (d.theatre_label || '').toUpperCase());
-    el('postureScore').textContent = (d.theatre_score == null) ? '—' : d.theatre_score;
-    el('postureScore').style.color = c;
+
     el('lastUpdated').textContent = fmtDate(d.last_updated) + (d.cached ? ' (cached)' : '');
     if (lvl >= 2 && (d.kinetic_level || 0) < lvl) {
         el('postureLabel').innerHTML += ' <span class="pill pill-mute">set by pressure and reporting, not by the ladders</span>';
@@ -733,9 +729,9 @@ var AXIS_WORDS = { unread:'Unread', quiet:'Quiet', capture:'Capture', refusal:'R
 var AXIS_COLORS = { unread:'#6b7280', quiet:'#94a3b8', capture:'#f59e0b', refusal:'#22c55e' };
 function renderAxis(d){
     var g = d.commercial_axis || {}, wp = d.wheel_presence || {};
-    var extra = '<div class="ask-grid"><div class="ask'+(g.capture_score?' lit':'')+'"><b>Capture score · '+esc(g.capture_score||0)+'</b>foreign positioning (the Gulf channel)</div>'
-              + '<div class="ask'+(g.refusal_score?' lit':'')+'"><b>Refusal score · '+esc(g.refusal_score||0)+'</b>the state taking control (SOPAMIB, code, refinery)</div></div>';
-    if (g.both_hot) extra += '<div class="axis-note warn">Capture AND refusal are both live this window: read both numbers, not the word.</div>';
+    var extra = '<div class="ask-grid"><div class="ask'+(g.capture_score?' lit':'')+'"><b>Capture · '+(g.capture_score?'live':'quiet')+'</b>foreign positioning (the Gulf channel)</div>'
+              + '<div class="ask'+(g.refusal_score?' lit':'')+'"><b>Refusal · '+(g.refusal_score?'live':'quiet')+'</b>the state taking control (SOPAMIB, code, refinery)</div></div>';
+    if (g.both_hot) extra += '<div class="axis-note warn">Capture AND refusal are both live this window: read both, not the label.</div>';
     if (wp.gulf && wp.gulf.page_note) extra += '<div class="axis-note"><strong>The Gulf:</strong> '+esc(wp.gulf.page_note)+'</div>';
     stateCard('axis', g, AXIS_WORDS, AXIS_COLORS, extra);
 }
