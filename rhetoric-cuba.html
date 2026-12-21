@@ -563,6 +563,31 @@
     .vzp-purpose div { font-size: 0.8rem; line-height: 1.5; color: var(--text-secondary); }
     .vzp-purpose b { color: var(--text-primary); display: block; margin-bottom: 2px; }
     .vzp-note { font-size: 0.74rem; color: var(--text-muted); font-style: italic; margin-top: 12px; line-height: 1.5; }
+    /* Dec 21 2026: "If Washington moves" -- regime-change scenario (cuba_scenario_watch) */
+    .scn-card { border-radius: 12px; padding: 22px; margin-bottom: 16px;
+        border: 2px solid rgba(56,189,248,0.35);
+        background: linear-gradient(135deg, rgba(56,189,248,0.05) 0%, rgba(124,58,237,0.04) 100%); }
+    .vzp-step.s-state_media_only { border-left-color: #a78bfa; }
+    .vzp-step.s-not_seen { opacity: 0.6; }
+    .scn-partners { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+    .scn-partner { border: 1px solid rgba(148,163,184,0.25); border-left: 4px solid #64748b; border-radius: 8px;
+        padding: 10px 12px; font-size: 0.8rem; line-height: 1.45; color: var(--text-secondary); }
+    .scn-partner.s-confirmed { border-left-color: #dc2626; }
+    .scn-partner.s-reported_once { border-left-color: #f97316; }
+    .scn-partner.s-state_media_only, .scn-partner.s-rumour { border-left-color: #a78bfa; }
+    .scn-partner.s-not_seen { opacity: 0.75; }
+    .scn-partner .scn-name { font-weight: 800; color: var(--text-primary); font-size: 0.9rem; }
+    .scn-partner .scn-stance { font-weight: 700; color: var(--text-primary); margin: 3px 0; }
+    .scn-meta { font-size: 0.7rem; color: var(--text-muted); }
+    .scn-items { margin: 6px 0 0; padding-left: 16px; }
+    .scn-items li { margin-bottom: 3px; }
+    .scn-items a { color: inherit; }
+    .scn-lang { display: inline-block; font-size: 0.6rem; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase;
+        border: 1px solid rgba(148,163,184,0.4); border-radius: 4px; padding: 0 4px; margin-right: 4px; }
+    .scn-record { margin-top: 6px; font-size: 0.74rem; color: var(--text-secondary); border-top: 1px dashed rgba(148,163,184,0.3);
+        padding-top: 5px; }
+    .scn-record b { color: var(--text-primary); }
+    .scn-lanes { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
 </style>
 <link rel="stylesheet" href="resources/asifah-standard-shell.css">
 <script src="resources/asifah-standard-shell.js" defer></script>
@@ -718,6 +743,29 @@
     <div class="vzp-phase">If it happened</div>
     <div class="vzp-purpose" id="vzpIf"></div>
     <div class="vzp-note" id="vzpNote"></div>
+</div>
+<!-- Dec 21 2026: IF WASHINGTON MOVES -- the forcible-regime-change scenario, read from open sources -->
+<div class="scn-card" id="scnCard" style="display:none;">
+    <div class="interp-scenario-header">
+        <span class="interp-scenario-icon">🛰️</span>
+        <div>
+            <div class="interp-scenario-label">If Washington moves · What open sources say about a forcible US move on Cuba</div>
+            <div class="interp-scenario-value" id="scnHeadline">--</div>
+        </div>
+    </div>
+    <div class="vzp-read" id="scnRead"></div>
+    <div class="vzp-note" id="scnFraming" style="margin-top:0;"></div>
+    <div class="vzp-phase">US signals this cycle</div>
+    <div class="vzp-steps" id="scnUs"></div>
+    <div id="scnUsRecord"></div>
+    <div class="vzp-phase">Havana's alert</div>
+    <div class="vzp-steps" id="scnAlert"></div>
+    <div id="scnAlertRecord"></div>
+    <div class="vzp-phase">How Cuba's partners say they would react · read in Russian, Spanish, Portuguese, Chinese and English</div>
+    <div class="scn-partners" id="scnPartners"></div>
+    <div class="vzp-phase">What sources say would follow</div>
+    <div class="scn-lanes" id="scnLanes"></div>
+    <div class="vzp-note" id="scnNote"></div>
 </div>
 
 <!-- RED LINES CARD -->
@@ -1386,12 +1434,66 @@ function renderVzPattern(data) {
     card.style.display = 'block';
 }
 
+function renderScenario(data) {
+    const card = document.getElementById('scnCard');
+    const sc = data.regime_change_scenario;
+    if (!card) return;
+    if (!sc || !sc.read) { card.style.display = 'none'; return; }
+    const esc = escapeHtmlRL;
+    const link = (it) => {
+        const t = esc(it.title || '');
+        const u = String(it.url || '');
+        const lang = it.lang ? `<span class="scn-lang">${esc(it.lang)}</span>` : '';
+        const sm = it.state_media ? ' <span style="opacity:.7">(state media)</span>' : '';
+        const body = u.startsWith('https://') ? `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>` : t;
+        return `<li>${lang}${body} <span style="opacity:.7">-- ${esc(it.outlet || '')}</span>${sm}</li>`;
+    };
+    const record = (rows, title) => (rows && rows.length) ? `<div class="scn-record"><b>${title}</b>` +
+        rows.map(r => `<div>${esc(r.date)}: ${esc(r.text)} <span style="opacity:.7">(${esc(r.source)})</span></div>`).join('') +
+        '</div>' : '';
+    const step = (s) => `<div class="vzp-step s-${esc(s.status)}"><b>${esc(s.label)}</b>` +
+        `<span class="vzp-status">· ${esc(s.status_text)}</span>` +
+        ((s.items || []).length ? `<ul class="scn-items">${s.items.slice(0, 2).map(link).join('')}</ul>` : '') + '</div>';
+
+    document.getElementById('scnHeadline').textContent = sc.short || '';
+    document.getElementById('scnHeadline').style.color = sc.level >= 3 ? '#f97316' : '#38bdf8';
+    document.getElementById('scnRead').textContent = sc.read || '';
+    document.getElementById('scnFraming').textContent = sc.framing || '';
+    document.getElementById('scnUs').innerHTML = (sc.us_signals || []).concat(sc.us_offramp ? [sc.us_offramp] : []).map(step).join('');
+    document.getElementById('scnUsRecord').innerHTML = record(sc.us_on_record, 'On the record');
+    document.getElementById('scnAlert').innerHTML = (sc.cuba_alert || []).map(step).join('');
+    document.getElementById('scnAlertRecord').innerHTML = record(sc.cuba_on_record, 'On the record');
+    document.getElementById('scnPartners').innerHTML = (sc.partners || []).map(p => {
+        const outlets = (p.outlets || []).length ? `Outlets: ${esc(p.outlets.join(', '))}` : '';
+        const sm = (p.state_media_outlets || []).length ?
+            `State media (${esc(p.state_media_outlets.join(', '))})${p.state_media_stance ? ': ' + esc(p.state_media_stance) : ''} -- shown, not counted` : '';
+        return `<div class="scn-partner s-${esc(p.status)}">` +
+            `<div class="scn-name">${esc(p.flag || '')} ${esc(p.name)}</div>` +
+            `<div class="scn-stance">${esc(p.stance_label)}</div>` +
+            `<div class="scn-meta">${esc(p.status_text)}${outlets ? ' · ' + outlets : ''}</div>` +
+            (sm ? `<div class="scn-meta">${sm}</div>` : '') +
+            ((p.items || []).length ? `<ul class="scn-items">${p.items.slice(0, 3).map(link).join('')}</ul>` : '') +
+            record(p.on_record, 'On the record') + '</div>';
+    }).join('');
+    document.getElementById('scnLanes').innerHTML = (sc.consequences || []).map(c => {
+        const n = c.outlet_count || 0;
+        const rec = c.on_record ? `<div class="scn-record">${esc(c.on_record.date)}: ${esc(c.on_record.text)} <span style="opacity:.7">(${esc(c.on_record.source)})</span></div>` : '';
+        if (!n && !rec) return '';
+        return `<div class="vzp-step ${n >= 2 ? 's-reported_once' : 's-not_seen'}"><b>${esc(c.label)}</b>` +
+            `<span class="vzp-status">· ${n} outlet${n === 1 ? '' : 's'} this cycle</span>` +
+            ((c.items || []).length ? `<ul class="scn-items">${c.items.slice(0, 2).map(link).join('')}</ul>` : '') + rec + '</div>';
+    }).join('');
+    document.getElementById('scnNote').textContent = (sc.evidence_note || '') + (sc.as_of ? ` Scenario module ${sc.version || ''}, dated ${sc.as_of}.` : '');
+    card.style.display = 'block';
+}
+
 function renderAll(data) {
     window._lastCubaData = data;
     renderBanner(data);
     renderRumint(data);
     renderSoWhat(data);
     try { renderVzPattern(data); } catch (e) { console.warn('vz pattern render', e); }
+    try { renderScenario(data); } catch (e) { console.warn('scenario render', e); }
     renderRedLines(data);
     renderCrossTheater(data);
     renderButterfly(data);
