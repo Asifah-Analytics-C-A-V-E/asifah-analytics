@@ -1,4 +1,4 @@
-/* Asifah Analytics -- GEO  v1.0.3  (Dec 21 2026: Bolivia stability + rhetoric pages on the map; v1.0.2 Dec 6 2026: Panama rhetoric page on the map; v1.0.1 Dec 5 2026: Ghana + Cote d'Ivoire pages; v1.0.0 Nov 8 2026)
+/* Asifah Analytics -- GEO  v1.0.4  (Dec 21 2026 (b): Honduras pages on the map; v1.0.3 Dec 21 2026: Bolivia stability + rhetoric pages on the map; v1.0.2 Dec 6 2026: Panama rhetoric page on the map; v1.0.1 Dec 5 2026: Ghana + Cote d'Ivoire pages; v1.0.0 Nov 8 2026)
  *
  * ONE answer, sitewide, to "where is this?". Before this file the GPI map,
  * the regional maps and the GPI's country pills each kept their own list of
@@ -91,8 +91,8 @@
 
   // Country pages that exist today -> a click goes somewhere real, never a dead link.
   // (Add a key here when a new tracker page ships; nothing else needs it.)
-  var RHETORIC = ' afghanistan argentina armenia azerbaijan belarus bolivia burkina_faso canada chile china cuba cyprus dprk egypt greece greenland hungary india iran iraq israel japan kazakhstan lebanon libya mali mexico moldova oman pakistan panama paraguay peru philippines poland qatar russia saudi_arabia somalia sudan syria taiwan turkey uae uk ukraine us venezuela vietnam yemen ';
-  var STABILITY = ' albania algeria bahrain belgium bolivia brazil car chad colombia drc equatorial_guinea cote_d_ivoire ethiopia ghana guinea haiti jordan kenya kuwait madagascar morocco mozambique niger nigeria panama rwanda south_africa south_sudan tanzania tunisia turkmenistan uganda ';
+  var RHETORIC = ' afghanistan argentina armenia azerbaijan belarus bolivia burkina_faso canada chile china cuba cyprus dprk egypt greece greenland honduras hungary india iran iraq israel japan kazakhstan lebanon libya mali mexico moldova oman pakistan panama paraguay peru philippines poland qatar russia saudi_arabia somalia sudan syria taiwan turkey uae uk ukraine us venezuela vietnam yemen ';
+  var STABILITY = ' albania algeria bahrain belgium bolivia brazil car chad colombia drc equatorial_guinea cote_d_ivoire ethiopia ghana guinea haiti honduras jordan kenya kuwait madagascar morocco mozambique niger nigeria panama rwanda south_africa south_sudan tanzania tunisia turkmenistan uganda ';
   var PAGE_ALIAS = { south_korea: 'south-korea-stability.html', north_korea: 'rhetoric-dprk.html', hezbollah: 'rhetoric-lebanon.html',
                      houthis: 'rhetoric-yemen.html', lebanon: 'rhetoric-lebanon.html',
                      ivory_coast: 'cote_d_ivoire-stability.html' };   // Dec 5 2026
