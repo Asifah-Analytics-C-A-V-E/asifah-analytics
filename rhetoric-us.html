@@ -1828,19 +1828,31 @@ function renderMigrationHub(data) {
             `<td style="padding:6px 8px;text-align:right;">${Number(o.latest || 0).toLocaleString()}</td>` +
             `<td style="padding:6px 8px;text-align:right;">${o.share_pct == null ? '—' : o.share_pct + '%'}</td>` +
             `<td style="padding:6px 8px;text-align:right;color:${stCol[o.state] || '#64748b'};">${escapeHtml(o.state)} (${pct(o.change_3m_pct)})</td>` +
-            `<td style="padding:6px 8px;">${cls}</td></tr>`;
+            `<td style="padding:6px 8px;">${cls}</td>` +
+            `<td style="padding:6px 8px;text-align:right;">${o.remittances_pct_gdp == null ? '—' : o.remittances_pct_gdp + '%'}</td></tr>`;
     }).join('');
     const th = (t, r) => `<th style="padding:6px 8px;font-size:0.65rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);text-align:${r ? 'right' : 'left'};">${t}</th>`;
     body.innerHTML =
         `<div style="font-weight:700;margin:6px 0 10px;color:var(--text-primary);">${escapeHtml(_em(m.headline))}</div>` +
         `<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:0.82rem;">` +
-        `<tr>${th('Origin')}${th(escapeHtml((m.latest_month || '') + ' encounters'), 1)}${th('Share', 1)}${th('3-month trend', 1)}${th('Spoke on the US wheel')}</tr>${rows}</table></div>` +
+        `<tr>${th('Origin')}${th(escapeHtml((m.latest_month || '') + ' encounters'), 1)}${th('Share', 1)}${th('3-month trend', 1)}${th('Spoke on the US wheel')}${th('Remittances, % of GDP', 1)}</tr>${rows}</table></div>` +
         `<div style="margin-top:12px;padding:10px 12px;border-radius:8px;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.3);">` +
         `<div style="font-size:0.7rem;letter-spacing:1.5px;text-transform:uppercase;color:#4ade80;margin-bottom:6px;">So What</div>` +
         (m.so_what || []).map(x => `<p style="margin:0 0 8px;font-size:0.85rem;line-height:1.55;">${escapeHtml(_em(x))}</p>`).join('') + `</div>` +
+        (function () {
+            const C = m.claims_vs_numbers || [];
+            if (!C.length) return '';
+            const vc = {agrees: ['the numbers agree', '#22c55e'], disagrees: ['the numbers disagree', '#ef4444'], partly: ['partly checked', '#f59e0b'], not_checked: ['not checked yet', '#64748b']};
+            return `<div style="font-size:0.7rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-top:12px;">The administration's claims vs the numbers</div>` +
+                C.map(c => {
+                    const v = vc[c.verdict] || vc.not_checked;
+                    const ex = c.example ? ` <span style="color:var(--text-muted);">e.g. ${c.example.url ? `<a href="${escapeAttr(c.example.url)}" target="_blank" rel="noopener">${escapeHtml(c.example.title)}</a>` : escapeHtml(c.example.title)}</span>` : '';
+                    return `<div style="margin:8px 0;font-size:0.82rem;line-height:1.5;"><strong>${escapeHtml(c.label)}</strong> · heard ${c.heard_this_scan || 0} time${c.heard_this_scan === 1 ? '' : 's'} this scan · <span style="color:${v[1]};font-weight:700;">${v[0]}</span>${ex}<br><span style="color:var(--text-secondary);">${escapeHtml(_em(c.check))}</span></div>`;
+                }).join('');
+        })() +
         `<div style="font-size:0.7rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-top:12px;">The hub's levers to watch</div>` +
         `<ul style="margin:6px 0 0;padding-left:18px;font-size:0.82rem;line-height:1.55;">${(m.levers || []).map(x => '<li>' + escapeHtml(x) + '</li>').join('')}</ul>` +
-        `<div style="font-size:0.72rem;color:var(--text-muted);margin-top:10px;">Source: ${escapeHtml((m.source && m.source.name) || 'US Customs and Border Protection')}. ${escapeHtml(m.scope_note || '')}</div>`;
+        `<div style="font-size:0.72rem;color:var(--text-muted);margin-top:10px;">Sources: ${escapeHtml((m.source && m.source.name) || 'US Customs and Border Protection')}. ${escapeHtml(m.scope_note || '')} Food prices: US Bureau of Labor Statistics CPI via FRED. Remittances: World Bank. Farm labour: USDA Economic Research Service (NAWS). Claims are matched in this scan's reporting on the White House, cabinet and DHS/ICE.</div>`;
     card.style.display = 'block';
 }
 
