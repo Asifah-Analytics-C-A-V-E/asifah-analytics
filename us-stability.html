@@ -2220,6 +2220,28 @@
                     </div>
                 </div>
 
+                <!-- ── MIGRATION INTO THE US (Dec 21 2026) -- stats only; the analysis is on rhetoric-us.html ── -->
+                <div id="usMigrationCard" style="background:var(--card-bg); border:1px solid var(--card-border); border-left:4px solid #22c55e; border-radius:12px; padding:18px 22px; margin-bottom:18px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                        <div style="font-size:1rem; font-weight:800; color:var(--text-primary);">🧳 Migration into the US — Southwest Border Encounters</div>
+                        <span id="usMigPill" style="font-size:11px; font-weight:800; letter-spacing:1px; padding:4px 10px; border-radius:4px; background:#374151; color:#fff;">LOADING…</span>
+                    </div>
+                    <div style="font-size:0.78rem; color:var(--text-muted); margin:8px 0 12px; line-height:1.5;">US Customs and Border Protection encounters at the southwest land border, by citizenship, updated monthly. The same figures appear from the other side on each origin country's stability page (for example <a href="honduras-stability.html">Honduras</a>), so a change is counted at both ends.</div>
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">
+                        <div style="border:1px solid var(--card-border); border-radius:8px; padding:10px 12px;">
+                            <div style="font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted);">Latest month, all nationalities</div>
+                            <div id="usMigLatest" style="font-size:1.35rem; font-weight:800; color:var(--text-primary); margin:4px 0;">—</div>
+                            <div id="usMigSpark"></div>
+                            <div id="usMigRead" style="font-size:0.78rem; color:var(--text-secondary); line-height:1.5;"></div>
+                        </div>
+                        <div style="border:1px solid var(--card-border); border-radius:8px; padding:10px 12px;">
+                            <div style="font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted);">By citizenship</div>
+                            <table id="usMigTable" style="width:100%; border-collapse:collapse; font-size:0.8rem; margin-top:6px;"></table>
+                        </div>
+                    </div>
+                    <div style="font-size:0.75rem; color:var(--text-muted); margin-top:10px;" id="usMigSource">Source: US CBP southwest land border encounters (via the open us-border-encounters dataset). Unread is never shown as steady. What these numbers mean for the US as a hub: <a href="rhetoric-us.html#usMigrationHubCard">US rhetoric tracker</a>.</div>
+                </div>
+
                 <!-- ── STATE-LEVEL MAP — 5 TABS, GEOGRAPHIC DEFAULT ── -->
                 <div class="map-card">
                     <div class="map-card-header">
@@ -3759,10 +3781,50 @@ function renderRhetoricLive(data) {
         '</a>';
 }
 
+// ── MIGRATION INTO THE US (Dec 21 2026): stats from the shared migration watch ──
+var US_MIG_NAMES = {mexico: '🇲🇽 Mexico', guatemala: '🇬🇹 Guatemala', honduras: '🇭🇳 Honduras', el_salvador: '🇸🇻 El Salvador', other: '🌎 Every other nationality'};
+var US_MIG_PAGES = {mexico: 'mexico-stability.html', honduras: 'honduras-stability.html'};
+var US_MIG_STATE = {rising: ['RISING', '#ef4444'], steady: ['STEADY', '#38bdf8'], falling: ['FALLING', '#22c55e']};
+function usMigSpark(series) {
+    if (!series || !series.length) return '';
+    var vals = series.map(function (p) { return p.encounters || 0; });
+    var max = Math.max.apply(null, vals.concat([1])), w = 240, h = 44;
+    var pts = vals.map(function (v, i) { return (i * (w / Math.max(1, vals.length - 1))).toFixed(1) + ',' + (h - 2 - (v / max) * (h - 6)).toFixed(1); }).join(' ');
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:44px;"><polyline fill="none" stroke="#22c55e" stroke-width="2" points="' + pts + '"/></svg>' +
+        '<div style="font-size:0.68rem;color:var(--text-muted);">' + escapeHtml(series[0].month) + ' to ' + escapeHtml(series[series.length - 1].month) + '</div>';
+}
+function fetchUsMigration() {
+    var pill = document.getElementById('usMigPill');
+    fetch(API_BASE + '/api/wha/migration').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (d) {
+        if (!d || !d.success || !d.countries || !d.countries.all) {
+            pill.textContent = 'UNREAD'; pill.style.background = '#6b7280';
+            document.getElementById('usMigLatest').textContent = 'Unread';
+            document.getElementById('usMigRead').textContent = 'Border data has not been read yet: unread, not steady. It is checked once a day.';
+            return;
+        }
+        var a = d.countries.all, st = US_MIG_STATE[a.state] || ['UNREAD', '#6b7280'];
+        pill.textContent = st[0]; pill.style.background = st[1]; pill.style.color = '#04111f';
+        document.getElementById('usMigLatest').textContent = Number(a.latest || 0).toLocaleString() + ' in ' + (d.latest_month || '');
+        document.getElementById('usMigSpark').innerHTML = usMigSpark(a.series_24m);
+        document.getElementById('usMigRead').textContent = String(a.reading || '').replace(/--/g, '—');
+        var tot = a.latest || 0, rows = '<tr><th style="text-align:left;padding:4px 6px;font-size:10px;color:var(--text-muted);">Citizenship</th><th style="text-align:right;padding:4px 6px;font-size:10px;color:var(--text-muted);">' + escapeHtml(d.latest_month || '') + '</th><th style="text-align:right;padding:4px 6px;font-size:10px;color:var(--text-muted);">Share</th><th style="text-align:right;padding:4px 6px;font-size:10px;color:var(--text-muted);">3 months vs a year earlier</th></tr>';
+        ['mexico', 'guatemala', 'honduras', 'el_salvador', 'other'].forEach(function (k) {
+            var c = d.countries[k]; if (!c) return;
+            var nm = US_MIG_PAGES[k] ? '<a href="' + US_MIG_PAGES[k] + '">' + US_MIG_NAMES[k] + '</a>' : US_MIG_NAMES[k];
+            var ch = (typeof c.change_3m_pct === 'number') ? ((c.change_3m_pct >= 0 ? '+' : '') + c.change_3m_pct.toFixed(0) + '%') : 'n/a';
+            rows += '<tr><td style="padding:4px 6px;">' + nm + '</td><td style="padding:4px 6px;text-align:right;">' + Number(c.latest || 0).toLocaleString() +
+                '</td><td style="padding:4px 6px;text-align:right;">' + (tot ? (100 * (c.latest || 0) / tot).toFixed(0) + '%' : '—') + '</td><td style="padding:4px 6px;text-align:right;">' + ch + '</td></tr>';
+        });
+        document.getElementById('usMigTable').innerHTML = rows;
+        if (d.scope_note) document.getElementById('usMigSource').insertAdjacentText('afterbegin', d.scope_note + ' ');
+    });
+}
+
 document.addEventListener('DOMContentLoaded', function() {
     applyTranslations();
     fetchData(false);
     fetchRhetoricData();
+    fetchUsMigration();
 });
 </script>
 </body>

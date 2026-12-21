@@ -1306,6 +1306,13 @@
             <div id="usWheelBody"></div>
         </div>
 
+        <!-- Dec 21 2026: MIGRATION & THE US WHEEL -- analyst read of inbound migration (tracker 'migration_hub' block). The raw counts are on us-stability.html. -->
+        <div class="section-card" id="usMigrationHubCard" style="display:none;border-left:4px solid #22c55e;">
+            <div class="section-title">🧳 <span>Migration &amp; the US Wheel</span></div>
+            <div class="section-subtitle">What inbound migration means for the US as a hub. The counts are US Customs and Border Protection data (southwest land border, monthly); the raw figures are on the US stability page and on each origin country's stability page. Asifah does not make its own predictions: this reads what official data and open sources report.</div>
+            <div id="usMigrationHubBody"></div>
+        </div>
+
         <div id="actorLayersContainer">
             <!-- Executive Layer -->
             <div class="layer-section">
@@ -1683,6 +1690,7 @@ function renderAll(data) {
     renderTopSignals(data);
     renderGovernance(data);
     try { renderUsWheel(data); } catch (e) { console.warn('us wheel render', e); }
+    try { renderMigrationHub(data); } catch (e) { console.warn('migration hub render', e); }
     renderCoverage(data);
     renderActors(data);
     renderBalance(data);
@@ -1796,6 +1804,43 @@ function renderUsWheel(data) {
         (lit ? `<div style="margin-bottom:10px;">${lit}</div>` : '') +
         ((w.dark || []).length ? `<div style="font-size:0.7rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-top:8px;">Reporting, quiet</div><div>${w.dark.map(sp => chip(sp, '#38bdf8')).join('')}</div>` : '') +
         ((w.not_reporting || []).length ? `<div style="font-size:0.7rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-top:8px;">Not reporting (no tracker yet, or stale)</div><div>${w.not_reporting.map(sp => chip(sp, '#64748b')).join('')}</div>` : '');
+    card.style.display = 'block';
+}
+
+// Dec 21 2026: Migration & the US Wheel (analysis). Absence-honest: unread is never shown as steady.
+function renderMigrationHub(data) {
+    const card = document.getElementById('usMigrationHubCard');
+    const m = data.migration_hub;
+    if (!card || !m) return;
+    const body = document.getElementById('usMigrationHubBody');
+    const _em = (x) => String(x == null ? '' : x).replace(/--/g, '\u2014');
+    if (!m.readable) {
+        body.innerHTML = `<div style="color:var(--text-muted);">${escapeHtml(_em(m.headline || 'Not readable this cycle.'))}</div>`;
+        card.style.display = 'block';
+        return;
+    }
+    const stCol = {rising: '#ef4444', steady: '#38bdf8', falling: '#22c55e'};
+    const pct = (v) => (typeof v === 'number') ? ((v >= 0 ? '+' : '') + v.toFixed(0) + '%') : 'n/a';
+    const rows = (m.origins || []).map(o => {
+        const name = o.page ? `<a href="${escapeAttr(o.page)}" style="color:var(--text-primary);">${escapeHtml(o.display)}</a>` : escapeHtml(o.display);
+        const cls = o.us_spoke_class ? escapeHtml(String(o.us_spoke_class).replace(/_/g, ' ')) : '<span style="color:var(--text-muted);">not on the wheel yet</span>';
+        return `<tr><td style="padding:6px 8px;">${name}</td>` +
+            `<td style="padding:6px 8px;text-align:right;">${Number(o.latest || 0).toLocaleString()}</td>` +
+            `<td style="padding:6px 8px;text-align:right;">${o.share_pct == null ? '—' : o.share_pct + '%'}</td>` +
+            `<td style="padding:6px 8px;text-align:right;color:${stCol[o.state] || '#64748b'};">${escapeHtml(o.state)} (${pct(o.change_3m_pct)})</td>` +
+            `<td style="padding:6px 8px;">${cls}</td></tr>`;
+    }).join('');
+    const th = (t, r) => `<th style="padding:6px 8px;font-size:0.65rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);text-align:${r ? 'right' : 'left'};">${t}</th>`;
+    body.innerHTML =
+        `<div style="font-weight:700;margin:6px 0 10px;color:var(--text-primary);">${escapeHtml(_em(m.headline))}</div>` +
+        `<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:0.82rem;">` +
+        `<tr>${th('Origin')}${th(escapeHtml((m.latest_month || '') + ' encounters'), 1)}${th('Share', 1)}${th('3-month trend', 1)}${th('Spoke on the US wheel')}</tr>${rows}</table></div>` +
+        `<div style="margin-top:12px;padding:10px 12px;border-radius:8px;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.3);">` +
+        `<div style="font-size:0.7rem;letter-spacing:1.5px;text-transform:uppercase;color:#4ade80;margin-bottom:6px;">So What</div>` +
+        (m.so_what || []).map(x => `<p style="margin:0 0 8px;font-size:0.85rem;line-height:1.55;">${escapeHtml(_em(x))}</p>`).join('') + `</div>` +
+        `<div style="font-size:0.7rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-top:12px;">The hub's levers to watch</div>` +
+        `<ul style="margin:6px 0 0;padding-left:18px;font-size:0.82rem;line-height:1.55;">${(m.levers || []).map(x => '<li>' + escapeHtml(x) + '</li>').join('')}</ul>` +
+        `<div style="font-size:0.72rem;color:var(--text-muted);margin-top:10px;">Source: ${escapeHtml((m.source && m.source.name) || 'US Customs and Border Protection')}. ${escapeHtml(m.scope_note || '')}</div>`;
     card.style.display = 'block';
 }
 
