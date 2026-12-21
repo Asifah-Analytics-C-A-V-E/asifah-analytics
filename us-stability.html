@@ -2238,8 +2238,13 @@
                             <div style="font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted);">By citizenship</div>
                             <table id="usMigTable" style="width:100%; border-collapse:collapse; font-size:0.8rem; margin-top:6px;"></table>
                         </div>
+                        <div style="border:1px solid var(--card-border); border-radius:8px; padding:10px 12px;">
+                            <div style="font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted);">Next to the numbers: food prices &amp; farm labour</div>
+                            <div id="usMigFood" style="font-size:0.8rem; color:var(--text-secondary); line-height:1.6; margin-top:6px;">—</div>
+                            <ul id="usMigFarm" style="margin:6px 0 0; padding-left:18px; font-size:0.76rem; color:var(--text-secondary); line-height:1.5;"></ul>
+                        </div>
                     </div>
-                    <div style="font-size:0.75rem; color:var(--text-muted); margin-top:10px;" id="usMigSource">Source: US CBP southwest land border encounters (via the open us-border-encounters dataset). Unread is never shown as steady. What these numbers mean for the US as a hub: <a href="rhetoric-us.html#usMigrationHubCard">US rhetoric tracker</a>.</div>
+                    <div style="font-size:0.75rem; color:var(--text-muted); margin-top:10px;" id="usMigSource">Source: US CBP southwest land border encounters (via the open us-border-encounters dataset). Unread is never shown as steady. Food prices: US Bureau of Labor Statistics CPI via FRED. Remittances: World Bank. Farm labour: USDA Economic Research Service. What these numbers mean for the US as a hub: <a href="rhetoric-us.html#usMigrationHubCard">US rhetoric tracker</a>.</div>
                 </div>
 
                 <!-- ── STATE-LEVEL MAP — 5 TABS, GEOGRAPHIC DEFAULT ── -->
@@ -3812,11 +3817,32 @@ function fetchUsMigration() {
             var c = d.countries[k]; if (!c) return;
             var nm = US_MIG_PAGES[k] ? '<a href="' + US_MIG_PAGES[k] + '">' + US_MIG_NAMES[k] + '</a>' : US_MIG_NAMES[k];
             var ch = (typeof c.change_3m_pct === 'number') ? ((c.change_3m_pct >= 0 ? '+' : '') + c.change_3m_pct.toFixed(0) + '%') : 'n/a';
-            rows += '<tr><td style="padding:4px 6px;">' + nm + '</td><td style="padding:4px 6px;text-align:right;">' + Number(c.latest || 0).toLocaleString() +
+            rows += '<tr data-c="' + k + '"><td style="padding:4px 6px;">' + nm + '</td><td style="padding:4px 6px;text-align:right;">' + Number(c.latest || 0).toLocaleString() +
                 '</td><td style="padding:4px 6px;text-align:right;">' + (tot ? (100 * (c.latest || 0) / tot).toFixed(0) + '%' : '—') + '</td><td style="padding:4px 6px;text-align:right;">' + ch + '</td></tr>';
         });
         document.getElementById('usMigTable').innerHTML = rows;
         if (d.scope_note) document.getElementById('usMigSource').insertAdjacentText('afterbegin', d.scope_note + ' ');
+        fetchUsMigrationEconomy();
+    });
+}
+function fetchUsMigrationEconomy() {
+    fetch(API_BASE + '/api/wha/migration/economy').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (e) {
+        var food = document.getElementById('usMigFood');
+        if (!e || !e.success) { food.textContent = 'Not read yet: unread, not zero. It refreshes once a week.'; return; }
+        food.innerHTML = (e.food || []).map(function (r) {
+            return escapeHtml(r.label) + ': <strong>' + (r.yoy_pct == null ? 'unread' : ((r.yoy_pct >= 0 ? '+' : '') + r.yoy_pct.toFixed(1) + '%')) + '</strong> on a year earlier' + (r.month ? ' (' + escapeHtml(r.month) + ')' : '');
+        }).join('<br>') || 'Food prices not read this week.';
+        document.getElementById('usMigFarm').innerHTML = (((e.farm_labour || {}).lines) || []).map(function (l) {
+            return '<li>' + escapeHtml(l[0]) + ' <span style="opacity:.75;">(' + escapeHtml(l[1]) + ')</span></li>';
+        }).join('');
+        var rem = e.remittances || {}, rows = document.querySelectorAll('#usMigTable tr[data-c]');
+        rows.forEach(function (tr) {
+            var r = rem[tr.getAttribute('data-c')];
+            var td = document.createElement('td'); td.style.cssText = 'padding:4px 6px;text-align:right;';
+            td.textContent = r ? r.pct_gdp + '%' : '—'; tr.appendChild(td);
+        });
+        var head = document.querySelector('#usMigTable tr');
+        if (head && rows.length) { var th = document.createElement('th'); th.style.cssText = 'text-align:right;padding:4px 6px;font-size:10px;color:var(--text-muted);'; th.textContent = 'Remittances, % of GDP (World Bank)'; head.appendChild(th); }
     });
 }
 
