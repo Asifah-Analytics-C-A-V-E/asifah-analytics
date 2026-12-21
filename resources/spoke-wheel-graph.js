@@ -1,4 +1,10 @@
-/* Asifah Analytics -- Spoke & Wheel network graph  v1.3.3  (Dec 21 2026)
+/* Asifah Analytics -- Spoke & Wheel network graph  v1.4.0  (Dec 21 2026)
+ *
+ * v1.4.0: TEXT PASS (Rachel's review, Dec 21). Each row shows what the link IS
+ * (relationship_note, from spoke_wheel_reader v1.8.0) and which way it is moving;
+ * relationship labels read as plain words; hub-to-hub pairs that only say
+ * "peer" are no longer shown as if they were judgments; hover and age wording
+ * tidied; hubs with nothing lit drop out of the chip row unless Full rim is on.
  *
  * v1.3.3: Honduras stability and rhetoric pages linked.
  * v1.3.2: Bolivia stability and rhetoric pages linked.
@@ -83,9 +89,34 @@
     if (HUB_NAME[key]) return HUB_NAME[key];
     return String(key || '').replace(/_/g, ' ').replace(/\b\w/g, function (m) { return m.toUpperCase(); });
   }
+  // v1.4.0: registry keys in plain words (mirrors spoke_wheel_reader _PLAIN_CLASS)
+  var PLAIN = {
+    resource_client: 'resource and lending ties', bri_corridor: 'Belt and Road corridor', adversary: 'adversary',
+    client: 'client state', friction: 'friction', proxy: 'proxy', proxy_backing: 'backs a local force',
+    security_partner: 'security partner', security_assistance: 'security assistance', guarantor_ally: 'treaty ally',
+    hemispheric_partner: 'partner in the Americas', hemispheric_adversary: 'adversary in the Americas',
+    hemispheric_foothold: 'foothold in the Americas', strategic_foothold: 'strategic foothold',
+    recognition_watch: 'weighing China or Taiwan', recognition_wildcard: 'recognition question',
+    reported_interest: 'reported interest', inbound_target: 'target of pressure',
+    expeditionary_client: 'forces on the ground', arms_client: 'arms buyer', friction_detente: 'rival, now in talks',
+    mediation: 'mediator', broker: 'broker', corridor_anchor: 'corridor partner', sanctions_target: 'under sanctions',
+    affiliate: 'affiliate', ruptured: 'ties broken', investment_partner: 'investment partner',
+    information_contest: 'information contest', security_courtship: 'security courtship', re_engaging: 're-engaging',
+    minerals_partner: 'minerals partner', energy_partner: 'energy partner', normalisation_track: 'normalisation track',
+    axis_reversal_watch: 'turning away', opposition_channel: 'political channel', fragile_state: 'fragile state',
+    aligned_multiplier: 'aligned', junction: 'junction', pacific_client: 'Pacific client',
+    resource_interest: 'resource interest', cold_peace: 'cold peace', war_economy_client: 'war-economy client',
+    aligned_partner: 'aligned partner', expansion_vector: 'expansion', peer: 'another hub', sub_hub: 'sub-network',
+    rival: 'rival', patron: 'patron'
+  };
   function cls(c) {
-    if (!c || c === 'unclassified') return 'link';
-    return String(c).replace(/_/g, ' ').replace(/\bbri\b/i, 'BRI');
+    if (!c || c === 'unclassified') return 'tie';
+    return PLAIN[c] || String(c).replace(/_/g, ' ').replace(/\bbri\b/i, 'BRI');
+  }
+  function ago(h) {
+    if (h == null) return '';
+    if (h < 1) return ' \u00b7 read under an hour ago';
+    return ' \u00b7 read ' + Math.round(h) + 'h ago';
   }
   function pageFor(key) {
     if (RHETORIC.indexOf(' ' + key + ' ') >= 0) return 'rhetoric-' + key + '.html';
@@ -137,6 +168,7 @@
           raw: raw, level: sp.state === 'lit' ? shownLevel(raw, sp.country) : 0,
           cls: sp.node_class, signal: sp.top_signal || '', age: sp.age_hours, region: sp.region,
           reason: sp.reason || '', peer: n.kind === 'hub',
+          note: sp.relationship_note || '', traj: (sp.trajectory && sp.trajectory.direction) || '',
           dip: sp.state === 'lit' && sp.track === 'diplomatic'
         };
         edges.push(e);
@@ -420,7 +452,8 @@
     S.tip.innerHTML = '<b>' + esc(n.name) + '</b>' + (n.kind === 'hub'
       ? (n.litN + ' spokes lit' + (n.converged ? ' · converged' : ''))
       : (n.level >= 0 ? 'L' + n.level + ' · ' + LEVEL[Math.min(6, n.level)][0] + ' · ' + n.litHubs + ' hub' + (n.litHubs === 1 ? '' : 's')
-          : (n.channel ? 'Diplomatic · back channel in use' : 'quiet / unread'))) +
+          : (n.channel ? 'Diplomatic · back channel in use'
+            : (n.edges.some(function (e) { return e.state === 'dark'; }) ? 'quiet this cycle' : 'no tracker reporting')))) +
       '<small>click for the record</small>';
   }
   function zoomAt(f, cx, cy) {
@@ -465,12 +498,23 @@
                      israel: 'middle_east', uae: 'middle_east', saudi_arabia: 'middle_east', india: 'asia_pacific',
                      rwanda: 'africa', uganda: 'africa' };
         var resident = S.hubs.some(function (h) { return HOME[h.id] === S.region; });
-        lead = sp.length + ' countries here sit on ' + S.hubs.length + ' hubs\' wheels; ' + litSp.length + ' are lit this cycle' +
-          (top && top.litN ? ', most of them by ' + top.name + ' (' + top.litN + ')' : '') + '.' +
-          (litSp.filter(function (x) { return x.contested; }).length
-            ? ' ' + litSp.filter(function (x) { return x.contested; }).map(function (x) { return x.name; }).join(', ') + ' ' +
-              (litSp.filter(function (x) { return x.contested; }).length === 1 ? 'is' : 'are') + ' pulled by more than one hub at once.' : '') +
-          (resident ? '' : ' No hub lives in this region: every line here runs to a capital somewhere else.');
+        // v1.4.0: say who pulls hardest and where it is most crowded, not only counts.
+        var topLit = top && top.litN ? S.edges.filter(function (e) {
+          return e.source === top.id && e.state === 'lit' && !e.dip; })
+          .sort(function (a, c) { return c.level - a.level; })
+          .map(function (e) { return S.nodeMap[e.target].name; }) : [];
+        var crowd = litSp.filter(function (x) { return x.contested; })
+          .sort(function (a, c) { return (c.litHubs - a.litHubs) || (c.level - a.level); })[0];
+        var crowdHubs = crowd ? crowd.edges.filter(function (e) { return e.state === 'lit' && !e.dip; })
+          .map(function (e) { return S.nodeMap[e.source].name; }) : [];
+        function andList(xs) { return xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]; }
+        lead = (topLit.length
+            ? top.name + ' is the widest pull here this cycle: lit in ' + andList(topLit.slice(0, 5)) +
+              (topLit.length > 5 ? ' and ' + (topLit.length - 5) + ' more' : '') + '.'
+            : 'No hub is lit on this region this cycle.') +
+          (crowd ? ' ' + crowd.name + ' is the most crowded, with ' + andList(crowdHubs) + ' lit on it at once.' : '') +
+          ' ' + litSp.length + ' of ' + sp.length + ' countries here are lit.' +
+          (resident ? '' : ' Every hub on this graph is based outside the region.');
       }
       P.innerHTML = '<div class="swg-p-kicker">How to read this</div>' +
         '<p>' + esc(lead) + '</p>' +
@@ -484,13 +528,13 @@
     if (n.kind === 'hub') {
       var w = n.wheel || {}, b = w.breadth || {};
       var rows = n.edges.filter(function (e) { return e.source === n.id && e.state === 'lit'; })
-        .sort(function (a, c) { return (a.dip - c.dip) || (c.level - a.level); });
+        .sort(function (a, c) { return (a.dip - c.dip) || ((a.peer || a.cls === 'peer') - (c.peer || c.cls === 'peer')) || (c.level - a.level); });   // v1.4.0: other hubs after the rim
       html = '<div class="swg-p-kicker">' + (n.nonState ? 'Non-state hub' : 'Hub') + (n.parent ? ' · sub-hub of ' + esc(nice(n.parent)) : '') +
         ' · ' + (n.converged ? 'converged' : 'not converged') + '</div>' +
         '<h3>' + esc(n.icon || '') + ' ' + link(n.id, n.name + ' wheel') + '</h3>' +
         '<p>' + esc(w.headline || '') + '</p>' +
         '<div class="swg-p-flags"><span>' + n.litN + ' lit</span><span>' + n.darkN + ' quiet</span>' +
-        '<span>' + n.unrepN + ' not reporting</span>' +
+        '<span>' + n.unrepN + ' with no tracker reporting</span>' +
         (n.chanN ? '<span style="border-color:' + DIP + ';color:' + DIP + '">' + n.chanN + ' back channel' + (n.chanN === 1 ? '' : 's') + '</span>' : '') + (b.span ? '<span>' + b.span + ' regions</span>' : '') + '</div>' +
         rows.map(row).join('') +
         (b.coverage_note ? '<p class="swg-p-note">' + esc(b.coverage_note) + '</p>' : '') +
@@ -499,13 +543,20 @@
       var cs = ((S.data.convergence_panel || {}).contested_spokes || []).filter(function (c) { return c.country === n.id; })[0];
       html = '<div class="swg-p-kicker">' + (n.contested ? 'Contested spoke · ' + n.litHubs + ' hubs lit' : 'Spoke') + '</div>' +
         '<h3>' + link(n.id, n.name) + '</h3>' +
-        (lit.length ? lit.sort(function (a, c) { return c.level - a.level; }).map(row).join('') : '<p class="swg-p-note">No hub is lit on this country this cycle (quiet or not reporting -- unread is not calm).</p>');
-      if (cs && cs.mutual_classification && Object.keys(cs.mutual_classification).length) {
-        var mc = Object.keys(cs.mutual_classification).map(function (k) {
-          var m = k.split('_reads_');
-          return esc(nice(m[0])) + ' reads ' + esc(nice(m[1])) + ' as <b>' + esc(cls(cs.mutual_classification[k])) + '</b>';
+        (lit.length ? lit.sort(function (a, c) { return c.level - a.level; }).map(row).join('') : '<p class="swg-p-note">No hub is lit on this country this cycle. Where a hub is usually active, quiet can be worth asking why.</p>');
+      // v1.4.0: 'peer' only means "the other one is also a hub" -- it is not a
+      // judgment, and "USA reads China as peer" read as one. Show real ties only,
+      // once per pair.
+      if (cs && cs.mutual_classification) {
+        var seenPair = {}, mc = [];
+        Object.keys(cs.mutual_classification).forEach(function (k) {
+          var v = cs.mutual_classification[k], m = k.split('_reads_');
+          if (!v || v === 'peer' || m.length !== 2) return;
+          var pk = [m[0], m[1]].sort().join('|');
+          if (seenPair[pk]) return; seenPair[pk] = 1;
+          mc.push(esc(nice(m[0])) + ' and ' + esc(nice(m[1])) + ': <b>' + esc(cls(v)) + '</b>');
         });
-        html += '<div class="swg-p-kicker" style="margin-top:12px">Between the hubs themselves</div><p class="swg-p-note">' + mc.join(' · ') + '</p>';
+        if (mc.length) html += '<div class="swg-p-kicker" style="margin-top:12px">Between the hubs themselves</div><p class="swg-p-note">' + mc.join(' · ') + '</p>';
       }
     }
     P.innerHTML = html;
@@ -517,22 +568,26 @@
         '<div><b>' + esc(nice(other)) + '</b> <span class="swg-chip" style="background:' + DIP + '">Diplomatic</span>' +
         ' <i>back channel</i>' + (S.newly[e.id] ? ' <span class="swg-new">NEW</span>' : '') + '</div>' +
         (e.signal ? '<div class="swg-sig">' + esc(e.signal) + '</div>' : '') +
+        (e.note ? '<div class="swg-note">' + esc(e.note) + '</div>' : '') +
         '<div class="swg-meta">A channel being used, not pressure -- not counted toward convergence' +
-        (e.age != null ? ' · read ' + Math.round(e.age) + 'h ago' : '') + '</div></div>';
+        ago(e.age) + '</div></div>';
     }
     var col = LEVEL[Math.min(6, e.level)][1];
     var sus = e.raw === 5 && e.level === 4 ? ' (L5 reading, sustained)' : '';
     return '<div class="swg-row" style="border-left-color:' + col + '">' +
       '<div><b>' + esc(nice(other)) + '</b> <span class="swg-chip" style="background:' + col + '">L' + e.level + '</span>' +
       ' <i>' + esc(cls(e.cls)) + '</i>' + (S.newly[e.id] ? ' <span class="swg-new">NEW</span>' : '') + '</div>' +
+      (e.note ? '<div class="swg-note">' + esc(e.note) + '</div>' : '') +
       (e.signal ? '<div class="swg-sig">' + esc(e.signal) + '</div>' : '') +
-      '<div class="swg-meta">' + esc(LEVEL[Math.min(6, e.level)][0]) + sus + (e.age != null ? ' · read ' + Math.round(e.age) + 'h ago' : '') + '</div></div>';
+      '<div class="swg-meta">' + esc(LEVEL[Math.min(6, e.level)][0]) + sus +
+      (e.traj === 'expanding' ? ' · growing' : e.traj === 'contracting' ? ' · easing' : '') + ago(e.age) + '</div></div>';
   }
 
   function renderChips() {
     var bar = S.host.querySelector('.swg-chips'); if (!bar) return;
     bar.innerHTML = '<button type="button" data-hub="" class="' + (!S.focusHub ? 'on' : '') + '">All hubs</button>' +
       S.hubs.slice().sort(function (a, b) { return b.litN - a.litN; })
+        .filter(function (h) { return h.litN > 0 || h.chanN > 0 || (S.showQuiet && !S.region) || S.focusHub === h.id; })
         .map(function (h) {
           return '<button type="button" data-hub="' + esc(h.id) + '" class="' + (S.focusHub === h.id ? 'on' : '') + (h.converged ? ' cv' : '') + '">' +
             esc(h.icon || '') + ' ' + esc(h.name) + ' <small>' + h.litN + '</small></button>';
@@ -574,6 +629,7 @@
       '.swg-p-flags span{font-size:.7rem;border:1px solid rgba(148,163,184,.4);border-radius:999px;padding:1px 8px}' +
       '.swg-row{border-left:3px solid;padding:6px 8px;margin:6px 0;background:rgba(148,163,184,.07);border-radius:4px}' +
       '.swg-chip{color:#fff;font-size:.66rem;font-weight:800;padding:0 6px;border-radius:4px}.swg-row i{opacity:.8;font-size:.76rem}' +
+      '.swg-note{font-size:.74rem;opacity:.7;font-style:italic;margin-top:2px}' +
       '.swg-sig{font-size:.78rem;opacity:.85;margin-top:2px}.swg-meta{font-size:.7rem;opacity:.6}' +
       '.swg-new{background:#22d3ee;color:#04202a;font-size:.6rem;font-weight:800;padding:0 5px;border-radius:3px}' +
       '.swg-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.72rem;opacity:.85;margin-top:10px}' +
@@ -616,7 +672,7 @@
         if (a === 'fit') fit();
         if (a === 'in') zoomAt(1.2);
         if (a === 'out') zoomAt(0.83);
-        if (a === 'quiet') { S.showQuiet = !S.showQuiet; b.textContent = 'Full rim: ' + (S.showQuiet ? 'on' : 'off'); reheat(0.6); setTimeout(fit, 900); }
+        if (a === 'quiet') { S.showQuiet = !S.showQuiet; b.textContent = 'Full rim: ' + (S.showQuiet ? 'on' : 'off'); renderChips(); reheat(0.6); setTimeout(fit, 900); }
       };
     });
     bindPointer();
