@@ -115,7 +115,7 @@ export function mount({el,world,data,axis='all',cfg,bluf,key='gpi',focus,lines={
   }
   const previous=cache.get(el);
   previous?.cleanup();
-  const state=previous?.state||{mode:axis==='all'&&(!region||data?.success)?'Convergence':'Pressure',days:1,chosen:'',transform:d3.zoomIdentity};
+  const state=previous?.state||{mode:axis==='all'&&(!cfg||data?.success)?'Convergence':'Pressure',days:1,chosen:'',transform:d3.zoomIdentity};
   if(previous&&previous.axis!==axis) state.mode=axis==='all'?'Convergence':'Pressure';
   const root=previous?.root||document.createElement('section');
   const expanded=root.classList.contains('pa-expanded');
