@@ -115,8 +115,8 @@ export function mount({el,world,data,axis='all',cfg,bluf,key='gpi',focus,lines={
   }
   const previous=cache.get(el);
   previous?.cleanup();
-  const state=previous?.state||{mode:'Pressure',days:1,chosen:'',transform:d3.zoomIdentity};
-  if(previous&&previous.axis!==axis) state.mode='Pressure';
+  const state=previous?.state||{mode:axis==='all'&&(!region||data?.success)?'Convergence':'Pressure',days:1,chosen:'',transform:d3.zoomIdentity};
+  if(previous&&previous.axis!==axis) state.mode=axis==='all'?'Convergence':'Pressure';
   const root=previous?.root||document.createElement('section');
   const expanded=root.classList.contains('pa-expanded');
   root.className='pa'+(expanded?' pa-expanded':'');
@@ -240,14 +240,14 @@ export function mount({el,world,data,axis='all',cfg,bluf,key='gpi',focus,lines={
       p.style.strokeDasharray=r?.context&&r.level>=0&&visiblePins?'3 2':'';
     }
     ranked=entries.filter(r=>r.score>=(['Pressure','Convergence','Change'].includes(state.mode)?1:0)&&(!region||r.c||inside(r.pos)))
-      .sort((a,b)=>(visiblePins?Number(b.own>=0)-Number(a.own>=0):0)||b.score-a.score||b.level-a.level||a.name.localeCompare(b.name));
+      .sort((a,b)=>(region&&state.mode==='Convergence'?Number(!!b.c)-Number(!!a.c):0)||(visiblePins?Number(b.own>=0)-Number(a.own>=0):0)||b.score-a.score||b.level-a.level||a.name.localeCompare(b.name));
     menu.innerHTML='<option value="">Find a location…</option>'+list.sort((a,b)=>a.name.localeCompare(b.name)).map(r=>'<option value="'+esc(r.id)+'">'+esc(r.name+' · '+r.desc)+'</option>').join('');
     const n=entries.filter(r=>r.level>=1&&(!region||r.own>=1)).length;
     const info={
       Pressure:(region?n+' regional countries at L1+ · Dashed borders show GPI context where no regional level is available.':n+' countries at L1+ · Highest direct signal by country. Levels depend on the vector. Sustained conflict can read L4 here and L5 regionally.'),
       Exposure:'Stripes show countries mentioned or linked to a signal. Color gives the signal’s level, not a local score.',
       Coverage:'Coverage in this read only. A gap does not imply calm or measure source reliability.',
-      Convergence:'All GPI vectors · Count of distinct pressure types at L2 or higher. Multiple types may share evidence.',
+      Convergence:'Where signals overlap · Number of GPI pressure types at L2 or higher. Multiple types may share evidence.',
       Change:comparison?'GPI archive · '+comparison.dates+' UTC · Peak signal by theatre, before the new-front rule.'+(comparison.partial?' Partial coverage on one or both dates.':''):state.rows?'No comparable archive for this window.':'Loading daily GPI snapshots…'
     };
     const context=region&&['Convergence','Exposure'].includes(state.mode);
@@ -256,7 +256,7 @@ export function mount({el,world,data,axis='all',cfg,bluf,key='gpi',focus,lines={
     q('.pa-legend').innerHTML=({
       Pressure:colors.map((c,i)=>symbol(c,label(i))).join('')+symbol('repeating-linear-gradient(45deg,var(--land) 0 3px,#ec9840 3px 5px)','Indirect only')+symbol('var(--watched)',region?'No regional level':'Watched · no match')+neutral+'<span>◇ Strategic location</span>',
       Coverage:symbol('#008985',region?'Regional reading':'Direct')+symbol('#9073c9','Context only')+symbol('var(--watched)',region?'No regional level':'Watched · no match')+neutral,
-      Convergence:stacks.map((c,i)=>symbol(c,i+' vectors')).join('')+neutral,
+      Convergence:stacks.map((c,i)=>symbol(c,i===1?'1 vector':i+' vectors')).join('')+neutral,
       Change:symbol('#e65b44','↑ Higher')+symbol('#008e92','↓ Lower')+symbol('var(--watched)','Same')+symbol('var(--land)','Missing pair'),
       Exposure:colors.map((c,i)=>symbol(c,'L'+i)).join('')+symbol('var(--land)','No reference')
     })[state.mode];
@@ -303,9 +303,9 @@ export function mount({el,world,data,axis='all',cfg,bluf,key='gpi',focus,lines={
     for(const p of shapes)p.classList.toggle('sel',!!r&&p.dataset.id===id);
     annotate();tip.hidden=true;panel.classList.toggle('focused',!!r);
     if(!r){
-      const title={Change:'Largest changes',Convergence:'Most vectors',Coverage:'Coverage by country',Exposure:'Linked countries',Pressure:'Where to look first'}[state.mode];
+      const title={Change:'Largest changes',Convergence:region?'Regional priorities · GPI vectors':'Most vectors',Coverage:'Coverage by country',Exposure:'Linked countries',Pressure:'Where to look first'}[state.mode];
       panel.innerHTML='<div class="pa-k">'+title+'</div><div class="pa-rank">'+ranked.slice(0,5).map(v=>{
-        const line=visiblePins?v.line||v.g?.direct.slice().sort((a,b)=>b.level-a.level)[0]?.short_text||'':'';
+        const line=state.mode==='Convergence'?v.vectors.map(([k,l])=>display(k)+' L'+l).join(' · '):visiblePins?v.line||v.g?.direct.slice().sort((a,b)=>b.level-a.level)[0]?.short_text||'':'';
         return '<button data-pick="'+v.id+'" style="--c:'+(v.fill.startsWith('url')?colors[v.linked]:v.fill)+'">'+esc(v.name)+'<small>'+esc(v.desc)+'</small>'+(line?'<small>'+esc(line.length>102?line.slice(0,99)+'…':line)+'</small>':'')+'</button>';
       }).join('')+'</div>'+(ranked.length?'':'<div class="pa-small">'+(state.mode==='Change'?(comparison?'No changes among comparable countries.':'Comparison unavailable or loading.'):'No ranked locations in this view.')+'</div>');
       return;

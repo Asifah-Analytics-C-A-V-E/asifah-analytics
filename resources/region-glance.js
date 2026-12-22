@@ -488,7 +488,7 @@
     if (!/\/rhetoric-(index|europe|africa|asia|wha)\.html$/i.test(location.pathname)) {
       return drawClassic(el, cfg, bluf, world, gpi, lost, mapKey);
     }
-    import('./pressure-atlas.js?v=1').then(function (atlas) {
+    import('./pressure-atlas.js?v=2').then(function (atlas) {
       var lines = {};
       cfg.countries.forEach(function (c) {
         lines[c[1]] = faceLine(c[1], bluf, (bluf.theatre_summary || {})[c[1]]);
