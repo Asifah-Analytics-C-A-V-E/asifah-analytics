@@ -49,7 +49,19 @@
   }
   function levelsFor(data, axis) { return G.countryLevels(data, axis); }
 
+  // The original renderer remains available if the new map asset cannot load.
   function draw() {
+    if (!state.el || !state.data || !state.world) return;
+    var seq = state.seq = (state.seq || 0) + 1;
+    import('./pressure-atlas.js?v=1').then(function (atlas) {
+      if (seq === state.seq) atlas.mount({el:state.el, world:state.world, data:state.data, axis:state.axis, focus:focusRead});
+    }).catch(function (error) {
+      console.warn('Pressure atlas unavailable', error);
+      if (seq === state.seq) drawClassic();
+    });
+  }
+
+  function drawClassic() {
     var el = state.el, data = state.data;
     if (!el || !data || !state.world || !window.d3 || !window.topojson) return;
     var d3 = window.d3, topojson = window.topojson;
