@@ -484,6 +484,23 @@
 
   // ── Map ───────────────────────────────────────────────────────────────────
   function drawMap(el, cfg, bluf, world, gpi, lost, mapKey) {
+    // Only the five rhetoric hubs opt in. Regional landing dashboards keep their existing renderer.
+    if (!/\/rhetoric-(index|europe|africa|asia|wha)\.html$/i.test(location.pathname)) {
+      return drawClassic(el, cfg, bluf, world, gpi, lost, mapKey);
+    }
+    import('./pressure-atlas.js?v=1').then(function (atlas) {
+      var lines = {};
+      cfg.countries.forEach(function (c) {
+        lines[c[1]] = faceLine(c[1], bluf, (bluf.theatre_summary || {})[c[1]]);
+      });
+      atlas.mount({el:el, world:world, cfg:cfg, bluf:bluf, data:gpi, key:mapKey, lines:lines, lost:lost});
+    }).catch(function (error) {
+      console.warn('Regional pressure atlas unavailable', error);
+      drawClassic(el, cfg, bluf, world, gpi, lost, mapKey);
+    });
+  }
+
+  function drawClassic(el, cfg, bluf, world, gpi, lost, mapKey) {
     var d3 = window.d3, topojson = window.topojson, G = window.AsifahGeo;
     var ts = (bluf && bluf.theatre_summary) || {};
     var all = topojson.feature(world, world.objects.countries).features;
