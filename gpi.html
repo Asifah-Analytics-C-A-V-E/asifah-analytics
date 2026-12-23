@@ -1468,7 +1468,10 @@ function renderConvergencePanel(panel) {
     var anyConv = !!panel.any_converged;
     card.classList.toggle('converged', anyConv);
     var pill = document.getElementById('cvgPill');
-    var totalLit = wheels.reduce(function (a, w) { return a + (w.lit_count || 0); }, 0);
+    // Dec 23 2026: use the backend's country-only count (GPI 3.24.8) so the pill
+    // matches the summary line; older payloads fall back to the old sum.
+    var totalLit = (typeof panel.total_lit === 'number') ? panel.total_lit
+                 : wheels.reduce(function (a, w) { return a + (w.lit_count || 0); }, 0);
     if (anyConv) { pill.textContent = 'CONVERGED'; pill.style.background = '#dc2626'; }
     else if (totalLit) { pill.textContent = totalLit + ' SPOKE' + (totalLit > 1 ? 'S' : '') + ' LIT';
                          pill.style.background = '#f59e0b'; }
