@@ -1033,7 +1033,11 @@ async function loadRhetoric() {
     const ab = document.getElementById('moldovaAirspaceBanner');
     if (ab) {
         const st = (air.status || 'INACTIVE').toUpperCase();
-        if (st === 'INACTIVE') { ab.style.display = 'none'; }
+        // Dec 23 2026 banner rule: show only when two outlets carry it. One
+        // outlet or social chatter alone (WATCHING, or a single-outlet
+        // APPROACHING) stays in the detail card, not in a banner.
+        const supported = (air.breach_outlets || 0) >= 2 || (air.approach_outlets || 0) >= 2;
+        if (st === 'INACTIVE' || !supported) { ab.style.display = 'none'; }
         else {
             ab.style.display = 'flex';
             const C = { BREACHED:'#dc2626', APPROACHING:'#ef4444', WATCHING:'#f59e0b' };
