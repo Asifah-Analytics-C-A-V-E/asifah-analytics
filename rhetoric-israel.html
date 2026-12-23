@@ -787,6 +787,29 @@
     </div>
 
     <!-- ══════════════════════════════════════════════════════════════════
+         COALITION DURABILITY (v1.5.0, Dec 23 2026)
+         Does the Eisenkot government hold, or is it on a path to early
+         elections? Pressure lanes + the budget clock, read as an ordered
+         pattern (holding / under strain / fracture signals / on a path to
+         elections) through the level and banner gates. General reader first:
+         topline, then why it matters, then the lanes. Hidden until a
+         government is sworn in.
+         ══════════════════════════════════════════════════════════════════ -->
+    <div class="section-card policy-panel" id="durabilityCard" style="display:none; border-color:rgba(245,158,11,0.55);">
+        <div class="section-title">🏛️ DOES THE GOVERNMENT HOLD? — COALITION DURABILITY</div>
+        <div class="pp-badge-row"><span class="pp-badge" id="durabilityBadge">--</span><span class="pp-freeze" id="durabilityClock"></span></div>
+        <div id="durabilityBanner" style="display:none; margin:0 0 10px; padding:10px 12px; border-radius:6px; font-size:0.78rem; line-height:1.5;"></div>
+        <div class="pp-headline" id="durabilityTopline"></div>
+        <div id="durabilityLadder" class="pp-chips"></div>
+        <div id="durabilityWhy"></div>
+        <div class="interp-section-title" style="margin-top:12px;">WHAT THE REPORTING SHOWS, LANE BY LANE</div>
+        <div class="pp-rows" id="durabilityRows"></div>
+        <div id="durabilityUnasked"></div>
+        <div id="durabilityWatch"></div>
+        <div class="pp-note" id="durabilityNote"></div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════
          GOVERNMENT FORMATION (v1.2.0, Oct 28 2026)
          Five paths (A, B1, B2, C, D) with ordered evidence states, stances
          reported beside them, seat arithmetic from the results table, and a
@@ -1105,7 +1128,7 @@
 
     <!-- FOOTER -->
     <div class="page-footer">
-        © 2025-2026 ASIFAH ANALYTICS — ALL RIGHTS RESERVED — v1.3.0-israel-formation |
+        © 2025-2026 ASIFAH ANALYTICS — ALL RIGHTS RESERVED — v1.5.0-israel-coalition |
         <a href="https://www.buymeacoffee.com/asifahanalytics" target="_blank" style="color:var(--accent);text-decoration:none;">☕ buy me a coffee</a>
     </div>
 
@@ -1842,6 +1865,10 @@
             const card = document.getElementById('formationCard');
             if (!card) return;
             if (!gf || !gf.active) { card.style.display = 'none'; return; }
+            // v1.5.0: once sworn in, the durability card replaces the formation paths.
+            if (gf.cycle_state === 'formed' && data.coalition_durability && data.coalition_durability.active) {
+                card.style.display = 'none'; return;
+            }
             card.style.display = 'block';
 
             const stateColor = {voted:'#60a5fa', formation:'#a78bfa', formed:'#10b981'};
@@ -1959,6 +1986,122 @@
                                   ' / AR ' + (gf.by_language.ar||0) + ')' : '') +
                 '. ' + (gf.doctrine_note || ''));
         } catch(e){ console.warn('[Formation panel] render error:', e); }
+    }
+
+    // ══════════════════════════════════════════════════════════════════
+    // COALITION DURABILITY PANEL (v1.5.0, Dec 23 2026) — reads data.coalition_durability
+    // ══════════════════════════════════════════════════════════════════
+    function renderCoalitionDurability(data){
+        try {
+            const cd = data.coalition_durability;
+            const card = document.getElementById('durabilityCard');
+            if (!card) return;
+            if (!cd || !cd.active) { card.style.display = 'none'; return; }
+            card.style.display = 'block';
+            card.style.borderColor = cd.pattern_color || 'rgba(245,158,11,0.55)';
+            _ppBadge('durabilityBadge', (cd.pattern_label || cd.pattern || '--') + ' · L' + (cd.level ?? '?'), cd.pattern_color);
+            const g = cd.government || {};
+            const b = cd.budget || {};
+            _ppSet('durabilityClock', 'day ' + (g.days_in_office ?? '?') + ' in office' +
+                (b.days_to_pass != null && b.days_to_pass >= 0 ? ' · budget must pass in ' + b.days_to_pass + ' days (' + (b.pass_by_label || b.pass_by) + ')' : ''));
+
+            // Banner: only while fresh reporting backs it; names the headline.
+            const bn = document.getElementById('durabilityBanner');
+            if (bn) {
+                if (cd.banner_on && cd.banner) {
+                    bn.style.display = 'block';
+                    bn.style.background = 'rgba(249,115,22,0.12)';
+                    bn.style.borderLeft = '3px solid ' + (cd.banner.color || '#f97316');
+                    bn.innerHTML = '';
+                    const t = document.createElement('strong'); t.textContent = (cd.banner.title || '') + ': ';
+                    bn.appendChild(t);
+                    if (cd.banner.url) {
+                        const a = document.createElement('a'); a.href = cd.banner.url; a.target = '_blank';
+                        a.rel = 'noopener noreferrer'; a.style.color = 'var(--accent)'; a.textContent = cd.banner.text || 'lead report';
+                        bn.appendChild(a);
+                    } else { bn.appendChild(document.createTextNode(cd.banner.text || '')); }
+                    const r = document.createElement('div'); r.style.cssText = 'font-size:0.65rem;opacity:.75;margin-top:4px;';
+                    r.textContent = cd.banner.reason || ''; bn.appendChild(r);
+                } else { bn.style.display = 'none'; }
+            }
+
+            _ppSet('durabilityTopline', cd.topline);
+
+            // The ladder, with the current rung marked.
+            const lad = document.getElementById('durabilityLadder');
+            if (lad) {
+                lad.innerHTML = '';
+                (cd.state_ladder || []).forEach(function(st){
+                    const sp = document.createElement('span');
+                    sp.className = 'pp-chip' + (st === cd.pattern ? (st === 'holding' ? ' good' : ' hot') : '');
+                    sp.textContent = ((cd.state_labels || {})[st] || st) + (st === cd.pattern ? '  ◀' : '');
+                    lad.appendChild(sp);
+                });
+            }
+
+            const titles = {israel:'WHY IT MATTERS — FOR ISRAEL', region:'FOR THE REGION (LEBANON · GAZA · IRAN)', us:'FOR THE US RELATIONSHIP'};
+            const wEl = document.getElementById('durabilityWhy');
+            if (wEl) {
+                wEl.innerHTML = '';
+                ['israel','region','us'].forEach(function(k){
+                    const frs = (cd.why_it_matters || {})[k] || [];
+                    if (!frs.length) return;
+                    const h = document.createElement('div'); h.className = 'interp-section-title'; h.textContent = titles[k];
+                    wEl.appendChild(h);
+                    frs.forEach(function(t){
+                        const d = document.createElement('div'); d.className = 'pp-note'; d.style.marginTop = '6px';
+                        d.textContent = t; wEl.appendChild(d);
+                    });
+                });
+            }
+
+            const lanes = cd.lanes || {};
+            _ppRows('durabilityRows', (cd.lane_order || Object.keys(lanes)).filter(k => lanes[k]).map(function(k){
+                const L = lanes[k];
+                let tone = '';
+                if (k === 'reinforcement') tone = L.firsthand ? 'ok' : '';
+                else if (L.strong_support) tone = 'bad';
+                else if (L.strong_firsthand || (L.pressure && L.structural && L.firsthand && k !== 'confidence')) tone = 'warn';
+                let label = L.label;
+                if (L.lead_title && L.firsthand) label += ' — e.g. "' + L.lead_title.slice(0, 110) + '"';
+                const val = L.firsthand + ' firsthand' + (L.strong_firsthand ? ' (' + L.strong_firsthand + ' strong)' : '') +
+                            ' / ' + L.commentary + ' commentary' + (L.strong_support ? ' · 72h-backed' : '');
+                return { label: label, value: val, tone: tone };
+            }));
+
+            const uEl = document.getElementById('durabilityUnasked');
+            if (uEl) {
+                uEl.innerHTML = '';
+                if ((cd.unasked || []).length) {
+                    const h = document.createElement('div'); h.className = 'interp-section-title'; h.textContent = 'THE QUESTIONS BEHIND THE QUESTION';
+                    uEl.appendChild(h);
+                    cd.unasked.forEach(function(t){
+                        const d = document.createElement('div'); d.className = 'pp-note'; d.style.marginTop = '6px';
+                        d.textContent = t; uEl.appendChild(d);
+                    });
+                }
+            }
+
+            const wl = document.getElementById('durabilityWatch');
+            if (wl) {
+                wl.innerHTML = '';
+                if ((cd.watch_list || []).length) {
+                    const h = document.createElement('div'); h.className = 'interp-section-title'; h.textContent = 'WATCH FOR';
+                    wl.appendChild(h);
+                    cd.watch_list.forEach(function(w){
+                        const d = document.createElement('div'); d.className = 'interp-watch-item'; d.textContent = '→ ' + w;
+                        wl.appendChild(d);
+                    });
+                }
+            }
+
+            const c = cd.corpus || {};
+            _ppSet('durabilityNote',
+                (g.effective_note ? g.effective_note + ' ' : '') +
+                'Corpus: ' + (c.firsthand || 0) + ' firsthand / ' + (c.commentary || 0) + ' commentary in ' + (c.in_scope || 0) +
+                ' government-scoped items. ' + (cd.level_gate_note || '') + ' ' + (cd.doctrine_note || '') +
+                (g.reviewed ? ' Government table reviewed ' + g.reviewed + (g.review_due ? ' (REVIEW DUE).' : '.') : ''));
+        } catch(e){ console.warn('[Durability panel] render error:', e); }
     }
 
     function renderCoordination(signals){
@@ -2168,6 +2311,7 @@
         currentData=data;
         const level=data.theatre_escalation_level||0;
         renderTheatre(data);
+        renderCoalitionDurability(data);
         renderGovernmentFormation(data);
         renderInterpretation(data);
         renderDiplomaticDeescalation(data);
