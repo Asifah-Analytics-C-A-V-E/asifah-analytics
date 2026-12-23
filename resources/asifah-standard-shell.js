@@ -1311,6 +1311,21 @@
     } catch (e) { /* the clock is optional */ }
   }
 
+  // Dec 23 2026: "Country X is at L3, which means ... because ..." beside the
+  // levels guide, on rhetoric-<country>.html pages. Loaded right away (not at
+  // init) so it can hear the page's own data request.
+  (function ensureLevelExplainer() {
+    try {
+      var page = (location.pathname.split('/').pop() || '').toLowerCase();
+      if (!/^rhetoric-[a-z_]+\.html$/.test(page) || window.__asifahLevelExplainer) return;
+      var me = document.querySelector('script[src*="asifah-standard-shell.js"]');
+      var base = me ? me.getAttribute('src').replace(/asifah-standard-shell\.js.*$/, '') : 'resources/';
+      var sc = document.createElement('script');
+      sc.src = base + 'asifah-level-explainer.js?v=1';
+      document.head.appendChild(sc);
+    } catch (e) { /* the explainer is optional */ }
+  })();
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
   } else {
