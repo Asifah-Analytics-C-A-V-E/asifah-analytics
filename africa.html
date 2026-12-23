@@ -468,6 +468,7 @@
 </style>
     <link rel="stylesheet" href="resources/asifah-standard-shell.css">
 <script src="resources/prediction-markets.js" defer></script>
+<script src="resources/headline-utils.js"></script>  <!-- Dec 23 2026: headline dates that never say "Invalid Date", and no repeated headlines -->
 </head>
 <body data-asifah-ladder="off">
 <!-- Nov 1 2026: logo watermark removed -- regional pages carry their bespoke background instead. -->
@@ -2569,10 +2570,10 @@ function applyCountryData(country,data,opts){
     var hl=document.getElementById(country+'-headlines-list');
     if(hl && data.top_articles && data.top_articles.length>0){
         var hHtml='';
-        data.top_articles.slice(0,10).forEach(function(a){
+        AsifahHeadlines.dedupe(data.top_articles).slice(0,10).forEach(function(a){
             if(!a)return;
             var url=afSafeUrl(a.url), title=afEsc(a.title||'(untitled)');
-            var meta=[afSourceName(a.source),a.published||''].filter(Boolean).map(afEsc).join(' · ');
+            var meta=[afSourceName(a.source),AsifahHeadlines.formatDate(a.published||a.publishedAt||a.seendate||a.pubDate||a.date)].filter(Boolean).map(afEsc).join(' · ');
             hHtml+='<div class="headline-item">'+
                 '<div class="headline-title">'+(url?'<a href="'+afEsc(url)+'" target="_blank" rel="noopener">'+title+'</a>':title)+'</div>'+
                 '<div class="headline-meta">'+meta+'</div>'+
@@ -2802,7 +2803,7 @@ function displayFlights(data){
     var container=document.getElementById('flight-container');
     var countEl=document.getElementById('flight-count');
     var esc=function(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
-    var fmt=function(iso){try{return new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}catch(e){return iso;}};
+    var fmt=function(iso){return AsifahHeadlines.formatDate(iso,'en-US',{month:'short',day:'numeric',year:'numeric'});};
     var active=data.active||(data.disruptions||[]).filter(function(d){return d.status!=='Resumed';});
     var resumed=data.resumptions||(data.disruptions||[]).filter(function(d){return d.status==='Resumed';});
     var standing=data.standing||[];
@@ -2822,7 +2823,7 @@ function displayFlights(data){
             '<div class="flight-route">'+esc(d.flag||'🗺️')+' '+esc(d.route||d.destination||'')+'</div>'+
             '<div class="flight-headline">'+esc(d.headline||d.title||'')+'</div>'+
             '<div class="flight-meta">'+
-                (d.date?'<span>📅 '+fmt(d.date)+'</span>':(d.since?'<span>📅 since '+esc(d.since)+'</span>':''))+
+                (d.date&&fmt(d.date)?'<span>📅 '+fmt(d.date)+'</span>':(d.since?'<span>📅 since '+esc(d.since)+'</span>':''))+
                 (d.duration&&d.duration!=='Unknown'?'<span>⏱️ '+esc(d.duration)+'</span>':'')+
                 (d.reason?'<span>📌 '+esc(d.reason)+'</span>':'')+(extra||'')+
             '</div>'+
