@@ -49,7 +49,7 @@
     albania: 'europe.html', armenia: 'europe.html', azerbaijan: 'europe.html',
     belarus: 'europe.html', belgium: 'europe.html', cyprus: 'europe.html',
     greece: 'europe.html', greenland: 'europe.html', hungary: 'europe.html',
-    poland: 'europe.html', russia: 'europe.html', turkey: 'europe.html',
+    poland: 'europe.html', romania: 'europe.html', russia: 'europe.html', turkey: 'europe.html',
     ukraine: 'europe.html',
 
     algeria: 'middle-east.html', bahrain: 'middle-east.html', egypt: 'middle-east.html',
