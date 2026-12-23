@@ -1393,7 +1393,7 @@ document.addEventListener('keydown', (e) => {
 </style>
 <script src="resources/asifah-geo.js" defer></script>
 <script src="resources/region-glance.js?v=atlas2" defer></script>
-<script src="resources/spoke-wheel-graph.js" defer></script>
+<script src="resources/constellation.js?v=1" defer></script>
 <script>
 (function () {
     var seen = false, REGION = 'middle_east';
@@ -1413,12 +1413,13 @@ document.addEventListener('keydown', (e) => {
             fetch('https://asifah-backend.onrender.com/api/gpi').then(function (r) { return r.ok ? r.json() : null; });
         p.then(function (gpi) {
             if (!gpi || !gpi.convergence_panel) {
+                seen = false;
                 host.innerHTML = '<div style="padding:14px;font-size:.8rem;opacity:.7">The global read did not load this time; the written read below carries the same spokes.</div>';
                 return;
             }
             host.innerHTML = '';
             window.AsifahWheelGraph.render(gpi, { host: host, region: REGION });
-        }).catch(function () { seen = false; });
+        }).catch(function () { seen = false; host.textContent = 'Network unavailable. Reopen this tab to retry.'; });
     }
     document.addEventListener('DOMContentLoaded', function () {
         document.querySelectorAll('#regionVisTabs button').forEach(function (b) {

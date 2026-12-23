@@ -2899,7 +2899,13 @@ async function loadVoice() {
 const _gpiVis = { data: null, wheelSeen: false };
 function _gpiVisData(data) {
     _gpiVis.data = data;
-    if (_gpiVis.wheelSeen && window.AsifahWheelGraph) window.AsifahWheelGraph.render(data);
+    const wheel = document.getElementById('gpiWheelGraph');
+    if (wheel && !wheel.hidden && window.AsifahWheelGraph) {
+        _gpiVis.wheelSeen = true;
+        window.AsifahWheelGraph.render(data);
+    } else {
+        _gpiVis.wheelSeen = false;
+    }
 }
 function _gpiVisOpen(which) {
     const bar = document.getElementById('gpiVisTabs'); if (!bar) return;
@@ -2912,6 +2918,7 @@ function _gpiVisOpen(which) {
     if (wg) wg.hidden = which !== 'wheel';
     if (which === 'wheel' && window.AsifahWheelGraph) {
         if (!_gpiVis.wheelSeen && _gpiVis.data) { _gpiVis.wheelSeen = true; window.AsifahWheelGraph.render(_gpiVis.data); }
+        else if (!_gpiVis.data) wg.textContent = 'Loading the network…';
         else window.AsifahWheelGraph.show();
     }
     try { localStorage.setItem('asf-gpi-vis', which); } catch (e) { /* private mode */ }
@@ -3171,6 +3178,6 @@ document.addEventListener('keydown', (e) => {
 </script>
 <script src="resources/region-glance.js" defer></script>
 <script src="resources/gpi-world-map.js?v=atlas2" defer></script>
-<script src="resources/spoke-wheel-graph.js" defer></script>
+<script src="resources/constellation.js?v=1" defer></script>
 </body>
 </html>
