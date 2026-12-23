@@ -142,6 +142,30 @@ disagreeing about the same country.
 
 ---
 
+### Adding a country to a regional landing page (Europe first)
+
+Every country card follows one standard: Belgium's card on `europe.html`.
+`resources/standard-country-card.js` checks every card when the page loads and
+adds anything missing (and names it in the browser console). A new country
+needs one line in the cards grid:
+
+```html
+<div class="target-card collapsed" id="serbia-card" data-target="serbia"
+     data-flag="🇷🇸" data-name="SERBIA" data-stability="serbia-stability.html"
+     data-sub="One line on why it matters"
+     data-capital="Belgrade" data-lat="44.79" data-lon="20.45"></div>
+```
+
+That builds the full card: Pressure Index (stored twice a day in Redis by the
+backend), Projected Timeline, State Dept advisory, recent headlines, 7-day
+weather, signal pills, the 24h / 48h / 7-day / 30-day rescan, Military
+Posture, and the Stability · Rhetoric · Military pills. The Actor Pairs panel
+appears on its own once a pair in `europe_actor_matrix.py` lists the country in
+its `keys`. On the backend, the country also needs: `TARGET_KEYWORDS`,
+`TARGET_BASELINES`, `TRAVEL_ADVISORY_CODES` (State Dept FIPS code) and
+`WEATHER_CAPITALS` in `europe_weather_bundle.py`; and, with a rhetoric build,
+actor-matrix pairs that read its tracker.
+
 ## Where the data comes from
 
 Free and publicly accessible sources only.

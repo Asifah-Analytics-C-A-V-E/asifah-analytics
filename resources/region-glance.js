@@ -1,5 +1,5 @@
 /*
- * Asifah Analytics -- REGION GLANCE  v1.2.3  (Dec 6 2026: Bolivia + Honduras on the WHA map; v1.2.2 Nov 15 2026)
+ * Asifah Analytics -- REGION GLANCE  v1.2.4  (Dec 23 2026: Baltic cards read the Baltics tracker; v1.2.3 Dec 6 2026: Bolivia + Honduras on the WHA map)
  *
  * v1.2.2 -- a card with no tracker of its own now SAYS when it is borrowing the
  *   global read: striped chip "From the global read · L3 · Confrontation" and
@@ -108,7 +108,11 @@
         [498, 'moldova', 'moldova-card', 'Moldova'], [616, 'poland', 'poland-card', 'Poland'],
         [643, 'russia', 'russia-card', 'Russia'], [792, 'turkey', 'turkey-card', 'Türkiye'],
         [795, 'turkmenistan', 'turkmenistan-card', 'Turkmenistan'], [804, 'ukraine', 'ukraine-card', 'Ukraine'],
-        [826, 'uk', 'uk-card', 'UK']
+        [826, 'uk', 'uk-card', 'UK'],
+        // Dec 23 2026: the three Baltic cards share one tracker ('baltics'), so
+        // their chip and map colour read it (they said "No pressure tracker yet").
+        [233, 'baltics', 'estonia-card', 'Estonia'], [428, 'baltics', 'latvia-card', 'Latvia'],
+        [440, 'baltics', 'lithuania-card', 'Lithuania']
       ],
       airspace: ['#notamWidget', '#flightWidget']
     },
@@ -576,7 +580,11 @@
       (G ? G.PIN_LEGEND : '');
     var when = bluf && bluf.generated_at ? new Date(bluf.generated_at).toLocaleString() : '';
     var keyed0 = {};
-    cfg.countries.forEach(function (c) { keyed0[c[1]] = c; });
+    cfg.countries.forEach(function (c) {
+      // Dec 23 2026: three cards can share one tracker (the Baltics) -- name the group, not one of them
+      if (keyed0[c[1]] && keyed0[c[1]][2] !== c[2]) keyed0[c[1]] = [c[0], c[1], keyed0[c[1]][2], c[1] === 'baltics' ? 'Baltic states' : keyed0[c[1]][3]];
+      else keyed0[c[1]] = c;
+    });
     // "Where to look first": the highest regional levels, one line each
     var ranked = Object.keys(ts).map(function (k) { return [k, lvlOf(ts[k])]; })
       .filter(function (r) { return r[1] != null && r[1] >= 1; })
