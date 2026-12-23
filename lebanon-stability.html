@@ -2700,20 +2700,7 @@
             const daysUntil = Math.ceil((electionDate - today) / (1000 * 60 * 60 * 24));
             document.getElementById('daysUntilElection').textContent = govt.days_until_election || daysUntil;
 
-            // Election delay detection — scan election news for delay signals
-            try {
-                const electionArticles = document.getElementById('electionNewsContainer');
-                if (electionArticles) {
-                    const observer = new MutationObserver(() => {
-                        const text = electionArticles.innerText.toLowerCase();
-                        if (text.includes('delay') || text.includes('postpone') || text.includes('pushed back') || text.includes('defer')) {
-                            document.getElementById('electionDelayBanner').style.display = 'block';
-                            document.getElementById('electionDelayText').textContent = 'POSSIBLE DELAY — Reports indicate elections may be postponed';
-                        }
-                    });
-                    observer.observe(electionArticles, { childList: true, subtree: true });
-                }
-            } catch(e) { console.error('Election delay detection error:', e); }
+            // Election delay detection: see updateElectionDelayBanner() (Dec 23 2026 banner rule).
             
             // Currency
             const currency = data.currency || {};
@@ -3039,6 +3026,37 @@
         }
 
         // Election News Scanner (Google News RSS, client-side)
+        // Dec 23 2026 banner rule: the POSSIBLE DELAY banner shows only when two
+        // different outlets report a delay or postponement in the last 72 hours,
+        // and it names the headline. It used to light on any one headline.
+        function updateElectionDelayBanner(items) {
+            const banner = document.getElementById('electionDelayBanner');
+            const textEl = document.getElementById('electionDelayText');
+            if (!banner || !textEl) return;
+            const rx = /\b(delay|delays|delayed|postpone|postponed|postponement|pushed back|defer|deferred)\b/i;
+            const now = Date.now();
+            const outlets = new Set();
+            let lead = null;
+            (items || []).forEach(item => {
+                const title = item.querySelector('title')?.textContent || '';
+                if (!rx.test(title)) return;
+                const pub = Date.parse(item.querySelector('pubDate')?.textContent || '');
+                if (!pub || now - pub > 72 * 3600 * 1000) return;
+                const src = (item.querySelector('source')?.textContent || '').trim()
+                    || ((title.match(/\s[-\u2013\u2014]\s([^-\u2013\u2014]{2,60})$/) || [])[1] || '').trim();
+                if (!src) return;
+                outlets.add(src.toLowerCase());
+                if (!lead) lead = { title: title, src: src };
+            });
+            if (outlets.size >= 2 && lead) {
+                banner.style.display = 'block';
+                textEl.textContent = 'POSSIBLE DELAY — ' + outlets.size + ' outlets report it. Latest: "'
+                    + (lead.title.length > 110 ? lead.title.slice(0, 110) + '…' : lead.title) + '" (' + lead.src + ')';
+            } else {
+                banner.style.display = 'none';
+            }
+        }
+
         async function loadElectionNews() {
             try {
                 const query = encodeURIComponent('Lebanon 2026 parliamentary elections');
@@ -3057,6 +3075,7 @@
                     return;
                 }
                 
+                updateElectionDelayBanner(Array.from(items));
                 const articles = Array.from(items).slice(0, 3);
                 container.innerHTML = articles.map(item => {
                     const title = item.querySelector('title')?.textContent || 'Untitled';
