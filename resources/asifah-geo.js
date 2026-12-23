@@ -45,7 +45,7 @@
     south_sudan: 728, equatorial_guinea: 226, eq_guinea: 226, turkiye: 792, t_rkiye: 792, turkey: 792,
     hezbollah: 422, hizballah: 422, houthis: 887, houthi: 887, ivory_coast: 384, cote_d_ivoire: 384,
     bosnia: 70, bosnia_and_herzegovina: 70, czech_republic: 203, czechia: 203, dominican_republic: 214,
-    russia: 643, iran: 364, syria: 760, vietnam: 704, laos: 418, moldova: 498, romania: 642, lithuania: 440, latvia: 428, estonia: 233, taiwan: 158,
+    russia: 643, iran: 364, syria: 760, vietnam: 704, laos: 418, moldova: 498, romania: 642, bulgaria: 100, lithuania: 440, latvia: 428, estonia: 233, taiwan: 158,
     venezuela: 862, bolivia: 68, tanzania: 834, macedonia: 807, north_macedonia: 807, eswatini: 748,
     somaliland: 706, solomon_islands: 90, saudi_arabia: 682, south_africa: 710, burkina_faso: 854,
     usa_us: 840, antarctica: 10
@@ -91,7 +91,7 @@
 
   // Country pages that exist today -> a click goes somewhere real, never a dead link.
   // (Add a key here when a new tracker page ships; nothing else needs it.)
-  var RHETORIC = ' afghanistan argentina armenia azerbaijan baltics belarus bolivia burkina_faso canada chile china cuba cyprus dprk egypt greece greenland honduras hungary india iran iraq israel japan kazakhstan lebanon libya mali mexico moldova oman pakistan panama paraguay peru philippines poland qatar romania russia saudi_arabia somalia sudan syria taiwan turkey uae uk ukraine us venezuela vietnam yemen ';
+  var RHETORIC = ' afghanistan argentina armenia azerbaijan baltics belarus bolivia bulgaria burkina_faso canada chile china cuba cyprus dprk egypt greece greenland honduras hungary india iran iraq israel japan kazakhstan lebanon libya mali mexico moldova oman pakistan panama paraguay peru philippines poland qatar romania russia saudi_arabia somalia sudan syria taiwan turkey uae uk ukraine us venezuela vietnam yemen ';
   var STABILITY = ' albania algeria bahrain belgium bolivia brazil car chad colombia drc equatorial_guinea cote_d_ivoire ethiopia ghana guinea haiti honduras jordan kenya kuwait madagascar morocco mozambique niger nigeria panama rwanda south_africa south_sudan tanzania tunisia turkmenistan uganda ';
   var PAGE_ALIAS = { south_korea: 'south-korea-stability.html', north_korea: 'rhetoric-dprk.html', hezbollah: 'rhetoric-lebanon.html',
                      houthis: 'rhetoric-yemen.html', lebanon: 'rhetoric-lebanon.html',
