@@ -9,7 +9,7 @@ const modes = ['Pressure','Change','Convergence','Exposure','Coverage'];
 const axes = ['kinetic','economic','diplomatic','humanitarian','governance'];
 const colors = ['#77889b','#438cec','#edb842','#f58138','#ed5256','#a41e40','#922ad3'];
 const levels = ['Monitoring','Rhetoric','Warning','Confrontation','Coercion','Active conflict','Red line breached'];
-const stacks = ['#526b82','#528ce2','#22b8bc','#edb842','#ec784a','#cd476a'];
+const stacks = ['#526b82','#1d5c69','#1a7d86','#1fa2a4','#4fc8c0','#a2efe2'];
 const cache = new WeakMap();
 let archive;
 function historyData(){
@@ -115,8 +115,8 @@ export function mount({el,world,data,axis='all',cfg,bluf,key='gpi',focus,lines={
   }
   const previous=cache.get(el);
   previous?.cleanup();
-  const state=previous?.state||{mode:axis==='all'&&(!cfg||data?.success)?'Convergence':'Pressure',days:1,chosen:'',transform:d3.zoomIdentity};
-  if(previous&&previous.axis!==axis) state.mode=axis==='all'?'Convergence':'Pressure';
+  const state=previous?.state||{mode:!cfg&&axis==='all'?'Convergence':'Pressure',days:1,chosen:'',transform:d3.zoomIdentity};
+  if(previous&&previous.axis!==axis) state.mode=!cfg&&axis==='all'?'Convergence':'Pressure';
   const root=previous?.root||document.createElement('section');
   const expanded=root.classList.contains('pa-expanded');
   root.className='pa'+(expanded?' pa-expanded':'');
@@ -173,7 +173,7 @@ export function mount({el,world,data,axis='all',cfg,bluf,key='gpi',focus,lines={
   }
   root.innerHTML=`
   <div class="pa-head"><div><div class="pa-title">Where the pressure is</div><div class="pa-small">${esc(cfg?.label||(axis==='all'?'All vectors':display(axis)))} · ${time}</div></div><button data-do="expand">Expand map</button></div>
-  <div class="pa-tools" role="group" aria-label="Map layer">${modes.map(m=>'<button data-mode="'+m+'">'+m+'</button>').join('')}</div>
+  <div class="pa-tools" role="group" aria-label="Map layer">${modes.map(m=>'<button data-mode="'+m+'">'+(m==='Convergence'?'Overlap':m)+'</button>').join('')}</div>
   <div class="pa-note"></div>
   <div class="pa-tools" style="margin-bottom:9px"><select aria-label="Find a country or strategic location"></select>
   <button data-do="minus" aria-label="Zoom out">−</button><button data-do="plus" aria-label="Zoom in">+</button><button data-do="reset">Reset</button>

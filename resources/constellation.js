@@ -124,7 +124,7 @@
       }
     });
     nodes.forEach(function (n) {
-      n.litN = n.edges.filter(function (e) { return e.source === n.id && e.state === 'lit' && !e.dip; }).length;
+      n.litN = n.edges.filter(function (e) { return e.source === n.id && e.state === 'lit' && !e.dip && e.cls !== 'peer' && e.cls !== 'sub_hub'; }).length;
       n.chanN = n.edges.filter(function (e) { return e.source === n.id && e.dip; }).length;
       n.darkN = n.edges.filter(function (e) { return e.source === n.id && e.state === 'dark'; }).length;
       n.unrepN = n.edges.filter(function (e) { return e.source === n.id && e.state === 'not_reporting'; }).length;
@@ -455,8 +455,8 @@ isis:'<rect width="40" height="40" fill="#382d57"/><path d="M20 7L31 14V26L20 33
       html='<div class="cw-k">'+esc(scope())+' · overview</div><div class="cw-title">Shared connections</div>'+
         '<p>Choose a country to see its active hubs. A shared link alone does not establish rivalry or coordination.</p>'+
         top.map(t=>'<div class="cw-row">'+linkButton(t,t.litHubs+(t.litHubs===1?' hub':' hubs'),'var(--a)')+
-          '<p>'+esc(t.edges.filter(e=>e.state==='lit'&&!e.dip).map(e=>nice(e.source)).join(' · '))+'</p></div>').join('')+
-        (!top.length?'<p>No active country links in this read. Use Full rim to inspect reporting gaps.</p>':'')+
+          '<p>'+esc(t.edges.filter(e=>e.state==='lit'&&!e.dip).map(e=>{const par=S.nodeMap[e.source].parent;return nice(e.source)+(par&&t.edges.some(x=>x.source===par&&x.state==='lit'&&!x.dip)?' (counted with '+nice(par)+')':'')}).join(' · '))+'</p></div>').join('')+
+        (!top.length?'<p>No active country links in this read. Use Show quiet links to see reporting gaps.</p>':'')+
         (!S.region&&cp.global_headline?'<p>'+esc(cp.global_headline)+'</p>':'');
     }else{
       const links=n.edges.slice().sort(order),outgoing=links.filter(e=>e.source===n.id);
@@ -497,11 +497,11 @@ isis:'<rect width="40" height="40" fill="#382d57"/><path d="M20 7L31 14V26L20 33
     $('.cw-picker').innerHTML='<option value="">All hubs</option>'+[true,false].map(h=>'<optgroup label="'+(h?'Hubs':'Countries')+'">'+set.filter(t=>main(t)===h).map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>').join('')+'</optgroup>').join('');
     $('.cw-picker').value=n?.id||'';
     $('.cw-hubs').innerHTML='<button type="button" data-go="" aria-pressed="'+!n+'">All hubs</button>'+
-      hubs.filter(h=>vis[h.id]).map(h=>'<button type="button" data-go="'+esc(h.id)+'" aria-pressed="'+(n===h)+'" title="Active outgoing links, including hub contacts">'+esc(h.name)+'<b>'+h.litN+'</b></button>').join('');
+      hubs.filter(h=>vis[h.id]).map(h=>'<button type="button" data-go="'+esc(h.id)+'" aria-pressed="'+(n===h)+'" title="Countries this hub is lit on">'+esc(h.name)+'<b>'+h.litN+'</b></button>').join('');
     const rim=$('.cw-bar [data-act=rim]');
-    rim.textContent='Full rim: '+(S.showQuiet?'on':'off');rim.setAttribute('aria-pressed',String(S.showQuiet));
+    rim.textContent=S.showQuiet?'Hide quiet links':'Show quiet links';rim.setAttribute('aria-pressed',String(S.showQuiet));
     const d=new Date(S.data.generated_at);
-    $('.cw-scope').textContent=scope()+' · '+S.hubs.length+' hubs tracked · '+S.edges.filter(e=>e.state==='lit'&&!e.dip).length+' active links incl. hub contacts'+(isNaN(+d)?'':' · '+d.toISOString().slice(0,16).replace('T',' ')+' UTC');
+    $('.cw-scope').textContent=scope()+' · '+S.hubs.length+' hubs tracked · '+S.hubs.reduce((sum,h)=>sum+h.litN,0)+' lit links to countries'+(isNaN(+d)?'':' · '+d.toISOString().slice(0,16).replace('T',' ')+' UTC');
     $('.cw-expand').textContent=(document.fullscreenElement===S.root||S.root.classList.contains('cw-max'))?'Exit':'Expand';
   }
   function reset(){S.zoom=1;S.tx=S.ty=0}
@@ -556,7 +556,7 @@ isis:'<rect width="40" height="40" fill="#382d57"/><path d="M20 7L31 14V26L20 33
         const n=hit(e);
         if(!n){tip.hidden=true;if(S.hover){S.hover=null;paint()}return}
         if(!S.selected&&S.hover!==n){S.hover=n;paint()}
-        tip.textContent=n.name+' · '+(main(n)?n.litN+' active outgoing links':n.litHubs+' pressure hubs');
+        tip.textContent=n.name+' · '+(main(n)?n.litN+' countries lit':n.litHubs+' pressure hubs');
         tip.hidden=false;tip.style.left=Math.max(0,Math.min(x+13,S.width-tip.offsetWidth-6))+'px';
         tip.style.top=Math.max(0,Math.min(y+15,S.height-tip.offsetHeight-6))+'px';return;
       }
@@ -600,8 +600,8 @@ isis:'<rect width="40" height="40" fill="#382d57"/><path d="M20 7L31 14V26L20 33
       </div><aside class="cw-side" aria-live="polite"></aside></div>
       <div class="cw-bottom">Select a node or use the menu. Drag nodes to rearrange, drag the background to pan, or pinch to zoom. Fit restores the layout.
       <details><summary>How to read the network</summary>
-      Hub counts include active outgoing contacts with other hubs. The country total excludes peer and sub-network ties. Gold double rings indicate global convergence.
-      Dashed blue lines are diplomatic channels and do not count toward pressure. In Full rim, muted dashes mean quiet and dots mean no report.
+      Each hub's number is the countries it is lit on. Links between two hubs show on the graph but are not counted. Gold double rings indicate global convergence.
+      Dashed blue lines are diplomatic channels and do not count toward pressure. With quiet links shown, muted dashes mean quiet and dots mean no report.
       An extra cyan ring marks a newly active link since your previous visit in this browser. A parent and its sub-hub count once when both touch the same country.
       Position is for readability. Link levels show the current reading, not a probability of action.
       <br>${Object.keys(LEVEL).map(k=>'L'+k+' '+LEVEL[k][0]).join(' · ')}</details></div></section>`;
@@ -638,6 +638,7 @@ isis:'<rect width="40" height="40" fill="#382d57"/><path d="M20 7L31 14V26L20 33
       if(!data?.convergence_panel?.resident_wheels?.length){if(!S.root)host.textContent='No wheel data available for this read.';return}
       const id=S.selected?.id;
       S.region=opts.region||null;S.data=data;build(data);
+      if(!S.root)S.showQuiet=!!S.region;
       S.selected=S.nodeMap[id]||null;
       if(!S.root)start(host);
       if(!S.width)fit();else refresh();
