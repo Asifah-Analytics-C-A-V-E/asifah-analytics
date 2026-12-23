@@ -1,0 +1,136 @@
+/*
+ * asifah-level-explainer.js -- Asifah Analytics
+ * v1.0.0 -- 23 December 2026
+ *
+ * "Country X is at L3, which means a confrontation posture, and it's
+ *  because of Y" -- Rachel, Dec 23 2026.
+ *
+ * Every rhetoric tracker now sends a `level_explainer` with its result (the
+ * shared level_gate.py writes it). This file finds that sentence and shows it
+ * beside the "How to read levels" guide, so the reader gets both: what the
+ * levels mean in general, and what THIS page's level means and why.
+ *
+ * It never asks a backend for anything new. It listens to the request the
+ * page already makes; only if that request finished before this file loaded
+ * does it read the same address once more (a cached reading, no new scan).
+ *
+ * Loaded by asifah-standard-shell.js on rhetoric-<country>.html pages only.
+ */
+(function () {
+  'use strict';
+  if (window.__asifahLevelExplainer) return;
+  window.__asifahLevelExplainer = true;
+
+  var file = (location.pathname.split('/').pop() || '').toLowerCase();
+  var m = file.match(/^rhetoric-([a-z_]+)\.html$/);
+  if (!m) return;
+  var page = m[1];
+  if (['index', 'europe', 'asia', 'africa', 'wha', 'middle-east'].indexOf(page) >= 0) return;
+
+  var shown = false;
+  var COLORS = ['#6b7280', '#3b82f6', '#f59e0b', '#f97316', '#ef4444', '#991b1b', '#3b0764'];
+
+  function findExplainer(d) {
+    if (!d || typeof d !== 'object') return null;
+    var ex = d.level_explainer || (d.data && d.data.level_explainer) || (d.result && d.result.level_explainer);
+    if (!ex || typeof ex !== 'object' || !ex.sentence) return null;
+    if (ex.tracker && String(ex.tracker).toLowerCase() !== page) return null;
+    return ex;
+  }
+
+  function box(ex) {
+    var el = document.getElementById('asifahLevelExplainer');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'asifahLevelExplainer';
+      el.className = 'asifah-level-explainer';
+      el.setAttribute('role', 'note');
+    }
+    var lv = Math.max(0, Math.min(6, parseInt(ex.level, 10) || 0));
+    el.style.cssText = 'margin:0 0 12px 0;padding:10px 12px;border-radius:8px;' +
+      'border-left:4px solid ' + COLORS[lv] + ';background:rgba(127,127,127,0.10);' +
+      'font-size:0.86rem;line-height:1.5;color:inherit;';
+    el.innerHTML = '';
+    var chip = document.createElement('span');
+    chip.textContent = 'L' + lv + ' · ' + (ex.label || '');
+    chip.style.cssText = 'display:inline-block;margin:0 8px 4px 0;padding:1px 8px;border-radius:999px;' +
+      'font-size:0.72rem;font-weight:700;letter-spacing:0.4px;color:#fff;background:' + COLORS[lv] + ';';
+    var text = document.createElement('span');
+    text.textContent = ex.sentence;
+    el.appendChild(chip);
+    el.appendChild(text);
+    return el;
+  }
+
+  function visible(node) {
+    return !!(node && node.offsetParent !== null && node.getBoundingClientRect().width > 0);
+  }
+
+  function place(el) {
+    var railBody = document.querySelector('#asifahLadderRail .asifah-ladder-body');
+    var rail = document.getElementById('asifahLadderRail');
+    if (railBody && visible(rail) && !rail.classList.contains('collapsed')) {
+      railBody.insertBefore(el, railBody.firstChild);
+      return;
+    }
+    // Narrow screens or a collapsed guide: show it under the page heading.
+    var h1 = document.querySelector('main h1, .container h1, header h1, h1');
+    var anchor = h1 ? (h1.closest('header') || h1.parentElement) : null;
+    if (anchor && anchor.parentNode) {
+      anchor.parentNode.insertBefore(el, anchor.nextSibling);
+    } else {
+      var main = document.querySelector('main, .container') || document.body;
+      main.insertBefore(el, main.firstChild);
+    }
+  }
+
+  function show(ex) {
+    try {
+      var el = box(ex);
+      place(el);
+      shown = true;
+    } catch (e) { /* the page works without it */ }
+  }
+
+  function inspect(resp) {
+    try {
+      if (!resp || !resp.ok) return;
+      var ct = (resp.headers && resp.headers.get('content-type')) || '';
+      if (ct.indexOf('json') < 0) return;
+      resp.clone().json().then(function (d) {
+        var ex = findExplainer(d);
+        if (ex) show(ex);
+      }).catch(function () {});
+    } catch (e) { /* ignore */ }
+  }
+
+  // 1. Requests the page makes from now on (first load, refresh buttons).
+  var origFetch = typeof window.fetch === 'function' ? window.fetch : null;
+  if (origFetch) {
+    window.fetch = function () {
+      var p = origFetch.apply(window, arguments);
+      try { p.then(inspect, function () {}); } catch (e) { /* ignore */ }
+      return p;
+    };
+  }
+
+  // 2. A request that finished before this file loaded: read it once more.
+  function looksLikeRhetoric(url) {
+    var u = String(url || '').toLowerCase();
+    return u.indexOf('rhetoric') >= 0 && u.indexOf(page.replace(/_/g, '')) >= 0 ||
+           u.indexOf('rhetoric') >= 0 && u.indexOf(page) >= 0;
+  }
+  var caughtUp = false;
+  function catchUp() {
+    if (shown || caughtUp || !origFetch || !window.performance || !performance.getEntriesByType) return;
+    var entries = performance.getEntriesByType('resource').filter(function (e) {
+      return looksLikeRhetoric(e.name) && !/history|refresh=true|force=/.test(e.name);
+    });
+    if (!entries.length) return;
+    caughtUp = true;
+    var url = entries[entries.length - 1].name;
+    origFetch.call(window, url).then(inspect, function () {});
+  }
+  window.addEventListener('load', function () { setTimeout(catchUp, 2500); });
+  setTimeout(catchUp, 9000);
+})();
