@@ -628,7 +628,7 @@ function cvgSpokeTile(s) {
     var cls = (s.node_class && s.node_class !== 'unclassified')
         ? '<div class="cvg-spoke-class">' + cvgEsc(String(s.node_class).replace(/_/g, ' ')) + '</div>' : '';
     var sig = s.top_signal
-        ? '<div class="cvg-spoke-sig">' + cvgEsc(String(s.top_signal).slice(0, 72)) + '</div>' : '';
+        ? '<div class="cvg-spoke-sig">' + cvgEsc((function (t) { return t.length > 110 ? t.slice(0, 109).replace(/\s+\S*$/, '') + '\u2026' : t; })(String(s.top_signal)))   /* Dec 23 2026: cut at a word, not mid-word */ + '</div>' : '';
     // A hub naming its own lit theatres is stronger evidence than a spoke
     // inferring it — surface that provenance.
     var declared = s.hub_declared
