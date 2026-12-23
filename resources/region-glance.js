@@ -291,7 +291,9 @@
           .replace(/^[A-Z][A-Z \-']+:\s*/, '');                  // "IRAN: "
       }
     }
-    return (rec && rec.tracker_label && rec.tracker_label !== rec.label) ? rec.tracker_label : '';
+    // Dec 23 2026: a tracker's own label ('Active Strike — Monitoring') is not
+    // a sentence and not on the L0-L6 ladder, so it is no longer used as a line.
+    return '';
   }
 
   // Card-face line: the backend's short_text is cut mid-word, so use the first
@@ -338,8 +340,9 @@
         face.innerHTML = '<span class="asf-face-chip none">No pressure tracker yet</span>';
       } else {
         var meta = LEVEL[l] || LEVEL[0], line = faceLine(c[1], bluf, rec);
+        // Dec 23 2026: the chip always uses the shared L0-L6 ladder word.
         face.innerHTML = '<span class="asf-face-chip" style="background:' + meta[1] + '">L' + l + ' · ' +
-          esc(rec.label || meta[0]) + '</span>' + (line ? '<span class="asf-face-line">' + esc(line) + '</span>' : '') +
+          esc(meta[0]) + '</span>' + (line ? '<span class="asf-face-line">' + esc(line) + '</span>' : '') +
           '<span class="asf-face-more">Expand card for more \u25BE</span>';
       }
       var more = face.querySelector('.asf-face-more');
@@ -377,7 +380,7 @@
       var txt = (g.texts && g.texts[0]) ? String(g.texts[0]) : '';
       face.innerHTML = '<span class="asf-face-chip" style="background:repeating-linear-gradient(-45deg,' + meta[1] +
         ' 0 6px,rgba(0,0,0,0.25) 6px 12px)">From the global read · L' + g.level + ' · ' + esc(word) + '</span>' +
-        (txt ? '<span class="asf-face-line">' + esc(txt.length > 200 ? txt.slice(0, 197) + '...' : txt) + '</span>' : '') +
+        (txt ? '<span class="asf-face-line">' + esc(txt.length > 200 ? txt.slice(0, 199).replace(/\s+\S*$/, '') + '\u2026' : txt) + '</span>' : '') +
         '<span class="asf-face-line" style="font-style:normal;opacity:0.7">No regional tracker yet: this is the worldwide read, not a regional one.</span>';
     });
   }
@@ -488,7 +491,7 @@
     if (!/\/rhetoric-(index|europe|africa|asia|wha)\.html$/i.test(location.pathname)) {
       return drawClassic(el, cfg, bluf, world, gpi, lost, mapKey);
     }
-    import('./pressure-atlas.js?v=2').then(function (atlas) {
+    import('./pressure-atlas.js?v=3').then(function (atlas) {
       var lines = {};
       cfg.countries.forEach(function (c) {
         lines[c[1]] = faceLine(c[1], bluf, (bluf.theatre_summary || {})[c[1]]);
@@ -640,7 +643,7 @@
         var line = gc ? ('No regional tracker yet \u00B7 from the global read: L' + gc.level + ' \u00B7 ' + esc(globWord(gc)) +
             (gc.texts.length ? '<br>' + gc.texts.map(esc).join('<br>') : ''))
           : l == null ? 'No pressure tracker yet: unread, not calm. The card still carries its strike-window score.'
-          : ('L' + l + ' · ' + (rec.label || '') + (oneLiner(k, bluf, rec) ? '<br>' + esc(oneLiner(k, bluf, rec)) : ''));
+          : ('L' + l + ' · ' + esc((LEVEL[l] || LEVEL[0])[0]) + (oneLiner(k, bluf, rec) ? '<br>' + esc(oneLiner(k, bluf, rec)) : ''));
         tip.innerHTML = '<b>' + esc(c[3]) + '</b>' + line;
         tip.style.display = 'block';
         tip.style.left = Math.min(ev.clientX - r.left + 14, r.width - 290) + 'px';

@@ -1446,9 +1446,10 @@
         0: { label: 'Monitoring',      color: '#6b7280', desc: 'No signals detected' },
         1: { label: 'Rhetoric',        color: '#3b82f6', desc: 'Standard statements, no active threat' },
         2: { label: 'Warning',         color: '#f59e0b', desc: 'Heightened language, concern raised' },
-        3: { label: 'Direct Threat',   color: '#f97316', desc: 'Explicit threats issued' },
-        4: { label: 'Attack Declared', color: '#ef4444', desc: 'Attack announced or ongoing' },
-        5: { label: 'Active Strike',   color: '#991b1b', desc: 'Confirmed active military operation' },
+        // Dec 23 2026: labels are the shared L0-L6 ladder words; the descriptions stay Yemen's own.
+        3: { label: 'Confrontation',   color: '#f97316', desc: 'Explicit threats issued' },
+        4: { label: 'Coercion',        color: '#ef4444', desc: 'Attack announced or ongoing' },
+        5: { label: 'Active Conflict', color: '#991b1b', desc: 'Confirmed active military operation' },
     };
 
     const ACTOR_ORDER = ['houthis', 'yemen_govt', 'ksa', 'usa', 'israel', 'uae', 'iran'];   // Dec 19 2026: government forces added
@@ -1683,10 +1684,11 @@
     // ── VECTOR TABS ──
     function renderVectorTabs(data) {
         const vectors = [
-            { id: 'maritime', level: data.maritime_level || 0, label: data.maritime_label || 'Monitoring' },
-            { id: 'strike',   level: data.direct_strike_level || 0, label: data.direct_strike_label || 'Monitoring' },
-            { id: 'somaliland', level: data.somaliland_level || 0, label: data.somaliland_label || 'Baseline' },
-            { id: 'ground',   level: data.ground_level || 0, label: data.ground_label || 'Monitoring' },   // Dec 19 2026
+            // Dec 23 2026: badges show the ladder word for the level, not the tracker's own label
+            { id: 'maritime', level: data.maritime_level || 0 },
+            { id: 'strike',   level: data.direct_strike_level || 0 },
+            { id: 'somaliland', level: data.somaliland_level || 0 },
+            { id: 'ground',   level: data.ground_level || 0 },   // Dec 19 2026
             { id: 'ceasefire', level: data.ceasefire_level || 0, label: data.ceasefire_label || 'None' },
         ];
         vectors.forEach(v => {
@@ -1695,7 +1697,7 @@
             const badgeEl  = document.getElementById(`${v.id}Badge`);
             const tabEl    = document.getElementById(`tab-${v.id}`);
             if (levelEl) { levelEl.textContent = v.level; levelEl.style.color = lv.color; }
-            if (badgeEl) { badgeEl.textContent = v.label; badgeEl.style.background = lv.color; }
+            if (badgeEl) { badgeEl.textContent = v.label || lv.label; badgeEl.style.background = lv.color; }
             if (tabEl && v.level >= 3) tabEl.style.borderColor = lv.color;
         });
     }
@@ -1777,9 +1779,9 @@
 
         document.getElementById('theatreScore').textContent = 'L' + Math.min(level, 5);
         document.getElementById('theatreScore').style.color = data.theatre_color || lv.color;
-        document.getElementById('theatreLabelBadge').textContent = data.theatre_level || lv.label;
+        document.getElementById('theatreLabelBadge').textContent = lv.label;   // Dec 23 2026: ladder word
         document.getElementById('theatreLabelBadge').style.background = data.theatre_color || lv.color;
-        document.getElementById('theatreLevel').textContent = `${data.theatre_level || lv.label}`;
+        document.getElementById('theatreLevel').textContent = lv.label;   // Dec 23 2026: was data.theatre_level ('Active Strike — Monitoring')
         document.getElementById('theatreLevel').style.color = data.theatre_color || lv.color;
         document.getElementById('theatreLevelDesc').textContent = lv.desc;
 

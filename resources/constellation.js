@@ -236,6 +236,10 @@
   .cw .cw-name{font:normal 24px/1.3 Georgia,serif;color:var(--fg)}
   .cw .cw-k{font:700 11px/1.5 Consolas,monospace;color:var(--a);letter-spacing:1.3px;text-transform:uppercase}
   .cw .cw-meta,.cw .cw-bottom{font-size:12px;color:var(--soft)}
+  .cw .cw-side p.cw-top{color:var(--fg);font-size:14px;margin:6px 0 4px}
+  .cw .cw-side p.cw-why{margin:4px 0}
+  .cw .cw-side p.cw-detail{font-size:12px;margin:4px 0 0}
+  .cw .cw-side p.cw-detail a{color:var(--a)}
   .cw .cw-hubs{padding:0 16px 14px}
   .cw .cw-hubs button{font-size:12px;border-radius:20px;min-height:32px;padding:5px 10px}
   .cw .cw-hubs b{margin-left:4px;color:var(--a)}
@@ -437,6 +441,25 @@ isis:'<rect width="40" height="40" fill="#382d57"/><path d="M20 7L31 14V26L20 33
 
 
   const status=e=>e.state==='not_reporting'?'No report':e.state!=='lit'?'Quiet':e.dip?'Diplomatic':'L'+e.level;
+  // Dec 23 2026 (Rachel): write to the general reader first. Each link reads
+  // in three lines: what is happening in plain words, why it matters (only
+  // when the tracker gives a sourced reason), then the detail and a link to
+  // the country's own page for the deeper read.
+  const PLAIN_LEVEL={1:(h,c)=>h+' and '+c+': talk, but no direct threats.',
+    2:(h,c)=>h+' and '+c+': warnings now name a target.',
+    3:(h,c)=>h+' and '+c+' are in a direct, two-way confrontation.',
+    4:(h,c)=>h+' is applying pressure on '+c+' to force a concession.',
+    5:(h,c)=>'Open hostilities involve '+h+' and '+c+'.',
+    6:(h,c)=>'A stated red line between '+h+' and '+c+' has been crossed.'};
+  function topline(e){
+    const h=S.nodeMap[e.source]?.name||nice(e.source),c=S.nodeMap[e.target]?.name||nice(e.target);
+    if(e.state==='not_reporting')return 'No current reading on '+h+' and '+c+'.';
+    if(e.dip)return h+' and '+c+' are using a diplomatic back channel.';
+    if(e.state!=='lit')return h+' and '+c+': quiet this cycle'+(e.reason==='no_evidence'?'. No reporting named both.':'.');
+    if(e.cls==='peer'||e.cls==='sub_hub')return h+' and '+c+': a link between two hubs, at L'+e.level+'.';
+    const line=(PLAIN_LEVEL[e.level]||PLAIN_LEVEL[1])(h,c);
+    return line+(e.traj==='expanding'?' It is growing.':e.traj==='contracting'?' It is easing.':'');
+  }
   const linkButton=(n,badge,color)=>'<button type="button" data-go="'+esc(n.id)+'">'+(main(n)?icon(n,11):'')+esc(n.name)+'<b style="--tone:'+color+'">'+esc(badge)+'</b></button>';
   function record(e,n){
     const other=opposite(e,n),lit=e.state==='lit';
@@ -444,12 +467,16 @@ isis:'<rect width="40" height="40" fill="#382d57"/><path d="M20 7L31 14V26L20 33
     const kind=e.dip?'Diplomatic back channel':cls(e.cls);
     const qualifier=e.dip?'Not counted as pressure':e.cls==='peer'?'Link between two hubs · not counted':e.cls==='sub_hub'?'Part of the same network':e.raw===5&&e.level===4?'Sustained conflict · its own page reads L5':'';
     const change=e.traj==='expanding'?'Growing':e.traj==='contracting'?'Easing':'';
-    const note=e.state==='not_reporting'?'This tracker did not report.':e.reason;
+    const note=e.state==='not_reporting'?'This tracker did not report.':e.reason==='no_evidence'?'':e.reason;
+    const page=e.target!==n.id?pageFor(e.target):'';
+    const word=lit&&!e.dip?'L'+e.level+' '+(LEVEL[e.level]||LEVEL[0])[0]:'';
+    const detail=[word,direction+kind,qualifier].filter(Boolean).join(' · ');   // growth is in the topline
+    const latest=e.signal||note;
     return '<div class="cw-row">'+linkButton(other,status(e),tone(e))+
-      '<div>'+esc(direction+kind)+(S.newly[e.id]?' · <strong>New since last visit</strong>':'')+'</div>'+
-      (e.note?'<p>'+esc(e.note)+'</p>':'')+
-      '<div class="cw-meta">'+esc([qualifier,change].filter(Boolean).join(' · '))+'</div>'+
-      (e.signal||note?'<details><summary>'+(lit?'Signal':'Reporting detail')+esc(ago(e.age))+'</summary>'+esc(e.signal||note)+'</details>':'')+'</div>';
+      '<p class="cw-top">'+esc(topline(e))+(S.newly[e.id]?' <strong>New since last visit.</strong>':'')+'</p>'+
+      (e.note?'<p class="cw-why"><strong>Why it matters:</strong> '+esc(e.note)+'</p>':'')+
+      '<p class="cw-detail">'+esc(detail)+(latest?' · '+(lit?'Latest: ':'')+esc(latest):'')+esc(ago(e.age))+
+      (page?' · <a href="'+esc(page)+'">'+esc(S.nodeMap[e.target]?.name||nice(e.target))+' page ↗</a>':'')+'</p></div>';
   }
   const scope=()=>S.country?(S.nodeMap[S.country]?.name||nice(S.country)):regionNames[S.region]||'Global';
   function summary(){

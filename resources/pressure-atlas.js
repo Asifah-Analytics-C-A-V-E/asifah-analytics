@@ -307,7 +307,7 @@ export function mount({el,world,data,axis='all',cfg,bluf,key='gpi',focus,lines={
       const title={Change:'Largest changes',Convergence:region?'Regional priorities · GPI vectors':'Most vectors',Coverage:'Coverage by country',Exposure:'Linked countries',Pressure:'Where to look first'}[state.mode];
       panel.innerHTML='<div class="pa-k">'+title+'</div><div class="pa-rank">'+ranked.slice(0,5).map(v=>{
         const line=state.mode==='Convergence'?v.vectors.map(([k,l])=>display(k)+' L'+l).join(' · '):visiblePins?v.line||v.g?.direct.slice().sort((a,b)=>b.level-a.level)[0]?.short_text||'':'';
-        return '<button data-pick="'+v.id+'" style="--c:'+(v.fill.startsWith('url')?colors[v.linked]:v.fill)+'">'+esc(v.name)+'<small>'+esc(v.desc)+'</small>'+(line?'<small>'+esc(line.length>102?line.slice(0,99)+'…':line)+'</small>':'')+'</button>';
+        return '<button data-pick="'+v.id+'" style="--c:'+(v.fill.startsWith('url')?colors[v.linked]:v.fill)+'">'+esc(v.name)+'<small>'+esc(v.desc)+'</small>'+(line?'<small>'+esc(line.length>102?line.slice(0,101).replace(/\s+\S*$/,'')+'…':line)+'</small>':'')+'</button>';
       }).join('')+'</div>'+(ranked.length?'':'<div class="pa-small">'+(state.mode==='Change'?(comparison?'No changes among comparable countries.':'Comparison unavailable or loading.'):'No ranked locations in this view.')+'</div>');
       return;
     }
