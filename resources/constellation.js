@@ -14,7 +14,7 @@
                    isis: 'Islamic State', aq: 'al-Qaeda', hizballah: 'Hizballah',
                    cote_d_ivoire: "C\u00f4te d'Ivoire", ivory_coast: "C\u00f4te d'Ivoire" };
   // pages that exist today; anything else gets no link rather than a dead one
-  var RHETORIC = ' afghanistan argentina armenia azerbaijan belarus bolivia burkina_faso canada car chile china cuba cyprus dprk drc egypt greece greenland honduras hungary india iran iraq israel japan kazakhstan lebanon libya mali mexico moldova mozambique niger oman pakistan paraguay peru philippines poland qatar russia rwanda saudi_arabia somalia sudan syria taiwan turkey uae uk ukraine us venezuela vietnam yemen ';
+  var RHETORIC = ' afghanistan argentina armenia azerbaijan belarus bolivia burkina_faso canada car chile china cuba cyprus dprk drc egypt greece greenland honduras hungary india iran iraq israel japan kazakhstan lebanon libya mali mexico moldova mozambique niger oman pakistan paraguay peru philippines poland qatar romania russia rwanda saudi_arabia somalia sudan syria taiwan turkey uae uk ukraine us venezuela vietnam yemen ';
   var STABILITY = ' albania algeria bahrain belgium bolivia brazil chad colombia cote_d_ivoire equatorial_guinea ethiopia ghana guinea haiti honduras jordan kenya kuwait madagascar morocco mozambique nigeria panama rwanda south_africa south_sudan tanzania tunisia turkmenistan uganda ';
   var STAB_ALIAS = { south_korea: 'south-korea', ivory_coast: 'cote_d_ivoire' };
 
