@@ -852,6 +852,7 @@
 </style>
     <link rel="stylesheet" href="resources/asifah-standard-shell.css">
 <script src="resources/prediction-markets.js" defer></script>
+<script src="resources/headline-utils.js"></script>  <!-- Dec 23 2026: headline dates that never say "Invalid Date", and no repeated headlines -->
 </head>
 <body data-asifah-ladder="off">
 <!-- Nov 2 2026: logo watermark removed -- the regional page carries its bespoke background.
@@ -3152,11 +3153,11 @@ async function loadCachedScoresFallback() {
 
         if (headlinesEl && articlesList.length > 0) {
             let html = `<h4>${translations[currentLang]?.recentHeadlines || 'Recent Headlines:'}</h4>`;
-            const normalized = articlesList.map(a => ({
+            const normalized = AsifahHeadlines.dedupe(articlesList).map(a => ({
                 title: a.title || 'Untitled',
                 url: a.url || '#',
                 source: a.source || (a.source_name ? a.source_name : 'Unknown'),
-                published: a.published || a.publishedAt || '',
+                published: a.published || a.publishedAt || a.seendate || a.pubDate || a.date || '',
                 weight: a.source_weight || a.weight || 0.5,
                 contribution: a.weighted_contribution || a.contribution || 0,
                 severity: a.severity || a.threat_type || 'standard',
@@ -3173,7 +3174,7 @@ async function loadCachedScoresFallback() {
                 let impactClass = 'low-impact', impactLabel = 'LOW';
                 if (absContrib > 3) { impactClass = 'high-impact'; impactLabel = 'HIGH'; }
                 else if (absContrib > 1) { impactClass = 'medium-impact'; impactLabel = 'MED'; }
-                const published = article.published ? new Date(article.published).toLocaleDateString() : '';
+                const published = AsifahHeadlines.formatDate(article.published);
                 const decay = parseFloat(article.decay).toFixed(2);
                 html += `
                 <div class="headline-item">
@@ -3309,12 +3310,13 @@ async function loadCachedScoresFallback() {
         let html = '';
         visible.forEach(d => {
             const icon = d.status === 'Resumed' ? '✅' : '🚫';
+            const reported = AsifahHeadlines.formatDate(d.date, 'en-US', {month:'short',day:'numeric',year:'numeric'});
             html += `<div class="cancellation-card">
                 <div class="cancellation-airline">${icon} ${_esc(d.airline||'Not named')}${d.status?` · ${_esc(d.status)}`:''}${d.deadline_state==='passed'?' · end date passed':''}</div>
                 <div class="cancellation-details">
                     ${d.route||d.destination?`<div><strong>Route:</strong> ${_esc(d.flag||'')} ${_esc(d.route||d.destination)}</div>`:''}
                     ${d.duration&&d.duration!=='Unknown'?`<div><strong>Declared:</strong> ${_esc(d.duration)}</div>`:''}
-                    ${d.date?`<div><strong>Reported:</strong> ${_esc(new Date(d.date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}))}</div>`:''}
+                    ${reported?`<div><strong>Reported:</strong> ${_esc(reported)}</div>`:''}
                     ${d.headline||d.title?`<div><strong>Headline:</strong> ${_esc(d.headline||d.title)}</div>`:''}
                     ${d.source_url?`<div><a href="${_esc(_safeUrl(d.source_url))}" target="_blank" rel="noopener" style="color:#2563eb;font-weight:600;">${_esc(d.source||'Source')} →</a></div>`:''}
                 </div>

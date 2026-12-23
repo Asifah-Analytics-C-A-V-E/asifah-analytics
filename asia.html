@@ -698,6 +698,7 @@
 </style>
     <link rel="stylesheet" href="resources/asifah-standard-shell.css">
 <script src="resources/prediction-markets.js" defer></script>
+<script src="resources/headline-utils.js"></script>  <!-- Dec 23 2026: headline dates that never say "Invalid Date", and no repeated headlines -->
 </head>
 <body data-asifah-ladder="off">
 <!-- Nov 2 2026: logo watermark removed -- the regional page carries its bespoke background -->
@@ -1945,7 +1946,7 @@ async function scanSingleTarget(target) {
         if (headlinesEl && articlesList.length > 0) {
             let html = `<h4>${translations[currentLang]?.recentHeadlines || 'Recent Headlines:'}</h4>`;
             const maxContrib = Math.max(...articlesList.map(a => Math.abs(a.contribution || 0)), 1);
-            articlesList.slice(0, 15).forEach(article => {
+            AsifahHeadlines.dedupe(articlesList).slice(0, 15).forEach(article => {
                 const weight = parseFloat(article.source_weight || article.weight || 0.5).toFixed(2);
                 const contribution = parseFloat(article.contribution || 0);
                 const barWidth = Math.min((Math.abs(contribution) / maxContrib) * 100, 100);
@@ -1953,7 +1954,7 @@ async function scanSingleTarget(target) {
                 let impactClass = 'low-impact', impactLabel = 'LOW';
                 if (Math.abs(contribution) > 3) { impactClass = 'high-impact'; impactLabel = 'HIGH'; }
                 else if (Math.abs(contribution) > 1) { impactClass = 'medium-impact'; impactLabel = 'MED'; }
-                const published = article.publishedAt ? new Date(article.publishedAt).toLocaleDateString() : '';
+                const published = AsifahHeadlines.formatDate(article.publishedAt || article.published || article.seendate || article.pubDate || article.date);
                 const src = typeof article.source === 'object' ? (article.source?.name || 'Unknown') : (article.source || 'Unknown');
                 html += `
                 <div class="headline-item">
@@ -2087,12 +2088,13 @@ async function scanSingleTarget(target) {
         let html = '';
         visible.forEach(d => {
             const icon = d.status === 'Resumed' ? '✅' : '🚫';
+            const reported = AsifahHeadlines.formatDate(d.date, 'en-US', {month:'short',day:'numeric',year:'numeric'});
             html += `<div class="cancellation-card">
                 <div class="cancellation-airline">${icon} ${_esc(d.airline||'Not named')}${d.status?` · ${_esc(d.status)}`:''}${d.deadline_state==='passed'?' · end date passed':''}</div>
                 <div class="cancellation-details">
                     ${d.route||d.destination?`<div><strong>Route:</strong> ${_esc(d.flag||'')} ${_esc(d.route||d.destination)}</div>`:''}
                     ${d.duration&&d.duration!=='Unknown'?`<div><strong>Declared:</strong> ${_esc(d.duration)}</div>`:''}
-                    ${d.date?`<div><strong>Reported:</strong> ${_esc(new Date(d.date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}))}</div>`:''}
+                    ${reported?`<div><strong>Reported:</strong> ${_esc(reported)}</div>`:''}
                     ${d.headline||d.title?`<div><strong>Headline:</strong> ${_esc(d.headline||d.title)}</div>`:''}
                     ${d.source_url?`<div><a href="${_esc(d.source_url)}" target="_blank" rel="noopener" style="color:#2563eb;font-weight:600;">${_esc(d.source||'Source')} →</a></div>`:''}
                 </div>

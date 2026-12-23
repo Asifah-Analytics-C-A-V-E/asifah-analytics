@@ -3232,6 +3232,7 @@
 </style>
     <link rel="stylesheet" href="resources/asifah-standard-shell.css">
 <script src="resources/prediction-markets.js" defer></script>
+<script src="resources/headline-utils.js"></script>  <!-- Dec 23 2026: headline dates that never say "Invalid Date", and no repeated headlines -->
 </head>
 <body data-asifah-ladder="off">
 <!-- Nov 6 2026: logo watermark removed -- the regional page carries its bespoke background (Middle East). -->
@@ -7659,11 +7660,11 @@ async function loadStoredRead(target) {
     }
     
     // ✅ FIXED - Use recent_headlines from backend
-    const headlines = data.recent_headlines.slice(0, 10);
+    const headlines = AsifahHeadlines.dedupe(data.recent_headlines).slice(0, 10);
     let html = `<h4>${t.recentHeadlines || 'Recent Headlines:'} (Weighted by Impact)</h4>`;
     
     headlines.forEach(headline => {
-        const date = headline.published ? new Date(headline.published).toLocaleDateString() : 'Unknown date';
+        const date = AsifahHeadlines.formatDate(headline.published || headline.publishedAt || headline.seendate || headline.pubDate || headline.date);
         const weight = headline.weight || 0;
         const threatType = headline.threat_type || 'Unknown';
         
@@ -7720,7 +7721,7 @@ async function loadStoredRead(target) {
                 </div>
                 <div class="article-scoring-details">
                     <span><strong>Source:</strong> ${headline.source}</span>
-                    <span><strong>Date:</strong> ${date}</span>
+                    ${date ? `<span><strong>Date:</strong> ${date}</span>` : ''}
                     <span><strong>Type:</strong> ${threatType}</span>
                     ${headline.phrase ? `<span><strong>Phrase:</strong> "${headline.phrase}"</span>` : ''}
                     ${headline.why_included ? `<span><strong>Why:</strong> ${headline.why_included}</span>` : ''}
@@ -8030,7 +8031,7 @@ async function updateFlightCancellations() {
             
             let html = '';
             cancellations.forEach((cancel, index) => {
-                const date = cancel.date ? new Date(cancel.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+                const date = AsifahHeadlines.formatDate(cancel.date, 'en-US', { month: 'short', day: 'numeric', year: 'numeric' });
                 const logoUrl = getAirlineLogo(cancel.airline);
                 const flagImageUrl = getCountryFlagImage(cancel.destination);
                 
