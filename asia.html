@@ -1668,8 +1668,19 @@
         const card = document.getElementById(cardId);
         if (card.classList.contains('collapsed')) {
             card.classList.remove('collapsed'); card.classList.add('expanded');
-            const target = card.getAttribute('data-target');
-            loadWeather(target);
+            const target = card.getAttribute('data-target') || cardId.replace(/-card$/, '');
+            // Dec 23 2026: weather once per card (was refetched on every expand).
+            if (!card.dataset.weatherLoaded) {
+                card.dataset.weatherLoaded = '1';
+                loadWeather(target);
+            }
+            // Dec 23 2026: fill the gauge, timeline, signal pills and headlines
+            // from the stored twice-daily read (no new scan). They used to stay
+            // on "Awaiting scan..." until someone pressed Scan OSINT.
+            if (!card.dataset.readLoaded) {
+                card.dataset.readLoaded = '1';
+                loadStoredRead(target);
+            }
         } else {
             card.classList.remove('expanded'); card.classList.add('collapsed');
         }
@@ -1705,16 +1716,86 @@
                     if (collapsedBar) { collapsedBar.style.width = isWarming ? '0%' : `${probRounded}%`; collapsedBar.style.background = level === 'high' ? '#ef4444' : level === 'medium' ? '#f59e0b' : '#10b981'; }
                     if (collapsedTimestamp) {
                         if (isWarming) { collapsedTimestamp.textContent = 'Awaiting first scan...'; }
-                        else { const ts = data.cached_at || data.timestamp || null; collapsedTimestamp.textContent = ts ? `As of ${new Date(ts).toLocaleString()}` : new Date().toLocaleString(); }
+                        else { const ts = data.cached_at || data.timestamp || null; collapsedTimestamp.textContent = ts ? `As of ${new Date(ts).toLocaleString()}` : ''; }
                     }
                     if (card && !isWarming) { card.classList.remove('low-threat','medium-threat','high-threat'); card.classList.add(`${level}-threat`); }
                 } catch(err) { console.warn(`[Cache] Could not render ${target}:`, err.message); }
             }
         } catch(err) {
-            console.warn('[Cache] Dashboard fetch failed:', err.message);
-            // Show error but do NOT fall back to 8 individual fetches — that causes the slow load
-            showError('⚠️ Could not reach backend. Use individual SCAN buttons to load country data.');
+            console.warn('[Cache] Dashboard fetch failed, trying each country:', err.message);
+            await loadCachedScoresFallback();
         }
+    }
+
+    // Dec 23 2026: fallback when /api/asia/dashboard is unavailable. Each call
+    // reads the stored 7-day read only (no force), so it never starts a scan.
+    async function loadCachedScoresFallback() {
+        let reached = 0;
+        await Promise.all(TARGETS.map(async (target) => {
+            try {
+                const response = await fetch(`${API_BASE}/api/asia/threat/${target}?days=7`);
+                if (!response.ok) return;
+                const data = await response.json();
+                reached++;
+                const collapsedScore = document.getElementById(`${target}CollapsedScore`);
+                const collapsedBar = document.getElementById(`${target}CollapsedBar`);
+                const collapsedTimestamp = document.getElementById(`${target}CollapsedTimestamp`);
+                if (data.probability === null || data.probability === undefined || data.success === false) {
+                    if (collapsedScore) collapsedScore.textContent = '—';
+                    if (collapsedTimestamp) collapsedTimestamp.textContent = 'Awaiting first scan...';
+                    return;
+                }
+                const prob = data.probability;
+                const probRounded = Math.round(prob);
+                const level = prob >= 60 ? 'high' : prob >= 35 ? 'medium' : 'low';
+                const card = document.getElementById(`${target}-card`);
+                if (collapsedScore) collapsedScore.textContent = `${probRounded}%`;
+                if (collapsedBar) { collapsedBar.style.width = `${probRounded}%`; collapsedBar.style.background = level === 'high' ? '#ef4444' : level === 'medium' ? '#f59e0b' : '#10b981'; }
+                if (collapsedTimestamp) { const ts = data.cached_at || data.timestamp || null; collapsedTimestamp.textContent = ts ? `As of ${new Date(ts).toLocaleString()}` : ''; }
+                if (card) { card.classList.remove('low-threat','medium-threat','high-threat'); card.classList.add(`${level}-threat`); }
+            } catch (err) {
+                console.warn(`[Cache] Could not preload ${target}:`, err.message);
+            }
+        }));
+        if (!reached) showError('⚠️ Could not reach backend. Use individual SCAN buttons to load country data.');
+    }
+
+    // ===== STORED READ (Dec 23 2026) =====
+    // The backend re-scans every country twice a day and keeps the result in
+    // Redis. Opening a card shows that stored 7-day read -- no new scan.
+    async function loadStoredRead(target) {
+        try {
+            const response = await fetch(`${API_BASE}/api/asia/threat/${target}?days=7`);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const data = await response.json();
+            // A manual scan may have landed while this was loading: keep it.
+            const card = document.getElementById(`${target}-card`);
+            if (card && card.dataset.scanned) return;
+            displayTargetData(target, data, { days: 7, stored: true });
+        } catch (err) {
+            console.warn(`[Stored read] ${target}:`, err.message);
+            setScanNote(target, 'Could not reach the stored read just now. Scan OSINT runs a fresh one.', 'warn');
+        }
+    }
+
+    const WINDOW_WORDS = { '1': 'last 24 hours', '2': 'last 48 hours', '7': 'last 7 days', '30': 'last 30 days' };
+    const WINDOW_SHORT = { '1': '24-hour', '2': '48-hour', '7': '7-day', '30': '30-day' };
+
+    // One line under the gauge: which window this read covers, and whether it
+    // is a fresh scan or the stored twice-daily read.
+    function setScanNote(target, text, tone) {
+        let note = document.getElementById(`${target}-scan-note`);
+        if (!note) {
+            const anchor = document.getElementById(`${target}-gauge`)?.closest('.probability-display');
+            if (!anchor) return;
+            note = document.createElement('div');
+            note.id = `${target}-scan-note`;
+            note.className = 'scan-note';
+            anchor.insertAdjacentElement('afterend', note);
+        }
+        note.textContent = text;
+        note.style.cssText = 'text-align:center;font-size:12px;margin:-6px 0 14px;font-style:italic;' +
+            (tone === 'warn' ? 'color:#f59e0b;' : 'opacity:.75;');
     }
 
 // ===== SCAN =====
@@ -1732,35 +1813,19 @@ async function scanSingleTarget(target) {
         clearTimeout(timeout);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const data = await response.json();
-        // v1.2.0 (April 2026) — Don't suppress cached data just because a
-        // fresh scan is running in background. The backend returns
-        // scan_in_progress=true ALONGSIDE valid cached probability when a
-        // timeout occurs. We should render the cached data and surface a
-        // gentle notice — not blank the card. Only treat as warming when
-        // probability is genuinely missing.
-        const hasValidProbability = (data.probability !== null && data.probability !== undefined);
-        if (!hasValidProbability && (data.scan_in_progress || data.warming)) {
+        const card = document.getElementById(`${target}-card`);
+        if (card) card.dataset.scanned = '1';
+        // A reply with no score (scan still running, rate limited, refused with
+        // nothing stored) leaves what is shown and says why under the gauge.
+        if ((data.probability === null || data.probability === undefined) && (data.scan_in_progress || data.warming)) {
             showError(`⏳ Scan running in background for ${target} — refresh in 60 seconds for updated data.`);
-            // Render a visible "scanning" placeholder instead of 0%
-            const gaugeText = document.getElementById(`${target}-prob`);
-            const collapsedScore = document.getElementById(`${target}CollapsedScore`);
-            const collapsedTimestamp = document.getElementById(`${target}CollapsedTimestamp`);
-            if (gaugeText) gaugeText.textContent = '…';
-            if (collapsedScore) collapsedScore.textContent = 'Scanning';
-            if (collapsedTimestamp) collapsedTimestamp.textContent = 'First scan in progress — refresh in 60s';
-            return;  // Exit early; don't render 0% and don't hideError()
         }
-        // If we have valid probability AND scan_in_progress, render the cached
-        // data and just show a gentle notice that fresh data is coming
-        if (hasValidProbability && data.scan_in_progress) {
-            console.log(`[${target}] Rendering cached data; fresh scan in progress`);
-        }
-        displayTargetData(target, data);
-        hideError();
+        displayTargetData(target, data, { days: Number(days), stored: false });
+        if (data.probability !== null && data.probability !== undefined) hideError();
     } catch(err) {
         clearTimeout(timeout);
         const msg = err.name === 'AbortError'
-            ? `Scan timed out after 3 minutes. Backend is processing — check back in a moment.`
+            ? `Scan timed out after 5 minutes. Backend is processing — check back in a moment.`
             : `Failed to scan ${target}: ${err.message}. Backend may be warming up — try again in 30 seconds.`;
         console.error(`Error scanning ${target}:`, err);
         showError(msg);
@@ -1770,12 +1835,23 @@ async function scanSingleTarget(target) {
     }
 }
     // ===== DISPLAY =====
-    function displayTargetData(target, data) {
-        // v1.1.0 (April 2026) — Guard against null probability. Previously
-        // `data.probability || 0` would render 0% when the scan was still
-        // warming. Now we bail early and log a warning instead.
-        if (data.probability === null || data.probability === undefined) {
-            console.warn(`[${target}] probability is null — skipping render (likely warming)`);
+    function displayTargetData(target, data, opts) {
+        opts = opts || {};
+        const days = opts.days || Number(data.days) || 7;
+        const windowWords = WINDOW_WORDS[String(days)] || `last ${days} days`;
+        const windowShort = WINDOW_SHORT[String(days)] || `${days}-day`;
+
+        // Dec 23 2026: an empty answer is not a 0% read. The backend sends
+        // probability: null when nothing is stored yet, and rate_limited /
+        // success:false when a rescan could not run. Say so; keep what is shown.
+        if (data.probability === null || data.probability === undefined || data.rate_limited || data.success === false) {
+            let why;
+            if (data.rate_limited) why = `The ${windowShort} rescan hit the daily scan limit. Try again later.`;
+            else if (data.scan_in_progress || data.warming) why = `The ${windowShort} scan is still running in the background. Check back in a minute.`;
+            else if (data.force_refused) why = `The ${windowShort} window was rescanned in the last 15 minutes and is still saving. Try again shortly.`;
+            else if (data.pending_scan) why = opts.stored ? 'No stored read yet: the twice-daily scan has not reached this country. Scan OSINT runs one now.' : `Nothing stored for the ${windowShort} window yet. Try again in a moment.`;
+            else why = `The ${windowShort} rescan did not finish (${data.error || 'no score returned'}).`;
+            setScanNote(target, why, 'warn');
             return;
         }
         const prob = data.probability;
@@ -1788,15 +1864,33 @@ async function scanSingleTarget(target) {
         gauge.className = `gauge-progress ${level}`;
         gaugeText.textContent = `${probRounded}%`;
         gaugeText.className = `gauge-text ${level}`;
-        const collapsedScore = document.getElementById(`${target}CollapsedScore`);
-        const collapsedBar = document.getElementById(`${target}CollapsedBar`);
-        const collapsedTimestamp = document.getElementById(`${target}CollapsedTimestamp`);
-        if (collapsedScore) collapsedScore.textContent = `${probRounded}%`;
-        if (collapsedBar) { collapsedBar.style.width = `${probRounded}%`; collapsedBar.style.background = level === 'high' ? '#ef4444' : level === 'medium' ? '#f59e0b' : '#10b981'; }
-        if (collapsedTimestamp) collapsedTimestamp.textContent = new Date().toLocaleString();
-        const card = document.getElementById(`${target}-card`);
-        card.classList.remove('low-threat','medium-threat','high-threat');
-        card.classList.add(`${level}-threat`);
+
+        // Which read this is, under the gauge.
+        const readAt = data.cached_at || data.timestamp || null;
+        const fromStore = opts.stored || data.cached === true || data.from_cache || data.force_refused;
+        const fresh = !fromStore;
+        let note = `Read over the ${windowWords} · ` + (fresh
+            ? 'fresh scan just now'
+            : (readAt ? `stored scan from ${new Date(readAt).toLocaleString()}` : 'stored scan'));
+        if (!opts.stored && data.force_refused) note += ' (this window was rescanned in the last 15 minutes)';
+        else if (!opts.stored && data.scan_in_progress) note += ' (a fresh scan is still running; check back in a minute)';
+        setScanNote(target, note);
+
+        // The closed card always shows the 7-day Pressure Index. A 24h, 48h
+        // or 30-day rescan changes the gauge inside, not the card's headline.
+        if (days === 7) {
+            const collapsedScore = document.getElementById(`${target}CollapsedScore`);
+            const collapsedBar = document.getElementById(`${target}CollapsedBar`);
+            const collapsedTimestamp = document.getElementById(`${target}CollapsedTimestamp`);
+            if (collapsedScore) collapsedScore.textContent = `${probRounded}%`;
+            if (collapsedBar) { collapsedBar.style.width = `${probRounded}%`; collapsedBar.style.background = level === 'high' ? '#ef4444' : level === 'medium' ? '#f59e0b' : '#10b981'; }
+            if (collapsedTimestamp) collapsedTimestamp.textContent = `As of ${new Date(fresh ? Date.now() : (readAt || Date.now())).toLocaleString()}`;
+            const card = document.getElementById(`${target}-card`);
+            if (card) {
+                card.classList.remove('low-threat','medium-threat','high-threat');
+                card.classList.add(`${level}-threat`);
+            }
+        }
         const timelineEl = document.getElementById(`${target}-timeline`);
         const timelineBar = document.getElementById(`${target}-bar`);
         const timeline = data.timeline || 'Unknown';
@@ -2383,21 +2477,45 @@ async function scanSingleTarget(target) {
   // Pairs whose ids match the backend keys (same rule as ?actor=)
   function forCard(d,id){return (d.pairs||[]).filter(function(c){return (c.keys||[]).indexOf(id)>=0;});}
 
+  // Dec 23 2026: the same panel on every card a tracker reads, in the same two
+  // places (ported from europe.html). On Asia it used to sit only at the very
+  // bottom of the card.
+  //   closed card: the three highest pairs + "N more" (the full list is inside)
+  //   open card:   every pair, right under the Stability · Rhetoric · Military pills
+  var CARD_TOP=3;
+  function panel(ps,limit){
+    var read=ps.filter(function(c){return c.state==='read';}).sort(function(a,b){return b.level-a.level;});
+    var top=read[0];
+    var shown=ps;
+    if(limit&&ps.length>limit){
+      shown=ps.slice().sort(function(a,b){return ((b.state==='read')-(a.state==='read'))||((b.level||0)-(a.level||0));}).slice(0,limit);
+    }
+    var box=document.createElement('div');box.className='amx-card';
+    box.innerHTML='<div class="amx-title">🧭 Actor pairs touching this country</div>'+
+      '<div class="amx-q">'+(top?'Highest: '+esc(top.actor)+' → '+esc(top.target)+' · L'+top.level+' '+esc(rung(top.level)[0]):'No pair read this cycle')+'</div>'+
+      grouped(shown)+
+      (shown.length<ps.length?'<div class="amx-meta">+'+(ps.length-shown.length)+' more when you expand the card</div>':'');
+    box.addEventListener('click',function(e){e.stopPropagation();});
+    return box;
+  }
   function cards(d){
     Array.prototype.forEach.call(document.querySelectorAll('.target-card[id$="-card"]'),function(card){
       var id=card.id.replace(/-card$/,'');var ps=forCard(d,id);
-      var old=card.querySelector('.amx-card');if(old)old.remove();
-      if(!ps.length)return;                    // no tracker touches this country yet: no panel
-      var box=document.createElement('div');box.className='amx-card';
-      var read=ps.filter(function(c){return c.state==='read';});
-      var top=read.sort(function(a,b){return b.level-a.level;})[0];
-      box.innerHTML='<div class="amx-title">🧭 Actor pairs touching this country</div>'+
-        '<div class="amx-q">'+(top?'Highest: '+esc(top.actor)+' → '+esc(top.target)+' · L'+top.level+' '+esc(rung(top.level)[0]):'No pair read this cycle')+'</div>'+
-        grouped(ps);
-      box.addEventListener('click',function(e){e.stopPropagation();});
-      var anchor=card.querySelector('.card-link-sub')||card.querySelector('.card-link-row');
-      if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(box,anchor.nextSibling);
-      else (card.querySelector('.card-expanded, .expanded-content')||card).appendChild(box);
+      Array.prototype.forEach.call(card.querySelectorAll('.amx-card'),function(o){o.remove();});
+      if(!ps.length)return;
+      // closed card: after the pill row copy, else after the header
+      var col=card.querySelector('.card-collapsed-view');
+      if(col){
+        var ca=col.querySelector('.clt-clone')||col.querySelector('.collapsed-header');
+        var cb=panel(ps,CARD_TOP);
+        if(ca)ca.insertAdjacentElement('afterend',cb);else col.insertBefore(cb,col.firstChild);
+      }
+      // open card: after the pill row (and its subtitle), else after the title
+      var exp=card.querySelector('.card-expanded-view')||card;
+      var row=exp.querySelector('.card-link-row:not(.clt-clone)');
+      var ea=row?(exp.querySelector('.card-link-sub')&&row.parentNode.contains(exp.querySelector('.card-link-sub'))?row.parentNode:row):exp.querySelector('h3');
+      var eb=panel(ps,0);
+      if(ea&&ea.parentNode)ea.insertAdjacentElement('afterend',eb);else exp.appendChild(eb);
     });
   }
   function load(){
