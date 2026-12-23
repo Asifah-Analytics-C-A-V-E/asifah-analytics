@@ -676,7 +676,7 @@
     <div data-asifah-markets="region:wha" data-gauges="true"></div>
 
 <!-- ======================================================== -->
-<!-- CARD TEMPLATE — repeated for all 8 countries             -->
+<!-- CARD TEMPLATE — repeated for all 15 countries            -->
 <!-- Order: alphabetical; Bolivia + Honduras added Dec 6 2026 -->
 <!-- ======================================================== -->
 
@@ -2022,6 +2022,12 @@ function expandCard(country,event){
     if(!card)return;
     card.classList.remove('collapsed');
     card.classList.add('expanded');
+    // Dec 23 2026: first open loads the stored 7-day read (headlines, signal
+    // pills, gauge) so the card is never empty until someone presses Scan.
+    if(!card.dataset.storedLoaded){
+        card.dataset.storedLoaded='1';
+        loadStoredRead(country);
+    }
 }
 function collapseCard(country,event){
     if(event)event.stopPropagation();
@@ -2034,7 +2040,34 @@ function collapseCard(country,event){
 // ========================================
 // GAUGE
 // ========================================
-function updateGauge(country,pct){
+function pctLevel(pct){return pct>=65?'high':pct>=35?'medium':'low';}
+
+// Gauge inside the open card + the projection timeline.
+function drawInnerGauge(country,pct){
+    var circumference=2*Math.PI*81;
+    var fill=(pct/100)*circumference;
+    var gauge=document.getElementById(country+'-gauge');
+    var text=document.getElementById(country+'-pct');
+    var level=pctLevel(pct);
+    if(gauge){gauge.setAttribute('stroke-dasharray',fill+' '+circumference);gauge.setAttribute('class','gauge-progress '+level);}
+    if(text){text.textContent=pct.toFixed(0)+'%';text.className='gauge-text '+level;}
+    updateTimeline(country,pct);
+}
+
+// The closed card: always the stored 7-day Pressure Index.
+function drawCollapsed(country,pct,readAt){
+    var collPct=document.getElementById(country+'-collapsed-pct');
+    var collBar=document.getElementById(country+'-collapsed-bar');
+    var level=pctLevel(pct);
+    if(collPct)collPct.textContent=pct.toFixed(0)+'%';
+    if(collBar)collBar.style.width=Math.min(pct,100)+'%';
+    var card=document.getElementById(country+'-card');
+    if(card){card.classList.remove('low-threat','medium-threat','high-threat');card.classList.add(level==='high'?'high-threat':level==='medium'?'medium-threat':'low-threat');}
+    var ts=document.getElementById(country+'-collapsed-ts');
+    if(ts&&readAt){var d=new Date(readAt);if(!isNaN(d))ts.textContent='As of '+d.toLocaleString();}
+}
+
+function updateGauge(country,pct,readAt){
     if(pct===null||pct===undefined){
         // Nov 6 2026: no stored scan yet -- unread, not calm. No number, no colour.
         var cp=document.getElementById(country+'-collapsed-pct'), tx=document.getElementById(country+'-pct');
@@ -2043,20 +2076,8 @@ function updateGauge(country,pct){
         if(ts0)ts0.textContent='Awaiting first background scan';
         return;
     }
-    var circumference=2*Math.PI*81;
-    var fill=(pct/100)*circumference;
-    var gauge=document.getElementById(country+'-gauge');
-    var text=document.getElementById(country+'-pct');
-    var collPct=document.getElementById(country+'-collapsed-pct');
-    var collBar=document.getElementById(country+'-collapsed-bar');
-    var level=pct>=65?'high':pct>=35?'medium':'low';
-    if(gauge){gauge.setAttribute('stroke-dasharray',fill+' '+circumference);gauge.className='gauge-progress '+level;}
-    if(text){text.textContent=pct.toFixed(0)+'%';text.className='gauge-text '+level;}
-    if(collPct)collPct.textContent=pct.toFixed(0)+'%';
-    if(collBar)collBar.style.width=Math.min(pct,100)+'%';
-    var card=document.getElementById(country+'-card');
-    if(card){card.classList.remove('low-threat','medium-threat','high-threat');card.classList.add(level==='high'?'high-threat':level==='medium'?'medium-threat':'low-threat');}
-    updateTimeline(country,pct);
+    drawInnerGauge(country,pct);
+    drawCollapsed(country,pct,readAt);
 }
 
 // ========================================
@@ -2100,15 +2121,15 @@ async function loadMilitaryPosture(country){
         var badgeClass='mil-badge-'+level;
         var html='<div class="mil-posture-header">';
         html+='<span class="mil-posture-label">🎖️ Military Posture</span>';
-        html+='<span class="mil-posture-badge '+badgeClass+'">'+iconMap[level]+' '+label.toUpperCase()+'</span>';
+        html+='<span class="mil-posture-badge '+esc(badgeClass)+'">'+(iconMap[level]||'')+' '+esc(String(label).toUpperCase())+'</span>';
         html+='</div>';
         if(topSigs.length>0){
             var sig=topSigs[0];
             html+='<div class="mil-posture-signal">';
-            html+=sig.actor_flag+' '+(sig.asset_label||'Activity')+' — ';
-            html+=(sig.article_title||'').substring(0,90);
+            html+=esc(sig.actor_flag||'')+' '+esc(sig.asset_label||'Activity')+' — ';
+            html+=esc((sig.article_title||'').substring(0,90));
             if(sig.hotspot_location&&sig.location_multiplier>1){
-                html+=' <span style="font-size:10px;padding:1px 6px;border-radius:3px;background:rgba(255,140,0,0.15);color:#f97316;">'+sig.hotspot_location+' '+sig.location_multiplier+'x</span>';
+                html+=' <span style="font-size:10px;padding:1px 6px;border-radius:3px;background:rgba(255,140,0,0.15);color:#f97316;">'+esc(sig.hotspot_location)+' '+esc(sig.location_multiplier)+'x</span>';
             }
             html+='</div>';
         }else{
@@ -2139,11 +2160,11 @@ async function loadAllCountries(){
         var data=await resp.json();
         if(!data.success)throw new Error('API error');
         data.countries.forEach(function(c){
-            updateGauge(c.country,c.conflict_probability);
-            var ctx=document.getElementById(c.country+'-context');
-            if(ctx&&c.level_label)ctx.textContent=c.level_label;
-            var ts=document.getElementById(c.country+'-collapsed-ts');
-            if(ts&&c.last_updated)ts.textContent=new Date(c.last_updated).toLocaleString();
+            // Dec 23 2026: the hand-written <c>-context box is left alone (this
+            // used to overwrite it with "Elevated" / "Awaiting first scan").
+            var card=document.getElementById(c.country+'-card');
+            if(card&&card.dataset.scanned)return;   // a manual scan already drew this card
+            updateGauge(c.country,c.conflict_probability,c.cached_at||c.last_updated);
         });
         window.hidePageLoadScreen();
     }catch(err){
@@ -2158,42 +2179,93 @@ async function loadCountry(country){
         var resp=await fetch(WHA_API+'/api/wha/stability/'+country);
         if(!resp.ok)return;
         var data=await resp.json();
-        updateGauge(country,data.conflict_probability);
-        var ctx=document.getElementById(country+'-context');
-        if(ctx&&data.context)ctx.textContent=data.context;
-        var ts=document.getElementById(country+'-collapsed-ts');
-        if(ts&&data.last_updated)ts.textContent=new Date(data.last_updated).toLocaleString();
+        updateGauge(country,data.conflict_probability,data.last_updated);
     }catch(err){console.warn('[WHA] load error for '+country,err);}
 }
 
 // ========================================
-// SCAN OSINT
+// STORED READ + SCAN NOTE (Dec 23 2026, Europe pattern)
 // ========================================
-async function scanCountry(country,event){
-    if(event)event.stopPropagation();
-    var btn=document.getElementById(country+'-scan-btn');
-    var loading=document.getElementById(country+'-loading');
-    var headlinesList=document.getElementById(country+'-headlines-list');
-    if(btn){btn.disabled=true;btn.classList.add('scanning');}
-    if(loading)loading.classList.add('active');
-    var daysRadio=document.querySelector('input[name="'+country+'-days"]:checked');
-    var days=daysRadio?daysRadio.value:7;
+var WINDOW_WORDS={'1':'last 24 hours','2':'last 48 hours','7':'last 7 days','30':'last 30 days'};
+var WINDOW_SHORT={'1':'24-hour','2':'48-hour','7':'7-day','30':'30-day'};
+
+async function loadStoredRead(country){
     try{
-        var resp=await fetch(WHA_API+'/api/wha/threat/'+country+'?force=true&days='+days);
+        var resp=await fetch(WHA_API+'/api/wha/threat/'+country+'?days=7');
         if(!resp.ok)throw new Error('HTTP '+resp.status);
         var data=await resp.json();
-        updateGauge(country,data.conflict_probability);
-        var ctx=document.getElementById(country+'-context');
-        if(ctx&&data.context)ctx.textContent=data.context;
-        var ts=document.getElementById(country+'-collapsed-ts');
-        if(ts&&data.last_updated)ts.textContent=new Date(data.last_updated).toLocaleString();
+        // A manual scan may have landed while this was loading: keep it.
+        var card=document.getElementById(country+'-card');
+        if(card&&card.dataset.scanned)return;
+        displayRead(country,data,{days:7,stored:true});
+    }catch(err){
+        console.warn('[WHA] stored read '+country+':',err.message);
+        setScanNote(country,'Could not reach the stored read just now. Scan OSINT runs a fresh one.','warn');
+    }
+}
 
+// One line under the gauge: which window this read covers, and whether it is a
+// fresh scan or the stored twice-daily read.
+function setScanNote(country,text,tone){
+    var note=document.getElementById(country+'-scan-note');
+    if(!note){
+        var g=document.getElementById(country+'-gauge');
+        var anchor=g&&g.closest?g.closest('.probability-display'):null;
+        if(!anchor)return;
+        note=document.createElement('div');
+        note.id=country+'-scan-note';
+        note.className='scan-note';
+        anchor.insertAdjacentElement('afterend',note);
+    }
+    note.textContent=text;
+    note.style.cssText='text-align:center;font-size:12px;margin:-6px 0 14px;font-style:italic;'+
+        (tone==='warn'?'color:#f59e0b;':'opacity:.75;');
+}
+
+function fmtWhen(iso){var d=iso?new Date(iso):null;return (d&&!isNaN(d))?d.toLocaleString():'';}
+
+// Draw a read (stored or fresh) into the open card. Never draws 0% for an
+// empty answer: null probability / success:false keeps what is shown and says why.
+function displayRead(country,data,opts){
+    opts=opts||{};
+    data=data||{};
+    var days=Number(opts.days||data.days||7);
+    var words=WINDOW_WORDS[String(days)]||('last '+days+' days');
+    var shortW=WINDOW_SHORT[String(days)]||(days+'-day');
+    var pct=data.conflict_probability;
+    if(pct===null||pct===undefined||data.success===false||isNaN(Number(pct))){
+        var why;
+        if(data.force_refused) why='The '+shortW+' window was rescanned in the last 15 minutes and is still saving. Try again shortly.';
+        else if(data.awaiting_scan&&opts.stored) why='No stored read yet: the twice-daily scan has not reached this country. Scan OSINT runs one now.';
+        else if(data.awaiting_scan) why='Nothing stored for the '+shortW+' window yet. Try again in a moment.';
+        else why='The '+shortW+' scan did not finish ('+(data.error||'no score returned')+').';
+        setScanNote(country,why,'warn');
+        return false;
+    }
+    pct=Number(pct);
+    drawInnerGauge(country,pct);
+    renderSignals(country,data);
+    var readAt=data.cached_at||data.last_updated||null;
+    var fresh=!opts.stored&&data.cached!==true&&!data.force_refused;
+    var note;
+    if(fresh) note='Read over the '+words+' · fresh scan just now';
+    else if(data.force_refused) note='Read over the '+words+' · the '+shortW+' window was rescanned in the last 15 minutes, showing that stored scan'+(readAt?' from '+fmtWhen(readAt):'');
+    else note='Read over the '+words+' · stored scan'+(readAt?' from '+fmtWhen(readAt):'');
+    setScanNote(country,note);
+    // The closed card shows the 7-day read only; a 24h/48h/30d scan changes
+    // the gauge inside, not the card's headline number.
+    if(days===7) drawCollapsed(country,pct,fresh?new Date().toISOString():readAt);
+    return true;
+}
+
+// Signal pills + headline list from a read's top_signals.
+function renderSignals(country,data){
+        var headlinesList=document.getElementById(country+'-headlines-list');
         // --- INTELLIGENCE SOURCES STRIP ---
         // Counts signals per source type and lights up pills accordingly.
         // Supports BOTH response shapes:
         //   - WHA current: top_signals[] with feed_type field ("rss", "gdelt", "bluesky", "telegram", "reddit")
         //   - Asia/Europe: dedicated arrays (articles_en, _es, _bluesky, _telegram, _reddit)
-        // Future-proof: when Cuba/Bluesky pipelines wire in, no frontend re-work needed.
         var getCount=function(arr){return Array.isArray(arr)?arr.length:0;};
         var gdeltCount=0, blueskyCount=0, telegramCount=0, redditCount=0, rssCount=0;
 
@@ -2219,7 +2291,7 @@ async function scanCountry(country,event){
             });
         }
 
-        var totalScanned = data.articles_scanned || data.total_articles || 0;
+        var totalScanned = Number(data.articles_scanned || data.total_articles || 0) || 0;
         var intelEl = document.getElementById(country+'-intel-sources');
         if(intelEl){
             var pills = [
@@ -2232,8 +2304,8 @@ async function scanCountry(country,event){
             var html = '<span class="intel-sources-label">Signals:</span>';
             pills.forEach(function(p){
                 var active = p.count > 0;
-                var title = active ? (p.count + ' signal' + (p.count!==1?'s':'') + ' from ' + p.name) : ('No ' + p.name + ' signals this scan');
-                html += '<span class="intel-pill ' + (active?'active':'inactive') + '" title="' + title + '">' + p.label + (active ? ' <strong>'+p.count+'</strong>' : '') + '</span>';
+                var title = active ? (p.count + ' signal' + (p.count!==1?'s':'') + ' from ' + p.name) : ('No ' + p.name + ' signals in this read');
+                html += '<span class="intel-pill ' + (active?'active':'inactive') + '" title="' + esc(title) + '">' + p.label + (active ? ' <strong>'+p.count+'</strong>' : '') + '</span>';
             });
             if(totalScanned > 0){
                 html += '<span style="font-size:9px;color:#94a3b8;margin-left:auto;align-self:center;font-family:monospace;" title="Total articles scanned this run">' + totalScanned + ' scanned</span>';
@@ -2248,7 +2320,7 @@ async function scanCountry(country,event){
                     var item=document.createElement('div');
                     item.className='headline-item';
                     var title=sig.title||'Signal detected';
-                    var url=sig.url||'#';
+                    var url=sig.url||sig.link||'#';
                     var src=sig.source||'';
                     var kw=sig.keyword||'';
                     if(typeof src==='object')src=(src&&src.name)||'';
@@ -2260,10 +2332,32 @@ async function scanCountry(country,event){
                 headlinesList.innerHTML='<div class="signals-placeholder">No escalation signals detected in this time window.</div>';
             }
         }
+}
+
+// ========================================
+// SCAN OSINT
+// ========================================
+async function scanCountry(country,event){
+    if(event)event.stopPropagation();
+    var btn=document.getElementById(country+'-scan-btn');
+    var loading=document.getElementById(country+'-loading');
+    if(btn){btn.disabled=true;btn.classList.add('scanning');}
+    if(loading)loading.classList.add('active');
+    var daysRadio=document.querySelector('input[name="'+country+'-days"]:checked');
+    var days=Number(daysRadio?daysRadio.value:7)||7;
+    try{
+        var resp=await fetch(WHA_API+'/api/wha/threat/'+country+'?force=true&days='+days);
+        var data;
+        try{data=await resp.json();}catch(e){data={};}
+        if(!resp.ok){data=data||{};data.success=false;if(!data.error)data.error='HTTP '+resp.status;}
+        var card=document.getElementById(country+'-card');
+        if(card){card.dataset.scanned='1';card.dataset.storedLoaded='1';}
+        displayRead(country,data,{days:days,stored:false});
         // Refresh mil posture after scan
         loadMilitaryPosture(country);
     }catch(err){
         console.error('[WHA] scan error for '+country,err);
+        setScanNote(country,'The scan could not reach the backend ('+err.message+'). It may be waking up; try again in 30 seconds.','warn');
         var errMsg=document.getElementById('errorMessage');
         if(errMsg){errMsg.textContent='Scan failed for '+country+': '+err.message;errMsg.classList.add('show');setTimeout(function(){errMsg.classList.remove('show');},5000);}
     }finally{
@@ -2460,22 +2554,22 @@ async function loadFlightCancellations() {
                 catch(e) { dateStr = f.date; }
             }
             html += '<div class="flight-card">' +
-                '<span class="flight-card-status ' + status + '">' + status + '</span>' +
-                '<div class="flight-airline">✈️ ' + (f.airline || 'Unknown Airline') + '</div>' +
-                '<div class="flight-route">🗺️ ' + (f.route || '') + '</div>' +
-                '<div class="flight-headline">' + (f.headline || '') + '</div>' +
+                '<span class="flight-card-status ' + esc(status) + '">' + esc(status) + '</span>' +
+                '<div class="flight-airline">✈️ ' + esc(f.airline || 'Unknown Airline') + '</div>' +
+                '<div class="flight-route">🗺️ ' + esc(f.route || '') + '</div>' +
+                '<div class="flight-headline">' + esc(f.headline || '') + '</div>' +
                 '<div class="flight-meta">' +
-                    (dateStr ? '<span>📅 ' + dateStr + '</span>' : '') +
-                    (f.duration && f.duration !== 'Unknown' ? '<span>⏱️ ' + f.duration + '</span>' : '') +
+                    (dateStr ? '<span>📅 ' + esc(dateStr) + '</span>' : '') +
+                    (f.duration && f.duration !== 'Unknown' ? '<span>⏱️ ' + esc(f.duration) + '</span>' : '') +
                 '</div>' +
-                (f.source_url ? '<div class="flight-source"><a href="' + f.source_url + '" target="_blank" rel="noopener">Read more ↗</a></div>' : '') +
+                (f.source_url ? '<div class="flight-source"><a href="' + safeUrl(f.source_url) + '" target="_blank" rel="noopener">Read more ↗</a></div>' : '') +
             '</div>';
         });
         html += '</div>';
         container.innerHTML = html;
 
     } catch(err) {
-        container.innerHTML = '<div class="flight-empty">⚠️ Flight disruption data unavailable — ' + err.message + '</div>';
+        container.innerHTML = '<div class="flight-empty">⚠️ Flight disruption data unavailable — ' + esc(err.message) + '</div>';
         console.warn('[WHA] Flight cancellations error:', err);
     }
 }
