@@ -1,5 +1,6 @@
-/* Asifah Analytics | Constellation — GPI and regional rhetoric hubs
-   Country embeds continue using spoke-wheel-graph.js. Same convergence_panel contract. */
+/* Asifah Analytics | Constellation — GPI, regional rhetoric hubs and country pages
+   Country pages (country-wheel.js) pass {country} and get that country at the centre
+   with every hub that has it on its wheel, quiet links included. Same convergence_panel contract. */
 (function () {
   'use strict';
 
@@ -17,7 +18,7 @@
   var STABILITY = ' albania algeria bahrain belgium bolivia brazil chad colombia cote_d_ivoire equatorial_guinea ethiopia ghana guinea haiti honduras jordan kenya kuwait madagascar morocco mozambique nigeria panama rwanda south_africa south_sudan tanzania tunisia turkmenistan uganda ';
   var STAB_ALIAS = { south_korea: 'south-korea', ivory_coast: 'cote_d_ivoire' };
 
-  const S = { showQuiet:false, newly:{}, selected:null, page:0, width:0, height:0, region:null };
+  const S = { showQuiet:false, newly:{}, selected:null, page:0, width:0, height:0, region:null, country:null };
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>'"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]; }); }
   function nice(key) {
@@ -79,6 +80,9 @@
     if (S.region) wheels = wheels.filter(function (w) {
       return (w.spokes || []).some(function (sp) { return sp.region === S.region; });
     });
+    if (S.country) wheels = wheels.filter(function (w) {
+      return w.hub !== S.country && (w.spokes || []).some(function (sp) { return sp.country === S.country; });
+    });
     S.gate = payload.level_gate || null;
     var nodes = [], edges = [], map = {};
     function node(id, kind) {
@@ -95,6 +99,7 @@
       (w.spokes || []).forEach(function (sp) {
         if (!sp.country || sp.country === w.hub) return;
         if (S.region && sp.region !== S.region) return;
+        if (S.country && sp.country !== S.country) return;
         var n = node(sp.country, map[sp.country] && map[sp.country].kind === 'hub' ? 'hub' : 'spoke');
         if (sp.display && n.kind !== 'hub') n.name = sp.display;
         var raw = +sp.level || 0;
@@ -140,7 +145,7 @@
 
   // "newly lit since your last visit" -- this browser only, honest about it
   function markNew() {
-    var KEY = 'asf-swg-seen-v1' + (S.region ? '-' + S.region : ''), prev = null, now = Date.now();
+    var KEY = 'asf-swg-seen-v1' + (S.region ? '-' + S.region : '') + (S.country ? '-c-' + S.country : ''), prev = null, now = Date.now();
     try { prev = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { prev = null; }
     var lit = S.edges.filter(function (e) { return e.state === 'lit'; }).map(function (e) { return e.id; });
     S.newly = {};
@@ -437,7 +442,7 @@ isis:'<rect width="40" height="40" fill="#382d57"/><path d="M20 7L31 14V26L20 33
     const other=opposite(e,n),lit=e.state==='lit';
     const direction=main(n)&&e.target===n.id?'Incoming · ':'';
     const kind=e.dip?'Diplomatic back channel':cls(e.cls);
-    const qualifier=e.dip?'Excluded from pressure totals':e.cls==='peer'?'Hub contact · excluded from country totals':e.cls==='sub_hub'?'Sub-network connection':e.raw===5&&e.level===4?'Sustained conflict · raw L5':'';
+    const qualifier=e.dip?'Not counted as pressure':e.cls==='peer'?'Link between two hubs · not counted':e.cls==='sub_hub'?'Part of the same network':e.raw===5&&e.level===4?'Sustained conflict · its own page reads L5':'';
     const change=e.traj==='expanding'?'Growing':e.traj==='contracting'?'Easing':'';
     const note=e.state==='not_reporting'?'This tracker did not report.':e.reason;
     return '<div class="cw-row">'+linkButton(other,status(e),tone(e))+
@@ -446,7 +451,7 @@ isis:'<rect width="40" height="40" fill="#382d57"/><path d="M20 7L31 14V26L20 33
       '<div class="cw-meta">'+esc([qualifier,change].filter(Boolean).join(' · '))+'</div>'+
       (e.signal||note?'<details><summary>'+(lit?'Signal':'Reporting detail')+esc(ago(e.age))+'</summary>'+esc(e.signal||note)+'</details>':'')+'</div>';
   }
-  const scope=()=>regionNames[S.region]||'Global';
+  const scope=()=>S.country?(S.nodeMap[S.country]?.name||nice(S.country)):regionNames[S.region]||'Global';
   function summary(){
     const p=$('.cw-side'),n=S.selected,cp=S.data.convergence_panel;
     let html='';
@@ -637,9 +642,9 @@ isis:'<rect width="40" height="40" fill="#382d57"/><path d="M20 7L31 14V26L20 33
       if(!host)return;
       if(!data?.convergence_panel?.resident_wheels?.length){if(!S.root)host.textContent='No wheel data available for this read.';return}
       const id=S.selected?.id;
-      S.region=opts.region||null;S.data=data;build(data);
-      if(!S.root)S.showQuiet=!!S.region;
-      S.selected=S.nodeMap[id]||null;
+      S.region=opts.region||null;S.country=opts.country?String(opts.country).toLowerCase():null;S.data=data;build(data);
+      if(!S.root)S.showQuiet=!!(S.region||S.country);
+      S.selected=S.nodeMap[id]||(S.country&&S.nodeMap[S.country])||null;
       if(!S.root)start(host);
       if(!S.width)fit();else refresh();
     },

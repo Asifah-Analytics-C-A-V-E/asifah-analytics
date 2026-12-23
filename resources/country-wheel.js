@@ -6,7 +6,8 @@
  *
  *     <div data-asifah-country-wheel="bolivia"></div>
  *
- * and load resources/spoke-wheel-graph.js and this file (both defer). It reads
+ * and load resources/constellation.js and this file (both defer). Dec 23: moved from
+ * spoke-wheel-graph.js to the Constellation graph the GPI and regional pages use. It reads
  * the same GPI payload as the GPI's own Spoke & Wheel tab, so a country page and
  * the GPI always show the same links, levels and sourced lines. Nothing is
  * listed here by hand: a new hub or spoke appears the cycle its tracker reports.

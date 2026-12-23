@@ -184,7 +184,8 @@ export function mount({el,world,data,axis='all',cfg,bluf,key='gpi',focus,lines={
   ${drawables.map(f=>'<path class="pa-country" data-id="'+f.id+'" d="'+f.d+'"/>').join('')}
   </g><g class="pa-marks"></g></svg><div hidden class="pa-tip"></div></div>
   <div class="pa-legend"></div><div class="pa-small">Select a location for evidence · Double-click to zoom · Drag when zoomed</div></div>
-  <div class="pa-detail" aria-live="polite"></div></div>${lost.length?'<div class="pa-small">Unmatched cards · '+esc(lost.join(', '))+'</div>':''}`;
+  <div class="pa-detail" aria-live="polite"></div></div>`;
+  if(lost.length)console.info('Pressure atlas: cards with no map match',lost);
   const q=s=>root.querySelector(s), svg=d3.select(q('svg')),geo=q('.pa-geo'),marks=q('.pa-marks'),panel=q('.pa-detail'),menu=q('select'),tip=q('.pa-tip');
   const shapes=[...geo.querySelectorAll('[data-id]')];
   const entries=[...countries.values()];
