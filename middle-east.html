@@ -3443,7 +3443,6 @@
     <!-- Actor Matrix v3 (Nov 1 2026) -- spans the card grid; filled by the add-on script at the end of the page -->
     <section id="actorMatrixPanel" class="amx-panel" style="grid-column:1 / -1;" aria-label="Actor matrix"></section>
 
-<!-- BAHRAIN CARD -->
 <!-- ALGERIA CARD -->
 <div class="target-card collapsed" id="algeria-card" data-target="algeria">
     
@@ -3576,6 +3575,7 @@
 </div>
 
 
+<!-- BAHRAIN CARD -->
 <div class="target-card collapsed" id="bahrain-card" data-target="bahrain">
     
     <!-- COLLAPSED VIEW -->
@@ -5358,7 +5358,6 @@
     </div>
 </div>
 
-<!-- OMAN CARD -->
 <!-- LIBYA CARD -->
 <div class="target-card collapsed" id="libya-card" data-target="libya">
     
@@ -5623,6 +5622,7 @@
 </div>
 
 
+<!-- OMAN CARD -->
 <div class="target-card collapsed" id="oman-card" data-target="oman">
     
     <!-- COLLAPSED VIEW -->
@@ -6438,7 +6438,6 @@
     </div>
 </div>
 
-<!-- UAE CARD -->
 <!-- TUNISIA CARD -->
 <div class="target-card collapsed" id="tunisia-card" data-target="tunisia">
     
@@ -6571,6 +6570,7 @@
 </div>
 
 
+<!-- UAE CARD -->
 <div class="target-card collapsed" id="uae-card" data-target="uae">
     
     <!-- COLLAPSED VIEW -->
@@ -7323,7 +7323,11 @@ const translations = {
             try {
                 await scanTarget(targetName, timeWindow);
                 const now = new Date();
-                document.getElementById('lastUpdatedValue').textContent = `${targetName.toUpperCase()}: ` + now.toLocaleString('en-US', {
+                // Dec 23 2026: this line is no longer on the page -- without the
+                // check every successful scan showed "Error scanning ..." and
+                // skipped the matrix refresh below.
+                const lastUpdated = document.getElementById('lastUpdatedValue');
+                if (lastUpdated) lastUpdated.textContent = `${targetName.toUpperCase()}: ` + now.toLocaleString('en-US', {
                     month: 'long', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short'
                 }) + ` (last ${timeWindow} day(s))`;
                 const matrixDetails = document.getElementById(`${targetName}-matrix-details`);
@@ -7342,9 +7346,8 @@ const translations = {
             }
         }
 
-async function scanTarget(targetName, days) {
-    // Map target names to new endpoint URLs
-    const endpointMap = {
+// Card endpoints. Without ?refresh=true each one answers with the stored read.
+const ME_CARD_ENDPOINTS = {
     'iran': '/api/iran-strike-probability',
     'hezbollah': '/api/hezbollah-activity',
     'houthis': '/api/houthis-threat',
@@ -7364,8 +7367,9 @@ async function scanTarget(targetName, days) {
     'morocco': '/api/threat/morocco',
     'tunisia': '/api/threat/tunisia'
 };
-    
-    const endpoint = endpointMap[targetName];
+
+async function scanTarget(targetName, days) {
+    const endpoint = ME_CARD_ENDPOINTS[targetName];
     if (!endpoint) {
         throw new Error(`Unknown target: ${targetName}`);
     }
@@ -7373,22 +7377,126 @@ async function scanTarget(targetName, days) {
     // Add ?refresh=true to force fresh scan (button click)
     const url = `${BACKEND_URL}${endpoint}?refresh=true&days=${days}`;
     const response = await fetch(url);
-            if (!response.ok) {
-                const text = await response.text();
-                throw new Error(`HTTP ${response.status}: ${text.slice(0, 200)}`);
-            }
-            const data = await response.json();
-            if (!data.success) {
-                throw new Error(data.error || 'Unknown error');
-            }
-            const probability = data.probability || 0;
-            const timeline = data.timeline || 'Unknown';
-            updateProbability(targetName, probability, data.cached);
-            updateTimeline(targetName, timeline, probability);
-            displayHeadlinesWithWeights(targetName, data);
-            renderMilitaryPosture(targetName, data);
-            renderIntelSourcesStrip(targetName, data);
+    let data;
+    if (response.status === 429) {
+        // Out of scan budget: the backend says so (rate_limited). Keep what is shown.
+        data = await response.json().catch(() => ({ rate_limited: true }));
+    } else {
+        if (!response.ok) {
+            const text = await response.text();
+            throw new Error(`HTTP ${response.status}: ${text.slice(0, 200)}`);
         }
+        data = await response.json();
+        if (!data.success && !data.rate_limited && !data.force_refused) {
+            throw new Error(data.error || 'Unknown error');
+        }
+    }
+    const card = document.getElementById(`${targetName}-card`);
+    if (card) { card.dataset.scanned = '1'; card.dataset.storedLoaded = '1'; }
+    renderCardRead(targetName, data, { days: Number(days), stored: false });
+}
+
+// ===== CARD READS (Dec 23 2026) =====
+// The backend re-scans every card in the background and keeps the 7-day read
+// in Redis (/api/dashboard serves all of them). Opening a card shows that
+// stored read; Scan OSINT runs a fresh scan of the chosen window.
+const ME_STORED_READS = {};
+const WINDOW_WORDS = { '1': 'last 24 hours', '2': 'last 48 hours', '7': 'last 7 days', '30': 'last 30 days' };
+const WINDOW_SHORT = { '1': '24-hour', '2': '48-hour', '7': '7-day', '30': '30-day' };
+
+// An empty answer (nothing stored yet) is not a 0% read.
+function isPlaceholderRead(data) {
+    if (!data) return true;
+    if (data.pending_scan || data.awaiting_scan) return true;
+    if (data.probability === null || data.probability === undefined) return true;
+    return !(data.cached_at || data.last_updated || data.timestamp);
+}
+
+function readTimestamp(data) {
+    return (data && (data.cached_at || data.last_updated || data.timestamp)) || null;
+}
+
+// One line under the gauge: which window this read covers, and whether it
+// is a fresh scan or the stored background read.
+function setScanNote(target, text, tone) {
+    let note = document.getElementById(`${target}-scan-note`);
+    if (!note) {
+        const gauge = document.getElementById(`${target}-gauge`);
+        const anchor = gauge && gauge.closest('.probability-display');
+        if (!anchor) return;
+        note = document.createElement('div');
+        note.id = `${target}-scan-note`;
+        note.className = 'scan-note';
+        anchor.insertAdjacentElement('afterend', note);
+    }
+    note.textContent = text;
+    note.style.cssText = 'text-align:center;font-size:12px;margin:-6px 0 14px;font-style:italic;' +
+        (tone === 'warn' ? 'color:#f59e0b;' : 'opacity:.75;');
+}
+
+// Fill the open card (gauge, timeline, headlines, signal pills, military
+// posture) from one payload -- the same renderers for a stored read and a scan.
+function renderCardRead(target, data, opts) {
+    opts = opts || {};
+    data = data || {};
+    const days = opts.days || 7;
+    const windowWords = WINDOW_WORDS[String(days)] || `last ${days} days`;
+    const windowShort = WINDOW_SHORT[String(days)] || `${days}-day`;
+
+    if (data.rate_limited || data.force_refused || data.success === false || isPlaceholderRead(data)) {
+        let why;
+        if (data.rate_limited) why = `The ${windowShort} rescan hit the scan limit. Try again later.`;
+        else if (data.force_refused) why = `The ${windowShort} window was rescanned in the last 15 minutes and is still saving.`;
+        else if (data.success === false) why = `The ${windowShort} rescan did not finish (${data.error || 'no score returned'}).`;
+        else why = opts.stored ? 'No stored read yet: the background scan has not reached this card. Scan OSINT runs one now.'
+                               : `Nothing stored for the ${windowShort} window yet. Try again in a moment.`;
+        setScanNote(target, why, 'warn');
+        return false;
+    }
+
+    const probability = Math.round(Number(data.probability) || 0);
+    updateProbability(target, probability, data.cached);
+    updateTimeline(target, data.timeline || 'Unknown', probability);
+    displayHeadlinesWithWeights(target, data);
+    renderMilitaryPosture(target, data);
+    renderIntelSourcesStrip(target, data);
+
+    const readAt = readTimestamp(data);
+    const fresh = !opts.stored && data.cached !== true;
+    setScanNote(target, `Read over the ${windowWords} · ` + (fresh
+        ? 'fresh scan just now'
+        : (readAt ? `stored scan from ${new Date(readAt).toLocaleString()}` : 'stored scan')));
+
+    // The closed card always shows the 7-day Pressure Index. A 24h, 48h or
+    // 30-day rescan changes the gauge inside, not the card's headline.
+    if (days === 7) {
+        updateCollapsedView(target, probability, fresh ? new Date().toISOString() : readAt);
+    }
+    return true;
+}
+
+// First open of a card: show the stored 7-day read (no new scan).
+async function loadStoredRead(target) {
+    const card = document.getElementById(`${target}-card`);
+    let data = ME_STORED_READS[target];
+    if (!data || isPlaceholderRead(data)) {
+        const endpoint = ME_CARD_ENDPOINTS[target];
+        if (!endpoint) return;
+        try {
+            const r = await fetch(`${BACKEND_URL}${endpoint}?days=7`);
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            data = await r.json();
+            if (!isPlaceholderRead(data)) ME_STORED_READS[target] = data;
+        } catch (err) {
+            console.warn(`[Stored read] ${target}:`, err.message);
+            setScanNote(target, 'Could not reach the stored read just now. Scan OSINT runs a fresh one.', 'warn');
+            return;
+        }
+    }
+    // A manual scan may have landed while this was loading: keep it.
+    if (card && card.dataset.scanned) return;
+    renderCardRead(target, data, { days: 7, stored: true });
+}
 
         // --- INTELLIGENCE SOURCES STRIP ---
         // Counts signals per source type and lights up pills accordingly.
@@ -8261,9 +8369,13 @@ async function updateFlightCancellations() {
         }
 
 function refreshCardData(cardId) {
-    // DO NOTHING - Let user click "Scan OSINT" button manually
-    // This prevents automatic scanning when expanding cards
-    return;
+    // Dec 23 2026: the first open fills the card from the stored read (the
+    // background scan's 7-day result). No new scan -- that stays on the
+    // Scan OSINT button.
+    const card = document.getElementById(cardId);
+    if (!card || card.dataset.storedLoaded) return;
+    card.dataset.storedLoaded = '1';
+    loadStoredRead(cardId.replace(/-card$/, ''));
 }
 
 // Load collapsed view data on page load — single bundle fetch (v2.1.0)
@@ -8298,9 +8410,17 @@ async function loadCollapsedData() {
         for (const [cardId, bundleKey] of Object.entries(keyMap)) {
             const data = countries[bundleKey];
             if (data) {
-                const ts = data.last_updated || data.timestamp || null;
+                const ts = readTimestamp(data);
                 // Nov 6 2026: a card with no cached scan says so -- never a fake 0%
-                updateCollapsedView(cardId, data.awaiting_scan ? null : (data.probability || 0), ts);
+                const empty = isPlaceholderRead(data);
+                if (!empty) ME_STORED_READS[cardId] = data;   // Dec 23: reused when the card opens
+                updateCollapsedView(cardId, empty ? null : Math.round(Number(data.probability) || 0), ts);
+                // A card opened before the bundle arrived and found nothing: fill it now.
+                const card = document.getElementById(`${cardId}-card`);
+                if (!empty && card && card.dataset.storedLoaded && !card.dataset.scanned
+                        && document.getElementById(`${cardId}-prob`)?.textContent.trim() === '--') {
+                    renderCardRead(cardId, data, { days: 7, stored: true });
+                }
             }
         }
 
@@ -8338,7 +8458,9 @@ async function loadCollapsedDataFallback() {
             const r = await fetch(url);
             if (r.ok) {
                 const data = await r.json();
-                updateCollapsedView(id, data.awaiting_scan ? null : (data.probability || 0), data.last_updated || data.timestamp);
+                const empty = isPlaceholderRead(data);
+                if (!empty) ME_STORED_READS[id] = data;
+                updateCollapsedView(id, empty ? null : Math.round(Number(data.probability) || 0), readTimestamp(data));
             }
         } catch (e) { console.warn(`${id} fallback fetch failed:`, e); }
     }));
@@ -8937,6 +9059,8 @@ async function loadIsraelThreatMatrix() {
         '.amx-chip{flex:none;font-size:10.5px;font-weight:800;color:#fff;padding:3px 8px;border-radius:5px;white-space:nowrap}' +
         '.amx-gap{opacity:.55}.amx-gap .amx-chip{background:#94a3b8 !important}' +
         '.amx-meta{font-size:10.5px;opacity:.6;font-style:italic;margin-top:10px}' +
+        '.amx-card{margin:4px 0 18px;padding:12px 14px;border:1px dashed rgba(167,139,250,.55);border-radius:10px}' +
+        '.amx-card .amx-title{font-size:11px}' +
         '.card-link-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}' +
         '.card-link-row a{font-size:12px;font-weight:700;text-decoration:none;padding:6px 12px;border-radius:16px;border:1.5px solid;white-space:nowrap}' +
         '.card-link-row a.stab{color:#0369a1;border-color:rgba(3,105,161,.45)}' +
@@ -8981,8 +9105,58 @@ async function loadIsraelThreatMatrix() {
           host.innerHTML = '<div class="amx-title">🧭 Actor Matrix — who is pressing whom</div>' +
             '<div class="amx-q">' + (h ? 'Highest: ' + esc(h.pair) + ' · L' + h.level + ' ' + esc(rung(h.level)[0]) : 'No pair read this cycle') + '</div>' +
             matrixHtml(d, false);
+          setTimeout(function () { cards(d); }, 0);
         }).catch(function () {
           host.innerHTML = '<div class="amx-title">🧭 Actor Matrix</div><div class="amx-meta">Could not reach the matrix just now -- unread, not quiet.</div>';
+        });
+      }
+
+      // --- always-visible actor pairs on each card (Dec 23 2026, same as Europe)
+      //   closed card: the three highest pairs + "N more" (the full list is inside)
+      //   open card:   every pair, right under the Stability · Rhetoric · Military pills
+      // The "View Actor Matrix" dropdown stays as it was.
+      var CARD_KEY = {hezbollah: 'lebanon', houthis: 'yemen'};
+      var CARD_TOP = 3;
+      function forCard(d, id) {
+        var alias = CARD_KEY[id];
+        return (d.pairs || []).filter(function (c) {
+          var k = c.keys || []; return k.indexOf(id) >= 0 || (alias && k.indexOf(alias) >= 0); });
+      }
+      function sortPairs(ps) {
+        return ps.slice().sort(function (a, b) {
+          return ((b.state === 'read') - (a.state === 'read')) || ((b.level || 0) - (a.level || 0)); });
+      }
+      function panel(ps, limit) {
+        var sorted = sortPairs(ps);
+        var top = sorted[0] && sorted[0].state === 'read' ? sorted[0] : null;
+        var shown = (limit && sorted.length > limit) ? sorted.slice(0, limit) : sorted;
+        var box = document.createElement('div'); box.className = 'amx-card';
+        box.innerHTML = '<div class="amx-title">🧭 Actor pairs touching this country</div>' +
+          '<div class="amx-q">' + (top ? 'Highest: ' + esc(top.actor) + ' → ' + esc(top.target) + ' · L' + top.level + ' ' + esc(rung(top.level)[0]) : 'No pair read this cycle') + '</div>' +
+          '<div class="amx-grid">' + shown.map(rowHtml).join('') + '</div>' +
+          (shown.length < sorted.length ? '<div class="amx-meta">+' + (sorted.length - shown.length) + ' more when you expand the card</div>' : '');
+        box.addEventListener('click', function (e) { e.stopPropagation(); });
+        return box;
+      }
+      function cards(d) {
+        Array.prototype.forEach.call(document.querySelectorAll('.target-card[id$="-card"]'), function (card) {
+          var id = card.id.replace(/-card$/, ''); var ps = forCard(d, id);
+          Array.prototype.forEach.call(card.querySelectorAll('.amx-card'), function (o) { o.remove(); });
+          if (!ps.length) return;
+          // closed card: after the pill row copy, else after the header
+          var col = card.querySelector('.card-collapsed-view');
+          if (col) {
+            var ca = col.querySelector('.clt-clone') || col.querySelector('.collapsed-header');
+            var cb = panel(ps, CARD_TOP);
+            if (ca) ca.insertAdjacentElement('afterend', cb); else col.insertBefore(cb, col.firstChild);
+          }
+          // open card: after the pill row (and its subtitle), else after the title
+          var exp = card.querySelector('.card-expanded-view') || card;
+          var row = exp.querySelector('.card-link-row:not(.clt-clone)');
+          var sub = exp.querySelector('.card-link-sub');
+          var ea = row ? ((sub && row.parentNode.contains(sub)) ? row.parentNode : row) : exp.querySelector('h3');
+          var eb = panel(ps, 0);
+          if (ea && ea.parentNode) ea.insertAdjacentElement('afterend', eb); else exp.appendChild(eb);
         });
       }
 
@@ -9005,7 +9179,18 @@ async function loadIsraelThreatMatrix() {
       }
       window.toggleThreatMatrix = toggle;
       window.toggleGenericThreatMatrix = toggle;
-      window.loadThreatMatrixData = function (target) { loadCard(target); };
+      // Dec 23 2026: Iraq, Israel and Jordan keep their own assessments. A
+      // rescan with one of those open re-reads it (it used to be replaced by
+      // the actor pairs).
+      var CUSTOM_MATRIX = {
+        iraq: function () { return typeof loadIraqThreatMatrix === 'function' && loadIraqThreatMatrix(); },
+        israel: function () { return typeof loadIsraelThreatMatrix === 'function' && loadIsraelThreatMatrix(); },
+        jordan: function () { return typeof loadJordanThreatMatrix === 'function' && loadJordanThreatMatrix(); }
+      };
+      window.loadThreatMatrixData = function (target) {
+        if (CUSTOM_MATRIX[target]) return CUSTOM_MATRIX[target]();
+        loadCard(target);
+      };
 
       // --- standard card link row
       var RHET = {hezbollah: 'lebanon', houthis: 'yemen'};
