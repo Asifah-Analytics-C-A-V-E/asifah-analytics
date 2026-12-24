@@ -20,7 +20,7 @@
   // Dec 23 2026: the three Baltic states share one rhetoric page.
   var RHET_ALIAS = { lithuania: 'baltics', latvia: 'baltics', estonia: 'baltics' };
 
-  const S = { showQuiet:false, newly:{}, selected:null, page:0, width:0, height:0, region:null, country:null };
+  const S = { showQuiet:false, newly:{}, selected:null, page:0, width:0, height:0, region:null, country:null, own:false };
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>'"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]; }); }
   function nice(key) {
@@ -45,6 +45,8 @@
     aligned_multiplier: 'aligned', junction: 'junction', pacific_client: 'Pacific client',
     resource_interest: 'resource interest', cold_peace: 'cold peace', war_economy_client: 'war-economy client',
     aligned_partner: 'aligned partner', expansion_vector: 'expansion', peer: 'another hub', sub_hub: 'sub-network',
+    expeditionary_supplier: 'sends troops and weapons', proliferation_peer: 'missile ties',
+    lifeline: 'economic lifeline', recognised_government: 'recognizes the Taliban government',
     rival: 'rival', patron: 'patron',
     contested_partner: 'partner under strain', mediated_talks: 'US-brokered talks', close_ally: 'close ally',
     base_host: 'hosts US forces', transition_sponsor: 'backs the transition', joint_operations: 'joint operations',
@@ -144,7 +146,8 @@
       return (w.spokes || []).some(function (sp) { return inRegion(sp, S.region); });
     });
     if (S.country) wheels = wheels.filter(function (w) {
-      return w.hub !== S.country && (w.spokes || []).some(function (sp) { return sp.country === S.country; });
+      if (w.hub === S.country) return S.own;      // Dec 24 2026: a hub's own page can show its own wheel too
+      return (w.spokes || []).some(function (sp) { return sp.country === S.country; });
     });
     var nodes = [], edges = [], map = {};
     function node(id, kind) {
@@ -161,7 +164,7 @@
       (w.spokes || []).forEach(function (sp) {
         if (!sp.country || sp.country === w.hub) return;
         if (S.region && !inRegion(sp, S.region)) return;
-        if (S.country && sp.country !== S.country) return;
+        if (S.country && sp.country !== S.country && w.hub !== S.country) return;
         var n = node(sp.country, map[sp.country] && map[sp.country].kind === 'hub' ? 'hub' : 'spoke');
         if (sp.display && n.kind !== 'hub') n.name = sp.display;
         var raw = +sp.level || 0;
@@ -739,7 +742,7 @@ isis:'<rect width="40" height="40" fill="#382d57"/><path d="M20 7L31 14V26L20 33
       if(!host)return;
       if(!data?.convergence_panel?.resident_wheels?.length){if(!S.root)host.textContent='No wheel data available for this read.';return}
       const id=S.selected?.id;
-      S.region=opts.region||null;S.country=opts.country?String(opts.country).toLowerCase():null;S.data=data;build(data);
+      S.region=opts.region||null;S.country=opts.country?String(opts.country).toLowerCase():null;S.own=!!opts.own;S.data=data;build(data);
       if(!S.root)S.showQuiet=!!(S.region||S.country);
       S.selected=S.nodeMap[id]||(S.country&&S.nodeMap[S.country])||null;
       if(!S.root)start(host);

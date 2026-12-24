@@ -12,6 +12,10 @@
  * the GPI always show the same links, levels and sourced lines. Nothing is
  * listed here by hand: a new hub or spoke appears the cycle its tracker reports.
  *
+ * On a hub's own page add data-own-wheel, and the hub's own spokes show as well:
+ *
+ *     <div data-asifah-country-wheel="dprk" data-own-wheel></div>
+ *
  * The house rules it shows (Rachel, Dec 21): converged = two or more spokes lit
  * on one hub; every lit line carries its sourcing; quiet links stay visible.
  */
@@ -23,13 +27,14 @@
     var host = document.querySelector('[data-asifah-country-wheel]');
     if (!host || !window.AsifahWheelGraph) return;
     var country = host.getAttribute('data-asifah-country-wheel');
+    var own = host.hasAttribute('data-own-wheel');       // Dec 24 2026: China and North Korea are hubs themselves
     host.innerHTML = '<div style="padding:14px;font-size:.8rem;opacity:.7">Loading the hubs\u2019 wheels\u2026</div>';
     var p = (window.AsifahRegionGlance && window.AsifahRegionGlance.gpi) ||
       fetch(GPI).then(function (r) { return r.ok ? r.json() : null; });
     p.then(function (gpi) {
       var cp = gpi && gpi.convergence_panel;
       var onWheel = cp && (cp.resident_wheels || []).some(function (w) {
-        return (w.spokes || []).some(function (sp) { return sp.country === country; });
+        return (own && w.hub === country) || (w.spokes || []).some(function (sp) { return sp.country === country; });
       });
       if (!cp) {
         host.innerHTML = '<div style="padding:14px;font-size:.8rem;opacity:.7">The global read did not load this time. Try again in a minute.</div>';
@@ -40,7 +45,7 @@
         return;
       }
       host.innerHTML = '';
-      window.AsifahWheelGraph.render(gpi, { host: host, country: country });
+      window.AsifahWheelGraph.render(gpi, { host: host, country: country, own: own });
     }).catch(function () {
       host.innerHTML = '<div style="padding:14px;font-size:.8rem;opacity:.7">The global read did not load this time. Try again in a minute.</div>';
     });
