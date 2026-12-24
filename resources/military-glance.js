@@ -75,7 +75,7 @@
     panama_canal:    { label: 'Panama Canal', at: [-79.7, 9.1], why: 'US grain and LNG to Asia.', links: [['Panama', 'panama-stability.html']] },
     caribbean:       { label: 'Caribbean', at: [-74.0, 15.5], why: 'US operations around Venezuela and Cuba.',
                        links: [['Venezuela', 'rhetoric-venezuela.html'], ['Cuba', 'rhetoric-cuba.html']] },
-    arctic:          { label: 'Arctic', at: [-10, 78], why: 'Greenland, the High North and the polar sea routes.', links: [['Greenland', 'rhetoric-greenland.html']] },
+    arctic:          { label: 'Arctic', at: [-10, 78], why: 'Greenland, the High North and the polar sea routes.', links: [['Greenland', 'rhetoric-greenland.html'], ['Finland', 'rhetoric-finland.html']] },   // Finland: Dec 24 2026
     magellan:        { label: 'Strait of Magellan', at: [-70.9, -53.4], why: 'The southern bypass when Panama is closed.', links: [['Chile', 'rhetoric-chile.html']] },
     gibraltar:       { label: 'Gibraltar', at: [-5.6, 36.0], why: 'The Atlantic–Mediterranean gate.', links: [] },
     sicily_strait:   { label: 'Strait of Sicily', at: [12.0, 37.0], why: 'Central Mediterranean shipping and migration.', links: [] },
