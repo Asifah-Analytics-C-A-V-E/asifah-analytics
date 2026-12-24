@@ -193,6 +193,21 @@
             overflow: hidden;
         }
 
+        /* ── LEADERSHIP (Belgium pattern; Dec 24 2026 leadership-card test) ── */
+        .leadership-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px; }
+        .leader-card { background:rgba(6,13,26,0.6); border:1px solid var(--border); border-radius:10px; padding:15px; transition:all 0.3s; }
+        [data-theme="light"] .leader-card { background:#f8fbfe; }
+        .leader-card:hover { border-color:rgba(56,189,248,0.4); transform:translateY(-2px); }
+        .leader-flag { font-size:0.95rem; margin-bottom:3px; }
+        .leader-role { font-size:0.52rem; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); margin-bottom:3px; }
+        .leader-name { font-size:0.95rem; font-weight:700; color:var(--text); margin-bottom:3px; }
+        .leader-since { font-size:0.58rem; color:var(--text-muted); }
+        .leader-note { font-size:0.62rem; color:var(--text-2); margin-top:7px; line-height:1.5; }
+        .leader-asifah { font-size:0.58rem; padding:4px 9px; border-radius:6px; margin-top:7px; background:rgba(56,189,248,0.1); color:#38bdf8; border:1px solid rgba(56,189,248,0.22); }
+        .leader-asifah a { color:inherit; text-decoration:none; }
+        .leader-sources { font-size:0.52rem; color:var(--text-muted); margin-top:10px; }
+        @media (max-width: 768px) { .leadership-grid { grid-template-columns:1fr; } }
+
         /* ── KNOWLEDGE LIBRARY ── */
         .knowledge-categories { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
         .knowledge-card {
@@ -684,9 +699,42 @@ function safeUrl(u) { const s = String(u || '').trim(); return /^https?:\/\//i.t
     <span class="icon">📡</span>
     <div class="text-block">
         <h3 data-i18n="rhTitle">Finland Rhetoric &amp; Pressure Tracker</h3>
-        <div class="subnote" data-i18n="rhSubtitle">Objects over Finland · The Gulf of Finland · The closed eastern border · Russia inside Finland · Lapland &amp; the Arctic · NATO</div>
+        <div class="subnote" data-i18n="rhSubtitle">Objects over Finland · The Gulf of Finland · The closed eastern border · Russia inside Finland · Lapland &amp; the Arctic · NATO · Stubb's channel to Moscow</div>
     </div>
     <a href="rhetoric-finland.html" class="open-tracker-btn" data-i18n="rhBtn">Open Tracker →</a>
+</div>
+
+<!-- ── LEADERSHIP & WHO DECIDES (Dec 24 2026, Rachel's test: a leader with outsize regional or geopolitical
+     impact, or a contested election that could change the country's direction). Facts only; the analysis of
+     Stubb's channel to Moscow lives on the rhetoric page. Election countdown is computed from the date.
+     Dated facts; re-verify ~Feb 2027 and after the 18 Apr 2027 election. -->
+<div class="card" id="leadershipCard">
+    <div class="card-title">🏛️ LEADERSHIP &amp; WHO DECIDES</div>
+    <div class="leadership-grid">
+        <div class="leader-card">
+            <div class="leader-flag">🇫🇮</div>
+            <div class="leader-role">President</div>
+            <div class="leader-name">Alexander Stubb</div>
+            <div class="leader-since">Since 1 March 2024 · six-year term, to 2030</div>
+            <div class="leader-note">Leads foreign and security policy together with the government and is commander-in-chief of the Defence Forces. Phoned Putin with Norway's prime minister on 27 October 2026, prepared with Ukraine.</div>
+            <div class="leader-asifah"><a href="rhetoric-finland.html#finlandMoscowChannel">→ Stubb's channel to Moscow (rhetoric tracker)</a></div>
+        </div>
+        <div class="leader-card">
+            <div class="leader-flag">🏛️</div>
+            <div class="leader-role">Prime Minister</div>
+            <div class="leader-name">Petteri Orpo</div>
+            <div class="leader-since">Since 20 June 2023 · National Coalition Party</div>
+            <div class="leader-note">Leads the government (National Coalition, Finns Party, Swedish People's Party, Christian Democrats): the budget, domestic policy and EU affairs. Represents Finland at EU summits.</div>
+        </div>
+        <div class="leader-card">
+            <div class="leader-flag">🗳️</div>
+            <div class="leader-role">Next parliamentary election</div>
+            <div class="leader-name">Sunday 18 April 2027</div>
+            <div class="leader-since" id="fiElectionCountdown">Advance voting 7–13 April 2027 in Finland</div>
+            <div class="leader-note">Latest Yle poll (Taloustutkimus, 4 Nov–1 Dec 2026): the opposition SDP leads at 21.7%, nearly five points ahead of the Finns Party; Orpo's National Coalition is at 16%. Finland's main parties broadly share its NATO and Russia line.</div>
+        </div>
+    </div>
+    <div class="leader-sources">Sources: Office of the President of Finland; Finnish Government; City of Helsinki election page; Yle (3 Dec 2026); Rio Times (Oct 2026). Facts as of 24 Dec 2026.</div>
 </div>
 
 <!-- ── COMMODITY EXPOSURE CARD (Gold Standard v2.0 -- Cuba pattern) ── -->
@@ -802,7 +850,7 @@ function safeUrl(u) { const s = String(u || '').trim(); return /^https?:\/\//i.t
             </div>
             <div class="knowledge-content">
                 <ul>
-                    <li><strong>Leadership:</strong> President Alexander Stubb leads foreign and security policy with the government of PM Petteri Orpo. The next parliamentary election is on 18 April 2027.</li>
+                    <li><strong>Leadership:</strong> President Alexander Stubb and PM Petteri Orpo; who decides what, and the 18 April 2027 election, are in the Leadership &amp; Who Decides card above.</li>
                     <li><strong>Defence:</strong> Finland joined NATO in 2023, has a defence cooperation agreement with the US, and keeps one of Europe's largest wartime armies through conscription.</li>
                     <li><strong>A shared line:</strong> Finland's stance on Russia is broadly shared across its main parties.</li>
                 </ul>
@@ -1152,6 +1200,19 @@ function escapeHtmlCommodity(s) {
 }
 
 // ── INIT ──
+// Election countdown from the date, not a hardcoded number of days (Dec 24 2026).
+function fiElectionCountdown() {
+    const elx = document.getElementById('fiElectionCountdown');
+    if (!elx) return;
+    const day = new Date('2027-04-18T00:00:00+03:00');
+    const days = Math.ceil((day - new Date()) / 86400000);
+    if (days > 1) elx.textContent = days + ' days away · advance voting 7–13 April 2027 in Finland';
+    else if (days === 1) elx.textContent = 'Tomorrow · advance voting has closed';
+    else if (days === 0) elx.textContent = 'Election day';
+    else elx.textContent = 'Held on 18 April 2027 · this card needs the result and the new government';
+}
+document.addEventListener('DOMContentLoaded', fiElectionCountdown);
+
 document.addEventListener('DOMContentLoaded', () => {
     startLoading();
     loadArticles();
