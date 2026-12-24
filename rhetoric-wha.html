@@ -925,7 +925,7 @@
     }
 
     // ── RENDER TRACKER BANNER ──
-    function renderTrackerBanner(tracker, data) {
+    function renderTrackerBanner(tracker, data, why) {
         const T = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
         let level = 0, color = '#6b7280', label = '---';
 
@@ -944,8 +944,11 @@
             ? `<span style="font-size:10px;color:var(--text-muted);">${data.total_articles ?? data.articles_scanned ?? '--'} articles · ${data.red_lines_count ?? 0} red lines</span>`
             : '';
 
-        // Scenario line from Cuba's so_what scenario field
-        const scenarioLine = data && data.scenario
+        // Dec 24 2026: why the country is at its level, as the regional summary says it.
+        // The tracker's own scenario line is the fallback.
+        const scenarioLine = why
+            ? `<div style="font-size:11.5px;line-height:1.45;color:var(--text-primary);margin-top:6px;border-left:3px solid #f59e0b;padding-left:8px;">📡 ${String(why).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>`
+            : data && data.scenario
             ? `<span style="font-size:10px;color:var(--text-secondary);font-style:italic;margin-top:2px;">${data.scenario.substring(0, 80)}${data.scenario.length > 80 ? '…' : ''}</span>`
             : '';
 
@@ -973,6 +976,11 @@
             </div>
         `;
         return div;
+    }
+
+    function whyLevel(summary) {
+        const w = summary && summary.level_reason;
+        return w && w.reason ? w.reason : '';
     }
 
     // ── REGIONAL POSTURE ──
@@ -1334,7 +1342,7 @@
         Object.keys(tsum).sort().forEach(id => {
             if (rendered.has(id)) return;
             const t = trackerFromBluf(id, tsum[id]);
-            const el = renderTrackerBanner(t, blufDataToTrackerData(tsum[id]));
+            const el = renderTrackerBanner(t, blufDataToTrackerData(tsum[id]), whyLevel(tsum[id]));
             el.id = `banner-${t.id}`;
             el.setAttribute('data-sort', t.id);
             list.appendChild(el);
@@ -1366,7 +1374,7 @@
         resolved.forEach(({ tracker, data }) => {
             if (!tracker) return;
             const fallback = blufDataToTrackerData(tsum[tracker.id]);
-            const newEl = renderTrackerBanner(tracker, data || fallback);
+            const newEl = renderTrackerBanner(tracker, data || fallback, whyLevel(tsum[tracker.id]));
             newEl.id = `banner-${tracker.id}`;
             newEl.setAttribute('data-sort', tracker.id);
             const old = document.getElementById(`banner-${tracker.id}`);

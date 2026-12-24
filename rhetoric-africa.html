@@ -1182,12 +1182,17 @@ function renderBluf(data) {
     // Prose — split on sentence seams for readability
     const proseEl = document.getElementById('blufProse');
     if (proseEl) {
+        // Dec 24 2026: the backend sends the summary as {label, text} paragraphs, as the
+        // other regions do. The one-string version stays as the fallback.
+        const blocks = Array.isArray(data.bluf_v2) ? data.bluf_v2 : [];
         const raw = String(data.bluf || '');
         // Split on sentence seams WITHOUT lookbehind: lookbehind is ES2018 and
         // unsupported in Safari <16.4, where it throws a parse-time SyntaxError
         // that silently kills every script on the page. Marker-replace instead.
         const paras = raw.replace(/\.\s+(?=[A-Z])/g, '.\u0001').split('\u0001').filter(Boolean);
-        proseEl.innerHTML = paras.map(function (p) {
+        proseEl.innerHTML = blocks.length ? blocks.map(function (b) {
+            return '<div class="bluf-para">' + (b.label ? '<strong>' + esc(b.label) + (b.text ? ':' : '') + '</strong> ' : '') + esc(b.text || '') + '</div>';
+        }).join('') : paras.map(function (p) {
             return '<div class="bluf-para">' + esc(p) + '</div>';
         }).join('') || esc(raw);
     }
@@ -1318,9 +1323,13 @@ function renderTrackers(data) {
                     (moving ? ' ' + (v.magnitude || 0) + '/5' : '') + '</span>';
             }).join('');
         }
+        // Dec 24 2026: why the country is at its level, as the regional summary says it.
+        const why = t.level_reason && t.level_reason.reason
+            ? '<div style="font-size:11.5px;line-height:1.45;color:var(--text-primary);margin-top:6px;border-left:3px solid #f59e0b;padding-left:8px;">📡 ' + esc(t.level_reason.reason) + '</div>'
+            : '';
         return '<div class="tracker-banner">' +
             '<div><div class="tracker-name">' + (t.flag || '') + ' ' + esc(t.display || k.toUpperCase()) + '</div>' +
-            '<div class="tracker-actors">' + (t.article_count || 0) + ' articles this scan</div></div>' +
+            '<div class="tracker-actors">' + (t.article_count || 0) + ' articles this scan</div>' + why + '</div>' +
             '<div class="tracker-middle"><div class="tracker-vectors">' + pills + trajTag + staleTag + '</div></div>' +
             '<div class="tracker-right">' +
             '<span class="level-badge" style="background:' + lv.color + ';">L' + level + ' — ' + esc(t.label || lv.label) + '</span>' +
