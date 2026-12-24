@@ -744,7 +744,7 @@ function safeUrl(u) { const s = String(u || '').trim(); return /^https?:\/\//i.t
         <div class="card-title" style="margin-bottom:0;">🧳 MIGRATION: WHO ARRIVES, WHO IS SENT AWAY</div>
         <span id="auMigPill" class="pa-pill">LOADING…</span>
     </div>
-    <div class="ar-sub">Two different stories share one word. Hundreds of thousands of people move to Australia legally each year, and that number is falling. A few hundred have been sent to an island, and that is the part other governments are copying.</div>
+    <div class="ar-sub">Legal migration to Australia is falling. What other governments copy is something else: Australia pays an island to take some of the people it will not let stay. Those are two separate stories.</div>
     <div class="pa-canal-grid">
         <div class="pa-canal-col">
             <div class="ar-watch-title">🛬 Net migration, year to June</div>
@@ -945,7 +945,7 @@ function safeUrl(u) { const s = String(u || '').trim(); return /^https?:\/\//i.t
 <!-- ARTICLES -->
 <div class="card">
     <div class="card-title">📰 <span data-i18n="articlesTitle">RECENT AUSTRALIA SECURITY &amp; STABILITY ARTICLES</span></div>
-    <div style="font-size:11px;color:var(--text-muted);margin-bottom:11px;" data-i18n="articlesDesc">GDELT + Google News + RNZ Pacific + Reddit · Last 7 days</div>
+    <div style="font-size:11px;color:var(--text-muted);margin-bottom:11px;" data-i18n="articlesDesc">GDELT, Google News, RNZ Pacific, Bluesky and Lemmy · Last 7 days</div>
     <div id="articleTabBar" class="article-tabs"></div>
     <div id="articlesContainer">
         <div style="text-align:center;color:var(--text-muted);padding:26px;font-style:italic;">Loading articles...</div>
@@ -1044,7 +1044,7 @@ function _articleCat(a) {
     const sc = String(srcRaw).toLowerCase();
     const ft = String(a.feed_type || a.feedType || '').toLowerCase();
     const PACIFIC = ['rnz','islands business','solomon','vanuatu','fiji','png','post-courier','benarnews','pacnews'];
-    const SOCIAL = ['telegram','bluesky','reddit','twitter','x.com','nitter','mastodon'];
+    const SOCIAL = ['telegram','bluesky','reddit','twitter','x.com','nitter','mastodon','lemmy'];
     const ANALYSIS = ['ecfr','carnegie','politico','euractiv','chatham','lowy','aspi','the diplomat','the conversation','crisis group','crisisgroup','brookings','atlantic council','cepa','visegrad','rand','foreign policy','foreign affairs','institute'];
     if (SOCIAL.some(k => sc.includes(k) || ft.includes(k))) return 'social';
     if (ANALYSIS.some(k => sc.includes(k))) return 'analysis';
@@ -1062,6 +1062,8 @@ async function loadArticles() {
         _allArticles = [].concat(d.articles_en || [], d.articles_reddit || [], d.top_scoring_articles || [])
             .filter(a => { const k = a.url || a.title; if (!k || seen.has(k)) return false; seen.add(k); return true; });
         if (!_allArticles.length) _allArticles = d.articles || d.recent_headlines || [];
+        // Reporting first, then social posts. Each keeps its date order.
+        _allArticles.sort((a, b) => (_articleCat(a) === 'social') - (_articleCat(b) === 'social'));
         if (_allArticles.length > 0) { renderArticleTabs(); displayArticles(); }
         else { displayFallback(); }
     } catch(e) {
