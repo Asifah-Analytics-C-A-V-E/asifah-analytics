@@ -54,7 +54,7 @@
     '@media (max-width:700px){.asf-ta{padding:10px 14px;gap:10px}.asf-ta-head{margin-bottom:0}' +
       '.asf-ta-toggle{display:block;flex-shrink:0;min-height:40px;padding:0 4px;background:transparent;border:0;color:#fff;font:inherit;' +
         'font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;cursor:pointer}' +
-      '.asf-ta-folded .asf-ta-text,.asf-ta-folded .asf-ta-also,.asf-ta-folded .asf-ta-date,.asf-ta-folded a.asf-ta-link{display:none}}';
+      '.asf-ta-folded .asf-ta-text,.asf-ta-folded .asf-ta-date,.asf-ta-folded a.asf-ta-link{display:none}}';
 
   function make(tag, cls, text) {
     var n = document.createElement(tag);
