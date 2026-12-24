@@ -1,4 +1,4 @@
-/* Asifah Analytics -- Polar Gateway card -- v1.0.0 (Nov 4 2026)
+/* Asifah Analytics -- Polar Gateway card -- v1.0.1 (Dec 24 2026: Arctic standing facts re-verified) -- v1.0.0 (Nov 4 2026)
  *
  * One component, every page that sits on a polar gateway. A page declares
  *     <div data-polar-gateway="arctic"></div>      (Canada, US, Greenland)
@@ -27,8 +27,10 @@
       name: 'Gateway to the Arctic', icon: '🧊', partner: 'Suez / Red Sea',
       so_what: 'The Arctic is the Suez backup. When the Red Sea closes, Russia\'s Northern Sea Route pitch gets louder -- and the gateway Canada and the US both claim gets more valuable to everyone, including Beijing.',
       facts: ['Canada calls the Northwest Passage internal waters; the US calls it an international strait.',
-              'Russia\'s Northern Sea Route is the Arctic lane that carries real cargo.',
-              'China calls itself a "near-Arctic state".'],
+              'Russia\'s Northern Sea Route is the Arctic lane that carries real cargo: a record of more than 44 million tonnes in 2026, by Russia\'s figures.',
+              'China calls itself a "near-Arctic state"; in October 2026 Beijing and Moscow pledged more Arctic freight and joint polar ship-building.',
+              'The US-Denmark-Greenland defence agreement passed both parliaments in November 2026.',
+              'Four of the eleven new US Coast Guard Arctic Security Cutters are being built in Finland.'],   // Dec 24 2026, mirrors polar_gateways.py
       watch: ['Red Sea / Suez status', 'Northern Sea Route traffic', 'Foreign warships in the Northwest Passage', 'US moves on Greenland']
     },
     antarctic: {
