@@ -358,6 +358,13 @@
     .cw .cw-row summary{padding:10px 0}
   }`;
 
+// Dec 24 2026 (South Korea's own circle had a dot, no flag): only the hubs had a drawn
+// flag. Every other country now takes one from resources/flags (flag-icons, MIT), named
+// by its two-letter code. Add a new country here; Australia and the Pacific are in already.
+var FLAG_DIR=(function(){var s=document.currentScript&&document.currentScript.src;return (s?s.replace(/[^\/]*$/,''):'resources/')+'flags/'})();
+var FLAG_CODE={};
+('afghanistan:af albania:al algeria:dz argentina:ar armenia:am australia:au azerbaijan:az bahrain:bh bangladesh:bd belarus:by belgium:be benin:bj bolivia:bo bosnia:ba brazil:br bulgaria:bg burkina_faso:bf cambodia:kh canada:ca car:cf chad:td chile:cl china:cn colombia:co cote_d_ivoire:ci cuba:cu cyprus:cy denmark:dk djibouti:dj dprk:kp drc:cd ecuador:ec egypt:eg el_salvador:sv equatorial_guinea:gq estonia:ee ethiopia:et fiji:fj finland:fi france:fr gaza:ps georgia:ge germany:de ghana:gh greece:gr greenland:gl guatemala:gt guinea:gn guyana:gy haiti:ht honduras:hn hungary:hu india:in indonesia:id iran:ir iraq:iq israel:il ivory_coast:ci japan:jp jordan:jo kazakhstan:kz kenya:ke kiribati:ki kosovo:xk kuwait:kw kyrgyzstan:kg laos:la latvia:lv lebanon:lb libya:ly lithuania:lt madagascar:mg malaysia:my mali:ml mauritania:mr mexico:mx moldova:md morocco:ma mozambique:mz myanmar:mm nauru:nr nepal:np new_zealand:nz nicaragua:ni niger:ne nigeria:ng norway:no oman:om pakistan:pk panama:pa papua_new_guinea:pg paraguay:py peru:pe philippines:ph poland:pl qatar:qa romania:ro russia:ru rwanda:rw saudi_arabia:sa serbia:rs solomon_islands:sb somalia:so south_africa:za south_korea:kr south_sudan:ss sri_lanka:lk sudan:sd suriname:sr sweden:se syria:sy taiwan:tw tajikistan:tj tanzania:tz thailand:th togo:tg tunisia:tn turkey:tr turkmenistan:tm uae:ae uganda:ug uk:gb ukraine:ua uruguay:uy us:us uzbekistan:uz venezuela:ve vietnam:vn yemen:ye zimbabwe:zw').split(' ').forEach(function(p){p=p.split(':');FLAG_CODE[p[0]]=p[1]});
+
 function flag(k,r=17){
 const shapes={
 china:'<rect width="40" height="40" fill="#e44639"/><path fill="#ffda54" d="M13 6l2 6h6l-5 4 2 6-5-4-5 4 2-6-5-4h6z"/><g fill="#ffda54"><circle cx="23" cy="6" r="1.6"/><circle cx="28" cy="11" r="1.6"/><circle cx="29" cy="17" r="1.6"/><circle cx="24" cy="23" r="1.6"/></g>',
@@ -370,7 +377,7 @@ turkey:'<rect width="40" height="40" fill="#da263b"/><circle cx="17" cy="20" r="
 uae:'<rect width="40" height="40" fill="#fff"/><rect width="40" height="13" fill="#238455"/><rect width="40" y="27" height="13"/><rect width="13" height="40" fill="#ea3840"/>',
 uganda:'<rect width="40" height="40"/><path stroke="#ffca24" stroke-width="7" d="M0 10h40M0 30h40"/><path stroke="#db3736" stroke-width="6.8" d="M0 17h40M0 37h40"/><circle cx="20" cy="20" r="7" fill="#fff"/><path d="M18 16l5 4-4 4" stroke="#333" stroke-width="2" fill="none"/>',
 isis:'<rect width="40" height="40" fill="#382d57"/><path d="M20 7L31 14V26L20 33L9 26V14ZM9 14L31 26M9 26L31 14M20 7V33" stroke="#cdbdff" stroke-width="1.7" fill="none"/>'
-};return '<svg aria-hidden="true"  x="'+(-r)+'" y="'+(-r)+'" width="'+2*r+'" height="'+2*r+'" viewBox="0 0 40 40" style="clip-path:'+(k==='isis'?'polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%)':'circle(50%)')+'">'+(shapes[k]||'<rect width="40" height="40" fill="#192f4b"/><text x="20" y="25" text-anchor="middle" fill="white" font-size="14">'+esc(k.slice(0,2).toUpperCase())+'</text>')+'</svg>'}
+};return '<svg aria-hidden="true"  x="'+(-r)+'" y="'+(-r)+'" width="'+2*r+'" height="'+2*r+'" viewBox="0 0 40 40" style="clip-path:'+(k==='isis'?'polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%)':'circle(50%)')+'">'+(shapes[k]||(FLAG_CODE[k]?'<image href="'+FLAG_DIR+FLAG_CODE[k]+'.svg" width="40" height="40" preserveAspectRatio="xMidYMid slice"/>':'')||'<rect width="40" height="40" fill="#192f4b"/><text x="20" y="25" text-anchor="middle" fill="white" font-size="14">'+esc(k.slice(0,2).toUpperCase())+'</text>')+'</svg>'}
 
   const $=s=>S.root.querySelector(s);
   const palette=['#8095a9','#599df7','#edbc60','#ff8b58','#ff596e','#cc325f','#ba79fc'];
@@ -491,7 +498,7 @@ isis:'<rect width="40" height="40" fill="#382d57"/><path d="M20 7L31 14V26L20 33
       if(n.edges.some(e=>S.newly[e.id]&&e.target===n.id))art+=outer(r+8,'#18c6de');
       if(hot)art+=outer(r+10,col,'3 4');
       art+=(n.nonState?'<path transform="scale('+r/20+')" d="M-22 0L-11 -19H11L22 0L11 19H-11Z"':'<circle r="'+r+'"')+' class="cw-outline" stroke="'+col+'" fill="var(--night)" stroke-width="1.7"/>';
-      art+=hub?icon(n,r-2):hot?'<text y="5" font-size="14" font-weight="700" fill="var(--a)" text-anchor="middle">'+esc(text)+'</text>':'<circle r="'+r*.56+'" fill="'+col+'"/>';
+      art+=hub||((hot||n.id===S.country)&&FLAG_CODE[n.id])?icon(n,r-2):hot?'<text y="5" font-size="14" font-weight="700" fill="var(--a)" text-anchor="middle">'+esc(text)+'</text>':'<circle r="'+r*.56+'" fill="'+col+'"/>';
       nodes.push('<g class="cw-node" role="button" aria-label="'+esc(name)+'" tabindex="0" data-id="'+esc(n.id)+'" transform="translate('+x+','+y+')" opacity="'+(highlight&&!hot&&!tied&&n!==highlight?.45:1)+'">'+art+'</g>');
       const width=name.length*7.15+9;
       const lx=Math.max(width/2,Math.min(S.width-width/2,x));

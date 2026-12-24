@@ -111,6 +111,7 @@
       var slug = countrySlug(file);
       var special = {
         dprk: 'north-korea-stability.html',
+        south_korea: 'south-korea-stability.html',
         russia: 'russia.html',
         ukraine: 'ukraine.html',
         israel: 'israel.html',

@@ -1002,6 +1002,11 @@ function _articleCat(a) {
     return 'english';
 }
 
+// Dec 24 2026: the regional scan also stores wider news (a line about Iran, or a market round-up).
+// This page lists only headlines or summaries that name Korea, its leaders or its big firms.
+const KOREA_RX = /korea|\bseoul\b|pyongyang|\bdprk\b|kim jong|lee jae|\busfk\b|kospi|\bsamsung\b|hynix|hanwha|hyundai|posco|yonhap|한국|서울|북한|코스피|주한미군|이재명|김정은/i;
+function aboutKorea(a) { return KOREA_RX.test((a.title || '') + ' ' + (a.description || '')); }
+
 async function loadArticles() {
     try {
         // The threat endpoint is the real source (the stored twice-daily read).
@@ -1010,7 +1015,8 @@ async function loadArticles() {
         const d = await r.json();
         const seen = new Set();
         _allArticles = [].concat(d.articles_en || [], d.articles_ko || [], d.articles_reddit || [], d.top_scoring_articles || [])
-            .filter(a => { const k = a.url || a.title; if (!k || seen.has(k)) return false; seen.add(k); return true; });
+            .filter(a => { const k = a.url || a.title; if (!k || seen.has(k)) return false; seen.add(k); return true; })
+            .filter(aboutKorea);
         if (!_allArticles.length) _allArticles = d.articles || d.recent_headlines || [];
         if (_allArticles.length > 0) { renderArticleTabs(); displayArticles(); }
         else { displayFallback(); }
@@ -1240,7 +1246,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const r = await (await fetch(base + '/api/rhetoric/south_korea')).json();
             if (r && r.top_indicator) {
-                t.textContent = r.top_indicator; any = true;
+                t.textContent = String(r.top_indicator).replace(/ -- /g, ': '); any = true;
                 if (r.thin_read) { box.classList.add('thin'); meta.push('<strong style="color:#f59e0b;">thin read</strong>'); }
                 if (r.scanned_at) meta.push('rhetoric scan ' + Math.max(0, Math.round((Date.now() - new Date(r.scanned_at)) / 3600000)) + 'h ago');
                 meta.push('<a href="rhetoric-south_korea.html" style="color:inherit;">full tracker &rarr;</a>');
