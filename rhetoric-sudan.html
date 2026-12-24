@@ -1167,7 +1167,10 @@ const zoneBandPlugin = {
 function _fmtLabel(ts) { try { return new Date(ts).toLocaleDateString('en-US', {month:'short', day:'numeric'}); } catch { return ts; } }
 function _sliceEntries(entries, view) {
     if (!entries || !entries.length) return [];
-    return view === '7d' ? entries.slice(-28) : entries;
+    if (view !== '7d') return entries;
+        // 7 days by the clock. A count of scans covered only 2 or 3 days once a day had more than four.
+        const week = entries.filter(e => Date.now() - Date.parse(e.ts || e.timestamp || e.scanned_at) < 7 * 86400000);
+        return week.length > 1 ? week : entries.slice(-28);
 }
 function renderHistoryChart(datasets, labels) {
     const canvas = document.getElementById('historyChart');
