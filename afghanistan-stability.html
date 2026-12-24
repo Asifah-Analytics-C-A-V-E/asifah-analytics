@@ -1365,10 +1365,31 @@ async function loadArticles() {
         const r = await fetch(ASIA_BACKEND + '/api/asia/threat/afghanistan');
         if (!r.ok) throw new Error('HTTP ' + r.status);
         const data = await r.json();
-        allArticles = data.top_signals || [];
+        // Dec 24 2026: the Asia backend sends one list per language/source and
+        // has no 'top_signals', which this page used to read.
+        const seen = new Set();
+        allArticles = [
+            ['articles_en', 'news'], ['articles_fa', 'news'], ['articles_telegram', 'telegram'],
+            ['articles_bluesky', 'bluesky'], ['articles_reddit', 'reddit']
+        ].flatMap(function (pair) {
+            return (data[pair[0]] || []).map(function (a) {
+                const name = (a.source && a.source.name) || a.source || '';
+                const type = /^telegram/i.test(name) ? 'telegram' : /^bluesky/i.test(name) ? 'bluesky' :
+                             /^(r\/|reddit)/i.test(name) ? 'reddit' : pair[1];
+                return { title: a.title, url: a.url, source: name, feed_type: type,
+                         lang: a.language || '', published: a.publishedAt || a.published || '' };
+            });
+        }).filter(function (a) {
+            if (!/^https?:\/\//i.test(a.url || '') || seen.has(a.url)) return false;
+            seen.add(a.url);
+            return true;
+        }).sort(function (a, b) {
+            return (Date.parse(b.published) || 0) - (Date.parse(a.published) || 0);
+        });
         renderArticles('all');
-        if (data.last_updated) {
-            el('lastUpdated').textContent = 'Last scan: ' + formatDate(data.last_updated);
+        const scanned = data.last_updated || data.cached_at;
+        if (scanned) {
+            el('lastUpdated').textContent = 'Last scan: ' + formatDate(scanned);
         }
     } catch (e) {
         console.warn('[Afghanistan Stability] Articles load failed:', e);
