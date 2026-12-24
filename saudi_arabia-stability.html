@@ -1258,6 +1258,17 @@
 
     <!-- ════════════════════ SCRIPTS ════════════════════ -->
     <script>
+// Dec 24 2026: headline dates that never print "Invalid Date". Reads ISO, RSS, GDELT compact (20261224T101500Z) and epoch dates; blank when unreadable.
+function asifahArticleDate(v, loc, opts) {
+    if (v === null || v === undefined || v === '') return '';
+    const s = String(v).trim(); let d;
+    const m = s.match(/^(\d{4})(\d{2})(\d{2})(?:T?(\d{2})(\d{2})(\d{2})?)?Z?$/);
+    if (m) d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)));
+    else if (/^\d{10}(\d{3})?$/.test(s)) { const n = Number(s); d = new Date(n < 1e12 ? n * 1000 : n); }
+    else d = new Date(s);
+    return (d && !isNaN(d.getTime())) ? d.toLocaleDateString(loc, opts) : '';
+}
+
     /* ──────────────── TRANSLATIONS (EN/AR/HE/FA) ──────────────── */
     const TRANSLATIONS = {
         en: {
@@ -1553,7 +1564,7 @@
             if (srcLower.includes('rss')) pillClass = 'rss';
             else if (srcLower.includes('gdelt')) pillClass = 'gdelt';
             else if (srcLower.includes('bluesky') || srcLower.includes('telegram')) pillClass = 'bluesky';
-            const date = a.publishedAt ? new Date(a.publishedAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '';
+            const date = a.publishedAt ? asifahArticleDate(a.publishedAt, undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '';
             return `
                 <div class="article-item">
                     <div class="article-title"><a href="${a.url}" target="_blank">${a.title || '(no title)'}</a></div>
