@@ -76,13 +76,66 @@
 
   // L5 only for a NEW front (Rachel, Nov 6): while the GPI's novelty gate
   // holds a sustained war at L4, an L5 spoke with no new front shows as L4.
-  function shownLevel(lvl, country) {
-    var g = S.gate || {};
-    if (lvl === 5 && g.applied && !(S.data && S.data.l6 && S.data.l6.active)) {
+  function shownLevel(lvl, country, data) {
+    data = data || S.data;
+    var g = (data && data.level_gate) || {};
+    if (lvl === 5 && g.applied && !(data && data.l6 && data.l6.active)) {
       var fresh = (g.fresh || []).some(function (e) { return e.theatre === country; });
       if (!fresh) return 4;
     }
     return lvl;
+  }
+
+  // Dec 24 2026: countries a regional page tracks although the map files them
+  // next door (Egypt and Libya under Africa, Kazakhstan under Asia). Without
+  // this their lines showed in the page's list and were missing on its graph.
+  var ALSO = { middle_east: ['egypt', 'libya'], europe: ['kazakhstan'] };
+  function inRegion(sp, region) {
+    return sp.region === region || (ALSO[region] || []).indexOf(sp.country) >= 0;
+  }
+
+  // Dec 24 2026: the list under a regional page's graph, read from the same GPI
+  // as the graph, so one line cannot be lit in one and quiet in the other.
+  // `panel` is that region's own read: it says which hubs live there and which
+  // countries it tracks. Returns null when the GPI cannot stand in for it.
+  function regionPanel(gpi, region, panel) {
+    var all = (gpi && gpi.convergence_panel && gpi.convergence_panel.resident_wheels) || [];
+    if (!panel || !all.length) return null;
+    var home = (panel.resident_wheels || []).map(function (w) { return w.hub; });
+    var have = {}; all.forEach(function (w) { if (w.readable !== false) have[w.hub] = w; });
+    if (home.some(function (h) { return !have[h]; })) return null;
+    var local = {};
+    (panel.emanating || []).concat(panel.emanating_silent || []).forEach(function (e) { local[e.country] = 1; });
+    function shown(sp) {
+      var c = {}, k; for (k in sp) c[k] = sp[k];
+      if (sp.state === 'lit') c.level = shownLevel(+sp.level || 0, sp.country, gpi);
+      return c;
+    }
+    var out = {}, k; for (k in panel) out[k] = panel[k];
+    out.resident_wheels = home.map(function (h) {
+      var w = {}, k; for (k in have[h]) w[k] = have[h][k];
+      w.spokes = (w.spokes || []).map(shown); return w;
+    });
+    out.any_converged = out.resident_wheels.some(function (w) { return w.converged; });
+    var lines = [];
+    all.forEach(function (w) {
+      if (w.readable === false || home.indexOf(w.hub) >= 0) return;
+      (w.spokes || []).forEach(function (sp) {
+        if (!sp.country || sp.country === w.hub || sp.link_only) return;
+        if (!local[sp.country] && !inRegion(sp, region)) return;
+        var e = shown(sp); e.hub = w.hub; e.hub_display = nice(w.hub); e.hub_icon = w.icon || '';
+        lines.push(e);
+      });
+    });
+    lines.sort(function (a, b) { return (b.level || 0) - (a.level || 0) || (a.hub < b.hub ? -1 : a.hub > b.hub ? 1 : a.country < b.country ? -1 : 1); });
+    out.emanating = lines.filter(function (e) { return e.state !== 'not_reporting'; });
+    out.emanating_silent = lines.filter(function (e) { return e.state === 'not_reporting'; });
+    return out;
+  }
+  function leanWord(sp) {
+    if (!sp || sp.state !== 'lit') return '';
+    if (sp.track === 'diplomatic') return LEAN.talks;
+    return LEAN[sp.lean] || '';
   }
 
   // ── data -> graph ────────────────────────────────────────────────────────
@@ -90,13 +143,12 @@
     var cp = payload && payload.convergence_panel;
     var wheels = (cp && cp.resident_wheels) || [];
     if (S.region) wheels = wheels.filter(function (w) {
-      return (w.spokes || []).some(function (sp) { return sp.region === S.region; });
+      return (w.spokes || []).some(function (sp) { return inRegion(sp, S.region); });
     });
     if (S.country) wheels = wheels.filter(function (w) {
       if (w.hub === S.country) return S.own;      // Dec 24 2026: a hub's own page can show its own wheel too
       return (w.spokes || []).some(function (sp) { return sp.country === S.country; });
     });
-    S.gate = payload.level_gate || null;
     var nodes = [], edges = [], map = {};
     function node(id, kind) {
       if (map[id]) { if (kind === 'hub') map[id].kind = 'hub'; return map[id]; }
@@ -111,7 +163,7 @@
     wheels.forEach(function (w) {
       (w.spokes || []).forEach(function (sp) {
         if (!sp.country || sp.country === w.hub) return;
-        if (S.region && sp.region !== S.region) return;
+        if (S.region && !inRegion(sp, S.region)) return;
         if (S.country && sp.country !== S.country && w.hub !== S.country) return;
         var n = node(sp.country, map[sp.country] && map[sp.country].kind === 'hub' ? 'hub' : 'spoke');
         if (sp.display && n.kind !== 'hub') n.name = sp.display;
@@ -552,7 +604,7 @@ isis:'<rect width="40" height="40" fill="#382d57"/><path d="M20 7L31 14V26L20 33
       hubs.filter(h=>vis[h.id]).map(h=>'<button type="button" data-go="'+esc(h.id)+'" aria-pressed="'+(n===h)+'" title="Countries this hub is lit on">'+esc(h.name)+'<b>'+h.litN+'</b></button>').join('');
     const rim=$('.cw-bar [data-act=rim]');
     rim.textContent=S.showQuiet?'Hide quiet links':'Show quiet links';rim.setAttribute('aria-pressed',String(S.showQuiet));
-    const d=new Date(S.data.generated_at);
+    const d=new Date(S.data.wheels_read_at||S.data.generated_at);
     $('.cw-scope').textContent=scope()+' · '+S.hubs.length+' hubs tracked · '+S.hubs.reduce((sum,h)=>sum+h.litN,0)+' lit links to countries'+(isNaN(+d)?'':' · '+d.toISOString().slice(0,16).replace('T',' ')+' UTC');
     $('.cw-expand').textContent=(document.fullscreenElement===S.root||S.root.classList.contains('cw-max'))?'Exit':'Expand';
   }
@@ -695,6 +747,16 @@ isis:'<rect width="40" height="40" fill="#382d57"/><path d="M20 7L31 14V26L20 33
       S.selected=S.nodeMap[id]||(S.country&&S.nodeMap[S.country])||null;
       if(!S.root)start(host);
       if(!S.width)fit();else refresh();
+    },
+    leanWord,
+    tieWord:cls,
+    regionPanel,
+    // A regional page draws its list from its own read first, then again from the
+    // GPI the graph uses. If the GPI does not load, the first drawing stays.
+    syncCard(panel,region,draw){
+      const go=()=>{const p=window.AsifahRegionGlance&&window.AsifahRegionGlance.gpi;
+        if(p)p.then(gpi=>{const next=regionPanel(gpi,region,panel);if(next)draw(next)}).catch(()=>{});};
+      if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(go,0));else go();
     },
     show(){if(S.root)fit()},
     focus(id){if(S.nodeMap[id])choose(S.nodeMap[id])}

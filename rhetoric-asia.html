@@ -626,9 +626,10 @@ function cvgSpokeTile(s) {
     var lv = cvgLvl(s.level);
     var lit = s.state === 'lit';
     var cls = (s.node_class && s.node_class !== 'unclassified')
-        ? '<div class="cvg-spoke-class">' + cvgEsc(String(s.node_class).replace(/_/g, ' ')) + '</div>' : '';
+        ? '<div class="cvg-spoke-class">' + cvgEsc(cvgTie(s.node_class)) + '</div>' : '';
+    var lean = cvgLean(s) ? '<div class="cvg-spoke-class">' + cvgEsc(cvgLean(s)) + '</div>' : '';
     var sig = s.top_signal
-        ? '<div class="cvg-spoke-sig">' + cvgEsc((function (t) { return t.length > 110 ? t.slice(0, 109).replace(/\s+\S*$/, '') + '\u2026' : t; })(String(s.top_signal)))   /* Dec 23 2026: cut at a word, not mid-word */ + '</div>' : '';
+        ? '<div class="cvg-spoke-sig">' + cvgSignal(s.top_signal, s.signal_url) + '</div>' : '';
     // A hub naming its own lit theatres is stronger evidence than a spoke
     // inferring it — surface that provenance.
     var declared = s.hub_declared
@@ -637,8 +638,29 @@ function cvgSpokeTile(s) {
         '<div class="cvg-spoke-icon">' + (lit ? '\u25C9' : '\u25CB') + '</div>' +
         '<div class="cvg-spoke-name">' + cvgEsc(s.display || s.country) + '</div>' +
         '<div class="cvg-spoke-lvl" style="color:' + (lit ? lv.color : 'var(--text-muted)') + ';">L' +
-            (parseInt(s.level, 10) || 0) + '</div>' + cls + declared + sig +
+            (parseInt(s.level, 10) || 0) + '</div>' + cls + lean + declared + sig +
         '</div>';
+}
+
+// The tie in plain words, the same words the graph uses.
+function cvgTie(c) {
+    var g = window.AsifahWheelGraph;
+    return (g && g.tieWord) ? g.tieWord(c) : String(c).replace(/_/g, ' ');
+}
+
+// What kind of tie is lit (support, talks, pressure), when the tracker says.
+function cvgLean(s) {
+    var g = window.AsifahWheelGraph;
+    return (g && g.leanWord) ? g.leanWord(s) : '';
+}
+
+// One line of evidence: cut at a word, and linked when the tracker saved the link.
+function cvgSignal(text, url) {
+    var t = String(text || '');
+    if (t.length > 110) t = t.slice(0, 109).replace(/\s+\S*$/, '') + '\u2026';
+    var ok = /^https?:\/\/[^\s"<>]+$/.test(url || '');
+    return ok ? '<a href="' + cvgEsc(url) + '" target="_blank" rel="noopener" style="color:inherit;">' + cvgEsc(t) + '</a>'
+              : cvgEsc(t);
 }
 
 function cvgWheelBlock(w) {
@@ -677,6 +699,14 @@ function cvgWheelBlock(w) {
     return '<div class="cvg-wheel">' + head + grid + collapsed + '</div>';
 }
 
+// Dec 24 2026: drawn from this region's own read first, then from the global
+// read the graph above uses, so the list and the graph always agree.
+function drawConvergence(panel) {
+    renderConvergencePanel(panel);
+    var sync = window.AsifahWheelGraph && window.AsifahWheelGraph.syncCard;
+    if (panel && sync) sync(panel, 'asia_pacific', renderConvergencePanel);
+}
+
 function renderConvergencePanel(panel) {
     var card = document.getElementById('cvgCard');
     if (!card) return;
@@ -713,15 +743,15 @@ function renderConvergencePanel(panel) {
                     '<span class="cvg-eman-arrow">\u2192</span>' +
                     '<span>' + cvgEsc(e.hub_icon || '') + ' ' + cvgEsc(nm(e.hub_display || e.hub)) + '</span>' +
                     '<span style="color:' + (e.state === 'lit' ? lv.color : 'var(--text-muted)') + ';font-weight:800;">L' +
-                        (parseInt(e.level, 10) || 0) + '</span>' +
+                        (parseInt(e.level, 10) || 0) + (cvgLean(e) ? ' ' + cvgEsc(cvgLean(e)) : '') + '</span>' +
                     (sig ? '<span style="color:var(--text-muted);font-size:0.7rem;">' +
-                        cvgEsc(String(sig).slice(0, 110)) + '</span>' : '') +
+                        cvgSignal(sig, e.signal_url) + '</span>' : '') +
                     '</div>';
         };
         var litE = eman.filter(function (e) { return e.state === 'lit'; });
         var quietE = eman.filter(function (e) { return e.state !== 'lit'; });
         emEl.innerHTML = '<div class="cvg-emanating">' +
-            '<div class="cvg-wheel-label">\u2197 EMANATING \u2014 countries here that hubs elsewhere are pulling on</div>' +
+            '<div class="cvg-wheel-label">\u2197 EMANATING \u2014 countries here where a hub from another region is active</div>' +
             (litE.length ? litE.map(emRow).join('') :
                 '<div class="cvg-note">No outside hub is lit on this region this cycle.</div>') +
             (quietE.length
@@ -1181,7 +1211,7 @@ function renderConvergencePanel(panel) {
             } else {
                 proseEl.innerHTML = _fallbackBlufParas(data.bluf || '');
             }
-            renderConvergencePanel(data.convergence_panel);
+            drawConvergence(data.convergence_panel);
             const signalsEl = document.getElementById('blufSignals');
             signalsEl.innerHTML = '';
             signalsEl.classList.add('bluf-signals-scroll');
@@ -1375,7 +1405,7 @@ function renderConvergencePanel(panel) {
 </style>
 <script src="resources/asifah-geo.js" defer></script>
 <script src="resources/region-glance.js?v=atlas3" defer></script>
-<script src="resources/constellation.js?v=4" defer></script>
+<script src="resources/constellation.js?v=5" defer></script>
 <script>
 (function () {
     var seen = false, REGION = 'asia_pacific';
