@@ -324,7 +324,14 @@
     return typeof l === 'number' ? l : (parseInt(l, 10) || 0);
   }
 
+  // Dec 24 2026: a backend that says why a country is at its level (theatre_summary
+  // [country].level_reason) is believed first. It is the news that set the level, in
+  // plain words. A region that does not send it yet keeps its lead signal as before.
+  function whyOf(rec) {
+    return (rec && rec.level_reason && rec.level_reason.reason) || '';
+  }
   function oneLiner(theatre, bluf, rec) {
+    if (whyOf(rec)) return whyOf(rec);
     var sigs = (bluf && (bluf.top_signals || bluf.signals)) || [];
     for (var i = 0; i < sigs.length; i++) {
       if ((sigs[i].theatre || '') === theatre && sigs[i].short_text) {
@@ -356,6 +363,7 @@
       (/--|\u2014.*:/.test(t) ? 1 : 0);
   }
   function faceLine(theatre, bluf, rec) {
+    if (whyOf(rec)) return whyOf(rec);
     var sigs = (bluf && (bluf.top_signals || bluf.signals)) || [], cands = [];
     sigs.forEach(function (sg) {
       if ((sg.theatre || '') === theatre) cands.push(firstSentence(sg.long_text || sg.short_text));
@@ -451,7 +459,8 @@
     }
   ];
 
-  function longRead(theatre, bluf) {
+  function longRead(theatre, bluf, rec) {
+    if (whyOf(rec)) return [rec.level_reason.reason, rec.level_reason.source].filter(Boolean).join(' ');
     var sigs = (bluf && (bluf.top_signals || bluf.signals)) || [];
     for (var i = 0; i < sigs.length; i++) {
       if ((sigs[i].theatre || '') === theatre && (sigs[i].long_text || sigs[i].short_text)) {
@@ -471,7 +480,7 @@
       if (old) old.parentNode.removeChild(old);
       var rec = ts[c[1]], l = lvlOf(rec), box = document.createElement('div');
       box.className = 'asf-sowhat';
-      var read = longRead(c[1], bluf);
+      var read = longRead(c[1], bluf, rec);
       box.innerHTML = '<div class="asf-sowhat-k">So what</div>' + (l == null
         ? '<div class="asf-sowhat-t">No pressure tracker covers ' + esc(c[3]) + ' yet, so there is no level to explain: unread, not calm. ' +
           'The Pressure Index below still comes from the news scan.</div>'
@@ -566,7 +575,8 @@
       var host = onRhetoricHub() ? el : foldable(el, mapSummary(cfg, bluf).phone);
       var lines = {};
       cfg.countries.forEach(function (c) {
-        lines[c[1]] = faceLine(c[1], bluf, (bluf.theatre_summary || {})[c[1]]);
+        var said = faceLine(c[1], bluf, (bluf.theatre_summary || {})[c[1]]);
+        lines[c[1]] = said.length > 100 ? firstSentence(said) : said;       // the panel has room for one sentence
       });
       atlas.mount({el:host, world:world, cfg:cfg, bluf:bluf, data:gpi, key:mapKey, lines:lines, lost:lost});
     }).catch(function (error) {
