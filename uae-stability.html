@@ -951,13 +951,8 @@
                 </div>
             </div>
 
-            <!-- UAE TRAVEL ADVISORY (Dec 24 2026: live from /api/travel-advisories, no hardcoded level) -->
-            <div id="taBox" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--card-bg,#0d1b2e);border:1px solid #64748b;border-left:5px solid #64748b;border-radius:10px;padding:14px 18px;margin-bottom:18px;">
-                <span style="font-weight:800;letter-spacing:1px;font-size:0.8rem;color:var(--text-secondary);" data-i18n="travelAdvLabel">🇦🇪 TRAVEL ADVISORY</span>
-                <span id="taLevel" style="background:#64748b;color:#fff;font-weight:800;font-size:0.72rem;padding:3px 10px;border-radius:5px;">LOADING</span>
-                <span id="taText" style="flex:1;min-width:240px;font-size:0.8rem;color:var(--text-primary);line-height:1.5;">Reading the current State Department advisory&hellip;</span>
-                <a id="taLink" href="https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories/united-arab-emirates-travel-advisory.html" target="_blank" style="background:linear-gradient(135deg,#1e3a5f,#38bdf8);color:#fff;text-decoration:none;font-weight:700;font-size:0.75rem;padding:7px 14px;border-radius:6px;white-space:nowrap;" data-i18n="travelAdvBtn">State.gov →</a>
-            </div>
+            <!-- UNITED ARAB EMIRATES TRAVEL ADVISORY: live, filled by resources/travel-advisory.js. No level is typed here. -->
+            <div class="asf-ta" data-ta-region="me" data-ta-country="uae" data-ta-name="United Arab Emirates" data-ta-flag="🇦🇪"><a href="https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories.html" target="_blank" rel="noopener">U.S. State Department travel advisories</a></div>
 
             <!-- COMMODITY EXPOSURE CARD -->
             <div class="commodity-card">
@@ -1168,8 +1163,6 @@ function asifahArticleDate(v, loc, opts) {
             kbCard2Title: 'Iran — the Dual Track (Friction + Lifeline)',
             kbCard1Title: 'Abraham Accords — the Israel Axis',
             navBackME: '← Middle East',
-            travelAdvLabel: '🇦🇪 TRAVEL ADVISORY',
-            travelAdvBtn: 'State.gov →',
             navMkt: 'Market Watch',
             // Sidebar
             navRegional: "Regional Dashboards", navME: "Middle East", navAsia: "Asia", navEurope: "Europe", navWHA: "Western Hemisphere", navAfrica: "Africa",
@@ -1570,34 +1563,14 @@ function asifahArticleDate(v, loc, opts) {
     }
 
     /* ──────────────── BOOT ──────────────── */
-    /* ──────────────── TRAVEL ADVISORY (live State Dept level) ──────────────── */
-    async function loadTravelAdvisory() {
-        const box = document.getElementById('taBox'), lvl = document.getElementById('taLevel'),
-              txt = document.getElementById('taText'), link = document.getElementById('taLink');
-        try {
-            const d = await (await fetch('https://asifah-backend.onrender.com/api/travel-advisories')).json();
-            const a = d && d.advisories && d.advisories.uae;
-            if (!a || !a.level) throw new Error('no advisory');
-            const color = a.level_color || '#64748b';
-            lvl.textContent = 'LEVEL ' + a.level;
-            lvl.style.background = color; box.style.borderColor = color;
-            txt.innerHTML = '<strong>' + escapeHtml(a.level_label || '') + '</strong>' +
-                (a.short_summary ? ' &mdash; ' + escapeHtml(String(a.short_summary).slice(0, 260)) : '') +
-                (a.updated ? ' <em>(updated ' + escapeHtml(String(a.updated).slice(0, 10)) + ')</em>' : '');
-            if (a.link && /^https:\/\/travel\.state\.gov\//.test(a.link)) link.href = a.link;
-        } catch (e) {
-            lvl.textContent = 'UNREAD';
-            txt.textContent = 'The advisory did not load this time. Use the link for the current level.';
-        }
-    }
 
     document.addEventListener('DOMContentLoaded', () => {
         applyTranslations();
-        loadTravelAdvisory();
         initMap();
         loadData();
         loadCommodityPressure();
     });
     </script>
+<script src="resources/travel-advisory.js?v=1" defer></script>
 </body>
 </html>

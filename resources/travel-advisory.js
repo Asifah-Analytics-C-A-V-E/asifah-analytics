@@ -48,7 +48,13 @@
     '.asf-ta-also{font-size:12px;line-height:1.5;margin-top:4px;color:#e2e8f0}' +
     '.asf-ta-date{font-size:11px;margin-top:4px;color:#cbd5e1}' +
     '.asf-ta a.asf-ta-link{flex-shrink:0;padding:8px 14px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.35);' +
-      'border-radius:6px;color:#fff;text-decoration:none;font-size:11px;font-weight:700;white-space:nowrap}';
+      'border-radius:6px;color:#fff;text-decoration:none;font-size:11px;font-weight:700;white-space:nowrap}' +
+    '.asf-ta-toggle{display:none}' +
+    // Phones: one short block with the level always in view; a tap opens the rest.
+    '@media (max-width:700px){.asf-ta{padding:10px 14px;gap:10px}.asf-ta-head{margin-bottom:0}' +
+      '.asf-ta-toggle{display:block;flex-shrink:0;min-height:40px;padding:0 4px;background:transparent;border:0;color:#fff;font:inherit;' +
+        'font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;cursor:pointer}' +
+      '.asf-ta-folded .asf-ta-text,.asf-ta-folded .asf-ta-also,.asf-ta-folded .asf-ta-date,.asf-ta-folded a.asf-ta-link{display:none}}';
 
   function make(tag, cls, text) {
     var n = document.createElement(tag);
@@ -86,7 +92,16 @@
     head.appendChild(parts.level);
     main.appendChild(head); main.appendChild(parts.text); main.appendChild(parts.also); main.appendChild(parts.date);
     parts.link.href = LIST_URL; parts.link.target = '_blank'; parts.link.rel = 'noopener';
-    box.appendChild(main); box.appendChild(parts.link);
+    var toggle = make('button', 'asf-ta-toggle', 'Read \u25BE');
+    toggle.type = 'button';
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.addEventListener('click', function () {
+      var open = !box.classList.toggle('asf-ta-folded');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      toggle.textContent = open ? 'Close \u25B4' : 'Read \u25BE';
+    });
+    box.classList.add('asf-ta-folded');
+    box.appendChild(main); box.appendChild(toggle); box.appendChild(parts.link);
     parts.also.hidden = parts.date.hidden = true;
     box.setAttribute('role', 'region');
     box.setAttribute('aria-label', name + ' travel advisory');
