@@ -1102,6 +1102,7 @@
     setTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
     watchSourceScripts();
     ensureWorldClock();
+    ensureRuleMarks();
     ensureCartoKey();
     document.documentElement.setAttribute('data-asifah-shell', SHELL_VERSION);
   }
@@ -1308,6 +1309,19 @@
     } catch (e) { /* the page's own banner stays as written */ }
   }
   window.AsifahWorldwideCaution = WORLDWIDE_CAUTION;
+
+  // Dec 24 2026: shade the days a scoring rule changed on the history charts.
+  function ensureRuleMarks() {
+    try {
+      if (!document.getElementById('historyChart') || window.__asifahRuleMarks) return;
+      var me = document.querySelector('script[src*="asifah-standard-shell.js"]');
+      var base = me ? me.getAttribute('src').replace(/asifah-standard-shell\.js.*$/, '') : 'resources/';
+      var sc = document.createElement('script');
+      sc.src = base + 'asifah-rule-marks.js?v=1';
+      sc.defer = true;
+      document.head.appendChild(sc);
+    } catch (e) { /* the marks are optional */ }
+  }
 
   function ensureWorldClock() {
     try {

@@ -11,11 +11,11 @@ const colors = ['#77889b','#438cec','#edb842','#f58138','#ed5256','#a41e40','#92
 const levels = ['Monitoring','Rhetoric','Warning','Confrontation','Coercion','Active conflict','Red line breached'];
 const stacks = ['#526b82','#1d5c69','#1a7d86','#1fa2a4','#4fc8c0','#a2efe2'];
 const cache = new WeakMap();
-let archive;
+let archive, ruleChanges=[];
 function historyData(){
-  if(!archive) archive=fetch('https://asifah-backend.onrender.com/api/gpi/history?days=9',{signal:AbortSignal.timeout(15000)})
+  if(!archive) archive=fetch('https://asifah-backend.onrender.com/api/gpi/history?days=9&view=map',{signal:AbortSignal.timeout(15000)})
     .then(r=>{if(!r.ok) throw Error('history'); return r.json()})
-    .then(d=>{if(!Array.isArray(d.history)) throw Error('archive'); return d.history.filter(s=>Array.isArray(s.signals)&&/^\d{4}-\d\d-\d\d$/.test(s.date)).sort((a,b)=>b.date.localeCompare(a.date))})
+    .then(d=>{if(!Array.isArray(d.history)) throw Error('archive'); ruleChanges=Array.isArray(d.rules_changed)?d.rules_changed:[]; return d.history.filter(s=>Array.isArray(s.signals)&&/^\d{4}-\d\d-\d\d$/.test(s.date)).sort((a,b)=>b.date.localeCompare(a.date))})
     .catch(()=>{archive=null; return []});
   return archive;
 }
@@ -38,7 +38,11 @@ function compare(rows,days,axis){
   }
   const old=peaks(prior), now=peaks(latest), changes={};
   for(const id of Object.keys(now)) if(old[id]) changes[id]={before:old[id],after:now[id],delta:now[id].level-old[id].level};
-  return {changes,dates:prior.date+' → '+latest.date,partial:[prior,latest].some(r=>r.completeness?.picture_complete!==true)};
+  // Days between the two readings on which a scoring rule changed.
+  const since=Date.parse(prior.captured_at), until=Date.parse(latest.captured_at);
+  const rules=[...new Set(ruleChanges.filter(r=>Date.parse(r.at)>since&&Date.parse(r.at)<=until)
+    .map(r=>new Date(r.at).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/New_York'})))];
+  return {changes,rules,dates:prior.date+' → '+latest.date,partial:[prior,latest].some(r=>r.completeness?.picture_complete!==true)};
 }
 function signals(data){
   const rows=new Map();
@@ -249,7 +253,7 @@ export function mount({el,world,data,axis='all',cfg,bluf,key='gpi',focus,lines={
       Exposure:'Stripes show countries mentioned or linked to a signal. Color gives the signal’s level, not a local score.',
       Coverage:'Coverage in this read only. A gap does not imply calm or measure source reliability.',
       Convergence:'Where signals overlap · Number of GPI pressure types at L2 or higher. Multiple types may share evidence.',
-      Change:comparison?'GPI archive · '+comparison.dates+' UTC · Peak signal by theatre, before the new-front rule.'+(comparison.partial?' Partial coverage on one or both dates.':''):state.rows?'No comparable archive for this window.':'Loading daily GPI snapshots…'
+      Change:comparison?'GPI archive · '+comparison.dates+' UTC · Peak signal by theatre, before the new-front rule.'+(comparison.rules.length?' Asifah changed its scoring rules on '+comparison.rules.join(', ').replace(/, ([^,]*)$/,' and $1')+', so a change here can be the new rule and not news.':'')+(comparison.partial?' Partial coverage on one or both dates.':''):state.rows?'No comparable archive for this window.':'Loading daily GPI snapshots…'
     };
     const context=region&&['Convergence','Exposure'].includes(state.mode);
     q('.pa-note').textContent=info[state.mode]+(context?' Global signals · '+stamp(data?.generated_at):'')+(region&&!data?.success?' Global context unavailable.':'')+(bluf?.picture_complete===false||data?.data_completeness?.picture_complete===false?' Partial live coverage.':'');
