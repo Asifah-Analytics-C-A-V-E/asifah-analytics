@@ -119,10 +119,11 @@
     asia: {
       bluf: 'https://asifah-asia-backend.onrender.com/api/rhetoric/asia/bluf',
       label: 'Asia & Pacific',
-      box: [[58, 2], [148, 52]],
+      h: 640,
+      box: [[58, -44], [156, 52]],   // Dec 24 2026: reaches south to Australia
       nudge: { taiwan: [40, 6], south_korea: [34, 12], north_korea: [-30, -16] },
       countries: [
-        [4, 'afghanistan', 'afghanistan-card', 'Afghanistan'], [156, 'china', 'china-card', 'China'],
+        [4, 'afghanistan', 'afghanistan-card', 'Afghanistan'], [36, 'australia', 'australia-card', 'Australia'], [156, 'china', 'china-card', 'China'],
         [356, 'india', 'india-card', 'India'], [392, 'japan', 'japan-card', 'Japan'],
         [408, 'dprk', 'north_korea-card', 'North Korea'], [586, 'pakistan', 'pakistan-card', 'Pakistan'],
         [608, 'philippines', 'philippines-card', 'Philippines'], [410, 'south_korea', 'south_korea-card', 'South Korea'],

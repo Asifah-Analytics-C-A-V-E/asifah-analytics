@@ -41,7 +41,7 @@
   ];
 
   var REGION_BY_COUNTRY = {
-    afghanistan: 'asia.html', china: 'asia.html', india: 'asia.html', japan: 'asia.html',
+    afghanistan: 'asia.html', australia: 'asia.html', china: 'asia.html', india: 'asia.html', japan: 'asia.html',
     kazakhstan: 'asia.html', 'north-korea': 'asia.html', pakistan: 'asia.html',
     'south-korea': 'asia.html', south_korea: 'asia.html', taiwan: 'asia.html', turkmenistan: 'asia.html',
     vietnam: 'asia.html', philippines: 'asia.html',

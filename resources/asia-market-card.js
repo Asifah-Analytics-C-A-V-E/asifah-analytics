@@ -1,4 +1,4 @@
-/* Asifah Analytics -- live market card for an Asian market  v1.0.0  (Dec 24 2026)
+/* Asifah Analytics -- live market card for an Asian market  v1.1.0  (Dec 24 2026: the neighbours section shows only where the backend works one out, South Korea so far; small currency values keep four decimals)
  *
  * One shared card for a stability page and a rhetoric page. Put this where the
  * card should go, and load this file with defer:
@@ -59,7 +59,7 @@
   }
   function tile(t) {
     var inv = t.polarity === 'inverted', c1 = tone(t.change_pct_24h, inv), c30 = tone(t.change_pct_30d, inv);
-    var val = num(t.value, t.value < 100 ? 2 : (t.value < 10000 ? 1 : 0));
+    var val = num(t.value, t.value < 2 ? 4 : t.value < 100 ? 2 : (t.value < 10000 ? 1 : 0));
     return '<div class="amk-tile"><div class="amk-n">' + esc(t.name) + '</div><div class="amk-v">' + (val === null ? 'No read' : val) + '</div>' +
       '<div class="amk-c"><span class="' + c1 + '">' + esc(pct(t.change_pct_24h, 2)) + ' day</span> <span class="' + c30 + '">' + esc(pct(t.change_pct_30d, 1)) + ' month</span></div>' +
       spark(t.sparkline, c30) + (t.as_of ? '<div class="amk-d">Last session ' + esc(day(t.as_of)) + '</div>' : '') +
@@ -87,7 +87,7 @@
       '<div class="amk-grid">' + order.map(function (k) { return tile(tiles[k]); }).join('') + '</div>' +
       '<p class="amk-s">' + (st ? st + '. ' : '') + 'Source: Yahoo Finance. "Day" is the change from the session before; "month" is about 30 days.' +
       ((d.missing || []).length ? ' Not read this time: ' + esc(d.missing.join(', ')) + '.' : '') + '</p>' +
-      linkage(d.linkage) + '</div>';
+      ('linkage' in d ? linkage(d.linkage) : '') + '</div>';
   }
   function mount() {
     var hosts = document.querySelectorAll('[data-asifah-asia-market]');

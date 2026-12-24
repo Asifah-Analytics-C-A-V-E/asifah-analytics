@@ -159,6 +159,8 @@ export function mount({el,world,data,axis='all',cfg,bluf,key='gpi',focus,lines={
     const level=own>=0?own:g?.level??-1;
     const name=t?.[3]||f.properties.name;
     const vectors=Object.entries(agg?.axes||{}).filter(([k,v])=>axes.includes(k)&&v>=2);
+    // Two shapes can share one id (Australia and tiny Ashmore and Cartier): keep the larger.
+    if(countries.get(id)?.area>path.area(f))continue;
     countries.set(id,{id,name,c,t,level,own,rec,g,agg,vectors,pos,area:path.area(f),linked:g?.named??-1,
       context:region&&own<0,watched:!!(region?c:t),line:lines[c?.[1]]||''});
   }
