@@ -540,10 +540,6 @@
         <div class="coming-soon-name">🇨🇳 China Spoke-and-Wheel Expansion</div>
         <span class="coming-soon-badge">Under way · Philippines writes China + US spokes (Nov 2026)</span>
     </div>
-    <div class="coming-soon-banner">
-        <div class="coming-soon-name">🇰🇷 South Korea Rhetoric Tracker</div>
-        <span class="coming-soon-badge">Queued</span>
-    </div>
 </div>
 
 <!-- FOOTER -->
@@ -870,6 +866,15 @@ function renderConvergencePanel(panel) {
             url:        'rhetoric-philippines.html',
         },
         {
+            id:         'south_korea',
+            name:       'South Korea Pressure & Markets Tracker',
+            flag:       '🇰🇷',
+            actors:     'North Korea: Missiles & Nuclear Arms · The Border: DMZ & Yellow Sea Line · US Alliance: Troops, Costs & Command · US Trade: Tariffs & Chips · China · Japan · Markets, Chips & Shipyards · The President, the Assembly & the Courts',
+            vectors:    ['North Korea', 'US Alliance', 'Trade & Chips', 'China', 'Japan', 'Markets'],
+            summaryUrl: API_BASE + '/api/rhetoric/south_korea/summary',
+            url:        'rhetoric-south_korea.html',
+        },
+        {
             id:         'taiwan',
             name:       'Taiwan Deterrence Tracker',
             flag:       '🇹🇼',
@@ -943,6 +948,8 @@ function renderConvergencePanel(panel) {
                 scoreLine = `<span style="font-size:10px;color:var(--text-muted);">${data.total_articles ?? 0} articles${axisStr}</span>`;
             } else if (tracker.id === 'vietnam') {
                 scoreLine = `<span style="font-size:10px;color:var(--text-muted);">${ioLevels('Outbound', 'China SCS Pressure')}${data.total_articles ?? 0} articles</span>`;
+            } else if (tracker.id === 'south_korea') {
+                scoreLine = `<span style="font-size:10px;color:var(--text-muted);">${data.total_articles_scanned ?? 0} articles</span>`;
             } else if (tracker.id === 'philippines') {
                 const pp  = data.push_pull || {};
                 const st  = { contested:'⚖️ contested ground', china_push:'🇨🇳 China pushing', us_anchor:'🇺🇸 US anchor active', quiet:'both wheels quiet' }[pp.state] || 'push-pull unread';
@@ -994,7 +1001,7 @@ function renderConvergencePanel(panel) {
         const loaded = resolved.filter(r => r.data && r.data.success);
         if (loaded.length === 0) return;
 
-        const levels  = loaded.map(r => r.data.overall_level ?? r.data.outbound_max_level ?? 0);
+        const levels  = loaded.map(r => r.data.overall_level ?? r.data.theatre_level ?? r.data.outbound_max_level ?? 0);
         const maxLevel = Math.max(...levels);
 
         const elevated = levels.filter(l => l >= 3).length;
@@ -1061,7 +1068,7 @@ function renderConvergencePanel(panel) {
     const _ASIA_RHET_PAGE = {
         china:'rhetoric-china.html', taiwan:'rhetoric-taiwan.html', japan:'rhetoric-japan.html',
         india:'rhetoric-india.html', pakistan:'rhetoric-pakistan.html', vietnam:'rhetoric-vietnam.html',
-        philippines:'rhetoric-philippines.html',
+        philippines:'rhetoric-philippines.html', south_korea:'rhetoric-south_korea.html',
         afghanistan:'rhetoric-afghanistan.html', dprk:'rhetoric-dprk.html',
     };
     const _AXIS_LABEL = { kinetic:'Kinetic', economic:'Economic', diplomatic:'Diplomatic', humanitarian:'Humanitarian' };
@@ -1089,7 +1096,7 @@ function renderConvergencePanel(panel) {
         const t = String(theatre||'').toLowerCase();
         const map = { china:'China', taiwan:'Taiwan', japan:'Japan', india:'India',
                       pakistan:'Pakistan', vietnam:'Vietnam', afghanistan:'Afghanistan', philippines:'Philippines',
-                      dprk:'North Korea', regional:'Asia-Pacific' };
+                      dprk:'North Korea', south_korea:'South Korea', regional:'Asia-Pacific' };
         return map[t] || (t ? t.charAt(0).toUpperCase()+t.slice(1) : 'Asia-Pacific');
     }
     function _splitBody(sig, locName) {
