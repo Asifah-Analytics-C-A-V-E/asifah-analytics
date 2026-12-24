@@ -53,7 +53,7 @@
   function draw() {
     if (!state.el || !state.data || !state.world) return;
     var seq = state.seq = (state.seq || 0) + 1;
-    import('./pressure-atlas.js?v=3').then(function (atlas) {
+    import('./pressure-atlas.js?v=4').then(function (atlas) {
       if (seq === state.seq) atlas.mount({el:state.el, world:state.world, data:state.data, axis:state.axis, focus:focusRead});
     }).catch(function (error) {
       console.warn('Pressure atlas unavailable', error);
