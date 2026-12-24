@@ -1326,7 +1326,7 @@ function asifahArticleDate(v, loc, opts) {
             });
         }
     };
-    function _sliceEntries(e,v){if(!e||!e.length)return[];return v==='7d'?e.slice(-28):e;}
+    function _sliceEntries(e,v){if(!e||!e.length)return[];if(v!=='7d')return e;const w=e.filter(x=>Date.now()-Date.parse(x.ts||x.timestamp||x.scanned_at)<7*86400000);return w.length>1?w:e.slice(-28);}
     function _fmtLabel(ts){try{return new Date(ts).toLocaleDateString('en-US',{month:'short',day:'numeric'});}catch{return ts;}}
     function renderHistoryChart(datasets,labels){
         const canvas=document.getElementById('historyChart');
