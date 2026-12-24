@@ -485,7 +485,7 @@ isis:'<rect width="40" height="40" fill="#382d57"/><path d="M20 7L31 14V26L20 33
     const page=e.target!==n.id?pageFor(e.target):'';
     // L2 means 'Warning' on the ladder; an arms sale at L2 is not a warning, so
     // a line that is not pressure is labelled by what it is.
-    const word=!lit?'':e.dip?(e.plain?'Talks':''):e.lean&&e.lean!=='pressure'&&e.level<3?'L'+e.level+' '+LEAN[e.lean]:'L'+e.level+' '+(LEVEL[e.level]||LEVEL[0])[0];
+    const word=!lit?'':e.dip?(e.plain?'Talks':''):e.lean&&e.lean!=='pressure'&&(e.level<3||e.lean!=='mixed')?'L'+e.level+' '+LEAN[e.lean]:'L'+e.level+' '+(LEVEL[e.level]||LEVEL[0])[0];
     const detail=[word,direction+kind,qualifier].filter(Boolean).join(' · ');   // growth is in the topline
     const latest=e.signal||note;
     const said=e.url&&e.signal?'<a href="'+esc(e.url)+'" target="_blank" rel="noopener">'+esc(latest)+'</a>':esc(latest);
