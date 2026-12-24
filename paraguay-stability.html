@@ -1021,7 +1021,8 @@ async function loadLive() {
     try {
         const d = await getJSON('/api/wha/threat/paraguay');
         window._arThreat = d; renderLive(d);
-        renderArticles(d.top_signals || []);
+        // 'articles' is the plain list of what the scan read; top_signals holds only escalation hits.
+        renderArticles((d.articles && d.articles.length) ? d.articles : (d.top_signals || []));
     } catch (e) {
         el('arCoverage').textContent = L('Regional scanner unavailable this load.', 'Escáner regional no disponible.');
         renderArticles(null);

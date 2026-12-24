@@ -1540,7 +1540,7 @@ function asifahArticleDate(v, loc, opts) {
     function classifyArticle(article) {
         const src = ((article.source && article.source.name) || article.source_type || '').toLowerCase();
         // Social = bluesky / telegram / reddit / twitter
-        if (src.includes('bluesky') || src.includes('telegram') || src.includes('reddit') || src.includes('twitter') || src.includes('nitter')) return 'social';
+        if (src.includes('bluesky') || src.includes('telegram') || src.includes('reddit') || src.includes('lemmy') || src.includes('twitter') || src.includes('nitter')) return 'social';
         // Everything else (gnews, gdelt, rss, newsapi, brave) = news
         return 'news';
     }
@@ -1632,7 +1632,18 @@ function asifahArticleDate(v, loc, opts) {
             const resp = await fetch(AFRICA_API + '/api/africa/articles/' + COUNTRY_ID);
             if (!resp.ok) throw new Error('HTTP ' + resp.status);
             const data = await resp.json();
-            allArticles = data.articles || data.results || [];
+            // Dec 24 2026: the backend sends articles in news / ngos / socials
+            // buckets. This page looked for one flat list and always read empty.
+            const buckets = data.buckets || {};
+            allArticles = ['news', 'ngos', 'socials']
+                .flatMap(k => (buckets[k] && buckets[k].articles) || [])
+                .filter(a => /^https?:\/\//i.test(a.url || ''))
+                .map(a => ({
+                    title: a.title,
+                    url: escapeHtml(a.url),
+                    source: { name: (a.source && a.source.name) || a.source || 'Source' },
+                    publishedAt: a.published || a.publishedAt || ''
+                }));
             countArticles();
             renderArticles();
         } catch (err) {

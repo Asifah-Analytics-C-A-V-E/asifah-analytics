@@ -602,33 +602,16 @@ function asifahArticleDate(v, loc, opts) {
         // Fetch articles from backend
         async function loadArticles() {
             try {
-                const response = await fetch(BACKEND_URL + '/scan-south-korea');
+                const response = await fetch(BACKEND_URL + '/api/asia/threat/south_korea?days=7');
                 if (!response.ok) throw new Error('HTTP ' + response.status);
                 const data = await response.json();
-                if (data.success && data.articles && data.articles.length > 0) {
-                    displayArticles(data.articles);
-                } else {
-                    await loadArticlesFallback();
-                }
+                // Dec 24 2026: this page called /scan-south-korea and /scan-osint,
+                // which the backend does not have. The stored twice-daily read does.
+                const articles = [data.articles_en, data.top_scoring_articles, data.articles_ko]
+                    .find(list => Array.isArray(list) && list.length) || [];
+                displayArticles(articles);
             } catch (error) {
-                console.warn('Primary endpoint failed:', error.message);
-                await loadArticlesFallback();
-            }
-        }
-
-        async function loadArticlesFallback() {
-            try {
-                const q = encodeURIComponent('South Korea');
-                const response = await fetch(BACKEND_URL + '/scan-osint?q=' + q);
-                if (!response.ok) throw new Error('HTTP ' + response.status);
-                const data = await response.json();
-                if (data.articles && data.articles.length > 0) {
-                    displayArticles(data.articles);
-                } else {
-                    displayArticlesFallbackStatic();
-                }
-            } catch (error) {
-                console.warn('Fallback also failed:', error.message);
+                console.warn('South Korea articles failed:', error.message);
                 displayArticlesFallbackStatic();
             }
         }
@@ -636,11 +619,14 @@ function asifahArticleDate(v, loc, opts) {
         function displayArticles(articles) {
             const container = document.getElementById('articlesContainer');
             if (!articles || articles.length === 0) { displayArticlesFallbackStatic(); return; }
+            const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g,
+                c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
             container.innerHTML = articles.slice(0, 20).map(article => {
-                const title = article.title || 'Untitled';
-                const source = article.source || article.source_name || '';
+                const title = esc(article.title || 'Untitled');
+                const source = esc((article.source && article.source.name) || article.source || article.source_name || '');
                 const published = article.published || article.publishedAt || article.date || '';
-                const url = article.url || article.link || '#';
+                const link = article.url || article.link || '';
+                const url = /^https?:\/\//i.test(link) ? esc(link) : '#';
                 const description = article.description || '';
                 let dateStr = 'Recent';
                 if (published) {
@@ -649,7 +635,7 @@ function asifahArticleDate(v, loc, opts) {
                 }
                 return '<div class="article-item">' +
                     '<div class="article-title">' + title + '</div>' +
-                    (description ? '<div style="font-size:12px; color:var(--text-secondary); margin-bottom:8px; line-height:1.5;">' + description.substring(0, 200) + (description.length > 200 ? '...' : '') + '</div>' : '') +
+                    (description ? '<div style="font-size:12px; color:var(--text-secondary); margin-bottom:8px; line-height:1.5;">' + esc(description.substring(0, 200)) + (description.length > 200 ? '...' : '') + '</div>' : '') +
                     '<div class="article-meta">' + source + ' &bull; ' + dateStr + '</div>' +
                     (url !== '#' ? '<a href="' + url + '" target="_blank" class="article-link">Read article &rarr;</a>' : '') +
                     '</div>';

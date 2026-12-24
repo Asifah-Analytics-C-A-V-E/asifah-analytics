@@ -602,12 +602,19 @@ async function loadArticles() {
     }
 }
 
+// Headlines come from outside sites: show them as text, never as page code.
+function escArticle(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) {
+        return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+}
+
 function displayArticles(articles) {
     var html = articles.slice(0, 20).map(function(a) {
-        var title = a.title || a.article_title || 'Untitled';
-        var source = a.source || a.source_name || '';
+        var title = escArticle(a.title || a.article_title || 'Untitled');
+        var source = escArticle(a.source || a.source_name || '');
         var pub = a.published || a.publishedAt || '';
-        var url = a.url || '#';
+        var url = /^https?:\/\//i.test(a.url || '') ? escArticle(a.url) : '#';
         var dateStr = 'Recent';
         if (pub) { try { dateStr = asifahArticleDate(pub, 'en-US', { month:'short', day:'numeric', year:'numeric' }); } catch(e) {} }
         return '<div class="article-item">' +
