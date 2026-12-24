@@ -10,7 +10,7 @@
      - English everywhere: language switchers are retired (the browser translates);
        source headlines in Arabic, Hebrew, Persian, Russian, Chinese ... stay in their
        own language and script (dir=auto, translate=no). */
-  var SHELL_VERSION = '2.0.9';   // Dec 5 2026 (b): ONE Worldwide Caution for every page (22 Jul 2026 alert) | 2.0.8: Dec 5 2026: CARTO maps rewritten to the keyed rastertiles format + key added | 2.0.7: Dec 5 2026: world-clock strip on the five hub pages | 2.0.6: Nov 6 2026: GPI uses tabs, not phone folds | 2.0.5: Nov 6 2026: phones open long pages with their deep sections folded | 2.0.4: Nov 6 2026: phone width fix for stability pages | 2.0.3: Nov 6 2026: travel-warning banners (worldwide + country) fold on phones; one canonical logo watermark
+  var SHELL_VERSION = '2.0.10';   // Dec 24 2026: folded advisory bars follow the live level | 2.0.9: Dec 5 2026 (b): ONE Worldwide Caution for every page (22 Jul 2026 alert) | 2.0.8: Dec 5 2026: CARTO maps rewritten to the keyed rastertiles format + key added | 2.0.7: Dec 5 2026: world-clock strip on the five hub pages | 2.0.6: Nov 6 2026: GPI uses tabs, not phone folds | 2.0.5: Nov 6 2026: phones open long pages with their deep sections folded | 2.0.4: Nov 6 2026: phone width fix for stability pages | 2.0.3: Nov 6 2026: travel-warning banners (worldwide + country) fold on phones; one canonical logo watermark
   var THEME_MIGRATION_KEY = 'asifah-theme-v2';
   var LEGACY_THEME_KEYS = ['asifah_theme', 'theme', 'wha-theme'];
   var LANG_SELECTOR = '[data-lang], .lang-btn, .language-btn, .lang-switcher, .language-switcher, ' +
@@ -748,7 +748,11 @@
   var WARN_TITLE_RX = /worldwide\s+caution|travel\s+advisory|foreign,?\s+commonwealth|\bFCDO\b|travel\s+advice/i;
   function esc(x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function bannerLabel(title, box) {
-    var all = (box.textContent || '');
+    // Dec 24 2026: read the banner without this bar's own label, so a level that
+    // loads later (or changes) replaces the old one.
+    var all = Array.prototype.map.call(box.childNodes, function (n) {
+      return n.classList && n.classList.contains('asf-wwc-bar') ? '' : (n.textContent || '');
+    }).join(' ');
     var lvl = all.match(/level\s*([1-4])\b/i);
     var who = /foreign,?\s+commonwealth|fcdo|travel\s+advice/i.test(title) ? 'UK FCDO' : 'U.S. State Dept';
     var what;
@@ -771,15 +775,22 @@
       if (el.children.length > 2 || /^(SCRIPT|STYLE|BUTTON)$/.test(el.tagName)) continue;
       var t = el.textContent || '';
       if (t.length > 110 || !WARN_TITLE_RX.test(t)) continue;
-      if (el.closest && el.closest('.target-card, .asf-tabs, .asifah-footer, header')) continue;   // card widgets stay as they are
+      if (el.closest && el.closest('.target-card, .asf-tabs, .asifah-footer, header, .asf-ta, .asf-wwc-bar')) continue;   // card widgets and the shared advisory box stay as they are
       // climb to the banner box: the largest ancestor that is still just the banner
       var box = el, up = el.parentElement;
       while (up && up !== document.body && (up.textContent || '').length < 1400 &&
-             !up.querySelector('.target-card, .asf-map, .nav-sidebar, header')) {
+             !up.querySelector('.target-card, .asf-map, .nav-sidebar, header, .asf-ta')) {
         box = up; up = up.parentElement;
       }
-      if (box === el || box.hasAttribute('data-asf-wwc')) continue;
+      if (box === el) continue;
+      if (box.hasAttribute('data-asf-wwc')) {
+        // Dec 24 2026: live advisories fill in after the fold, so keep the label current.
+        var lab = box.__asfTitle === el && box.querySelector('.asf-wwc-bar > span'), now = lab && bannerLabel(t, box);
+        if (lab && box.__asfLabel !== now) { box.__asfLabel = now; lab.innerHTML = now; }
+        continue;
+      }
       box.setAttribute('data-asf-wwc', '1');
+      box.__asfTitle = el;
       box.classList.add('asf-wwc', 'asf-wwc-folded');
       var bar = document.createElement('button');
       bar.type = 'button';

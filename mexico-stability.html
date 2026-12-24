@@ -925,23 +925,8 @@ footer .footer-copyright {
     <a href="https://travel.state.gov/en/international-travel/travel-advisories/global-events/worldwide-caution.html" target="_blank" rel="noopener" style="flex-shrink:0; padding:6px 14px; background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.3); border-radius:6px; color:white; text-decoration:none; font-size:11px; font-weight:bold; white-space:nowrap;" data-i18n="ww_caution_button">VIEW CAUTION →</a>
 </div>
 
-<!-- ── MEXICO TRAVEL ADVISORY (dynamic — fetched from WHA backend) ── -->
-<div class="advisory-row" id="mexicoTravelAdvisory" style="
-    background: linear-gradient(135deg, #1e3a5f 0%, #2c5282 100%);
-    border: 2px solid #f59e0b; border-radius: 10px; padding: 14px 20px;
-    display: flex; align-items: center; gap: 14px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-">
-    <div style="font-size: 24px; flex-shrink: 0;">🇲🇽</div>
-    <div style="flex: 1;">
-        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
-            <span style="font-size: 11px; font-weight: bold; color: #fca5a5; text-transform: uppercase; letter-spacing: 1.5px;" data-i18n="travel_label">U.S. State Department — Mexico Travel Advisory</span>
-            <span id="mexicoTravelLevel" style="background: #f97316; color: white; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 3px; letter-spacing: 1px;" data-i18n="travel_level">LOADING…</span>
-        </div>
-        <div id="mexicoTravelText" style="font-size: 12px; color: #e2e8f0; line-height: 1.4;" data-i18n-html="travel_text"><strong style='color: #f97316;'>Reconsider Travel (advisory varies by state).</strong> Violent crime — homicide, kidnapping, carjacking, and robbery — is widespread. Six states including Colima, Guerrero, Michoacán, Sinaloa, Tamaulipas, and Zacatecas are <strong>Level 4: Do Not Travel</strong>. The U.S. government has limited ability to provide emergency services in many areas.</div>
-    </div>
-    <a href="https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories/mexico-travel-advisory.html" target="_blank" rel="noopener" style="flex-shrink:0; padding:6px 14px; background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.3); border-radius:6px; color:white; text-decoration:none; font-size:11px; font-weight:bold; white-space:nowrap;" data-i18n="travel_button">VIEW ADVISORY →</a>
-</div>
+<!-- MEXICO TRAVEL ADVISORY: live, filled by resources/travel-advisory.js. No level is typed here. -->
+<div class="asf-ta" data-ta-region="wha" data-ta-country="mexico" data-ta-name="Mexico" data-ta-flag="🇲🇽"><a href="https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories.html" target="_blank" rel="noopener">U.S. State Department travel advisories</a></div>
 
 <!-- ── RHETORIC LINK (Dec 21 2026): same banner as Bolivia, Honduras and Venezuela; the analysis lives on the rhetoric page ── -->
 <style>
@@ -1305,10 +1290,6 @@ const TRANSLATIONS = {
         ww_caution_label: "⚠️ U.S. State Department — Worldwide Caution",
         ww_caution_text: "Following the launch of U.S. combat operations in Iran, Americans worldwide and especially in the Middle East should follow guidance from the nearest U.S. embassy or consulate.",
         ww_caution_button: "VIEW CAUTION →",
-        travel_label: "U.S. State Department — Mexico Travel Advisory",
-        travel_level: "LOADING…",
-        travel_text: "<strong style='color: #f97316;'>Reconsider Travel (advisory varies by state).</strong> Violent crime — homicide, kidnapping, carjacking, and robbery — is widespread. Six states including Colima, Guerrero, Michoacán, Sinaloa, Tamaulipas, and Zacatecas are <strong>Level 4: Do Not Travel</strong>. The U.S. government has limited ability to provide emergency services in many areas.",
-        travel_button: "VIEW ADVISORY →",
         rhetoric_in_dev: "🔧 In Development",
         commodity_title: "🛢️ Commodity Exposure & Strategic Pressure",
         commodity_prose_loading: "Loading commodity exposure profile…",
@@ -1444,27 +1425,7 @@ function hideLoadingOverlay() {
 // ════════════════════════════════════════════════════════════
 // TRAVEL ADVISORY (dynamic from WHA backend)
 // ════════════════════════════════════════════════════════════
-async function loadTravelAdvisory() {
-    try {
-        const r = await fetch(WHA_BACKEND + '/api/wha/travel-advisories');
-        if (!r.ok) return;
-        const data = await r.json();
-        if (!data.success || !data.advisories) return;
-        const ad = data.advisories.mexico;
-        if (!ad) return;
-        const lvl = ad.level || 2;
-        const lvlEl = el('mexicoTravelLevel');
-        const containerEl = el('mexicoTravelAdvisory');
-        if (lvlEl) {
-            lvlEl.textContent = 'LEVEL ' + lvl;
-            const colors = {1:'#22c55e', 2:'#f59e0b', 3:'#f97316', 4:'#ef4444'};
-            lvlEl.style.background = colors[lvl] || '#6b7280';
-        }
-        if (containerEl) containerEl.style.borderColor = ({1:'#22c55e', 2:'#f59e0b', 3:'#f97316', 4:'#ef4444'})[lvl] || '#6b7280';
-    } catch (e) {
-        console.warn('[Mexico Stability] Travel advisory load failed:', e);
-    }
-}
+async function loadTravelAdvisory() { /* Dec 24 2026: resources/travel-advisory.js fills the box */ }
 
 // ════════════════════════════════════════════════════════════
 // COMMODITY CARD — Gold Standard v2.0
@@ -1848,5 +1809,6 @@ document.addEventListener('DOMContentLoaded', function () {
     if (sb) sb.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', closeSidebar); });
 });
 </script>
+<script src="resources/travel-advisory.js?v=1" defer></script>
 </body>
 </html>
