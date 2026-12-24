@@ -2608,12 +2608,16 @@ async function loadTravelAdvisories(){
             renderTravelAdvisory(entry[0],entry[1]);
             renderTravelAdvisory(entry[0],entry[1],'-collapsed');
         });
+        // Dec 24 2026: a card with no saved level says so instead of "Loading" for good.
+        document.querySelectorAll('[id*="-travel-advisory"] > .ta-loading').forEach(function(n){
+            n.textContent='🏛️ Travel advisory unavailable right now';
+        });
     }catch(err){
         console.warn('[Africa] travel advisory error:',err);
         COUNTRIES.forEach(function(c){
             ['','-collapsed'].forEach(function(sfx){
                 var el=document.getElementById(c+'-travel-advisory'+sfx);
-                if(el)el.innerHTML='<div class="ta-loading">🏛️ Travel advisory loading...</div>';
+                if(el)el.innerHTML='<div class="ta-loading">🏛️ Travel advisory unavailable right now</div>';
             });
         });
     }
@@ -2635,6 +2639,7 @@ function renderTravelAdvisory(country,advisory,suffix){
             '<div class="ta-body">'+
                 '<div class="ta-title-row"><div class="ta-title">🏛️ U.S. State Dept: '+(advisory.level_short||'')+'</div>'+recentBadge+'</div>'+
                 '<div class="ta-summary">travel.state.gov — View full advisory</div>'+
+                (advisory.stale&&advisory.change_description?'<div class="ta-summary" style="margin-top:2px;font-style:italic;">'+advisory.change_description+'</div>':'')+
             '</div>'+
             '<div style="font-size:16px;color:var(--text-muted);">↗</div>'+
         '</a>';

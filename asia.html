@@ -2212,13 +2212,14 @@ async function scanSingleTarget(target) {
             TARGETS.forEach(target => {
                 const ta = data.advisories[target];
                 const el = document.getElementById(`${target}CollapsedTA`);
-                if (!el || !ta || !ta.level) return;
+                if (!el) return;
+                if (!ta || !ta.level) { advisoryUnavailable(target); return; }
                 const level = ta.level;
                 el.href = ta.link || '#';
                 el.className = `collapsed-travel-advisory level-${level}`;
                 el.innerHTML = `
                     <div class="ta-level-badge level-${level}"><div class="ta-level-num">${level}</div><div class="ta-level-label">LEVEL</div></div>
-                    <div class="ta-content"><div class="ta-title">U.S. State Dept: ${ta.level_short||''}</div><div class="ta-summary">${ta.short_summary||''}</div></div>
+                    <div class="ta-content"><div class="ta-title">U.S. State Dept: ${ta.level_short||''}</div><div class="ta-summary">${ta.short_summary||''}</div>${ta.stale ? `<div class="ta-summary" style="font-style:italic;">${ta.change_description || 'Last saved level'}</div>` : ''}</div>
                     <div class="ta-arrow">→</div>`;
             });
         } catch(err) {
@@ -2226,8 +2227,18 @@ async function scanSingleTarget(target) {
             TARGETS.forEach(t => {
                 const container = document.getElementById(`${t}-travel-advisory`);
                 if (container) container.innerHTML = '<div class="ta-loading">🏛️ Travel advisory unavailable</div>';
+                advisoryUnavailable(t);
             });
         }
+    }
+
+    // Dec 24 2026: a card with no saved level says so, never a blank space.
+    function advisoryUnavailable(target) {
+        const el = document.getElementById(`${target}CollapsedTA`);
+        if (!el) return;
+        el.href = 'https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories.html';
+        el.className = 'collapsed-travel-advisory';
+        el.innerHTML = '<div class="ta-content"><div class="ta-title">U.S. travel advisory unavailable right now</div><div class="ta-summary">Open the State Department list</div></div><div class="ta-arrow">→</div>';
     }
 
     function renderTravelAdvisory(target, advisory) {

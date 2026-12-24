@@ -3631,6 +3631,7 @@ async function loadCachedScoresFallback() {
             TARGETS.forEach(t => {
                 const container = document.getElementById(`${t}-travel-advisory`);
                 if (container) container.innerHTML = '<div class="ta-loading">🏛️ Travel advisory unavailable</div>';
+                renderCollapsedTravelAdvisory(t, null);
             });
         }
     }
@@ -3638,7 +3639,13 @@ async function loadCachedScoresFallback() {
     // Render the COLLAPSED (landing page) travel advisory card
     function renderCollapsedTravelAdvisory(target, advisory) {
         const el = document.getElementById(`${target}CollapsedTA`);
-        if (!el || !advisory || !advisory.level) return;
+        if (!el) return;
+        if (!advisory || !advisory.level) {   // Dec 24 2026: say so, never a blank space
+            el.href = 'https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories.html';
+            el.className = 'collapsed-travel-advisory';
+            el.innerHTML = '<div class="ta-content"><div class="ta-title">U.S. travel advisory unavailable right now</div><div class="ta-summary">Open the State Department list</div></div><div class="ta-arrow">→</div>';
+            return;
+        }
         const level = advisory.level;
         const label = advisory.level_short || advisory.level_label || 'Unknown';
         const summary = advisory.short_summary || '';
@@ -3653,6 +3660,7 @@ async function loadCachedScoresFallback() {
             <div class="ta-content">
                 <div class="ta-title">U.S. State Dept: ${label}</div>
                 <div class="ta-summary">${summary}</div>
+                ${advisory.stale ? `<div class="ta-summary" style="font-style:italic;">${advisory.change_description || 'Last saved level'}</div>` : ''}
             </div>
             <div class="ta-arrow">→</div>
         `;
