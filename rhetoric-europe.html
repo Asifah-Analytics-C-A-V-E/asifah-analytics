@@ -1373,18 +1373,20 @@ async function updateBluf(_resolvedUnused) {
     // Each tracker renders the moment its own fetch resolves — no waiting for
     // the slowest endpoint. Fixes the "page spins for 60s on Render cold-start"
     // UX problem. Returns a settled-result for posture aggregation.
-    // Dec 24 2026: seven /summary routes (Ukraine, Moldova, Poland, Turkey,
-    // Belarus, Armenia, Kazakhstan) send only a word such as "high", and the word
-    // map below read lower than the tracker's own number: Ukraine showed Level 2
-    // here and Level 4 everywhere else. When no number arrives, use the regional
-    // summary's level for that country.
+    // Dec 24 2026: the card shows the same level as the map and summary above it.
+    // Those read the regional summary, which applies the shared level rules. Taken
+    // from /summary alone, seven countries read too low (they send only a word:
+    // Ukraine showed 2, true 4) and two read too high (Azerbaijan and Greece showed
+    // their single hottest topic: Greece 5, true 3). /summary still fills the rest
+    // of the card, and its own level stands when the regional summary is missing.
     async function withRegionalLevel(tracker, data, blufReady) {
-        if (!data || data.theatre_level != null || data.theatre_escalation_level != null) return data;
+        if (!data) return data;
         const bluf = await Promise.resolve(blufReady).catch(() => null);
         const s = ((bluf && bluf.theatre_summary) || {})[tracker.id];
         if (!s || typeof s.level !== 'number') return data;
         return Object.assign({}, data, {
-            theatre_level: s.level, theatre_label: s.label, theatre_color: s.color
+            theatre_level: s.level, theatre_label: s.label, theatre_color: s.color,
+            peak_wheel_level: 0, peak_vector_level: 0
         });
     }
 
