@@ -1079,8 +1079,9 @@ function renderConvergencePanel(panel) {
         const loaded = resolved.filter(r => r.data);
         if (loaded.length === 0) return;
 
-        // Convert theatre_score (0-100) → level (0-5)
+        // The level each card shows. Score (0-100) → level only when no level came.
         const levels   = loaded.map(r => {
+            if (typeof r.data.theatre_level === 'number') return Math.min(5, r.data.theatre_level);
             const s = r.data.theatre_score || 0;
             return Math.min(5, Math.round(s / 20));
         });
@@ -1352,6 +1353,18 @@ function renderConvergencePanel(panel) {
                         const compMap = { low: 0, normal: 1, elevated: 2, high: 3, surge: 4 };
                         data.theatre_score = Math.round((data.composite_score || 0) * 10);
                         data.theatre_level = compMap[String(data.composite_level).toLowerCase()] ?? 0;
+                    }
+                    // Dec 24 2026: same level as the map and summary above, which apply
+                    // the shared level rules. Yemen's /summary puts a word where the
+                    // number belongs, so its card read "LActive Strike -- Monitoring".
+                    const reg = tsum[tracker.id];
+                    if (data && reg && typeof reg.level === 'number') {
+                        data.theatre_level = data.theatre_escalation_level = reg.level;
+                        data.theatre_label = reg.label;
+                        data.theatre_color = reg.color;
+                    } else if (data && typeof data.theatre_level !== 'number') {
+                        data.theatre_level = typeof data.theatre_escalation_level === 'number'
+                            ? data.theatre_escalation_level : null;
                     }
                     return { tracker, data };
                 } catch(e) {
