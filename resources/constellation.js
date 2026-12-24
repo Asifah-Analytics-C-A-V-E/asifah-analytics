@@ -132,6 +132,33 @@
     out.emanating_silent = lines.filter(function (e) { return e.state === 'not_reporting'; });
     return out;
   }
+  // Dec 24 2026: what counts as a lit line, for the hub numbers on the graph and
+  // for the strip on the regional landing pages. Links between two hubs and
+  // diplomatic channels are drawn but not counted.
+  function counted(state, dip, cls) {
+    return state === 'lit' && !dip && cls !== 'peer' && cls !== 'sub_hub';
+  }
+  // How many lines are lit in one region, by hub, without drawing the graph.
+  // Same number as the graph's "N lit links to countries". Null = no read, which
+  // is not the same as nothing lit.
+  function litLines(gpi, region) {
+    var all = (gpi && gpi.success !== false && gpi.convergence_panel && gpi.convergence_panel.resident_wheels) || [];
+    var known = 0, lit = 0, talks = 0, hubs = [];
+    all.forEach(function (w) {
+      var n = 0;
+      (w.spokes || []).forEach(function (sp) {
+        if (!sp.country || sp.country === w.hub || !inRegion(sp, region)) return;
+        known += 1;
+        var dip = sp.state === 'lit' && sp.track === 'diplomatic';
+        if (dip) talks += 1;
+        if (counted(sp.state, dip, sp.node_class)) n += 1;
+      });
+      if (n) { lit += n; hubs.push({ hub: w.hub, name: nice(w.hub), lit: n }); }
+    });
+    if (!known) return null;
+    hubs.sort(function (a, b) { return b.lit - a.lit || a.name.localeCompare(b.name); });
+    return { lit: lit, talks: talks, hubs: hubs, read_at: gpi.wheels_read_at || gpi.generated_at || '' };
+  }
   function leanWord(sp) {
     if (!sp || sp.state !== 'lit') return '';
     if (sp.track === 'diplomatic') return LEAN.talks;
@@ -196,7 +223,7 @@
       }
     });
     nodes.forEach(function (n) {
-      n.litN = n.edges.filter(function (e) { return e.source === n.id && e.state === 'lit' && !e.dip && e.cls !== 'peer' && e.cls !== 'sub_hub'; }).length;
+      n.litN = n.edges.filter(function (e) { return e.source === n.id && counted(e.state, e.dip, e.cls); }).length;
       n.chanN = n.edges.filter(function (e) { return e.source === n.id && e.dip; }).length;
       n.darkN = n.edges.filter(function (e) { return e.source === n.id && e.state === 'dark'; }).length;
       n.unrepN = n.edges.filter(function (e) { return e.source === n.id && e.state === 'not_reporting'; }).length;
@@ -749,6 +776,7 @@ isis:'<rect width="40" height="40" fill="#382d57"/><path d="M20 7L31 14V26L20 33
       if(!S.width)fit();else refresh();
     },
     leanWord,
+    litLines,
     tieWord:cls,
     regionPanel,
     // A regional page draws its list from its own read first, then again from the
@@ -761,4 +789,20 @@ isis:'<rect width="40" height="40" fill="#382d57"/><path d="M20 7L31 14V26L20 33
     show(){if(S.root)fit()},
     focus(id){if(S.nodeMap[id])choose(S.nodeMap[id])}
   };
+
+  // Dec 24 2026: rhetoric-asia.html#spoke-wheel opens the wheel tab (the strip on
+  // the landing pages links here). The read above the tabs is still loading, so
+  // keep the tabs in view until it settles or the reader moves.
+  function openFromLink(){
+    const bar=document.getElementById('regionVisTabs'),tab=bar&&bar.querySelector('[data-vis="wheel"]');
+    if(location.hash!=='#spoke-wheel'||!tab)return;
+    tab.click();
+    bar.style.scrollMarginTop='64px';
+    const go=()=>bar.scrollIntoView({block:'start'}),watch=new ResizeObserver(go);
+    const signs=['wheel','touchstart','pointerdown','keydown'];
+    const end=()=>{watch.disconnect();signs.forEach(t=>removeEventListener(t,end))};
+    signs.forEach(t=>addEventListener(t,end,{passive:true}));
+    go();watch.observe(document.body);setTimeout(end,12000);
+  }
+  document.addEventListener('DOMContentLoaded',()=>setTimeout(openFromLink,0));
 })();

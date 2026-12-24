@@ -199,6 +199,7 @@ export function mount({el,world,data,axis='all',cfg,bluf,key='gpi',focus,lines={
     const top=Object.entries(r.axes).filter(([a,v])=>v===r.level&&axes.includes(a)).map(([a])=>display(a));
     return 'L'+r.level+' '+(top.join(' + ')||'pressure')+(r.sust&&r.level===4?' · sustained conflict':'');
   }
+  // Always the shared L0-L6 word, as on the country cards, never a tracker's own label.
   const label=n=>'L'+n+' '+lev[n];
   const find=id=>countries.get(id)||pins.get(id);
   let comparison, ranked=[], visiblePins=false,disposed=false;
@@ -224,7 +225,7 @@ export function mount({el,world,data,axis='all',cfg,bluf,key='gpi',focus,lines={
       else desc='No indirect reference found';
     }else if(l>=0){
       fill=colors[l];score=l;
-      desc=(context?'GPI · ':'')+(r.own>=0?'L'+l+' '+(r.rec.label||lev[l]):globalLabel(g));
+      desc=(context?'GPI · ':'')+(r.own>=0?label(l):globalLabel(g));
     }else if(n>=0){fill='url(#pa-'+key+n+')';desc='Mention only · L'+n+' signal'}
     else if(watched){fill='var(--watched)';desc=region?'No regional level':'Watched · no matching signal'}
     return {fill,desc,score,mark};
@@ -324,7 +325,7 @@ export function mount({el,world,data,axis='all',cfg,bluf,key='gpi',focus,lines={
     panel.innerHTML='<div class="pa-head"><strong>'+esc(r.name)+'</strong><button data-do="close">Close</button></div><div class="pa-k">'+esc(r.desc)+'</div>'+
       (r.pin?evidence('Named in',r.texts,true):
       (change?evidence('Archived peaks',['Earlier · '+change.before.label,'Later · '+change.after.label],true):'')+
-      (r.own>=0?'<div>Regional L'+r.own+' · '+esc(r.line||r.rec.label)+'</div>':'')+
+      (r.own>=0?'<div>Regional L'+r.own+' · '+esc(r.line||lev[r.own])+'</div>':'')+
       (vectorList.length?'<div class="pa-focus">GPI '+vectorList.map(([a,l])=>'<span>'+esc(display(a))+' L'+l+'</span>').join('')+'</div>':'')+
       evidence('Regional signals',regional,true)+
       evidence('Direct GPI signals',(ag?.direct||[]).map(signalText),state.mode!=='Exposure'&&!regional.length&&!change)+
