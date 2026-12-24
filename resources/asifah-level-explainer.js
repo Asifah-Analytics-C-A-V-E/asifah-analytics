@@ -1,5 +1,7 @@
 /*
  * asifah-level-explainer.js -- Asifah Analytics
+ * v1.1.0 -- 24 December 2026 (a country with no healthy scan for 48 hours shows
+ *           "No reading", not L0)
  * v1.0.0 -- 23 December 2026
  *
  * "Country X is at L3, which means a confrontation posture, and it's
@@ -47,14 +49,15 @@
       el.setAttribute('role', 'note');
     }
     var lv = Math.max(0, Math.min(6, parseInt(ex.level, 10) || 0));
+    var color = ex.no_reading ? '#6b7280' : COLORS[lv];
     el.style.cssText = 'margin:0 0 12px 0;padding:10px 12px;border-radius:8px;' +
-      'border-left:4px solid ' + COLORS[lv] + ';background:rgba(127,127,127,0.10);' +
+      'border-left:4px solid ' + color + ';background:rgba(127,127,127,0.10);' +
       'font-size:0.86rem;line-height:1.5;color:inherit;';
     el.innerHTML = '';
     var chip = document.createElement('span');
-    chip.textContent = 'L' + lv + ' · ' + (ex.label || '');
+    chip.textContent = ex.no_reading ? 'No reading' : 'L' + lv + ' · ' + (ex.label || '');
     chip.style.cssText = 'display:inline-block;margin:0 8px 4px 0;padding:1px 8px;border-radius:999px;' +
-      'font-size:0.72rem;font-weight:700;letter-spacing:0.4px;color:#fff;background:' + COLORS[lv] + ';';
+      'font-size:0.72rem;font-weight:700;letter-spacing:0.4px;color:#fff;background:' + color + ';';
     var text = document.createElement('span');
     text.textContent = ex.sentence;
     el.appendChild(chip);
