@@ -1,5 +1,15 @@
 /*
- * Asifah Analytics -- REGION GLANCE  v1.2.4  (Dec 23 2026: Baltic cards read the Baltics tracker; v1.2.3 Dec 6 2026: Bolivia + Honduras on the WHA map)
+ * Asifah Analytics -- REGION GLANCE  v1.3.0  (Dec 24 2026: tabbed map + Spoke & Wheel strip on the regional landing pages; v1.2.4 Dec 23 2026: Baltic cards read the Baltics tracker; v1.2.3 Dec 6 2026: Bolivia + Honduras on the WHA map)
+ *
+ * v1.3.0 -- one map everywhere (Rachel, Dec 24):
+ *   * The five regional landing pages draw the same tabbed map as the GPI and
+ *     the regional rhetoric pages (pressure-atlas.js). The map below stays as
+ *     the fallback if that file cannot load. Phones still start folded there.
+ *   * A slim strip under the map says how many Spoke & Wheel lines are lit in
+ *     the region and opens the wheel on the rhetoric page. Landing pages
+ *     inform and rhetoric pages analyze, so the strip carries a count, never a
+ *     level or a second wheel. The count comes from constellation.js, the file
+ *     that draws the wheel, on the same GPI read, so the two always agree.
  *
  * v1.2.2 -- a card with no tracker of its own now SAYS when it is borrowing the
  *   global read: striped chip "From the global read · L3 · Confrontation" and
@@ -172,6 +182,18 @@
     }
   };
 
+  // The Spoke & Wheel strip on each landing page: where the wheel lives, and the
+  // name constellation.js gives the region.
+  var STRIP = {
+    me:     { page: 'rhetoric-index.html',  region: 'middle_east',  name: 'the Middle East' },
+    europe: { page: 'rhetoric-europe.html', region: 'europe',       name: 'Europe' },
+    asia:   { page: 'rhetoric-asia.html',   region: 'asia_pacific', name: 'Asia' },
+    africa: { page: 'rhetoric-africa.html', region: 'africa',       name: 'Africa' },
+    wha:    { page: 'rhetoric-wha.html',    region: 'wha',          name: 'the Americas' }
+  };
+  var WHEEL_JS = 'resources/constellation.js?v=7';   // same address as the rhetoric pages, so it is fetched once
+  function onRhetoricHub() { return /\/rhetoric-(index|europe|africa|asia|wha)(\.html)?$/i.test(location.pathname); }
+
   // Cards named after a group, not a country -> the BLUF's theatre key
   var CARD_THEATRE = { hezbollah: 'lebanon', houthis: 'yemen', north_korea: 'dprk' };
   var GPI_URL = 'https://asifah-backend.onrender.com/api/gpi';
@@ -276,7 +298,22 @@
       '.asf-tab[aria-selected="true"]{opacity:1;border-color:var(--asifah-shell-border,rgba(127,127,127,0.3));background:var(--asifah-shell-card,rgba(127,127,127,0.06));color:var(--asifah-shell-accent,#38bdf8)}' +
       '.asf-tabpane[hidden]{display:none !important}' +
       '.asf-map .asf-glob{stroke:rgba(148,163,184,0.7);stroke-width:0.5}' +
-      '.asf-map-lost{font-size:0.7rem;margin-top:6px;opacity:0.8;font-style:italic}';
+      '.asf-map-lost{font-size:0.7rem;margin-top:6px;opacity:0.8;font-style:italic}' +
+      // v1.3.0: the tabbed map on a landing page, folded to one line on phones
+      '.asf-map .asf-fold{display:none}' +
+      '@media(max-width:700px){.asf-map .asf-fold{display:flex}.asf-map:not(.asf-open) .asf-atlas{display:none}' +
+      '.asf-map.asf-open .asf-fold{margin-bottom:10px}.asf-map.asf-open .asf-fold .asf-map-title{display:none}}' +
+      // v1.3.0: the Spoke & Wheel strip
+      '.asf-strip{grid-column:1/-1;box-sizing:border-box;display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;margin:0;padding:11px 16px;' +
+      'border-radius:10px;text-decoration:none;color:var(--asifah-shell-text,#e2f0fb);background:var(--asifah-shell-card,rgba(127,127,127,0.06));' +
+      'border:1px solid var(--asifah-shell-border,rgba(127,127,127,0.3));border-left:4px solid #38bdf8}' +
+      '.asf-map:has(+ .asf-strip){margin-bottom:0}' +
+      '.asf-strip:hover,.asf-strip:focus-visible{border-color:#38bdf8}' +
+      '.asf-strip.quiet{border-left-color:rgba(148,163,184,0.6)}' +
+      '.asf-strip-n{font-size:0.95rem;font-weight:800}' +
+      '.asf-strip.quiet .asf-strip-n{font-weight:600;opacity:0.85}' +
+      '.asf-strip-by{flex:1 1 260px;font-size:0.8rem;line-height:1.45;opacity:0.85}' +
+      '.asf-strip-go{font-size:0.8rem;font-weight:700;color:var(--asifah-shell-accent,#38bdf8);white-space:nowrap}';
     document.head.appendChild(st);
   }
 
@@ -490,17 +527,47 @@
   }
 
   // ── Map ───────────────────────────────────────────────────────────────────
+  // Regional levels, highest first, and the one line a folded phone map shows.
+  function mapSummary(cfg, bluf) {
+    var ts = (bluf && bluf.theatre_summary) || {};
+    var keyed0 = {};
+    cfg.countries.forEach(function (c) {
+      // Dec 23 2026: three cards can share one tracker (the Baltics) -- name the group, not one of them
+      if (keyed0[c[1]] && keyed0[c[1]][2] !== c[2]) keyed0[c[1]] = [c[0], c[1], keyed0[c[1]][2], c[1] === 'baltics' ? 'Baltic states' : keyed0[c[1]][3]];
+      else keyed0[c[1]] = c;
+    });
+    var ranked = Object.keys(ts).map(function (k) { return [k, lvlOf(ts[k])]; })
+      .filter(function (r) { return r[1] != null && r[1] >= 1; })
+      .sort(function (a, b) { return b[1] - a[1]; });
+    var hot = ranked.filter(function (r) { return r[1] >= 4; }).length;
+    var nm = function (k) { return keyed0[k] ? keyed0[k][3] : k.replace(/_/g, ' ').replace(/\b\w/g, function (m) { return m.toUpperCase(); }); };
+    var phone = (hot ? hot + ' ' + (hot === 1 ? 'country' : 'countries') + ' at L4 or above'
+      : ranked.length ? 'Highest: ' + nm(ranked[0][0]) + ' L' + ranked[0][1] : 'Nothing above L0 this cycle') + ' \u00B7 tap to open the map';
+    return { keyed: keyed0, ranked: ranked, name: nm, phone: phone };
+  }
+
+  // Landing pages: the tabbed map is tall on a phone and the country cards come
+  // after it, so there it opens from one line, as the old map did.
+  function foldable(el, phone) {
+    el.innerHTML = '<button type="button" class="asf-map-toggle asf-fold" aria-expanded="false"><span class="asf-map-title">\uD83D\uDDFA\uFE0F Where the pressure is</span>' +
+      '<span class="asf-map-sub"><span class="asf-fold-t">' + esc(phone) + '</span> <b class="asf-caret">\u25BE</b></span></button><div class="asf-atlas"></div>';
+    var b = el.querySelector('.asf-fold');
+    b.addEventListener('click', function () {
+      var open = el.classList.toggle('asf-open');
+      b.setAttribute('aria-expanded', open ? 'true' : 'false');
+      b.querySelector('.asf-fold-t').textContent = open ? 'Fold the map' : phone;
+    });
+    return el.querySelector('.asf-atlas');
+  }
+
   function drawMap(el, cfg, bluf, world, gpi, lost, mapKey) {
-    // Only the five rhetoric hubs opt in. Regional landing dashboards keep their existing renderer.
-    if (!/\/rhetoric-(index|europe|africa|asia|wha)\.html$/i.test(location.pathname)) {
-      return drawClassic(el, cfg, bluf, world, gpi, lost, mapKey);
-    }
-    import('./pressure-atlas.js?v=4').then(function (atlas) {
+    import('./pressure-atlas.js?v=5').then(function (atlas) {
+      var host = onRhetoricHub() ? el : foldable(el, mapSummary(cfg, bluf).phone);
       var lines = {};
       cfg.countries.forEach(function (c) {
         lines[c[1]] = faceLine(c[1], bluf, (bluf.theatre_summary || {})[c[1]]);
       });
-      atlas.mount({el:el, world:world, cfg:cfg, bluf:bluf, data:gpi, key:mapKey, lines:lines, lost:lost});
+      atlas.mount({el:host, world:world, cfg:cfg, bluf:bluf, data:gpi, key:mapKey, lines:lines, lost:lost});
     }).catch(function (error) {
       console.warn('Regional pressure atlas unavailable', error);
       drawClassic(el, cfg, bluf, world, gpi, lost, mapKey);
@@ -579,26 +646,14 @@
       (nGlob ? '<span><i style="background:repeating-linear-gradient(-45deg,#f97316 0 3px,rgba(127,127,127,0.3) 3px 6px)"></i>No regional tracker: lit from the global read</span>' : '') +
       (G ? G.PIN_LEGEND : '');
     var when = bluf && bluf.generated_at ? new Date(bluf.generated_at).toLocaleString() : '';
-    var keyed0 = {};
-    cfg.countries.forEach(function (c) {
-      // Dec 23 2026: three cards can share one tracker (the Baltics) -- name the group, not one of them
-      if (keyed0[c[1]] && keyed0[c[1]][2] !== c[2]) keyed0[c[1]] = [c[0], c[1], keyed0[c[1]][2], c[1] === 'baltics' ? 'Baltic states' : keyed0[c[1]][3]];
-      else keyed0[c[1]] = c;
-    });
     // "Where to look first": the highest regional levels, one line each
-    var ranked = Object.keys(ts).map(function (k) { return [k, lvlOf(ts[k])]; })
-      .filter(function (r) { return r[1] != null && r[1] >= 1; })
-      .sort(function (a, b) { return b[1] - a[1]; });
-    var hot = ranked.filter(function (r) { return r[1] >= 4; }).length;
-    var nm = function (k) { return keyed0[k] ? keyed0[k][3] : k.replace(/_/g, ' ').replace(/\b\w/g, function (m) { return m.toUpperCase(); }); };
+    var sum = mapSummary(cfg, bluf), keyed0 = sum.keyed, ranked = sum.ranked, nm = sum.name, phone = sum.phone;
     var top = ranked.slice(0, 5).map(function (r) {
       var m = LEVEL[Math.min(6, r[1])] || LEVEL[0], line = faceLine(r[0], bluf, ts[r[0]]);
       return '<button type="button" class="asf-top-row" data-k="' + esc(r[0]) + '" style="border-left-color:' + m[1] + '">' +
         '<span class="asf-top-h"><b>' + esc(nm(r[0])) + '</b><span class="asf-top-chip" style="background:' + m[1] + '">L' + r[1] + ' ' + esc(m[0]) + '</span></span>' +
         (line ? '<span class="asf-top-line">' + esc(line) + '</span>' : '') + '</button>';
     }).join('');
-    var phone = (hot ? hot + ' ' + (hot === 1 ? 'country' : 'countries') + ' at L4 or above'
-      : ranked.length ? 'Highest: ' + nm(ranked[0][0]) + ' L' + ranked[0][1] : 'Nothing above L0 this cycle') + ' \u00B7 tap to open the map';
     el.innerHTML = '<button type="button" class="asf-map-head asf-map-toggle" aria-expanded="false"><span class="asf-map-title">🗺️ Where the pressure is</span>' +
       '<span class="asf-map-sub asf-map-desk">Each country\'s pressure level · click a country to open it' + (when ? ' · as of ' + esc(when) : '') + '</span>' +
       '<span class="asf-map-sub asf-map-phone">' + esc(phone) + ' <b class="asf-caret">\u25BE</b></span></button>' +
@@ -659,6 +714,42 @@
       });
       p.addEventListener('mouseleave', function () { tip.style.display = 'none'; });
       p.addEventListener('click', function () { openCard(c[2], k); });
+    });
+  }
+
+  // ── Spoke & Wheel strip (landing pages) ───────────────────────────────────
+  function drawStrip(mapEl, key, gpiP) {
+    var at = STRIP[key];
+    if (!at || onRhetoricHub()) return;
+    var a = document.createElement('a');
+    a.className = 'asf-strip quiet';
+    a.href = at.page + '#spoke-wheel';
+    mapEl.parentNode.insertBefore(a, mapEl.nextSibling);
+    function say(title, line, lit) {
+      a.classList.toggle('quiet', !lit);
+      a.innerHTML = '<span class="asf-strip-n">\u2638\uFE0F ' + esc(title) + '</span>' +
+        '<span class="asf-strip-by">' + esc(line) + '</span><span class="asf-strip-go">Open the Spoke &amp; Wheel \u2192</span>';
+    }
+    say('Spoke & Wheel', 'Counting the lines lit in ' + at.name + '\u2026', false);
+    var wheelP = window.AsifahWheelGraph ? Promise.resolve() : loadScript(WHEEL_JS);
+    Promise.all([gpiP, wheelP]).then(function (res) {
+      var r = window.AsifahWheelGraph.litLines(res[0], at.region);
+      if (!r) throw new Error('no wheel read');
+      // the wheels are re-read through the day; an old read must not say "today"
+      var t = Date.parse(r.read_at), old = t && Date.now() - t > 24 * 3600 * 1000;
+      var when = old ? 'as of ' + new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'today';
+      var talks = r.talks ? ' ' + (r.talks === 1 ? 'One diplomatic channel is' : r.talks + ' diplomatic channels are') + ' also open.' : '';
+      if (!r.lit) {
+        say('No lines lit in ' + at.name + ' ' + when, 'No tie between a power such as China, Russia or the US and a country here is active in this read. Quiet is not the same as calm.' + talks, false);
+        return;
+      }
+      var by = r.hubs.map(function (h) { return h.name + ' (' + h.lit + ')'; });
+      var from = by.length > 1 ? by.slice(0, -1).join(', ') + ' and ' + by[by.length - 1] : by[0];
+      say(r.lit + (r.lit === 1 ? ' line' : ' lines') + ' lit in ' + at.name + ' ' + when,
+        (by.length > 1 ? 'From ' + from + '. Each lit line is an active tie between one of them and a country here.'
+          : 'From ' + r.hubs[0].name + '. ' + (r.lit === 1 ? 'It is' : 'Each is') + ' an active tie between ' + r.hubs[0].name + ' and a country here.') + talks, true);
+    }).catch(function () {
+      say('Spoke & Wheel', 'The count did not load this time. The wheel on the rhetoric page has the full read.', false);
     });
   }
 
@@ -733,6 +824,7 @@
     var gpiP = window.AsifahGeo ? fetch(GPI_URL).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }) : Promise.resolve(null);
     window.AsifahRegionGlance.gpi = gpiP;          // the Spoke & Wheel tab reuses this read
     window.AsifahRegionGlance.region = key;
+    drawStrip(mapEl, key, gpiP);
     Promise.all([blufP, worldP, gpiP])
       .then(function (res) {
         if (!res[0]) {
