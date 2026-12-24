@@ -684,6 +684,17 @@
 </div><!-- end container -->
 
 <script>
+// Dec 24 2026: headline dates that never print "Invalid Date". Reads ISO, RSS, GDELT compact (20261224T101500Z) and epoch dates; blank when unreadable.
+function asifahArticleDate(v, loc, opts) {
+    if (v === null || v === undefined || v === '') return '';
+    const s = String(v).trim(); let d;
+    const m = s.match(/^(\d{4})(\d{2})(\d{2})(?:T?(\d{2})(\d{2})(\d{2})?)?Z?$/);
+    if (m) d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)));
+    else if (/^\d{10}(\d{3})?$/.test(s)) { const n = Number(s); d = new Date(n < 1e12 ? n * 1000 : n); }
+    else d = new Date(s);
+    return (d && !isNaN(d.getTime())) ? d.toLocaleDateString(loc, opts) : '';
+}
+
 // ══════════════════════════════════════════════════════════════
 // CONFIG
 // ══════════════════════════════════════════════════════════════
@@ -807,7 +818,7 @@ function renderActors(data) {
         const articlesHTML = articles.map(art => `
             <div class="article-item">
                 <a href="${safeUrl(art.url)}" target="_blank" class="article-link">${esc((art.title || '').slice(0, 90))}${art.title?.length > 90 ? '\u2026' : ''}</a>
-                <div class="article-meta">${esc(art.source || '')} \u00b7 ${art.published ? new Date(art.published).toLocaleDateString() : ''}</div>
+                <div class="article-meta">${esc(art.source || '')} \u00b7 ${art.published ? asifahArticleDate(art.published) : ''}</div>
             </div>`).join('');
         const level = a.level || 0;
         const articleCount = a.article_hits || 0;
@@ -1009,7 +1020,7 @@ function renderArticles(data) {
         return;
     }
     body.innerHTML = all.slice(0, 40).map(a => {
-        const dt = a.published ? new Date(a.published).toLocaleDateString() : '';
+        const dt = a.published ? asifahArticleDate(a.published) : '';
         return `
             <div class="article-list-item">
                 <span class="article-list-source-pill rss">signal</span>
