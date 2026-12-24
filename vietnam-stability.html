@@ -1108,7 +1108,8 @@ function asifahArticleDate(v, loc, opts) {
                 }
             });
             const filtered = _allArticles.filter(a => {
-                const src = (a.source || a.source_name || '').toLowerCase();
+                // Dec 24 2026: source can be {name: ...}. Calling toLowerCase on that threw, and the list stayed empty.
+                const src = String((a.source && a.source.name) || a.source || a.source_name || '').toLowerCase();
                 const lng = (a.language || '').toLowerCase();
                 if (lang === 'reddit') return src.includes('r/') || src.includes('reddit') || lng === 'reddit';
                 if (lang === 'telegram') return src.includes('telegram') || lng === 'telegram';
