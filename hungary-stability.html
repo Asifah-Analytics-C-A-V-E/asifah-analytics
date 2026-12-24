@@ -977,6 +977,17 @@ function safeUrl(u) { const s = String(u || '').trim(); return /^https?:\/\//i.t
 </div><!-- /container -->
 
 <script>
+// Dec 24 2026: headline dates that never print "Invalid Date". Reads ISO, RSS, GDELT compact (20261224T101500Z) and epoch dates; blank when unreadable.
+function asifahArticleDate(v, loc, opts) {
+    if (v === null || v === undefined || v === '') return '';
+    const s = String(v).trim(); let d;
+    const m = s.match(/^(\d{4})(\d{2})(\d{2})(?:T?(\d{2})(\d{2})(\d{2})?)?Z?$/);
+    if (m) d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)));
+    else if (/^\d{10}(\d{3})?$/.test(s)) { const n = Number(s); d = new Date(n < 1e12 ? n * 1000 : n); }
+    else d = new Date(s);
+    return (d && !isNaN(d.getTime())) ? d.toLocaleDateString(loc, opts) : '';
+}
+
 const API_BASE = 'https://asifa-europe-backend.onrender.com';
 
 // ── THEME ──
@@ -1089,7 +1100,7 @@ function displayArticles() {
         const url = a.url || '#';
         const desc = a.description || '';
         let ds = '';
-        if (pub) { try { ds = new Date(pub).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); } catch(e){ ds = pub; } }
+        if (pub) { try { ds = asifahArticleDate(pub, 'en-US',{month:'short',day:'numeric',year:'numeric'}); } catch(e){ ds = pub; } }
         return '<div class="article-item">' +
             '<div class="article-title">' + esc(title) + '</div>' +
             (desc ? '<div style="font-size:11px;color:var(--text-muted);margin-bottom:5px;line-height:1.5;">' + esc(desc.substring(0,180)) + (desc.length>180?'...':'') + '</div>' : '') +

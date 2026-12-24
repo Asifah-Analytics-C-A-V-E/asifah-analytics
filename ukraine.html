@@ -680,6 +680,17 @@
     </div>
 
     <script>
+// Dec 24 2026: headline dates that never print "Invalid Date". Reads ISO, RSS, GDELT compact (20261224T101500Z) and epoch dates; blank when unreadable.
+function asifahArticleDate(v, loc, opts) {
+    if (v === null || v === undefined || v === '') return '';
+    const s = String(v).trim(); let d;
+    const m = s.match(/^(\d{4})(\d{2})(\d{2})(?:T?(\d{2})(\d{2})(\d{2})?)?Z?$/);
+    if (m) d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)));
+    else if (/^\d{10}(\d{3})?$/.test(s)) { const n = Number(s); d = new Date(n < 1e12 ? n * 1000 : n); }
+    else d = new Date(s);
+    return (d && !isNaN(d.getTime())) ? d.toLocaleDateString(loc, opts) : '';
+}
+
     const API_BASE='https://asifa-europe-backend.onrender.com';
     function initTheme(){const s=localStorage.getItem('asifah-theme')||'light';document.documentElement.setAttribute('data-theme',s)}
     function toggleTheme(){const c=document.documentElement.getAttribute('data-theme');const n=c==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);localStorage.setItem('asifah-theme',n);if(window.ukraineMap)initMap()}
@@ -882,7 +893,7 @@
         c.innerHTML=articles.slice(0,20).map(a=>{
             const _e=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
             const title=_e(a.title||'Untitled');const source=_e(a.source||'');const published=a.published||'';const url=/^https?:\/\//i.test(a.url||'')?_e(a.url):'#';
-            let ds='Recent';if(published){try{ds=new Date(published).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}catch(e){ds=published}}
+            let ds='Recent';if(published){try{ds=asifahArticleDate(published, 'en-US',{month:'short',day:'numeric',year:'numeric'})}catch(e){ds=published}}
             return`<div class="article-item"><div class="article-title">${title}</div><div class="article-meta">${source} • ${ds}${a.score?' • ↑'+a.score:''}</div>${url!=='#'?`<a href="${url}" target="_blank" rel="noopener" class="article-link">Read article →</a>`:''}</div>`
         }).join('');
     }
