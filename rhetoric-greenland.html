@@ -553,6 +553,17 @@
 </div><!-- end container -->
 
 <script>
+// Dec 24 2026: headline dates that never print "Invalid Date". Reads ISO, RSS, GDELT compact (20261224T101500Z) and epoch dates; blank when unreadable.
+function asifahArticleDate(v, loc, opts) {
+    if (v === null || v === undefined || v === '') return '';
+    const s = String(v).trim(); let d;
+    const m = s.match(/^(\d{4})(\d{2})(\d{2})(?:T?(\d{2})(\d{2})(\d{2})?)?Z?$/);
+    if (m) d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)));
+    else if (/^\d{10}(\d{3})?$/.test(s)) { const n = Number(s); d = new Date(n < 1e12 ? n * 1000 : n); }
+    else d = new Date(s);
+    return (d && !isNaN(d.getTime())) ? d.toLocaleDateString(loc, opts) : '';
+}
+
     const API_BASE = 'https://asifa-europe-backend.onrender.com';
 
     const ESCALATION_LEVELS = {
@@ -705,7 +716,7 @@
                 const kws = (art.matched_keywords || []).slice(0, 2).map(k =>
                     `<span class="kw-pill">${k}</span>`).join('');
                 const dt = art.published
-                    ? new Date(art.published).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'2-digit'})
+                    ? asifahArticleDate(art.published, 'en-US', {month:'short', day:'numeric', year:'2-digit'})
                     : '';
                 artHtml += `<div class="actor-article">
                     <a href="${safeUrl(art.url)}" target="_blank" rel="noopener">${esc(art.title || 'Untitled')}</a>
@@ -852,7 +863,7 @@
 
             a.top_articles.slice(0, 3).forEach(art => {
                 const dt  = art.published
-                    ? new Date(art.published).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'})
+                    ? asifahArticleDate(art.published, 'en-US', {month:'short', day:'numeric', year:'numeric'})
                     : '';
                 const kws = (art.matched_keywords || []).slice(0, 2).map(k =>
                     `<span class="article-kw">${esc(k)}</span>`).join('');
