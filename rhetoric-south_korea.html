@@ -1147,7 +1147,7 @@ function renderActors() {
         const a = A[id]; if (!a) return '';
         const arts = (a.top_articles || []).map(x => '<div class="actor-article-row">' + (x.url ? '<a href="' + escapeHtml(x.url) + '" target="_blank" rel="noopener">' : '') + escapeHtml(x.title || '') + (x.url ? '</a>' : '') + ' <span class="article-source-tag">[' + escapeHtml(x.outlet || x.source || '') + ']</span></div>').join('') ||
                      '<div class="actor-article-row"><em style="color:var(--text-muted)">' + escapeHtml(tr('actor_no_articles')) + '</em></div>';
-        const tws = (a.tripwires || []).map(t => escapeHtml((t.id || '').replaceAll('_', ' ')) + ' (' + escapeHtml(tr('grade_' + t.grade)) + ')').join(' · ');
+        const tws = (a.tripwires || []).map(t => escapeHtml(t.plain || (t.id || '').replace(/_kr$/, '').replaceAll('_', ' ')) + ' (' + escapeHtml(tr('grade_' + t.grade)) + ')').join(' · ');
         return '<div class="actor-card level-' + escapeHtml(a.level) + '"><div class="actor-header"><div class="actor-title"><span class="actor-icon">' + escapeHtml(a.icon || '📊') + '</span><span class="actor-name">' + escapeHtml(a.name) + '</span></div>' + pill(a.level) + '</div>' +
                '<div class="actor-role">' + escapeHtml(a.role) + '</div>' +
                '<div class="actor-stats"><div><span>' + escapeHtml(tr('actor_items')) + ':</span> <strong>' + (a.article_count || 0) + '</strong></div><div><span>' + escapeHtml(tr('actor_outlets')) + ':</span> <strong>' + (a.outlet_count || 0) + '</strong></div><div><span>' + escapeHtml(tr('actor_baseline')) + ':</span> <strong>' + (a.baseline || 0) + '/wk</strong></div></div>' +
