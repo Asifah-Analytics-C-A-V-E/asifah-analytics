@@ -18,7 +18,8 @@
   // pages: null = every tracker; otherwise the page names it touches.
   var MARKS = [
     { day: '2026-12-23', pages: null },
-    { day: '2026-12-24', pages: ['iran'] }
+    { day: '2026-12-24', pages: ['iran'] },
+    { day: '2026-12-24', pages: ['china', 'taiwan', 'japan', 'vietnam', 'india', 'pakistan', 'philippines', 'dprk', 'afghanistan'] }
   ];
   var SHOW_FOR_DAYS = 120;      // the charts hold 2 to 8 weeks and their labels carry no year
 

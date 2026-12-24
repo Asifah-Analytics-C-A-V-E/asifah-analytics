@@ -780,6 +780,13 @@ const ESCALATION_LEVELS = {
     5: { label: 'Seventh Test', color: '#991b1b', desc: 'Executed nuclear test — the discrete Black Swan event; a changed baseline for every downstream read' },
 };
 
+// Dec 24 2026: one level for the whole page, the tracker's own 0-6 reading. The badge and
+// the ladder used to work out a second level from the alert word and could disagree with it.
+function countryLevel(data) {
+    if (Number.isFinite(data.theatre_level)) return data.theatre_level;
+    return { normal: 0, elevated: 1, high: 2, surge: 3, critical: 4 }[(data.alert_level || 'normal').toLowerCase()] ?? 0;
+}
+
 function lvl(n) { return ESCALATION_LEVELS[Math.min(Math.max(n||0,0),5)] || ESCALATION_LEVELS[0]; }
 
 // The regime itself — Kim, Kim Yo Jong (the deniable voice), KCNA (the tempo
@@ -840,9 +847,7 @@ function toggleTheme() {
 // RENDER BANNER — badge, scan meta, and the five vector pills
 // ══════════════════════════════════════════════════════════════
 function renderBanner(data) {
-    const alertLevel = (data.alert_level || 'normal').toLowerCase();
-    const ALERT_TO_LEVEL = { normal: 0, elevated: 1, high: 2, critical: 4, surge: 3 };
-    const level = ALERT_TO_LEVEL[alertLevel] ?? 0;
+    const level = countryLevel(data);
     const lv = lvl(level);
 
     const badge = document.getElementById('theatreBadge');
@@ -1021,6 +1026,7 @@ function renderNuclearAudience(data) {
         irbm:         ['🚀 IRBM',         'Guam · US regional posture'],
         satellite:    ['🛰️ SATELLITE',   'domestic prestige'],
         srbm:         ['🚀 SRBM',         'Seoul · Tokyo'],
+        ballistic:    ['🚀 BALLISTIC',    'Seoul · Tokyo, range not yet reported'],
         cruise:       ['🚀 CRUISE',       'the operational reader'],
         sub_threshold:['⚡ SUB-THRESHOLD','Seoul, cheaply'],
     };
@@ -1028,7 +1034,7 @@ function renderNuclearAudience(data) {
     const grid = document.getElementById('audienceGrid');
     if (grid) {
         const fired = n.classes_fired || {};
-        const order = ['nuclear_test','icbm','irbm','satellite','srbm','cruise','sub_threshold'];
+        const order = ['nuclear_test','icbm','irbm','satellite','srbm','ballistic','cruise','sub_threshold'];
         grid.innerHTML = order.filter(c => fired[c]).map(c => {
             const cd = fired[c] || {};
             const isDom = (n.dominant_class === c);
@@ -1352,9 +1358,7 @@ function renderAll(data) {
     renderInterpretation(data);
     renderArticles(data);
 
-    const alertLevel = (data.alert_level || 'normal').toLowerCase();
-    const ALERT_TO_LEVEL = { normal: 0, elevated: 1, high: 2, critical: 4, surge: 3 };
-    renderLadder(ALERT_TO_LEVEL[alertLevel] ?? 0);
+    renderLadder(countryLevel(data));
 
     const classified = Object.values(data.actor_summaries || {}).reduce((s, a) => s + (a.article_count || 0), 0);
     document.getElementById('articlesClassified').textContent = `${T[currentLang].articlesClassified || 'Articles classified:'} ${classified}`;
