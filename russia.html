@@ -1671,9 +1671,9 @@ function switchTab(lang) {
         const lng = (a.language || '').toLowerCase();
         if (lang === 'reddit') return src.includes('reddit') || lng === 'reddit';
         if (lang === 'ru') return lng === 'ru' || lng === 'rus';
-        return lng === 'en' || lng === '' || (!src.includes('reddit') && lng !== 'ru' && lng !== 'rus');
+        return !src.includes('reddit') && lng !== 'reddit' && lng !== 'ru' && lng !== 'rus';
     });
-    renderArticleList(filtered.length ? filtered : _allArticles.slice(0, 20));
+    renderArticleList(filtered);
 }
 function renderArticleList(articles) {
     const c = document.getElementById('articlesContainer');
@@ -1684,7 +1684,7 @@ function renderArticleList(articles) {
     c.innerHTML = articles.slice(0, 20).map(a => {
         const title = a.title || 'Untitled';
         const src = typeof a.source === 'object' ? (a.source?.name||'') : (a.source||'');
-        const pub = a.published || a.publishedAt || a.date || '';
+        const pub = a.published || a.publishedAt || a.date || a.seendate || '';
         const url = a.url || a.link || '#';
         const desc = a.description || '';
         let ds = '';
@@ -1700,7 +1700,8 @@ function renderArticleList(articles) {
 function displayArticles(data) {
     const en  = (data.articles_en     || []).map(a => ({...a, language:'en'}));
     const ru  = (data.articles_ru     || []).map(a => ({...a, language:'ru'}));
-    const red = (data.articles_reddit || []).map(a => ({...a, language:'reddit'}));
+    const red = (data.articles_reddit || []).filter(a => /^https?:\/\/([a-z]+\.)?reddit\.com\//i.test(a.url || a.link || ''))
+        .map(a => ({...a, language:'reddit'}));
     _allArticles = [...en, ...ru, ...red];
     // v2.0 Step 2c — update tab count badges
     const cEn  = document.getElementById('count-en');
@@ -1710,6 +1711,21 @@ function displayArticles(data) {
     if (cRu) cRu.textContent = ru.length;
     if (cRd) cRd.textContent = red.length;
     switchTab('en');
+}
+// Dec 24 2026: the summary read above carries no articles, so this list always
+// looked empty although the scan had read dozens. The full stored read has them.
+async function loadArticles() {
+    try {
+        const r = await fetch(API_BASE + '/api/stability/russia');
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const full = await r.json();
+        const count = (full.articles_en || []).length + (full.articles_ru || []).length;
+        if (!full.success || !count) throw new Error('no articles in the stored read');
+        displayArticles(full);
+    } catch (err) {
+        console.warn('[Russia articles]', err);
+        displayFallback();
+    }
 }
 function displayFallback() {
     document.getElementById('articlesContainer').innerHTML =
@@ -1847,7 +1863,7 @@ async function loadStability() {
         renderStabilityBanner(data);
         renderMarkets(data);
         if (data.leadership && data.leadership.length) renderLeadership(data.leadership);
-        displayArticles(data);
+        loadArticles();
         document.getElementById('lastUpdated').textContent =
             data.scanned_at ? new Date(data.scanned_at).toLocaleString() : 'Just now';
         hideLoading();
