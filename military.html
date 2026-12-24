@@ -724,7 +724,17 @@ var TRANSLATIONS = {
     };
 
 var currentLang = 'en';
-var TIER_LABELS = { 1:'TIER 1 \u2014 STRIKE', 2:'TIER 2 \u2014 ADVERSARY', 3:'TIER 3 \u2014 REGIONAL', 4:'TIER 4 \u2014 ALLIANCE' };
+var TIER_LABELS = { 1:'TIER 1 \u2014 STRIKE', 2:'TIER 2 \u2014 KEY MILITARY', 3:'TIER 3 \u2014 REGIONAL', 4:'TIER 4 \u2014 ALLIANCE' };
+/* Dec 24 2026: a tier is a scoring weight, not a side. Tier 2 holds US allies, US adversaries and
+   war zones, so its label is chosen by country. 'Adversary' = the US government's own list of foreign
+   adversaries (15 CFR 791.4). A country not named here reads 'Key military', never 'Adversary'. */
+var TIER2_ADVERSARIES = ['china','cuba','iran','russia'];
+var TIER2_ACTIVE_THEATRES = ['burkina_faso','central_african_republic','chad','drc','ethiopia','haiti','iraq','libya','mali','mozambique','niger','nigeria','somalia','south_sudan','venezuela'];
+function tierLabel(id, tier) {
+    if (tier === 2 && TIER2_ADVERSARIES.indexOf(id) !== -1) return 'TIER 2 \u2014 ADVERSARY';
+    if (tier === 2 && TIER2_ACTIVE_THEATRES.indexOf(id) !== -1) return 'TIER 2 \u2014 ACTIVE THEATRE';
+    return TIER_LABELS[tier] || 'TIER ' + tier;
+}
 var ASSET_ICONS = { carrier_strike_group:'\uD83D\uDEA2', submarine:'\uD83D\uDD31', bomber_deployment:'\u2708\uFE0F', amphibious_group:'\u2693', fighter_surge:'\uD83D\uDEE9\uFE0F', air_defense:'\uD83D\uDEE1\uFE0F', isr_assets:'\uD83D\uDC41\uFE0F', ground_forces:'\uD83E\uDE96', logistics:'\uD83D\uDCE6', missile_test:'\uD83D\uDE80', naval_exercise:'\u2693', base_evacuation:'\uD83D\uDEA8', military_posturing:'\u26A0\uFE0F', drone_incursion:'\uD83D\uDEF8', drone_strike:'\uD83D\uDCA5', unspecified:'\u26A0\uFE0F' , hospital_ship:'\uD83C\uDFE5', maritime_coercion:'\uD83C\uDF0A' };
 var ASSET_LABELS = { carrier_strike_group:'Carrier Strike Groups', submarine:'Submarines', bomber_deployment:'Strategic Bombers', amphibious_group:'Amphibious Groups', fighter_surge:'Fighter Surges', air_defense:'Air Defense', isr_assets:'ISR Assets', ground_forces:'Ground Forces', logistics:'Logistics', missile_test:'Missile Tests', naval_exercise:'Naval Exercises', base_evacuation:'Base Evacuations', military_posturing:'Posturing/Threats', drone_incursion:'Drone Incursions (into a country not at war)', drone_strike:'Drone Strikes (war zone)', unspecified:'General Activity' , hospital_ship:'Hospital Ships', maritime_coercion:'Maritime Coercion (Gray Zone)' };
 
@@ -1445,7 +1455,7 @@ function renderTheatres(actors, theatreGroupings, t) {
             card.innerHTML = '<div class="actor-header"><div>' +
                 '<span class="actor-flag">' + (actor.flag || '\uD83C\uDFF4') + '</span> ' +
                 '<span class="actor-name">' + (actor.name || id) + '</span>' +
-                '<div class="actor-tier">' + (TIER_LABELS[actor.tier] || 'TIER ' + actor.tier) + '</div>' +
+                '<div class="actor-tier">' + tierLabel(id, actor.tier) + '</div>' +
                 '</div><span class="alert-badge ' + (actor.alert_level || 'normal') + '">' + (actor.alert_level || 'NORMAL').toUpperCase() + '</span></div>' +
                 '<div class="actor-stats">' +
                 '<div class="actor-stat"><div class="stat-value">' + (actor.signal_count || 0) + '</div><div class="stat-label">' + (t.signals || 'signals') + '</div></div>' +
