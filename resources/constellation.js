@@ -14,7 +14,7 @@
                    isis: 'Islamic State', aq: 'al-Qaeda', hizballah: 'Hizballah',
                    cote_d_ivoire: "C\u00f4te d'Ivoire", ivory_coast: "C\u00f4te d'Ivoire" };
   // pages that exist today; anything else gets no link rather than a dead one
-  var RHETORIC = ' afghanistan argentina armenia azerbaijan baltics belarus bolivia bulgaria burkina_faso canada car chile china cuba cyprus dprk drc egypt finland greece greenland honduras hungary india iran iraq israel japan kazakhstan lebanon libya mali mexico moldova mozambique niger oman pakistan paraguay peru philippines poland qatar romania russia rwanda saudi_arabia somalia sudan syria taiwan turkey uae uk ukraine us venezuela vietnam yemen ';
+  var RHETORIC = ' afghanistan argentina armenia azerbaijan baltics belarus bolivia bulgaria burkina_faso canada car chile china cote_d_ivoire cuba cyprus dprk drc egypt finland ghana greece greenland honduras hungary india iran iraq israel japan kazakhstan lebanon libya mali mexico moldova mozambique niger oman pakistan panama paraguay peru philippines poland qatar romania russia rwanda saudi_arabia somalia sudan syria taiwan turkey uae uk ukraine us venezuela vietnam yemen ';
   var STABILITY = ' albania algeria bahrain belgium bolivia brazil chad colombia cote_d_ivoire equatorial_guinea ethiopia ghana guinea haiti honduras jordan kenya kuwait madagascar morocco mozambique nigeria panama rwanda south_africa south_sudan tanzania tunisia turkmenistan uganda ';
   var STAB_ALIAS = { south_korea: 'south-korea', ivory_coast: 'cote_d_ivoire' };
   // Dec 23 2026: the three Baltic states share one rhetoric page.
@@ -45,12 +45,19 @@
     aligned_multiplier: 'aligned', junction: 'junction', pacific_client: 'Pacific client',
     resource_interest: 'resource interest', cold_peace: 'cold peace', war_economy_client: 'war-economy client',
     aligned_partner: 'aligned partner', expansion_vector: 'expansion', peer: 'another hub', sub_hub: 'sub-network',
-    rival: 'rival', patron: 'patron'
+    rival: 'rival', patron: 'patron',
+    contested_partner: 'partner under strain', mediated_talks: 'US-brokered talks', close_ally: 'close ally',
+    base_host: 'hosts US forces', transition_sponsor: 'backs the transition', joint_operations: 'joint operations',
+    sanctions_bargain: 'sanctions for releases', unrecognised_government: 'government not recognized'
   };
   function cls(c) {
     if (!c || c === 'unclassified') return 'tie';
     return PLAIN[c] || String(c).replace(/_/g, ' ').replace(/\bbri\b/i, 'BRI');
   }
+  // Dec 24 2026: what kind of tie is lit, when the tracker says (us_spokes.py).
+  // A US arms sale and a US air strike are both 'lit'; they are not the same news.
+  var LEAN = { support: 'Support', talks: 'Talks', pullback: 'Pulling back', migration: 'Migration',
+               mixed: 'Support and pressure', pressure: 'Pressure' };
   function ago(h) {
     if (h == null) return '';
     if (h < 1) return ' \u00b7 read under an hour ago';
@@ -111,6 +118,8 @@
           raw: raw, level: sp.state === 'lit' ? shownLevel(raw, sp.country) : 0,
           cls: sp.node_class, signal: sp.top_signal || '', age: sp.age_hours, region: sp.region,
           reason: sp.reason || '', peer: n.kind === 'hub',
+          lean: LEAN[sp.lean] ? sp.lean : '', plain: sp.plain || '',
+          url: /^https?:\/\//.test(sp.signal_url || '') ? sp.signal_url : '',
           note: sp.relationship_note || '', traj: (sp.trajectory && sp.trajectory.direction) || '',
           dip: sp.state === 'lit' && sp.track === 'diplomatic'
         };
@@ -457,28 +466,33 @@ isis:'<rect width="40" height="40" fill="#382d57"/><path d="M20 7L31 14V26L20 33
   function topline(e){
     const h=S.nodeMap[e.source]?.name||nice(e.source),c=S.nodeMap[e.target]?.name||nice(e.target);
     if(e.state==='not_reporting')return 'No current reading on '+h+' and '+c+'.';
+    const move=e.traj==='expanding'?' It is growing.':e.traj==='contracting'?' It is easing.':'';
+    if(e.state==='lit'&&e.plain)return e.plain+move;
     if(e.dip)return h+' and '+c+' are using a diplomatic back channel.';
     if(e.state!=='lit')return h+' and '+c+': quiet this cycle'+(e.reason==='no_evidence'?'. No reporting named both.':'.');
     if(e.cls==='peer'||e.cls==='sub_hub')return h+' and '+c+': a link between two hubs, at L'+e.level+'.';
     const line=(PLAIN_LEVEL[e.level]||PLAIN_LEVEL[1])(h,c);
-    return line+(e.traj==='expanding'?' It is growing.':e.traj==='contracting'?' It is easing.':'');
+    return line+move;
   }
   const linkButton=(n,badge,color)=>'<button type="button" data-go="'+esc(n.id)+'">'+(main(n)?icon(n,11):'')+esc(n.name)+'<b style="--tone:'+color+'">'+esc(badge)+'</b></button>';
   function record(e,n){
     const other=opposite(e,n),lit=e.state==='lit';
     const direction=main(n)&&e.target===n.id?'Incoming · ':'';
-    const kind=e.dip?'Diplomatic back channel':cls(e.cls);
+    const kind=e.dip&&!e.plain?'Diplomatic back channel':cls(e.cls);
     const qualifier=e.dip?'Not counted as pressure':e.cls==='peer'?'Link between two hubs · not counted':e.cls==='sub_hub'?'Part of the same network':e.raw===5&&e.level===4?'Sustained conflict · its own page reads L5':'';
     const change=e.traj==='expanding'?'Growing':e.traj==='contracting'?'Easing':'';
     const note=e.state==='not_reporting'?'This tracker did not report.':e.reason==='no_evidence'?'':e.reason;
     const page=e.target!==n.id?pageFor(e.target):'';
-    const word=lit&&!e.dip?'L'+e.level+' '+(LEVEL[e.level]||LEVEL[0])[0]:'';
+    // L2 means 'Warning' on the ladder; an arms sale at L2 is not a warning, so
+    // a line that is not pressure is labelled by what it is.
+    const word=!lit?'':e.dip?(e.plain?'Talks':''):e.lean&&e.lean!=='pressure'&&(e.level<3||e.lean!=='mixed')?'L'+e.level+' '+LEAN[e.lean]:'L'+e.level+' '+(LEVEL[e.level]||LEVEL[0])[0];
     const detail=[word,direction+kind,qualifier].filter(Boolean).join(' · ');   // growth is in the topline
     const latest=e.signal||note;
+    const said=e.url&&e.signal?'<a href="'+esc(e.url)+'" target="_blank" rel="noopener">'+esc(latest)+'</a>':esc(latest);
     return '<div class="cw-row">'+linkButton(other,status(e),tone(e))+
       '<p class="cw-top">'+esc(topline(e))+(S.newly[e.id]?' <strong>New since last visit.</strong>':'')+'</p>'+
       (e.note?'<p class="cw-why"><strong>Why it matters:</strong> '+esc(e.note)+'</p>':'')+
-      '<p class="cw-detail">'+esc(detail)+(latest?' · '+(lit?'Latest: ':'')+esc(latest):'')+esc(ago(e.age))+
+      '<p class="cw-detail">'+esc(detail)+(latest?' · '+(lit?'Latest: ':'')+said:'')+esc(ago(e.age))+
       (page?' · <a href="'+esc(page)+'">'+esc(S.nodeMap[e.target]?.name||nice(e.target))+' page ↗</a>':'')+'</p></div>';
   }
   const scope=()=>S.country?(S.nodeMap[S.country]?.name||nice(S.country)):regionNames[S.region]||'Global';
@@ -507,7 +521,7 @@ isis:'<rect width="40" height="40" fill="#382d57"/><path d="M20 7L31 14V26L20 33
           '<div class="cw-meta">Global wheel · '+(n.converged?'converged':'not converged')+'</div>'+
           '<details><summary>Worldwide context</summary><p>'+esc(n.wheel.headline)+'</p><p>'+esc(n.wheel.breadth?.coverage_note)+'</p></details>';
       }else{
-        html+='<p>'+n.litHubs+' active pressure hub'+(n.litHubs===1?'':'s')+(n.channel?' · diplomatic channel active':'')+
+        html+='<p>'+n.litHubs+' active hub'+(n.litHubs===1?'':'s')+(n.channel?' · diplomatic channel active':'')+
           (n.edges.filter(e=>e.state==='lit'&&!e.dip).length>n.litHubs?' · related sub-hubs counted once':'')+'</p>';
         const entry=(cp.contested_spokes||[]).find(c=>c.country===n.id);
         const pairs=new Set();
@@ -638,6 +652,7 @@ isis:'<rect width="40" height="40" fill="#382d57"/><path d="M20 7L31 14V26L20 33
       Each hub's number is the countries it is lit on. Links between two hubs show on the graph but are not counted. Gold double rings indicate global convergence.
       Dashed blue lines are diplomatic channels and do not count toward pressure. With quiet links shown, muted dashes mean quiet and dots mean no report.
       An extra cyan ring marks a newly active link since your previous visit in this browser. A parent and its sub-hub count once when both touch the same country.
+      A line can be pressure, support, talks or a pullback; its panel says which. Lines from hubs that do not say are read as pressure.
       Position is for readability. Link levels show the current reading, not a probability of action.
       <br>${Object.keys(LEVEL).map(k=>'L'+k+' '+LEVEL[k][0]).join(' · ')}</details></div></section>`;
     S.root=host.querySelector('.cw');
