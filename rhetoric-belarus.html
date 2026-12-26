@@ -857,14 +857,20 @@ function renderActors(data) {
 // ══════════════════════════════════════════════════════════════
 // RENDER THEATRE BANNER
 // ══════════════════════════════════════════════════════════════
+// Dec 26 2026: the level the Europe page and the GPI use (page_level, else the tracker's own number).
+// This page used to work out a level of its own from the alert word, and could disagree with them.
+function pageLevel(data) {
+    for (const v of [data.page_level, data.theatre_level]) if (Number.isFinite(v)) return v;
+    return { normal: 0, elevated: 1, high: 2, surge: 3, critical: 4 }[(data.alert_level || 'normal').toLowerCase()] ?? 0;
+}
+
 function renderBanner(data) {
-    const ALERT_TO_LEVEL = {'normal': 0, 'elevated': 1, 'high': 2, 'critical': 4, 'surge': 4};
-    const level = ALERT_TO_LEVEL[(data.alert_level || 'normal').toLowerCase()] ?? 0;
+    const level = pageLevel(data);
     const lv = lvl(level);
 
 
     const badge = document.getElementById('theatreBadge');
-    badge.textContent = (data.alert_level || 'NORMAL').toUpperCase();
+    badge.textContent = lv.label;   // was the alert word, which could disagree with the level
     badge.style.background = lv.color;
 
     document.getElementById('theatreLevelDisplay').textContent = `L${level} — ${lv.label}`;
@@ -1108,8 +1114,7 @@ function renderAll(data) {
     renderRedLines(data);
     renderDiplomatic(data);
     renderActors(data);
-    const ALERT_TO_LEVEL = {'normal':0,'elevated':1,'high':2,'critical':4,'surge':4};
-    renderLadder(ALERT_TO_LEVEL[(data.alert_level || 'normal').toLowerCase()] ?? 0);
+    renderLadder(pageLevel(data));
     renderArticles(data);
     document.getElementById('articlesClassified').textContent = `Articles classified: ${data.total_articles || 0}`;
 }
