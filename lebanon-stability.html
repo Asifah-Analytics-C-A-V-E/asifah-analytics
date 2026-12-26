@@ -390,24 +390,6 @@
             letter-spacing: 1px;
         }
 
-        .stability-score {
-            font-size: 72px;
-            font-weight: bold;
-            text-align: center;
-            margin: 20px 0;
-        }
-
-        .stability-score.green { color: #4ade80; }
-        .stability-score.yellow { color: #facc15; }
-        .stability-score.orange { color: #fb923c; }
-        .stability-score.red { color: #f87171; }
-
-        /* Dark mode: add glow to score colors */
-        [data-theme="dark"] .stability-score.green { text-shadow: 0 0 20px rgba(74, 222, 128, 0.3); }
-        [data-theme="dark"] .stability-score.yellow { text-shadow: 0 0 20px rgba(250, 204, 21, 0.3); }
-        [data-theme="dark"] .stability-score.orange { text-shadow: 0 0 20px rgba(251, 146, 60, 0.3); }
-        [data-theme="dark"] .stability-score.red { text-shadow: 0 0 20px rgba(248, 113, 113, 0.3); }
-
         .stability-label {
             text-align: center;
             font-size: 20px;
@@ -1557,7 +1539,7 @@
                 </div>
                 <div class="loading-step" id="step2">
                     <span class="step-icon">⏳</span>
-                    <span>Scraping Eurobond yields...</span>
+                    <span>Reading the Eurobond price...</span>
                 </div>
                 <div class="loading-step" id="step3">
                     <span class="step-icon">⏳</span>
@@ -1930,14 +1912,11 @@
                     </div>
                 </div>
 
-               <!-- Bond Yields & Debt Status (v2.9.1 Enhanced) -->
+               <!-- Eurobond price and debt status -->
                 <div class="metric-card">
-                    <div class="metric-title" data-i18n="bondYield">10Y EUROBOND YIELD</div>
-                    <div style="display: flex; align-items: baseline; gap: 10px;">
-                        <div class="metric-value" id="bondYield">--</div>
-                        <span id="bondTrendArrow" style="font-size: 20px; font-weight: bold;">→</span>
-                    </div>
-                    <div class="metric-subtitle" id="bondChange" style="margin-bottom: 8px;">Sovereign default risk</div>
+                    <div class="metric-title" data-i18n="bondPrice">EUROBOND PRICE</div>
+                    <div class="metric-value" id="bondPriceCents">--</div>
+                    <div class="metric-subtitle" id="bondPriceDate" style="margin-bottom: 8px;">for each $1 the bond promised to pay back</div>
                     
                     <div class="sparkline-container" id="bondSparklineContainer" style="display:none;">
                         <span class="sparkline-label">30-Day:</span>
@@ -1958,17 +1937,10 @@
                         </div>
                     </div>
 
-                    <!-- Bond Price / Recovery -->
+                    <!-- Price beside other defaults -->
                     <div style="margin-top: 10px; padding: 10px; background: var(--article-bg); border-radius: 8px;">
                         <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; font-weight: 600;">
-                            💰 EUROBOND PRICE
-                        </div>
-                        <div style="display: flex; justify-content: space-between; align-items: baseline;">
-                            <span id="bondPriceCents" style="font-size: 22px; font-weight: bold; color: var(--text-primary);">--¢</span>
-                            <span style="font-size: 11px; color: var(--text-secondary);">per $1 face value</span>
-                        </div>
-                        <div style="font-size: 10px; color: var(--text-muted); margin-top: 6px;">
-                            Implied recovery: <span id="impliedRecovery" style="font-weight: 600;">--</span>%
+                            Beside other defaults
                         </div>
                         <!-- Comparison bar -->
                         <div style="margin-top: 8px; font-size: 9px; color: var(--text-muted);">
@@ -1979,7 +1951,7 @@
                                 <span>🇱🇰 Sri Lanka 50¢</span>
                             </div>
                             <div style="height: 6px; background: linear-gradient(90deg, #f87171 0%, #fb923c 30%, #facc15 60%, #4ade80 100%); border-radius: 3px; position: relative;">
-                                <div id="bondPriceMarker" style="position: absolute; top: -3px; width: 12px; height: 12px; background: #6495ED; border-radius: 50%; border: 2px solid var(--card-bg); left: 40%;"></div>
+                                <div id="bondPriceMarker" style="position: absolute; top: -3px; width: 12px; height: 12px; background: #6495ED; border-radius: 50%; border: 2px solid var(--card-bg); left: 40%; display: none;"></div>
                             </div>
                         </div>
                     </div>
@@ -2517,15 +2489,17 @@ function asifahArticleDate(v, loc, opts) {
                 document.getElementById('currencySparklineContainer').style.display = 'flex';
             }
 
-            // Bond Sparkline
-            if (trends.bonds && trends.bonds.length > 0) {
+            // Bond price sparkline (a day with no price is left out, never drawn as zero)
+            const bondDays = (trends.bond_price || [])
+                .map((cents, i) => ({ cents, day: trends.dates[i] })).filter(d => d.cents);
+            if (bondDays.length >= 3) {
                 const ctx = document.getElementById('bondSparkline');
                 new Chart(ctx, {
                     type: 'line',
                     data: {
-                        labels: trends.dates,
+                        labels: bondDays.map(d => d.day),
                         datasets: [{
-                            data: trends.bonds,
+                            data: bondDays.map(d => d.cents),
                             borderColor: '#fb923c',
                             backgroundColor: 'rgba(251, 146, 60, 0.1)',
                             fill: true
@@ -2534,13 +2508,13 @@ function asifahArticleDate(v, loc, opts) {
                     options: commonOptions
                 });
                 
-                const latest = trends.bonds[trends.bonds.length - 1];
-                const previous = trends.bonds[trends.bonds.length - 2] || latest;
+                const latest = bondDays[bondDays.length - 1].cents;
+                const previous = bondDays[bondDays.length - 2].cents;
                 const change = (latest - previous).toFixed(1);
                 const arrow = change > 0 ? '↑' : change < 0 ? '↓' : '→';
                 
                 document.getElementById('bondSparklineStatus').innerHTML = 
-                    `<span style="color:#fb923c">${arrow} ${Math.abs(change)}%</span>`;
+                    `<span style="color:#fb923c">${arrow} ${Math.abs(change)}¢</span>`;
                 document.getElementById('bondSparklineContainer').style.display = 'flex';
             }
 
@@ -2765,44 +2739,32 @@ function asifahArticleDate(v, loc, opts) {
                 document.getElementById('goldPrice').textContent = 'gold price not available right now';
             }
 
-            // Bonds (v2.9.1 enhanced)
+            // Bonds
             const bonds = data.bonds || {};
-            try {
-                if (bonds.yield) {
-                    document.getElementById('bondYield').textContent = `${bonds.yield.toFixed(1)}%`;
-                } else {
-                    document.getElementById('bondYield').textContent = 'N/A';
-                }
-            } catch(e) { document.getElementById('bondYield').textContent = 'N/A'; }
-            
-            // Yield trend arrow
-            if (bonds.yield_arrow) {
-                const arrowEl = document.getElementById('bondTrendArrow');
-                arrowEl.textContent = bonds.yield_arrow;
-                const arrowColor = bonds.yield_trend === 'rising' ? '#f87171' : 
-                                   bonds.yield_trend === 'falling' ? '#4ade80' : '#7a9ab8';
-                arrowEl.style.color = arrowColor;
-                
-                const changeText = bonds.yield_change ? 
-                    `${bonds.yield_arrow} ${Math.abs(bonds.yield_change).toFixed(1)}% (24h) • ${bonds.source}` :
-                    `Sovereign default risk • ${bonds.source}`;
-                document.getElementById('bondChange').textContent = changeText;
-            }
             
             // Default timeline
             if (bonds.days_in_default) {
                 document.getElementById('daysInDefault').textContent = bonds.days_in_default.toLocaleString();
             }
             
-            // Bond price
-            if (bonds && bonds.eurobond_price_cents) {
-                document.getElementById('bondPriceCents').textContent = `${bonds.eurobond_price_cents}¢`;
-                document.getElementById('impliedRecovery').textContent = bonds.implied_recovery_pct;
-                document.getElementById('bondCompLebanon').textContent = bonds.eurobond_price_cents;
+            // Bond price: shows only with the day it traded
+            if (bonds.eurobond_price_cents && bonds.price_date) {
+                const bondDay = new Date(`${bonds.price_date}T12:00:00Z`)
+                    .toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+                const cents = bonds.eurobond_price_cents.toFixed(1);
+                document.getElementById('bondPriceCents').textContent = `${cents}¢`;
+                document.getElementById('bondPriceDate').textContent =
+                    `for each $1 the bond promised to pay back, on ${bondDay}`
+                    + (bonds.last_good ? ' (last price available)' : '') + `. Bond: ${bonds.bond_name}.`;
+                document.getElementById('bondCompLebanon').textContent = cents;
                 
                 // Position the marker on the comparison bar (0-60 cent range)
                 const markerPct = Math.min(Math.max((bonds.eurobond_price_cents / 60) * 100, 2), 98);
                 document.getElementById('bondPriceMarker').style.left = `${markerPct}%`;
+                document.getElementById('bondPriceMarker').style.display = 'block';
+            } else {
+                document.getElementById('bondPriceCents').textContent = 'Price not available';
+                document.getElementById('bondPriceDate').textContent = 'The bond price could not be read right now.';
             }
             
             // Restructuring status
@@ -2993,7 +2955,7 @@ function asifahArticleDate(v, loc, opts) {
                 elected: "Elected:",
                 daysUntilElections: "Next Parliamentary Election:",
                 currency: "CURRENCY (LBP/USD)",
-                bondYield: "10Y EUROBOND YIELD",
+                bondPrice: "EUROBOND PRICE",
                 bondSubtitle: "Sovereign default risk",
                 hezbollahActivity: "HEZBOLLAH ACTIVITY",
                 last30Days: "Last 30 days",
