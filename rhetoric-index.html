@@ -405,11 +405,7 @@
     .me-badge.strike-actor { background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.4); color: #60a5fa; }
     .me-badge.otp { background: rgba(220,38,38,0.1); border: 1px solid rgba(220,38,38,0.3); color: #ef4444; margin-top: 4px; padding: 2px 8px; border-radius: 4px; font-size: 9px; font-weight: 800; display: inline-flex; align-items: center; gap: 4px; }
 
-    /* ── DELTA INDICATORS ── */
-    .tracker-delta { font-size: 11px; font-weight: bold; }
-    .delta-rising  { color: #ef4444; }
-    .delta-falling { color: #22c55e; }
-    .delta-stable  { color: #9ca3af; }
+    /* ── The trend tag: resources/score-trend.js ── */
 
     /* ── COMING SOON / QUEUED BANNERS ── */
     .coming-soon-banner {
@@ -452,6 +448,7 @@
          could not appear. The shell is now loaded, as it already is on the
          country stability pages. -->
     <link rel="stylesheet" href="resources/asifah-standard-shell.css">
+    <script src="resources/score-trend.js"></script>
     <script src="resources/asifah-standard-shell.js" defer></script>
     <!-- Oct 30 2026: plain-language regional read (headline / So What / fuller read) on top of the BLUF card; analyst prose one click below. No write-up -> page unchanged. -->
     <script src="resources/asifah-regional-voice.js" data-region="me" defer></script>
@@ -1002,14 +999,7 @@ function renderConvergencePanel(panel) {
         const label = data?.theatre_label || data?.theatre_escalation_label || lv?.label || '---';
 
         // Delta indicator (ME-specific feature)
-        let deltaHtml = '';
-        if (data?.delta && data.delta.direction !== 'insufficient_data') {
-            const arrows = { rising: '▲', falling: '▼', stable: '→' };
-            const cls    = { rising: 'delta-rising', falling: 'delta-falling', stable: 'delta-stable' };
-            deltaHtml = `<span class="tracker-delta ${cls[data.delta.direction] || 'delta-stable'}">
-                ${arrows[data.delta.direction] || '→'} ${data.delta.direction} vs ${data.delta.vs_period || 'prior scans'}
-            </span>`;
-        }
+        const deltaHtml = window.asifahScoreTrend ? window.asifahScoreTrend.html(data?.delta) : '';
 
         const vectorPills = tracker.vectors.map(v =>
             `<span class="vector-pill">${v}</span>`
