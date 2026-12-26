@@ -1937,22 +1937,14 @@
                         </div>
                     </div>
 
-                    <!-- Price beside other defaults -->
-                    <div style="margin-top: 10px; padding: 10px; background: var(--article-bg); border-radius: 8px;">
+                    <!-- Price beside other defaults: every price is live and dated. Hidden until there is one. -->
+                    <div id="bondCompare" style="display: none; margin-top: 10px; padding: 10px; background: var(--article-bg); border-radius: 8px;">
                         <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; font-weight: 600;">
                             Beside other defaults
                         </div>
-                        <!-- Comparison bar -->
-                        <div style="margin-top: 8px; font-size: 9px; color: var(--text-muted);">
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
-                                <span>🇻🇪 Venezuela 8¢</span>
-                                <span>🇱🇧 Lebanon <span id="bondCompLebanon">--</span>¢</span>
-                                <span>🇦🇷 Argentina 35¢</span>
-                                <span>🇱🇰 Sri Lanka 50¢</span>
-                            </div>
-                            <div style="height: 6px; background: linear-gradient(90deg, #f87171 0%, #fb923c 30%, #facc15 60%, #4ade80 100%); border-radius: 3px; position: relative;">
-                                <div id="bondPriceMarker" style="position: absolute; top: -3px; width: 12px; height: 12px; background: #6495ED; border-radius: 50%; border: 2px solid var(--card-bg); left: 40%; display: none;"></div>
-                            </div>
+                        <div id="bondCompareRows"></div>
+                        <div style="font-size: 10px; color: var(--text-secondary); margin-top: 8px; line-height: 1.4;">
+                            A low price means that markets expect to get little back. Argentina and Sri Lanka agreed new terms, so these are the prices of their new bonds.
                         </div>
                     </div>
 
@@ -2286,6 +2278,13 @@ function asifahArticleDate(v, loc, opts) {
     else d = new Date(s);
     return (d && !isNaN(d.getTime())) ? d.toLocaleDateString(loc, opts) : '';
 }
+
+        // Used by the bond card and the commodity tiles. It was missing here, so the commodity
+        // tiles and their headlines stopped with an error and never showed.
+        function escapeHtml(s) {
+            if (s == null) return '';
+            return String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+        }
 
         const LEBANON_BACKEND_URL = 'https://asifah-backend.onrender.com';
 
@@ -2756,17 +2755,38 @@ function asifahArticleDate(v, loc, opts) {
                 document.getElementById('bondPriceDate').textContent =
                     `for each $1 the bond promised to pay back, on ${bondDay}`
                     + (bonds.last_good ? ' (last price available)' : '') + `. Bond: ${bonds.bond_name}.`;
-                document.getElementById('bondCompLebanon').textContent = cents;
-                
-                // Position the marker on the comparison bar (0-60 cent range)
-                const markerPct = Math.min(Math.max((bonds.eurobond_price_cents / 60) * 100, 2), 98);
-                document.getElementById('bondPriceMarker').style.left = `${markerPct}%`;
-                document.getElementById('bondPriceMarker').style.display = 'block';
             } else {
                 document.getElementById('bondPriceCents').textContent = 'Price not available';
                 document.getElementById('bondPriceDate').textContent = 'The bond price could not be read right now.';
             }
             
+            // Beside other defaults: lowest price first. A bond with no price is left out.
+            const others = (bonds.comparisons || []).filter(b => b.price && b.price_date);
+            if (others.length) {
+                const rows = others.slice();
+                if (bonds.eurobond_price_cents && bonds.price_date) {
+                    rows.push({ country: 'Lebanon', flag: '🇱🇧', price: bonds.eurobond_price_cents, price_date: bonds.price_date,
+                                bond_name: bonds.bond_name, history: 'defaulted in 2020', last_good: bonds.last_good });
+                }
+                rows.sort((a, b) => a.price - b.price);
+                document.getElementById('bondCompareRows').innerHTML = rows.map(b => {
+                    const day = new Date(`${b.price_date}T12:00:00Z`)
+                        .toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+                    const mine = b.country === 'Lebanon';
+                    return `
+                        <div style="margin-top: 8px;">
+                            <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-primary); font-weight: ${mine ? 700 : 500};">
+                                <span>${b.flag} ${escapeHtml(b.country)}</span><span>${Number(b.price).toFixed(1)}¢</span>
+                            </div>
+                            <div style="height: 5px; background: rgba(148,163,184,0.25); border-radius: 3px; margin: 3px 0; overflow: hidden;">
+                                <div style="height: 100%; width: ${Math.min(Math.max(Number(b.price), 1), 100)}%; background: ${mine ? '#6495ED' : '#94a3b8'};"></div>
+                            </div>
+                            <div style="font-size: 10px; color: var(--text-muted);">${escapeHtml(b.bond_name)} · ${day}${b.last_good ? ' (last price available)' : ''} · ${escapeHtml(b.history || '')}</div>
+                        </div>`;
+                }).join('');
+                document.getElementById('bondCompare').style.display = 'block';
+            }
+
             // Restructuring status
             if (bonds && bonds.restructuring) {
                 const r = bonds.restructuring;
