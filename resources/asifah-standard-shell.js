@@ -117,7 +117,8 @@
         ukraine: 'ukraine.html',
         israel: 'israel.html',
         greenland: 'greenland.html',
-        poland: 'poland.html'
+        poland: 'poland.html',
+        syria: 'syria-conflicts.html'
       };
       return [special[slug] || (slug + '-stability.html'), labelForFile(file) + ' Stability'];
     }
