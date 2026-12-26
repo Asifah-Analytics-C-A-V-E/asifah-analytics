@@ -758,11 +758,12 @@ function asifahArticleDate(v, loc, opts) {
         const c=d.changes;let s='<strong>Russia controls about '+escFront(d.occupied_pct)+'% of Ukraine, Crimea included</strong> (map date: '+frontDate(d.as_of)+').';
         if(c&&c.to_russia&&c.to_ukraine){
             const r=c.to_russia,u=c.to_ukraine;
-            if(!r.count&&!u.count)s+=' No town or village changed hands since '+frontDate(c.since)+'.';
+            if(!r.count&&!u.count)s+=' No town or village changed sides since '+frontDate(c.since)+'.';
             else{
-                s+=' Since '+frontDate(c.since)+', ';
-                s+=r.count?'Russia took '+many(r.count)+' ('+names(r)+')':'Russia took no towns or villages';
-                s+=u.count?', and Ukraine took back '+many(u.count)+' ('+names(u)+').':', and Ukraine took back none.';
+                s+=' Since '+frontDate(c.since)+', the maps moved ';
+                s+=r.count?many(r.count)+' to the Russian side ('+names(r)+')':'no place to the Russian side';
+                s+=u.count?' and '+many(u.count)+' to the Ukrainian side ('+names(u)+').':' and none to the Ukrainian side.';
+                s+=' Some of this can be a map correction and not a battle.';
             }
         }
         s+=' <span>Why it matters: the line shows who gains ground, and that shapes what each side asks for in talks.</span>';

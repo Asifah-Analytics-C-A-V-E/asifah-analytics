@@ -40,6 +40,7 @@ CHANGE_DAYS = 30
 MIN_PLACES = 25000            # fewer rows than this for a day = a broken or half-written file
 SIMPLIFY_DEG = 0.004          # about 300-400 m: invisible at the zoom the page uses
 MAX_NAMES = 40
+SETTLED_DAYS = 5              # a change counts when both ends held for this many days in the file
 CREDIT = ('Zhukov, Yuri and Natalie Ayers (2023). "VIINA 2.0: Violent Incident Information from News '
           'Articles on the 2022 Russian Invasion of Ukraine." Georgetown University.')
 
@@ -93,8 +94,20 @@ def day_counts(blob):
     return {as_day(k): (k, v) for k, v in n.items() if as_day(k)}
 
 
-def status_on(blob, raw_day):
-    return {as_id(i): s.strip().upper() for i, d, s in rows(blob) if d == raw_day and as_id(i) is not None}
+def status_on(blob, raw_days):
+    """{raw day: {place id: status}} for the days asked for, in one pass over the file."""
+    out = {d: {} for d in raw_days}
+    for i, d, s in rows(blob):
+        if d in out and as_id(i) is not None:
+            out[d][as_id(i)] = s.strip().upper()
+    return out
+
+
+def settled(maps):
+    """Places with the same status on every one of these days. The five source maps update at
+    different times, so the majority can flip back and forth; a flip is not a battle."""
+    first, rest = maps[0], maps[1:]
+    return {i: s for i, s in first.items() if all(m.get(i) == s for m in rest)}
 
 
 # ---------- shapes ----------
@@ -177,7 +190,7 @@ def area(ring):
     return t * 6371.0 ** 2 / 2
 
 
-def build(features, now, before, day, day_before):
+def build(features, now, before, day, day_before, now_settled=None):
     cells = {as_id(f['properties'].get('geonameid')): f for f in features}
     known = {i: s for i, s in now.items() if i in cells and s in ('UA', 'RU', 'CONTESTED')}
     if len(known) < MIN_PLACES:
@@ -208,7 +221,8 @@ def build(features, now, before, day, day_before):
         return {'count': len(out), 'places': out[:MAX_NAMES]}
     changes = None
     if before:
-        both = [i for i in known if before.get(i) in ('UA', 'RU', 'CONTESTED')]
+        sure = now if now_settled is None else now_settled
+        both = [i for i in known if i in sure and before.get(i) in ('UA', 'RU', 'CONTESTED')]
         changes = {'since': day_before,
                    'to_russia': listed(i for i in both if known[i] == 'RU' and before[i] != 'RU'),
                    'to_ukraine': listed(i for i in both if known[i] == 'UA' and before[i] == 'RU')}
@@ -257,7 +271,9 @@ def main():
         print('No usable VIINA control file: its layout may have changed')
         return 1
     day = good[-1]
-    now = status_on(blob, days[day][0])
+    last = [days[d][0] for d in good[-SETTLED_DAYS:]]
+    maps = status_on(blob, last)
+    now, now_settled = maps[last[-1]], settled([maps[d] for d in last])
     want = (date(int(day[:4]), int(day[4:6]), int(day[6:])) - timedelta(days=CHANGE_DAYS)).strftime('%Y%m%d')
     if want[:4] != day[:4]:                                       # January: look in last year's file
         try:
@@ -271,11 +287,12 @@ def main():
     before, day_before = {}, None
     if earlier:
         day_before = earlier[-1]
-        before = status_on(blob, days[day_before][0])
+        then = [days[d][0] for d in earlier[-SETTLED_DAYS:]]
+        before = settled(list(status_on(blob, then).values()))
         day_before = f'{day_before[:4]}-{day_before[4:6]}-{day_before[6:]}'
     del blob
     shapes = json.loads(fetch(f'{RAW}gn_UA_tess.geojson'))['features']
-    out = build(shapes, now, before, day, day_before)
+    out = build(shapes, now, before, day, day_before, now_settled)
     out.update(source_id=oid, built_at=datetime.now(timezone.utc).isoformat(timespec='seconds'),
                source='VIINA 2.0', source_url='https://github.com/zhukovyuri/VIINA', credit=CREDIT,
                licence='ODbL 1.0', licence_url='https://opendatacommons.org/licenses/odbl/1-0/')
@@ -287,6 +304,8 @@ def main():
           f"{len(out['areas'])} areas, {out['contested']['count']} contested, {len(text) // 1024} KB, "
           f"since {ch.get('since')}: {(ch.get('to_russia') or {}).get('count')} places to Russia, "
           f"{(ch.get('to_ukraine') or {}).get('count')} back to Ukraine")
+    for key in ('to_russia', 'to_ukraine'):
+        print(f"  {key}: " + '; '.join(f"{p['name']} ({p['region']}, {p['lat']}, {p['lon']})" for p in (ch.get(key) or {}).get('places', [])))
     return 0
 
 
