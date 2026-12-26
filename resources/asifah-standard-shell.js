@@ -118,8 +118,11 @@
         israel: 'israel.html',
         greenland: 'greenland.html',
         poland: 'poland.html',
-        syria: 'syria-conflicts.html'
+        syria: 'syria-conflicts.html',
+        iran: 'iran-protests.html'
       };
+      // three countries share this page, so there is no one stability page to go back to
+      if (slug === 'baltics') return ['rhetoric-europe.html', 'Europe Rhetoric'];
       return [special[slug] || (slug + '-stability.html'), labelForFile(file) + ' Stability'];
     }
     if (isStabilityPage(file)) {
