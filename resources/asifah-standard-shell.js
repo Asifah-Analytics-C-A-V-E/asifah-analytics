@@ -1349,7 +1349,7 @@
       var me = document.querySelector('script[src*="asifah-standard-shell.js"]');
       var base = me ? me.getAttribute('src').replace(/asifah-standard-shell\.js.*$/, '') : 'resources/';
       var sc = document.createElement('script');
-      sc.src = base + 'asifah-level-explainer.js?v=2';
+      sc.src = base + 'asifah-level-explainer.js?v=3';
       document.head.appendChild(sc);
     } catch (e) { /* the explainer is optional */ }
   })();

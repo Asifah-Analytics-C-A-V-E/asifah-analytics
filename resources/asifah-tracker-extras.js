@@ -84,7 +84,7 @@
         var LBL = d.ripple_labels || {};
         if (d.ripple_map && SKIP.indexOf('ripples') < 0) {
             var r = '';
-            if (!rl.length) r = '<div class="tx-note">No actor is above its usual level this scan, so no ripple chain is lit. '
+            if (!rl.length) r = '<div class="tx-note">No actor reads high this scan, so no ripple chain is lit. '
                              + 'The chains are dated reference notes (as of ' + esc(d.ripples_as_of || '') + ') and never set a level.</div>';
             rl.forEach(function (x) {
                 r += '<div class="tx-note"><strong>' + esc(x.name || x.actor) + '</strong></div><div class="tx-grid">'

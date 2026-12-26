@@ -1,5 +1,6 @@
 /*
  * asifah-level-explainer.js -- Asifah Analytics
+ * v1.1.1 -- 26 December 2026 (reads the backend's answer, never the analytics beacon)
  * v1.1.0 -- 24 December 2026 (a country with no healthy scan for 48 hours shows
  *           "No reading", not L0)
  * v1.0.0 -- 23 December 2026
@@ -118,8 +119,11 @@
   }
 
   // 2. A request that finished before this file loaded: read it once more.
+  // v1.1.1 (Dec 26 2026): only a backend address counts. The analytics beacon carries the
+  // page's own address ("...rhetoric-el_salvador.html"), and when it came last it was read instead.
   function looksLikeRhetoric(url) {
-    var u = String(url || '').toLowerCase();
+    var u = String(url || '').toLowerCase().split('?')[0];
+    if (u.indexOf('/api/') < 0) return false;
     return u.indexOf('rhetoric') >= 0 && u.indexOf(page.replace(/_/g, '')) >= 0 ||
            u.indexOf('rhetoric') >= 0 && u.indexOf(page) >= 0;
   }
