@@ -1904,11 +1904,11 @@
                         </div>
                         
                         <div style="font-size: 18px; color: var(--text-primary); margin-bottom: 6px; font-weight: bold;">
-                            <span id="goldValue">~$40-50B</span> USD
+                            <span id="goldValue">Loading...</span>
                         </div>
                         
                         <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px;">
-                            286.8 tons • <span id="goldPrice">$2,750/oz</span>
+                            286.8 tons • <span id="goldPrice">Loading gold price...</span>
                         </div>
                         
                         <div class="sparkline-container" id="goldSparklineContainer" style="display:none; margin-top: 8px;">
@@ -1919,7 +1919,7 @@
                         
                         <div style="font-size: 9px; color: var(--text-muted); line-height: 1.5; margin-top: 8px;">
                             2nd largest ME reserves • Protected by 1986 law • 
-                            <span id="goldGdpPct">~200%</span> of GDP
+                            <span id="goldGdpPct"></span>
                             <a href="https://www.euronews.com/business/2026/02/06/lebanons-424bn-gold-dilemma-a-crisis-lifeline-or-a-last-resort" 
                                target="_blank" 
                                style="color: #6495ED; text-decoration: none; margin-left: 4px;"
@@ -2750,18 +2750,19 @@ function asifahArticleDate(v, loc, opts) {
             }
 
             // Gold Reserves
+            // A value shows only with the date of the gold price behind it.
             const gold = data.gold_reserves || {};
-            if (gold.total_value_billions) {
-                document.getElementById('goldValue').textContent = gold.display_value || `$${gold.total_value_billions}B`;
-                
-                if (gold.price_per_oz) {
-                    document.getElementById('goldPrice').textContent = 
-                        `$${gold.price_per_oz.toLocaleString('en-US', {maximumFractionDigits: 0})}/oz`;
-                }
-                
-                if (gold.gdp_percentage) {
-                    document.getElementById('goldGdpPct').textContent = `~${gold.gdp_percentage}%`;
-                }
+            if (gold.price_per_oz && gold.price_date) {
+                const goldDay = new Date(`${gold.price_date}T12:00:00Z`)
+                    .toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+                const goldPrice = gold.price_per_oz.toLocaleString('en-US', { maximumFractionDigits: 0 });
+                document.getElementById('goldValue').textContent = `${gold.display_value} USD`;
+                document.getElementById('goldPrice').textContent =
+                    `$${goldPrice}/oz on ${goldDay}` + (gold.last_good ? ' (last price available)' : '');
+                document.getElementById('goldGdpPct').textContent = `~${gold.gdp_percentage}% of GDP`;
+            } else {
+                document.getElementById('goldValue').textContent = 'Value not available';
+                document.getElementById('goldPrice').textContent = 'gold price not available right now';
             }
 
             // Bonds (v2.9.1 enhanced)
