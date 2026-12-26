@@ -1,5 +1,5 @@
 /*
- * Asifah Analytics -- REGION GLANCE  v1.3.0  (Dec 24 2026: tabbed map + Spoke & Wheel strip on the regional landing pages; v1.2.4 Dec 23 2026: Baltic cards read the Baltics tracker; v1.2.3 Dec 6 2026: Bolivia + Honduras on the WHA map)
+ * Asifah Analytics -- REGION GLANCE  v1.3.1  (Dec 24 2026: card line no longer cut at "e.g."; v1.3.0 Dec 24 2026: tabbed map + Spoke & Wheel strip on the regional landing pages; v1.2.4 Dec 23 2026: Baltic cards read the Baltics tracker; v1.2.3 Dec 6 2026: Bolivia + Honduras on the WHA map)
  *
  * v1.3.0 -- one map everywhere (Rachel, Dec 24):
  *   * The five regional landing pages draw the same tabbed map as the GPI and
@@ -349,11 +349,22 @@
   // sentence of the long read, trimmed at a word boundary (~150 chars).
   // v1.2.1: candidates from EVERY signal on this theatre; the plainest wins.
   var FILLER_RX = /\breads (level|L)\s*\d\b.*\bthis cycle\b/i;
+  // v1.3.1 (Dec 24 2026): a full stop after an abbreviation ("e.g.", "U.S.",
+  // "St.") does not end the sentence. The old cut left Russia's Europe card
+  // reading "Breached on 4 outlets -- e.g." with the example headline gone.
+  var ABBR_END = /(?:\b(?:e\.g|i\.e|vs|etc|cf|approx|Mr|Mrs|Ms|Dr|St|No|Gen|Lt|Col|Sen|Rep|Gov|Jr|Sr)|\b[A-Z](?:\.[A-Z])*)\.$/;
   function firstSentence(t) {
     t = String(t || '').replace(/^[\u{1F1E6}-\u{1F1FF}]{2}\s*/u, '').replace(/^[A-Z][A-Z \-']+:\s*/, '')
       .replace(/\s+/g, ' ').trim();
-    var m = t.match(/^.{20,}?[.!?](\s|$)/);
-    if (m) t = m[0].trim();
+    var re = /[.!?](?=\s|$)/g, m;
+    while ((m = re.exec(t))) {
+      var end = m.index + 1;
+      if (end < 21) continue;                                     // at least 20 characters before the stop
+      if (t.charAt(m.index) === '.' && ABBR_END.test(t.slice(0, end))) continue;
+      if ((t.slice(0, end).match(/["\u201c\u201d]/g) || []).length % 2) continue;   // inside a quoted headline
+      t = t.slice(0, end).trim();
+      break;
+    }
     if (t.length > 150) t = t.slice(0, 150).replace(/\s+\S*$/, '') + '\u2026';
     return t;
   }
