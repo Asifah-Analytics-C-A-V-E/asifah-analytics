@@ -77,11 +77,11 @@
   };
   var DIP = '#0ea5e9';   // the GPI's Diplomatic card colour
   var HUB_NAME = { us: 'USA', uk: 'UK', uae: 'UAE', dprk: 'DPRK', turkey: 'Türkiye', car: 'CAR', drc: 'DR Congo',
-                   isis: 'Islamic State', aq: 'al-Qaeda', hizballah: 'Hizballah',
+                   isis: 'Islamic State', aq: 'al-Qaeda', hizballah: 'Hizballah', haiti_gangs: "Haiti's gangs",
                    cote_d_ivoire: "C\u00f4te d'Ivoire", ivory_coast: "C\u00f4te d'Ivoire" };
   // pages that exist today; anything else gets no link rather than a dead one
-  var RHETORIC = ' afghanistan argentina armenia azerbaijan belarus bolivia burkina_faso canada car chile china cuba cyprus dprk drc egypt greece greenland honduras hungary india iran iraq israel japan kazakhstan lebanon libya mali mexico moldova mozambique niger oman pakistan paraguay peru philippines poland qatar russia rwanda saudi_arabia somalia sudan syria taiwan turkey uae uk ukraine us venezuela vietnam yemen ';
-  var STABILITY = ' albania algeria bahrain belgium bolivia brazil chad colombia cote_d_ivoire equatorial_guinea ethiopia ghana guinea haiti honduras jordan kenya kuwait madagascar morocco mozambique nigeria panama rwanda south_africa south_sudan tanzania tunisia turkmenistan uganda ';
+  var RHETORIC = ' afghanistan argentina armenia azerbaijan belarus bolivia burkina_faso canada car chile china cuba cyprus dprk drc egypt el_salvador greece greenland haiti honduras hungary india iran iraq israel japan kazakhstan lebanon libya mali mexico moldova mozambique niger oman pakistan paraguay peru philippines poland qatar russia rwanda saudi_arabia somalia sudan syria taiwan turkey uae uk ukraine us venezuela vietnam yemen ';
+  var STABILITY = ' albania algeria bahrain belgium bolivia brazil chad colombia cote_d_ivoire el_salvador equatorial_guinea ethiopia ghana guinea haiti honduras jordan kenya kuwait madagascar morocco mozambique nigeria panama rwanda south_africa south_sudan tanzania tunisia turkmenistan uganda ';
   var STAB_ALIAS = { south_korea: 'south-korea', ivory_coast: 'cote_d_ivoire' };
 
   var S = {
@@ -114,6 +114,7 @@
     aligned_multiplier: 'aligned', junction: 'junction', pacific_client: 'Pacific client',
     resource_interest: 'resource interest', cold_peace: 'cold peace', war_economy_client: 'war-economy client',
     aligned_partner: 'aligned partner', expansion_vector: 'expansion', peer: 'another hub', sub_hub: 'sub-network',
+    combat_partner: 'troops in the same fight', border_pressure: 'border and deportations', home_base: 'home base',
     rival: 'rival', patron: 'patron'
   };
   function cls(c) {
@@ -515,7 +516,7 @@
         // where each hub lives (a hub's wheel is read from its home region's backend)
         var HOME = { china: 'asia_pacific', us: 'wha', russia: 'europe', iran: 'middle_east', turkey: 'europe',
                      israel: 'middle_east', uae: 'middle_east', saudi_arabia: 'middle_east', india: 'asia_pacific',
-                     rwanda: 'africa', uganda: 'africa' };
+                     rwanda: 'africa', uganda: 'africa', el_salvador: 'wha', dominican_republic: 'wha', haiti_gangs: 'wha' };
         var resident = S.hubs.some(function (h) { return HOME[h.id] === S.region; });
         // v1.4.0: say who pulls hardest and where it is most crowded, not only counts.
         var topLit = top && top.litN ? S.edges.filter(function (e) {

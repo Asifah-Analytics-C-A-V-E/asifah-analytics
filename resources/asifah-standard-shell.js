@@ -62,6 +62,7 @@
     uae: 'middle-east.html', yemen: 'middle-east.html',
 
     brazil: 'wha.html', chile: 'wha.html', colombia: 'wha.html', cuba: 'wha.html',
+    argentina: 'wha.html', bolivia: 'wha.html', canada: 'wha.html', el_salvador: 'wha.html', honduras: 'wha.html', paraguay: 'wha.html',
     haiti: 'wha.html', mexico: 'wha.html', panama: 'wha.html', peru: 'wha.html',
     us: 'wha.html', venezuela: 'wha.html',
 
