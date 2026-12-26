@@ -753,7 +753,8 @@ function asifahArticleDate(v, loc, opts) {
             'It takes a majority vote of five maps, among them DeepStateMap and ISW. Blue area: Ukrainian positions inside Russia, drawn by hand.';
     }
     function frontNote(d){
-        const names=l=>l.places.slice(0,5).map(p=>escFront(p.name)).join(', ')+(l.count>5?' and '+(l.count-5)+' more':'');
+        // The region goes with each name: a village in Donetsk region is also called Zaporizhzhia.
+        const names=l=>l.places.slice(0,4).map(p=>escFront(p.name+(p.region?', '+p.region.replace(/'/g,'')+' region':''))).join('; ')+(l.count>4?'; and '+(l.count-4)+' more':'');
         const many=n=>n===1?'1 town or village':n+' towns and villages';
         const c=d.changes;let s='<strong>Russia controls about '+escFront(d.occupied_pct)+'% of Ukraine, Crimea included</strong> (map date: '+frontDate(d.as_of)+').';
         if(c&&c.to_russia&&c.to_ukraine){
