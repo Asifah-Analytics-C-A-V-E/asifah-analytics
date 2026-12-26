@@ -11,10 +11,10 @@
   };
   var DIP = '#0ea5e9';   // the GPI's Diplomatic card colour
   var HUB_NAME = { us: 'USA', uk: 'UK', uae: 'UAE', dprk: 'DPRK', turkey: 'Türkiye', car: 'CAR', drc: 'DR Congo',
-                   isis: 'Islamic State', aq: 'al-Qaeda', hizballah: 'Hizballah', haiti_gangs: "Haiti's gangs",
+                   isis: 'Islamic State', aq: 'al-Qaeda', hizballah: 'Hizballah', haiti_gangs: "Haiti's gangs", colombia_groups: "Colombia's armed groups",
                    cote_d_ivoire: "C\u00f4te d'Ivoire", ivory_coast: "C\u00f4te d'Ivoire" };
   // pages that exist today; anything else gets no link rather than a dead one
-  var RHETORIC = ' afghanistan argentina armenia australia azerbaijan baltics belarus bolivia bulgaria burkina_faso canada car chile china cote_d_ivoire cuba cyprus dprk drc egypt el_salvador finland ghana greece greenland haiti honduras hungary india iran iraq israel japan kazakhstan lebanon libya mali mexico moldova mozambique niger oman pakistan panama paraguay peru philippines poland qatar romania russia rwanda saudi_arabia somalia south_korea sudan syria taiwan turkey uae uk ukraine us venezuela vietnam yemen ';
+  var RHETORIC = ' afghanistan argentina armenia australia azerbaijan baltics belarus bolivia bulgaria burkina_faso canada car chile china colombia cote_d_ivoire cuba cyprus dprk drc egypt el_salvador finland ghana greece greenland haiti honduras hungary india iran iraq israel japan kazakhstan lebanon libya mali mexico moldova mozambique niger oman pakistan panama paraguay peru philippines poland qatar romania russia rwanda saudi_arabia somalia south_korea sudan syria taiwan turkey uae uk ukraine us venezuela vietnam yemen ';
   var STABILITY = ' albania algeria bahrain belgium bolivia brazil chad colombia cote_d_ivoire el_salvador equatorial_guinea ethiopia ghana guinea haiti honduras jordan kenya kuwait madagascar morocco mozambique nigeria panama rwanda south_africa south_sudan tanzania tunisia turkmenistan uganda ';
   var STAB_ALIAS = { south_korea: 'south-korea', ivory_coast: 'cote_d_ivoire' };
   // Dec 23 2026: the three Baltic states share one rhetoric page.
@@ -47,7 +47,7 @@
     aligned_partner: 'aligned partner', expansion_vector: 'expansion', peer: 'another hub', sub_hub: 'sub-network',
     expeditionary_supplier: 'sends troops and weapons', proliferation_peer: 'missile ties',
     lifeline: 'economic lifeline', recognised_government: 'recognizes the Taliban government',
-    combat_partner: 'troops in the same fight', border_pressure: 'border and deportations', home_base: 'home base',
+    combat_partner: 'troops in the same fight', border_pressure: 'border and deportations', home_base: 'home base', sanctuary: 'safe haven',
     rival: 'rival', patron: 'patron',
     contested_partner: 'partner under strain', mediated_talks: 'US-brokered talks', close_ally: 'close ally',
     base_host: 'hosts US forces', transition_sponsor: 'backs the transition', joint_operations: 'joint operations',
