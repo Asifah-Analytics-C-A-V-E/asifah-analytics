@@ -927,10 +927,15 @@ function dipTier(dt) {
     return { level: 0, fill: 0, color: '#6b7280', label: 'No Active Mediation Track', framework: false, show: false };
 }
 
+// Dec 26 2026: the level the Europe page and the GPI use (page_level, else the tracker's own number).
+// This page used to work out a level of its own from the alert word, and could disagree with them.
+function pageLevel(data) {
+    for (const v of [data.page_level, data.theatre_level]) if (Number.isFinite(v)) return v;
+    return { normal: 0, elevated: 1, high: 2, surge: 3, critical: 4 }[(data.alert_level || 'normal').toLowerCase()] ?? 0;
+}
+
 function renderBanner(data) {
-    const alertLevel = (data.alert_level || 'normal').toLowerCase();
-    const ALERT_TO_LEVEL = { normal: 0, elevated: 1, high: 2, critical: 4, surge: 3 };
-    const level = ALERT_TO_LEVEL[alertLevel] ?? 0;
+    const level = pageLevel(data);
     const lv = lvl(level);
 
     document.getElementById('theatreScore').textContent = 'L' + level;

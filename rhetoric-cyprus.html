@@ -888,9 +888,9 @@ function renderBluf(data) {
 }
 
 function renderBanner(data) {
-    const level = data.theatre_level || 0;
+    const level = data.page_level ?? data.theatre_level ?? 0;   // Dec 26 2026: the level the Europe page and the GPI use
     const lv = lvl(level);
-    const label = data.theatre_label || lv.label;
+    const label = (level === data.theatre_level && data.theatre_label) || lv.label;
 
     const badge = document.getElementById('theatreBadge');
     badge.textContent = label;
@@ -1066,7 +1066,7 @@ function renderAll(data) {
     renderActors(data);
     renderInterpretation(data);
     renderArticles(data);
-    renderLadder(cyprusPeak(data));
+    renderLadder(data.page_level ?? (cyprusPeak(data)));
     const classified = Object.values(data.actors || {}).reduce((s, a) => s + (a.article_hits || 0), 0);
     document.getElementById('articlesClassified').textContent =
         `${T[currentLang].articlesClassified || 'Articles classified:'} ${classified}`;
