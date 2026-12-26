@@ -1,0 +1,45 @@
+name: GPS watch
+
+# Once a day: reads adsb.lol's open archive of the day before and counts, for each region, the
+# planes that report a poor GPS position. The second run is a retry; it stops at once when the
+# first one worked.
+on:
+  schedule:
+    - cron: '40 4 * * *'
+    - cron: '40 10 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/gps_*', '.github/workflows/gps-watch.yml']
+  pull_request:                       # a pull request builds the file as a test and publishes nothing
+    paths: ['scripts/gps_*', 'scripts/publish_live_data.sh', '.github/workflows/gps-watch.yml']
+
+permissions:
+  contents: read
+
+concurrency:                          # one job at a time writes to the live-data branch
+  group: live-data-${{ github.event_name == 'pull_request' && github.ref || 'publish' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write                 # to publish to the live-data branch
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the file
+        id: build
+        run: |
+          mkdir -p out
+          curl -sf "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/live-data/gps-watch.json" -o previous.json || true
+          code=0
+          python3 scripts/gps_watch.py out/gps-watch.json --previous previous.json --days 5 || code=$?
+          if [ "$code" = 3 ]; then echo "changed=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$code" = 0 ]; then echo "changed=yes" >> "$GITHUB_OUTPUT"; ls -l out; fi
+          exit "$code"
+      - name: Publish it to the live-data branch
+        if: steps.build.outputs.changed == 'yes' && github.event_name != 'pull_request'
+        env:
+          TOKEN: ${{ github.token }}
+        run: bash scripts/publish_live_data.sh
