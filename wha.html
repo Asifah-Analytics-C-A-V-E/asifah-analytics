@@ -586,6 +586,7 @@
     <link rel="stylesheet" href="resources/asifah-standard-shell.css">
 <script src="resources/prediction-markets.js" defer></script>
 <script src="resources/headline-utils.js"></script>  <!-- Dec 23 2026: headline dates that never say "Invalid Date", and no repeated headlines -->
+<script src="resources/flight-why.js"></script>  <!-- Dec 26 2026: "Here's why" on flight cards, linked to the Rhetoric page -->
 </head>
 <body data-asifah-ladder="off">
 <!-- Nov 3 2026: logo watermark removed -- the regional page carries its bespoke background.
@@ -2625,7 +2626,7 @@ async function loadFlightCancellations() {
         var data = await resp.json();
 
         var countEl = document.getElementById('flight-count');
-        if (countEl) countEl.textContent = data.count || 0;
+        if (countEl) countEl.textContent = AsifahFlightWhy.active(data.cancellations).length;   // Dec 26 2026: resumptions are not disruptions
 
         if (!data.cancellations || data.cancellations.length === 0) {
             container.innerHTML = '<div class="flight-empty">✅ No active flight disruptions found for Western Hemisphere</div>';
@@ -2641,14 +2642,16 @@ async function loadFlightCancellations() {
             }
             html += '<div class="flight-card">' +
                 '<span class="flight-card-status ' + esc(status) + '">' + esc(status) + '</span>' +
-                '<div class="flight-airline">✈️ ' + esc(f.airline || 'Unknown Airline') + '</div>' +
+                '<div class="flight-airline">✈️ ' + esc(AsifahFlightWhy.airline(f)) + '</div>' +
                 '<div class="flight-route">🗺️ ' + esc(f.route || '') + '</div>' +
                 '<div class="flight-headline">' + esc(f.headline || '') + '</div>' +
                 '<div class="flight-meta">' +
                     (dateStr ? '<span>📅 ' + esc(dateStr) + '</span>' : '') +
                     (f.duration && f.duration !== 'Unknown' ? '<span>⏱️ ' + esc(f.duration) + '</span>' : '') +
+                    (AsifahFlightWhy.outlets(f) ? '<span>🗞️ ' + AsifahFlightWhy.outlets(f) + '</span>' : '') +
                 '</div>' +
                 (f.source_url ? '<div class="flight-source"><a href="' + safeUrl(f.source_url) + '" target="_blank" rel="noopener">Read more ↗</a></div>' : '') +
+                AsifahFlightWhy.html(f) +
             '</div>';
         });
         html += '</div>';
