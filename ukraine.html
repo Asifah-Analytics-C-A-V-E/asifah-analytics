@@ -446,7 +446,10 @@
                 <a href="https://www.asifahanalytics.com/military.html" target="_blank" rel="noopener" style="flex-shrink:0;padding:6px 14px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:6px;color:white;text-decoration:none;font-size:11px;font-weight:bold;white-space:nowrap;">🎖️ Military Posture Tracker →</a>
             </div>
             <div class="map-subtitle" data-i18n="mapSubtitle">Interactive map: frontline zones, occupied territories, IDP hosting oblasts, nuclear plants, and key cities.</div>
+            <!-- Dec 26 2026: the front line is read from a daily file (scripts/ukraine_front.py), not typed in -->
+            <div id="frontLineNote" style="font-size:13px;line-height:1.55;margin-bottom:10px;">Reading the latest front line&hellip;</div>
             <div id="ukraineMap" style="width:100%;height:500px;border:2px solid var(--card-border);border-radius:8px;"></div>
+            <div id="frontLineCredit" style="font-size:11px;opacity:.75;line-height:1.5;margin-top:8px;"></div>
         </div>
 
         <!-- HUMANITARIAN DASHBOARD -->
@@ -712,6 +715,70 @@ function asifahArticleDate(v, loc, opts) {
         setTimeout(()=>{const o=document.getElementById('loadingOverlay');if(o)o.classList.add('hidden')},500);
     }
 
+    // ── FRONT LINE (daily) ──
+    // Made once a day on GitHub from VIINA (Georgetown University, ODbL). See scripts/ukraine_front.py.
+    const FRONT_URL='https://raw.githubusercontent.com/Asifah-Analytics-C-A-V-E/asifah-analytics/live-data/ukraine-front.json';
+    const FRONT_OLD_DAYS=14;
+    let frontPromise=null;
+    function escFront(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+    function frontDate(iso){const d=new Date(iso+'T12:00:00Z');return isNaN(d)?escFront(iso):d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'});}
+    function loadFront(){
+        if(!frontPromise)frontPromise=fetch(FRONT_URL).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+            .then(d=>{if(!d||!Array.isArray(d.front)||!d.front.length||!Array.isArray(d.areas))throw new Error('empty file');return d;})
+            .catch(e=>{frontPromise=null;console.warn('[Ukraine Map] front line not read:',e.message);return null;});
+        return frontPromise;
+    }
+    async function drawFrontLine(map){
+        const d=await loadFront();
+        if(map!==ukraineMap)return;                    // the map was redrawn (theme change) while we waited
+        const note=document.getElementById('frontLineNote'),credit=document.getElementById('frontLineCredit');
+        if(!d){
+            drawOldFrontLine(map);
+            if(note)note.textContent='The daily front line could not be read. The shaded areas and the line are old, hand-drawn estimates. Do not use them for current positions.';
+            if(credit)credit.textContent='';
+            return;
+        }
+        L.polygon(d.areas,{stroke:false,fillColor:'#ef4444',fillOpacity:0.22}).addTo(map)
+            .bindPopup('<b>Russian control</b><br>About '+escFront(d.occupied_pct)+'% of Ukraine, Crimea included. Map date: '+frontDate(d.as_of)+'.');
+        L.polyline(d.front,{color:'#f97316',weight:3,opacity:0.9}).addTo(map)
+            .bindPopup('<b>Front line</b><br>Map date: '+frontDate(d.as_of)+'. Drawn around towns and villages, so it can be a few km off in open country.');
+        ((d.contested||{}).places||[]).forEach(p=>{
+            L.circleMarker([p.lat,p.lon],{radius:5,color:'#a855f7',fillColor:'#a855f7',fillOpacity:0.8,weight:1}).addTo(map)
+                .bindPopup('<b>'+escFront(p.name)+'</b><br>Contested: the two sides still fight for this place.');
+        });
+        if(note)note.innerHTML=frontNote(d);
+        if(credit)credit.innerHTML='Front line and control: '+escFront(d.credit||'VIINA 2.0, Georgetown University.')+' '+
+            '<a href="https://github.com/zhukovyuri/VIINA" target="_blank" rel="noopener" style="color:inherit;">Source</a>, made available under the '+
+            '<a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener" style="color:inherit;">Open Database License (ODbL)</a>. '+
+            'It takes a majority vote of five maps, among them DeepStateMap and ISW. Blue area: Ukrainian positions inside Russia, drawn by hand.';
+    }
+    function frontNote(d){
+        const names=l=>l.places.slice(0,5).map(p=>escFront(p.name)).join(', ')+(l.count>5?' and '+(l.count-5)+' more':'');
+        const many=n=>n===1?'1 town or village':n+' towns and villages';
+        const c=d.changes;let s='<strong>Russia controls about '+escFront(d.occupied_pct)+'% of Ukraine, Crimea included</strong> (map date: '+frontDate(d.as_of)+').';
+        if(c&&c.to_russia&&c.to_ukraine){
+            const r=c.to_russia,u=c.to_ukraine;
+            if(!r.count&&!u.count)s+=' No town or village changed hands since '+frontDate(c.since)+'.';
+            else{
+                s+=' Since '+frontDate(c.since)+', ';
+                s+=r.count?'Russia took '+many(r.count)+' ('+names(r)+')':'Russia took no towns or villages';
+                s+=u.count?', and Ukraine took back '+many(u.count)+' ('+names(u)+').':', and Ukraine took back none.';
+            }
+        }
+        s+=' <span>Why it matters: the line shows who gains ground, and that shapes what each side asks for in talks.</span>';
+        const age=(Date.now()-new Date(d.as_of+'T12:00:00Z'))/864e5;
+        if(age>FRONT_OLD_DAYS)s+=' <strong>This map is '+Math.round(age)+' days old, so the line can have moved.</strong>';
+        return s;
+    }
+    // Shown only when the daily file cannot be read. Hand-drawn estimates from an earlier version of this page.
+    function drawOldFrontLine(map){
+        L.polygon([[44.4,32.5],[45.5,32.5],[46.2,33.5],[46.1,35.3],[45.3,36.6],[44.5,34.0]],{color:'#ef4444',fillColor:'#ef4444',fillOpacity:0.2,dashArray:'5,5',weight:2}).addTo(map).bindPopup('<b>Crimea</b><br>Occupied since 2014. Russia\'s Black Sea Fleet largely withdrawn to Novorossiysk.');
+        L.polygon([[48.0,37.0],[49.0,38.5],[48.5,39.5],[47.5,39.0],[47.0,38.0],[47.5,37.0]],{color:'#ef4444',fillColor:'#ef4444',fillOpacity:0.15,dashArray:'5,5',weight:2}).addTo(map).bindPopup('<b>Occupied Donetsk/Luhansk</b><br>Active frontline. Most intense fighting in Donetsk axis.');
+        L.polygon([[46.5,34.0],[47.5,35.0],[47.8,36.5],[47.0,37.0],[46.2,35.5]],{color:'#ef4444',fillColor:'#ef4444',fillOpacity:0.15,dashArray:'5,5',weight:2}).addTo(map).bindPopup('<b>Occupied Zaporizhzhia/Kherson (left bank)</b><br>Russia controls ~60% of Zaporizhzhia, left bank Kherson.');
+
+        L.polyline([[46.6,33.3],[47.3,35.5],[48.0,36.0],[48.5,37.5],[49.0,38.0],[49.5,38.0],[50.0,37.5]],{color:'#f97316',weight:4,opacity:0.8,dashArray:'10,5'}).addTo(map).bindPopup('<b>Approximate Front Line</b><br>~1,200 km of active contact line. Heaviest fighting in Donetsk sector.');
+    }
+
     // ── LEAFLET MAP ──
     let ukraineMap=null;
     function circleIcon(color,size){return L.divIcon({className:'',html:`<div style="width:${size}px;height:${size}px;background:${color};border-radius:50%;border:2px solid rgba(255,255,255,.8);box-shadow:0 0 6px ${color}"></div>`,iconSize:[size,size],iconAnchor:[size/2,size/2]})}
@@ -730,13 +797,8 @@ function asifahArticleDate(v, loc, opts) {
         ukraineMap=L.map('ukraineMap',{center:[48.5,34],zoom:6,scrollWheelZoom:false});
         L.tileLayer(tiles,{maxZoom:18,subdomains:'abcd',attribution:'© OpenStreetMap contributors © CARTO'}).addTo(ukraineMap);
 
-        // Occupied territories (approximate shaded polygons)
-        const crimea=L.polygon([[44.4,32.5],[45.5,32.5],[46.2,33.5],[46.1,35.3],[45.3,36.6],[44.5,34.0]],{color:'#ef4444',fillColor:'#ef4444',fillOpacity:0.2,dashArray:'5,5',weight:2}).addTo(ukraineMap).bindPopup('<b>Crimea</b><br>Occupied since 2014. Russia\'s Black Sea Fleet largely withdrawn to Novorossiysk.');
-        const donbas=L.polygon([[48.0,37.0],[49.0,38.5],[48.5,39.5],[47.5,39.0],[47.0,38.0],[47.5,37.0]],{color:'#ef4444',fillColor:'#ef4444',fillOpacity:0.15,dashArray:'5,5',weight:2}).addTo(ukraineMap).bindPopup('<b>Occupied Donetsk/Luhansk</b><br>Active frontline. Most intense fighting in Donetsk axis.');
-        const zapKher=L.polygon([[46.5,34.0],[47.5,35.0],[47.8,36.5],[47.0,37.0],[46.2,35.5]],{color:'#ef4444',fillColor:'#ef4444',fillOpacity:0.15,dashArray:'5,5',weight:2}).addTo(ukraineMap).bindPopup('<b>Occupied Zaporizhzhia/Kherson (left bank)</b><br>Russia controls ~60% of Zaporizhzhia, left bank Kherson.');
-
-        // Frontline zones (approximate)
-        const frontline=L.polyline([[46.6,33.3],[47.3,35.5],[48.0,36.0],[48.5,37.5],[49.0,38.0],[49.5,38.0],[50.0,37.5]],{color:'#f97316',weight:4,opacity:0.8,dashArray:'10,5'}).addTo(ukraineMap).bindPopup('<b>Approximate Front Line</b><br>~1,200 km of active contact line. Heaviest fighting in Donetsk sector.');
+        // Occupied area and front line: daily data when it can be read, the old hand-drawn shapes if not
+        drawFrontLine(ukraineMap);
 
         // Key cities
         const cities=[
@@ -770,7 +832,7 @@ function asifahArticleDate(v, loc, opts) {
         legend.onAdd=function(){
             const d=L.DomUtil.create('div');
             d.style.cssText='background:rgba(0,0,0,.8);color:white;padding:10px 14px;border-radius:8px;font-size:11px;line-height:1.8';
-            d.innerHTML='<b>Legend</b><br><span style="color:#ef4444">■</span> Occupied Territory<br><span style="color:#f97316">━</span> Approx. Front Line<br><span style="color:#1e3a5f">●</span> Key Cities<br><span style="color:#ff00ff">●</span> Nuclear Plants<br><span style="color:#3b82f6">■</span> Kursk Incursion';
+            d.innerHTML='<b>Legend</b><br><span style="color:#ef4444">■</span> Russian control<br><span style="color:#f97316">━</span> Front line<br><span style="color:#a855f7">●</span> Contested place<br><span style="color:#1e3a5f">●</span> Key Cities<br><span style="color:#ff00ff">●</span> Nuclear Plants<br><span style="color:#3b82f6">■</span> Kursk Incursion';
             return d;
         };
         legend.addTo(ukraineMap);
