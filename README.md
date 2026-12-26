@@ -88,7 +88,7 @@ attention.
 | **Stability pages** | 65 country pages (`*-stability.html`) | Deeper per-country context — economic, humanitarian, political and conflict indicators. |
 
 **Thematic and reference:** `mission.html`, `rhetoric-index.html`,
-`captagon-trade.html`, `hizballah-financing.html`, `iran-protests.html`,
+`captagon-trade.html`, `hizballah-financing.html`, `bukele-model.html`, `iran-protests.html`,
 `syria-conflicts.html`, `privacy.html`, plus one-pager PDFs under `resources/`.
 
 ### Running through all of it
