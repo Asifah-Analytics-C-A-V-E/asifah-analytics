@@ -1162,6 +1162,9 @@ function renderConvergencePanel(panel) {
                     ${tracker.name}
                 </div>
                 <div class="tracker-actors">${tracker.actors}</div>
+                ${data && data.level_reason_text
+                    ? `<div style="font-size:11.5px;line-height:1.45;color:var(--text-primary);margin-top:6px;border-left:3px solid #f59e0b;padding-left:8px;">📡 ${String(data.level_reason_text).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>`
+                    : ''}
             </div>
             <div class="tracker-middle">
                 <div class="tracker-vectors">${vectorPills}</div>
@@ -1386,7 +1389,7 @@ async function updateBluf(_resolvedUnused) {
         if (!s || typeof s.level !== 'number') return data;
         return Object.assign({}, data, {
             theatre_level: s.level, theatre_label: s.label, theatre_color: s.color,
-            peak_wheel_level: 0, peak_vector_level: 0
+            peak_wheel_level: 0, peak_vector_level: 0, level_reason_text: whyLevel(s)
         });
     }
 
@@ -1450,6 +1453,14 @@ async function updateBluf(_resolvedUnused) {
     // Adapt a BLUF theatre_summary entry into the shape renderTrackerBanner
     // expects. Lets a discovered tracker render fully from data we ALREADY have,
     // instead of blanking out when it has no /summary endpoint of its own.
+    // Dec 24 2026: why the country is at its level, as the regional summary says it
+    // (theatre_summary[id].level_reason, level_reasons.py on the backend). The
+    // banner shows the reason; the source headline stays on the country page.
+    function whyLevel(s) {
+        const w = s && s.level_reason;
+        return w && w.reason ? String(w.reason) : '';
+    }
+
     function blufDataToTrackerData(s) {
         if (!s) return null;
         return {
@@ -1460,6 +1471,7 @@ async function updateBluf(_resolvedUnused) {
             article_count:            s.article_count,
             vector_levels:            s.vector_levels || {},
             scanned_at:               s.timestamp,
+            level_reason_text:        whyLevel(s),
             _from_bluf:               true,
         };
     }
