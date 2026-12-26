@@ -16,6 +16,7 @@
     <!-- Nov 3 2026: + Argentina, Canada, Paraguay cards; NOTAM widget reads Airspace Watch (/api/notams was a 404); travel advisories always show (link fallback when the scrape is unread); escaping on headlines and NOTAMs -->
     <!-- Nov 4 2026 (night): Canada and Paraguay rhetoric tracker buttons. Nov 4 (eve): Argentina and Mexico. -->
     <!-- Dec 6 2026 (b): Bolivia + Honduras cards (stability pages coming; scan, travel advisory, weather, military posture live). -->
+    <!-- Dec 26 2026: El Salvador card (stability and rhetoric pages live); Haiti card text and rhetoric link. -->
     <!-- Dec 21 2026: Bolivia and Honduras stability pages and rhetoric trackers live. -->
     <!-- Dec 6 2026: Panama card -- rhetoric tracker button, rebuilt stability page, current context. -->
     <!-- Nov 4 2026: Argentina / Canada / Paraguay cards link to their stability pages; Chile, Venezuela and Cuba button text brought up to date (Kast, post-Maduro, "Is Cuba next?") -->
@@ -602,7 +603,7 @@
         <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:rgba(255,255,255,0.4);margin-bottom:30px;">
             <div id="loadStep1" style="color:rgba(100,220,255,0.9);">🔄 Connecting to backend...</div>
             <div id="loadStep2">⏳ Waking up server (cold starts ~30s)...</div>
-            <div id="loadStep3">⏳ Loading cached scores for 15 countries...</div>
+            <div id="loadStep3">⏳ Loading cached scores for 16 countries...</div>
             <div id="loadStep4">⏳ Loading travel advisories...</div>
             <div id="loadStep5">⏳ Loading weather &amp; military posture...</div>
             <div id="loadStep6">⏳ Rendering dashboard...</div>
@@ -677,7 +678,7 @@
     <div data-asifah-markets="region:wha" data-gauges="true"></div>
 
 <!-- ======================================================== -->
-<!-- CARD TEMPLATE — repeated for all 15 countries            -->
+<!-- CARD TEMPLATE — repeated for all 16 countries            -->
 <!-- Order: alphabetical; Bolivia + Honduras added Dec 6 2026 -->
 <!-- ======================================================== -->
 
@@ -1204,6 +1205,81 @@
     </div>
 </div>
 
+<!-- EL SALVADOR (Dec 26 2026) -->
+<div class="target-card collapsed medium-threat" id="el_salvador-card" onclick="handleCardClick('el_salvador',event)">
+    <div class="card-collapsed-view">
+        <div class="collapsed-header">
+            <div class="collapsed-title">🇸🇻 El Salvador</div>
+            <button class="collapse-toggle-btn" onclick="expandCard('el_salvador',event)">▼ Expand</button>
+        </div>
+        <div class="collapsed-metric">
+            <div class="collapsed-metric-label">Pressure Index</div>
+            <div class="collapsed-metric-value">
+                <span class="collapsed-percentage" id="el_salvador-collapsed-pct">—</span>
+                <div class="collapsed-bar"><div class="collapsed-bar-fill" id="el_salvador-collapsed-bar" style="width:0%"></div></div>
+            </div>
+        </div>
+        <div class="collapsed-timestamp" id="el_salvador-collapsed-ts"></div>
+        <div id="el_salvador-travel-advisory-collapsed"></div>
+        <div class="expand-instructions">Click to expand full analysis</div>
+    </div>
+    <div class="card-expanded-view">
+        <h3>🇸🇻 El Salvador</h3>
+        <a href="el_salvador-stability.html" class="stability-live">🇸🇻 El Salvador Stability Index<span class="btn-subtitle">Bukele, the February vote, emergency powers, money from abroad, the army in Haiti</span></a>
+        <a href="rhetoric-el_salvador.html" class="rhetoric-live">🇸🇻 El Salvador Rhetoric Tracker<span class="btn-subtitle">Bukele, the army in Haiti, the vote, prisons, the US</span></a>
+        <div class="context-box" id="el_salvador-context">El Salvador is calm at home and at war abroad. About 2,000 of its soldiers fight gangs in Haiti. President Bukele asks for a third term on February 28, 2027. Police say that homicides are down about 97% from 2019, under emergency powers that put more than 90,000 people in jail. Money sent home from the United States is about 27% of the economy.</div>
+        <div class="card-scan-controls">
+            <div class="card-time-window">
+                <label><input type="radio" name="el_salvador-days" value="1"> 24hrs</label>
+                <label><input type="radio" name="el_salvador-days" value="2"> 48hrs</label>
+                <label><input type="radio" name="el_salvador-days" value="7" checked> 7 days</label>
+                <label><input type="radio" name="el_salvador-days" value="30"> 30 days</label>
+            </div>
+            <button class="card-scan-button" id="el_salvador-scan-btn" onclick="scanCountry('el_salvador',event)">🔍 Scan OSINT — Update Forecast</button>
+            <div class="loading" id="el_salvador-loading"><div class="loading-spinner"></div>Scanning intelligence sources...</div>
+        </div>
+        <div class="probability-display">
+            <div class="probability-label">Pressure Index</div>
+            <div class="gauge-container">
+                <svg class="gauge-svg" width="200" height="200" viewBox="0 0 200 200">
+                    <circle cx="100" cy="100" r="81" fill="none" stroke="#e5e7eb" stroke-width="18"/>
+                    <circle class="gauge-progress medium" id="el_salvador-gauge" cx="100" cy="100" r="81" stroke-dasharray="0 509"/>
+                </svg>
+                <div class="gauge-text medium" id="el_salvador-pct">—</div>
+            </div>
+        </div>
+        <div class="intel-sources" id="el_salvador-intel-sources">
+            <span class="intel-sources-label">Signals:</span>
+            <span class="intel-pill inactive">🌐 GDELT</span>
+            <span class="intel-pill inactive">📰 RSS</span>
+            <span class="intel-pill inactive">🦋 Bluesky</span>
+            <span class="intel-pill inactive">✈️ Telegram</span>
+            <span class="intel-pill inactive">💬 Reddit</span>
+        </div>
+        <div class="weather-section">
+            <div class="weather-title">📅 7-Day Forecast — San Salvador</div>
+            <div class="weather-forecast" id="el_salvador-weather-forecast"><div class="weather-loading">Loading weather...</div></div>
+        </div>
+        <div class="timeline-display">
+            <div class="timeline-label">Projected Instability Timeline</div>
+            <div class="timeline-value" id="el_salvador-timeline-value">Run scan to generate projection</div>
+            <div class="timeline-bar">
+                <div class="timeline-segment" id="el_salvador-tl-0">0–30d</div>
+                <div class="timeline-segment" id="el_salvador-tl-1">31–90d</div>
+                <div class="timeline-segment" id="el_salvador-tl-2">91–180d</div>
+                <div class="timeline-segment" id="el_salvador-tl-3">180+d</div>
+            </div>
+        </div>
+        <div id="el_salvador-travel-advisory"></div>
+        <div id="el_salvador-mil-posture" class="mil-posture-awaiting">⚡ Military posture data loading...</div>
+        <div class="headlines-section">
+            <h4>Top Signals</h4>
+            <div id="el_salvador-headlines-list"><div class="signals-placeholder">🔍 Run OSINT scan to populate signals</div></div>
+        </div>
+        <button class="collapse-toggle-btn" style="margin-top:15px;width:100%;" onclick="collapseCard('el_salvador',event)">▲ Collapse</button>
+    </div>
+</div>
+
 <!-- HAITI -->
 <div class="target-card collapsed high-threat" id="haiti-card" onclick="handleCardClick('haiti',event)">
     <div class="card-collapsed-view">
@@ -1224,8 +1300,9 @@
     </div>
     <div class="card-expanded-view">
         <h3>🇭🇹 Haiti</h3>
-        <a href="haiti-stability.html" class="stability-live">🇭🇹 Haiti Stability Index<span class="btn-subtitle">Failed state, Viv Ansanm gang coalition & Kenya MSS</span></a>
-        <div class="context-box" id="haiti-context">Failed state. MSS/Viv Ansanm gang coalition controls majority of Port-au-Prince. Kenyan-led security mission active. No functioning central government.</div>
+        <a href="haiti-stability.html" class="stability-live">🇭🇹 Haiti Stability Index<span class="btn-subtitle">Gangs, foreign forces, the July 18 vote, hunger &amp; displacement</span></a>
+        <a href="rhetoric-haiti.html" class="rhetoric-live">🇭🇹 Haiti Rhetoric Tracker<span class="btn-subtitle">Gangs, El Salvador, the UN force, the US, the Dominican Republic</span></a>
+        <div class="context-box" id="haiti-context">Gangs hold about half of the capital, Port-au-Prince. A UN-backed force and about 2,000 Salvadoran soldiers fight them beside the Haitian police. Prime Minister Fils-Aimé governs with no parliament and no president. Haiti plans to vote on July 18, 2027. About 1.5 million people have fled their homes.</div>
         <div class="card-scan-controls">
             <div class="card-time-window">
                 <label><input type="radio" name="haiti-days" value="1"> 24hrs</label>
@@ -1881,11 +1958,11 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function safeUrl(u){var s=String(u||'').trim();return /^https?:\/\//i.test(s)?esc(s):'#';}
 var TA_LINKS = {
     argentina:'argentina', bolivia:'bolivia', brazil:'brazil', canada:'canada', chile:'chile', colombia:'colombia', cuba:'cuba',
-    haiti:'haiti', honduras:'honduras', mexico:'mexico', panama:'panama', paraguay:'paraguay', peru:'peru', venezuela:'venezuela'
+    el_salvador:'el-salvador', haiti:'haiti', honduras:'honduras', mexico:'mexico', panama:'panama', paraguay:'paraguay', peru:'peru', venezuela:'venezuela'
 };
 var COUNTRIES_ENDPOINT= WHA_API + '/api/wha/countries';
 
-var COUNTRIES = ['argentina','bolivia','brazil','canada','chile','colombia','cuba','haiti','honduras','mexico','panama','paraguay','peru','us','venezuela'];
+var COUNTRIES = ['argentina','bolivia','brazil','canada','chile','colombia','cuba','el_salvador','haiti','honduras','mexico','panama','paraguay','peru','us','venezuela'];
 
 var WEATHER_CAPITALS = {
     brazil:    { lat:-15.7801, lon:-47.9292 },
@@ -1896,6 +1973,7 @@ var WEATHER_CAPITALS = {
     colombia:  { lat:  4.7110, lon:-74.0721 },
     cuba:      { lat: 23.1136, lon:-82.3666 },
     haiti:     { lat: 18.5944, lon:-72.3074 },
+    el_salvador: { lat: 13.6929, lon:-89.2182 }, // San Salvador
     honduras:  { lat: 14.0723, lon:-87.1921 },   // Tegucigalpa
     bolivia:   { lat:-16.4897, lon:-68.1193 },   // La Paz (seat of government)
     mexico:    { lat: 19.4326, lon:-99.1332 },
@@ -1988,7 +2066,7 @@ var TRANSLATIONS={
         recentHeadlines:'Recent Headlines',
         dataWindowLabel:'Data window:',
         aboutTitle:'About This Index',
-        aboutText:'Asifah Analytics is a personal-time, open-source OSINT geopolitical intelligence platform. The Western Hemisphere Pressure Index tracks pressure buildup toward instability, conflict, or political rupture across 15 countries using GDELT, NewsAPI, RSS feeds, and regional Spanish/Portuguese sources.',
+        aboutText:'Asifah Analytics is a personal-time, open-source OSINT geopolitical intelligence platform. The Western Hemisphere Pressure Index tracks pressure buildup toward instability, conflict, or political rupture across 16 countries using GDELT, NewsAPI, RSS feeds, and regional Spanish/Portuguese sources.',
         sourcesTitle:'Data Sources',
         sourcesText:'GDELT Project · NewsAPI · Google News RSS · Open-Meteo (weather) · U.S. State Dept Travel Advisories · ME Backend Military Tracker',
         backendTitle:'Backend',
@@ -2000,7 +2078,7 @@ var TRANSLATIONS={
         cautionText:'Following the launch of U.S. combat operations in Iran, Americans worldwide and especially in the Middle East should follow the guidance in the latest security alerts issued by the nearest U.S. embassy or consulate.',
         loadStep1:'🔄 Connecting to backend...',
         loadStep2:'⏳ Waking up server (cold starts ~30s)...',
-        loadStep3:'⏳ Loading cached scores for 15 countries...',
+        loadStep3:'⏳ Loading cached scores for 16 countries...',
         loadStep4:'⏳ Loading travel advisories...',
         loadStep5:'⏳ Loading weather & military posture...',
         loadStep6:'⏳ Rendering dashboard...',

@@ -167,12 +167,13 @@
       projection: 'naturalEarth', h: 640,
       box: [[-168, -56], [-34, 64]],                // v1.2.0: was to 72N -- a third of the map was empty Arctic
       labelAt: { us: [-99, 39], canada: [-102, 58] },
-      nudge: { cuba: [10, -14], haiti: [34, 6], panama: [-36, 10] },
+      nudge: { cuba: [10, -14], haiti: [34, 6], panama: [-36, 10], el_salvador: [-44, 10] },
       countries: [
         [32, 'argentina', 'argentina-card', 'Argentina'], [68, 'bolivia', 'bolivia-card', 'Bolivia'],
         [76, 'brazil', 'brazil-card', 'Brazil'],
         [124, 'canada', 'canada-card', 'Canada'], [152, 'chile', 'chile-card', 'Chile'],
         [170, 'colombia', 'colombia-card', 'Colombia'], [192, 'cuba', 'cuba-card', 'Cuba'],
+        [222, 'el_salvador', 'el_salvador-card', 'El Salvador'],
         [332, 'haiti', 'haiti-card', 'Haiti'], [340, 'honduras', 'honduras-card', 'Honduras'],
         [484, 'mexico', 'mexico-card', 'Mexico'],
         [591, 'panama', 'panama-card', 'Panama'], [600, 'paraguay', 'paraguay-card', 'Paraguay'],
