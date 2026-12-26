@@ -129,7 +129,6 @@ Public sources  ──►  Theatre backends  ──►  Shared Redis  ──► 
 | `asifah-asia-backend` | Asia and the Pacific |
 | `asifah-wha-backend` | Western Hemisphere |
 | `asifah-africa-backend` | Africa |
-| `lebanon-stability-backend` | Lebanon economic indicators |
 
 **Front end:** vanilla JavaScript, no build step, no framework. GitHub Pages with
 a custom domain through Cloudflare. Shared stylesheet and shell script under
