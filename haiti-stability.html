@@ -1007,7 +1007,7 @@ footer .footer-copyright {
         <div class="section-title" style="margin-bottom:0;">🌍 Displacement — Refugees, Asylum Seekers &amp; the Displaced (UNHCR)</div>
         <span id="htDispPill" class="pa-pill">LOADING…</span>
     </div>
-    <div class="ar-sub" style="margin-top:8px;">UNHCR's annual end-of-year counts. These are stock figures (how many people, not how many moved this month); people displaced inside Haiti are in the hunger and flight card above.</div>
+    <div class="ar-sub" style="margin-top:8px;">UNHCR's latest counts. These are stock figures (how many people, not how many moved this month); people displaced inside Haiti are in the hunger and flight card above.</div>
     <div class="pa-canal-grid">
         <div class="pa-canal-col">
             <div class="ar-watch-title">🧳 Haitians abroad (refugees + asylum seekers)</div>
@@ -1208,6 +1208,9 @@ async function loadRhetoric() {
 // ── displacement (UNHCR, shared scanner on the Middle East backend) ──
 const ME_BACKEND = 'https://asifah-backend.onrender.com';
 function fmtN(n) { return (Number(n) || 0).toLocaleString(); }
+// Dec 26 2026: UNHCR closes a year's count the June after. Until then its figure for that year
+// is an update from inside the year, so the page does not call it "end-of-year".
+function asOf(y) { return !y ? 'date not given' : new Date() >= new Date(Number(y) + 1, 5, 10) ? 'end-' + y : 'latest ' + y + ' count'; }
 function yoyLine(y) {
     if (!y || !y.prior_year || typeof y.pct_change !== 'number') return '';
     return ' Change from end-' + y.prior_year + ': ' + (y.delta >= 0 ? '+' : '') + fmtN(y.delta) + ' (' + (y.pct_change >= 0 ? '+' : '') + y.pct_change + '%).';
@@ -1224,18 +1227,18 @@ async function loadDisplacement() {
         el('htDispFledRead').textContent = 'We have not read the UNHCR figures yet. That does not mean zero. They refresh once a day.';
         return;
     }
-    pill('htDispPill', 'END-' + ((o && o.data_year) || (h && h.data_year) || '?'), '#38bdf8');
+    pill('htDispPill', asOf((o && o.data_year) || (h && h.data_year)).toUpperCase(), '#38bdf8');
     if (o) {
         el('htDispFled').textContent = fmtN(o.total_fled);
-        el('htDispFledRead').textContent = fmtN(o.refugees) + ' refugees and ' + fmtN(o.asylum_seekers) + ' asylum seekers, end-' + o.data_year + '.' + yoyLine(o.yoy) + ' Largest host countries:';
+        el('htDispFledRead').textContent = fmtN(o.refugees) + ' refugees and ' + fmtN(o.asylum_seekers) + ' asylum seekers, ' + asOf(o.data_year) + '.' + yoyLine(o.yoy) + ' Largest host countries:';
         el('htDispFledTop').innerHTML = topList(o.top_destinations) || '<li>No host country breakdown this year.</li>';
         el('htDispIdps').textContent = o.idps ? fmtN(o.idps) : 'None listed';
-        el('htDispIdpsRead').textContent = o.idps ? 'Internally displaced people counted by UNHCR, end-' + o.data_year + '.'
-            : 'UNHCR lists no internally displaced figure for end-' + o.data_year + '. UNHCR counts IDPs only where it works with them, so this is not proof of none.';
+        el('htDispIdpsRead').textContent = o.idps ? 'Internally displaced people counted by UNHCR, ' + asOf(o.data_year) + '.'
+            : 'UNHCR lists no internally displaced figure for ' + asOf(o.data_year) + '. UNHCR counts IDPs only where it works with them, so this is not proof of none.';
     }
     if (h) {
         el('htDispHosted').textContent = fmtN(h.total);
-        el('htDispHostedRead').textContent = fmtN(h.refugees) + ' refugees and ' + fmtN(h.asylum_seekers) + ' asylum seekers, end-' + h.data_year + '.' + yoyLine(h.yoy) + ' Largest countries of origin:';
+        el('htDispHostedRead').textContent = fmtN(h.refugees) + ' refugees and ' + fmtN(h.asylum_seekers) + ' asylum seekers, ' + asOf(h.data_year) + '.' + yoyLine(h.yoy) + ' Largest countries of origin:';
         el('htDispHostedTop').innerHTML = topList(h.top_origins) || '<li>No origin breakdown this year.</li>';
     }
 }
