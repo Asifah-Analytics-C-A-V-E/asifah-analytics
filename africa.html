@@ -469,6 +469,7 @@
     <link rel="stylesheet" href="resources/asifah-standard-shell.css">
 <script src="resources/prediction-markets.js" defer></script>
 <script src="resources/headline-utils.js"></script>  <!-- Dec 23 2026: headline dates that never say "Invalid Date", and no repeated headlines -->
+<script src="resources/flight-why.js"></script>  <!-- Dec 26 2026: "Here's why" on flight cards, linked to the Rhetoric page -->
 </head>
 <body data-asifah-ladder="off">
 <!-- Nov 1 2026: logo watermark removed -- regional pages carry their bespoke background instead. -->
@@ -2825,15 +2826,17 @@ function displayFlights(data){
         return '<div class="flight-card'+(passed?' passed':'')+'">'+
             '<span class="flight-card-status '+esc(status)+'">'+esc(status)+'</span>'+
             (passed?'<span class="flight-card-status Passed">End date passed</span>':'')+
-            '<div class="flight-airline">✈️ '+esc(d.airline||'Not named')+'</div>'+
+            '<div class="flight-airline">✈️ '+esc(AsifahFlightWhy.airline(d))+'</div>'+
             '<div class="flight-route">'+esc(d.flag||'🗺️')+' '+esc(d.route||d.destination||'')+'</div>'+
             '<div class="flight-headline">'+esc(d.headline||d.title||'')+'</div>'+
             '<div class="flight-meta">'+
                 (d.date&&fmt(d.date)?'<span>📅 '+fmt(d.date)+'</span>':(d.since?'<span>📅 since '+esc(d.since)+'</span>':''))+
                 (d.duration&&d.duration!=='Unknown'?'<span>⏱️ '+esc(d.duration)+'</span>':'')+
+                (AsifahFlightWhy.outlets(d)?'<span>🗞️ '+AsifahFlightWhy.outlets(d)+'</span>':'')+
                 (d.reason?'<span>📌 '+esc(d.reason)+'</span>':'')+(extra||'')+
             '</div>'+
             (d.source_url?'<div class="flight-source"><a href="'+esc(d.source_url)+'" target="_blank" rel="noopener">'+(d.source?esc(d.source)+' ':'Source ')+'↗</a></div>':'')+
+            AsifahFlightWhy.html(d)+
         '</div>';
     }
     if(active.length){

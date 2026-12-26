@@ -3233,6 +3233,7 @@
     <link rel="stylesheet" href="resources/asifah-standard-shell.css">
 <script src="resources/prediction-markets.js" defer></script>
 <script src="resources/headline-utils.js"></script>  <!-- Dec 23 2026: headline dates that never say "Invalid Date", and no repeated headlines -->
+<script src="resources/flight-why.js"></script>  <!-- Dec 26 2026: "Here's why" on flight cards, linked to the Rhetoric page -->
 </head>
 <body data-asifah-ladder="off">
 <!-- Nov 6 2026: logo watermark removed -- the regional page carries its bespoke background (Middle East). -->
@@ -8027,7 +8028,12 @@ async function updateFlightCancellations() {
             }
             
             badge.className = 'flight-status-badge active';
-            badge.innerHTML = `<span>Active Disruptions (${cancellations.length})</span>`;
+            // Dec 26 2026: the badge counts disruptions only. Resumptions stay on the board as green cards.
+            const stopped = AsifahFlightWhy.active(cancellations).length;
+            const back = cancellations.length - stopped;
+            if (!stopped) badge.className = 'flight-status-badge normal';
+            badge.innerHTML = `<span>${stopped ? `Active Disruptions (${stopped})` : 'No Active Disruptions'}${back ? ` · Resumed (${back})` : ''}</span>`;
+            const esc = AsifahFlightWhy.esc;
             
             let html = '';
             cancellations.forEach((cancel, index) => {
@@ -8047,19 +8053,22 @@ async function updateFlightCancellations() {
                 
                 html += `<div class="cancellation-card ${statusClass}${hiddenClass}" data-card-index="${index}">
                     <div class="cancellation-header">
-                        <img src="${logoUrl}" alt="${cancel.airline}" class="airline-logo" onerror="this.style.display='none';">
-                        <div class="cancellation-airline">${cancel.airline || 'Unknown Airline'}</div>
-                        <span class="cancellation-status-badge ${statusClass}">${statusIcon} ${cancel.status || 'Suspended'}</span>
+                        <img src="${logoUrl}" alt="" class="airline-logo" onerror="this.style.display='none';">
+                        <div class="cancellation-airline">${esc(AsifahFlightWhy.airline(cancel))}</div>
+                        <span class="cancellation-status-badge ${statusClass}">${statusIcon} ${esc(cancel.status || 'Suspended')}</span>
                     </div>
                     <div class="cancellation-route">
                         ${flagImageUrl ? `<img src="${flagImageUrl}" style="width:20px; height:15px; vertical-align:middle; margin-right:6px;">` : '✈️'}
-                        ${cancel.route || `${cancel.origin || 'Various'} → ${cancel.destination || 'Unknown'}`}
+                        ${esc(cancel.route || `${cancel.origin || 'Various'} → ${cancel.destination || 'Unknown'}`)}
                     </div>
+                    ${cancel.headline ? `<div style="font-size:13px;line-height:1.45;margin:0 0 8px;">${esc(cancel.headline)}</div>` : ''}
                     <div class="cancellation-details">
                         <div class="detail-row"><strong>📅 Announced:</strong> ${date}</div>
-                        <div class="detail-row"><strong>⏱️ Duration:</strong> ${cancel.duration || 'Indefinite'}</div>
-                        ${cancel.source_url ? `<div class="detail-row"><a href="${cancel.source_url}" target="_blank" rel="noopener noreferrer" class="source-link">📰 View Article →</a></div>` : ''}
+                        <div class="detail-row"><strong>⏱️ Duration:</strong> ${esc(cancel.duration || 'Indefinite')}</div>
+                        ${AsifahFlightWhy.outlets(cancel) ? `<div class="detail-row">🗞️ ${AsifahFlightWhy.outlets(cancel)}</div>` : ''}
+                        ${/^https?:/i.test(cancel.source_url || '') ? `<div class="detail-row"><a href="${esc(cancel.source_url)}" target="_blank" rel="noopener noreferrer" class="source-link">📰 View Article${cancel.source ? ' (' + esc(cancel.source) + ')' : ''} →</a></div>` : ''}
                     </div>
+                    ${AsifahFlightWhy.html(cancel)}
                 </div>`;
             });
             

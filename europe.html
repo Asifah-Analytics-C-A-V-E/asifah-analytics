@@ -854,6 +854,7 @@
     <link rel="stylesheet" href="resources/asifah-standard-shell.css">
 <script src="resources/prediction-markets.js" defer></script>
 <script src="resources/headline-utils.js"></script>  <!-- Dec 23 2026: headline dates that never say "Invalid Date", and no repeated headlines -->
+<script src="resources/flight-why.js"></script>  <!-- Dec 26 2026: "Here's why" on flight cards, linked to the Rhetoric page -->
 </head>
 <body data-asifah-ladder="off">
 <!-- Nov 2 2026: logo watermark removed -- the regional page carries its bespoke background.
@@ -3380,7 +3381,9 @@ async function loadCachedScoresFallback() {
                 : '<div class="no-cancellations" style="grid-column:1/-1;"><div style="font-size:16px;font-weight:bold;margin-bottom:8px;">No carrier suspensions reported</div><div>Nothing in the last 30 days for watched European destinations.</div></div>';
             badge.textContent = st === 'unread' ? 'UNREAD' : 'NONE REPORTED'; badge.className = 'flight-status-badge normal'; return;
         }
-        badge.textContent = `${disruptions.length} DISRUPTION${disruptions.length>1?'S':''}`; badge.className = 'flight-status-badge active';
+        // Dec 26 2026: count the disruptions only. Resumptions stay on the board as ✅ cards.
+        const stopped = AsifahFlightWhy.active(disruptions).length, back = disruptions.length - stopped;
+        badge.textContent = `${stopped} DISRUPTION${stopped===1?'':'S'}${back?` · ${back} RESUMED`:''}`; badge.className = `flight-status-badge ${stopped?'active':'normal'}`;
         renderFlightCards();
     }
 
@@ -3392,14 +3395,16 @@ async function loadCachedScoresFallback() {
             const icon = d.status === 'Resumed' ? '✅' : '🚫';
             const reported = AsifahHeadlines.formatDate(d.date, 'en-US', {month:'short',day:'numeric',year:'numeric'});
             html += `<div class="cancellation-card">
-                <div class="cancellation-airline">${icon} ${_esc(d.airline||'Not named')}${d.status?` · ${_esc(d.status)}`:''}${d.deadline_state==='passed'?' · end date passed':''}</div>
+                <div class="cancellation-airline">${icon} ${_esc(AsifahFlightWhy.airline(d))}${d.status?` · ${_esc(d.status)}`:''}${d.deadline_state==='passed'?' · end date passed':''}</div>
                 <div class="cancellation-details">
                     ${d.route||d.destination?`<div><strong>Route:</strong> ${_esc(d.flag||'')} ${_esc(d.route||d.destination)}</div>`:''}
                     ${d.duration&&d.duration!=='Unknown'?`<div><strong>Declared:</strong> ${_esc(d.duration)}</div>`:''}
                     ${reported?`<div><strong>Reported:</strong> ${_esc(reported)}</div>`:''}
                     ${d.headline||d.title?`<div><strong>Headline:</strong> ${_esc(d.headline||d.title)}</div>`:''}
+                    ${AsifahFlightWhy.outlets(d)?`<div>${AsifahFlightWhy.outlets(d)}</div>`:''}
                     ${d.source_url?`<div><a href="${_esc(_safeUrl(d.source_url))}" target="_blank" rel="noopener" style="color:#2563eb;font-weight:600;">${_esc(d.source||'Source')} →</a></div>`:''}
                 </div>
+                ${AsifahFlightWhy.html(d)}
             </div>`;
         });
         const remaining = flightDisruptionsData.length - flightVisibleCount;
