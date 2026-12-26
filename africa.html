@@ -2253,7 +2253,7 @@
 <section class="footer-info" data-asifah-footer-extra>
     <p><strong>ASIFAH ANALYTICS · AFRICA REGIONAL DASHBOARD</strong></p>
     <p>Updates every 12 hours · Scan OSINT refreshes on demand (rate-limited)</p>
-    <p><strong>Sources:</strong> OSINT aggregation from GDELT (en/fr/ar/sw), NewsAPI, Brave Search, RSS, Telegram, Bluesky · Open-Meteo weather · Airspace Watch: EASA conflict-zone bulletins, the FAA's published flight-restriction list, and open ADS-B traffic counts · Flight Watch: airline announcements via Google News · U.S. State Department travel advisories (public data).</p>
+    <p><strong>Sources:</strong> OSINT aggregation from GDELT (en/fr/ar/sw), NewsAPI, Brave Search, RSS, Telegram, Bluesky · Open-Meteo weather · Airspace Watch: EASA conflict-zone bulletins, the FAA's published flight-restriction list, open ADS-B traffic counts, and GPS Watch (planes that report a poor GPS position; flight data from adsb.lol under the Open Database License) · Flight Watch: airline announcements via Google News · U.S. State Department travel advisories (public data).</p>
     <p><strong>Method:</strong> Country cards are convergence reads, not predictions. A source that was not read this cycle is shown as unread &mdash; unread is not the same as quiet.</p>
     <p style="margin-top:14px;font-size:10px;color:var(--text-muted);">FOR RESEARCH PURPOSES ONLY · Independent analysis · © 2025-2026 Asifah Analytics</p>
 </section>
@@ -2714,7 +2714,8 @@ function displayNotams(data){
         if(src.opensky)parts.push((src.opensky.provider==='al'?'adsb.lol':'OpenSky')+' traffic '+word(src.opensky.state));
         linesEl.innerHTML=(data.lines||[]).slice(0,4).map(function(l){return '<div>• '+esc(l)+'</div>';}).join('')+
             '<div style="opacity:.7;font-size:11px;margin-top:4px;">Sources: '+parts.join(' · ')+
-            (data.timestamp?' · '+new Date(data.timestamp).toLocaleString():'')+'</div>';
+            (data.timestamp?' · '+new Date(data.timestamp).toLocaleString():'')+'</div>'+
+            (data.gps_source?'<div style="opacity:.7;font-size:11px;">Flight and GPS data: contains information from <a href="https://adsb.lol/" target="_blank" rel="noopener" style="color:inherit;">adsb.lol</a>, which is made available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener" style="color:inherit;">Open Database License (ODbL)</a>.</div>':'');
     }
     if(notams.length===0){
         var unread=!data.state||data.state==='unread';

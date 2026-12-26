@@ -1838,6 +1838,8 @@
                 </h3>
                 <span style="font-size:11px; color:var(--text-secondary);" id="notam-updated"></span>
             </div>
+            <!-- Dec 26 2026: GPS Watch line, from the same Airspace Watch feed -->
+            <div id="airspaceLines" style="font-size:12.5px;line-height:1.5;margin:0 0 10px;"></div>
             <div id="notam-container">
                 <div class="notam-loading">⏳ Loading NOTAM data...</div>
             </div>
@@ -1860,7 +1862,7 @@
 <section class="footer-info" data-asifah-footer-extra>
     <p><strong>ASIFAH ANALYTICS · WESTERN HEMISPHERE DASHBOARD</strong></p>
     <p>Updates every 12 hours · Scan OSINT refreshes on demand (rate-limited)</p>
-    <p><strong>Sources:</strong> OSINT aggregation from GDELT (en/es/pt), NewsAPI, Brave Search, RSS, Bluesky · Open-Meteo weather · Airspace Watch: conflict-zone bulletins and the FAA's published flight-restriction list · U.S. State Department travel advisories (public data feed) · Asifah Military Tracker.</p>
+    <p><strong>Sources:</strong> OSINT aggregation from GDELT (en/es/pt), NewsAPI, Brave Search, RSS, Bluesky · Open-Meteo weather · Airspace Watch: conflict-zone bulletins, the FAA's published flight-restriction list, and GPS Watch (planes that report a poor GPS position; flight data from adsb.lol under the Open Database License) · U.S. State Department travel advisories (public data feed) · Asifah Military Tracker.</p>
     <p><strong>Method:</strong> Country cards are convergence reads, not predictions: source-weighted aggregation with time decay, keyword severity, de-escalation detection and momentum, plus each country's rhetoric tracker and the military tracker where they exist. Index floor 10%, ceiling 95%. A source not read this cycle is shown as unread &mdash; unread is not the same as quiet.</p>
     <p style="margin-top:12px;font-size:10px;opacity:.75;">FOR RESEARCH PURPOSES ONLY · Independent analysis · Not intelligence assessments, military advice or policy recommendations · © 2025-2026 Asifah Analytics</p>
 </section>
@@ -2477,6 +2479,10 @@ async function loadNotams() {
         var data = await resp.json();
         var countEl = document.getElementById('notam-count');
         var updEl   = document.getElementById('notam-updated');
+        var linesEl = document.getElementById('airspaceLines');
+        if (linesEl) linesEl.innerHTML = data.gps_source
+            ? '<div>' + esc((data.lines || [])[0] || '') + '</div><div style="opacity:.7;font-size:11px;margin-top:4px;">Flight and GPS data: contains information from <a href="https://adsb.lol/" target="_blank" rel="noopener" style="color:inherit;">adsb.lol</a>, which is made available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener" style="color:inherit;">Open Database License (ODbL)</a>.</div>'
+            : '';
         var items = data.notams || [];
         if (countEl) countEl.textContent = (data.state === 'unread') ? '—' : items.length;
         var ts = data.timestamp || data.last_updated;
@@ -2486,7 +2492,7 @@ async function loadNotams() {
             return;
         }
         if (!items.length) {
-            container.innerHTML = '<div class="notam-empty">✅ No conflict-zone bulletins, US operator restrictions or traffic drops for the Western Hemisphere this scan.</div>';
+            container.innerHTML = '<div class="notam-empty">✅ No conflict-zone bulletins, US operator restrictions, traffic drops or GPS warnings for the Western Hemisphere this scan.</div>';
             return;
         }
         var html = '<div class="notam-grid">';
