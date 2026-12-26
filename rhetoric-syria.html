@@ -270,6 +270,30 @@
         .ladder-step-num { font-size: 20px; font-weight: 900; font-family: 'Times New Roman', Times, serif; }
         .ladder-step-label { font-size: 9px; text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; font-weight: 600; }
 
+        /* ── SIX FLASHPOINTS ── */
+        .flash-top { font-size: 15px; line-height: 1.6; color: var(--text-primary); margin-bottom: 14px; }
+        .flash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 12px; }
+        .flash-item { background: var(--article-bg); border: 1px solid var(--card-border); border-left: 4px solid #6b7280; border-radius: 8px; padding: 12px 14px; min-width: 0; }
+        .flash-item.talk { border-left-color: #3b82f6; }
+        .flash-item.reported { border-left-color: #f59e0b; }
+        .flash-item.active { border-left-color: #f97316; }
+        .flash-item.breached { border-left-color: #dc2626; }
+        .flash-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+        .flash-name { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+        .flash-chip { flex-shrink: 0; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; color: #fff; background: #6b7280; white-space: nowrap; }
+        .talk .flash-chip { background: #2563eb; }
+        .reported .flash-chip { background: #b45309; }
+        .active .flash-chip { background: #c2410c; }
+        .breached .flash-chip { background: #b91c1c; }
+        .flash-item p { font-size: 13px; line-height: 1.5; color: var(--text-secondary); margin: 0 0 7px; overflow-wrap: anywhere; }
+        .flash-item p b { color: var(--text-primary); }
+        .flash-item a { color: var(--accent); }
+        .flash-item details { font-size: 13px; color: var(--text-secondary); }
+        .flash-item summary { cursor: pointer; font-weight: 600; color: var(--accent); padding: 4px 0; }
+        .flash-item ul { margin: 4px 0 0; padding: 0; list-style: none; }
+        .flash-item li { margin-bottom: 6px; line-height: 1.5; }
+        .flash-foot { font-size: 11px; color: var(--text-muted); margin-top: 12px; }
+
         /* ── DRUZE SIGNAL CARD ── */
         .druze-card {
             background: linear-gradient(135deg, rgba(139,90,43,0.15) 0%, rgba(56,189,248,0.1) 100%);
@@ -522,11 +546,6 @@
             border-top:1px solid rgba(56,189,248,0.2);
             font-family:'Courier New',monospace;
         }
-        .low-signal-banner {
-            background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.3);
-            border-radius:8px; padding:8px 14px; margin-bottom:12px;
-            font-size:0.72rem; color:#065f46; font-family:'Courier New',monospace;
-        }
         /* Red Lines */
         .red-lines-card {
             border-radius:12px; padding:20px 24px; margin-bottom:16px;
@@ -583,7 +602,6 @@
         [data-theme="dark"] .interp-indicator.warning  { color:#fca5a5; background:rgba(220,38,38,0.08); border-left-color:#dc2626; }
         [data-theme="dark"] .interp-watch-item     { color:#22d3ee; border-left-color:rgba(56,189,248,0.4); }
         [data-theme="dark"] .interp-confidence-note{ color:#7dd3fc; border-top-color:rgba(56,189,248,0.1); }
-        [data-theme="dark"] .low-signal-banner     { background:rgba(16,185,129,0.07); border-color:rgba(16,185,129,0.2); color:#6ee7b7; }
         [data-theme="dark"] .red-lines-card        { background:linear-gradient(135deg,rgba(0,10,20,0.5) 0%,rgba(0,5,15,0.4) 100%); border-color:rgba(56,189,248,0.2); }
         [data-theme="dark"] .red-line-item         { background:rgba(0,0,0,0.25); border-color:transparent; }
         [data-theme="dark"] .red-line-item.breached    { background:rgba(220,38,38,0.08); border-left-color:#dc2626; border-top-color:transparent; border-right-color:transparent; border-bottom-color:transparent; }
@@ -621,7 +639,7 @@
 
         <div class="header-content">
             <h1 data-i18n="pageTitle">🇸🇾 SYRIA RHETORIC TRACKER</h1>
-            <div class="subtitle" data-i18n="pageSubtitle">HTS · SDF · SNA · Israel · ISIS · Iran Proxies · Turkey · Druze Watch</div>
+            <div class="subtitle" data-i18n="pageSubtitle">Suwayda · Israel in the south · ISIS · Turkey · The Kurds · Lebanon border</div>
             <div class="last-updated" id="lastUpdated" data-i18n="lastUpdated">Last updated: Loading...</div>
         </div>
 
@@ -664,7 +682,7 @@
         <a href="rhetoric-wha.html" class="nav-btn rhetoric-btn"><span class="nav-btn-label">🌎 Western Hemisphere</span><span class="nav-btn-status">● Live</span></a>
 
         <div class="nav-btn rhetoric-btn current-page"><span class="nav-btn-label">🇸🇾 Syria Rhetoric</span><span class="nav-btn-status">◉ You are here</span></div>
-        <a href="syria-stability.html" class="nav-btn active-nav"><span class="nav-btn-label">🇸🇾 Syria Stability</span><span class="nav-btn-status">● Live</span></a>
+        <a href="syria-conflicts.html" class="nav-btn active-nav"><span class="nav-btn-label">🇸🇾 Syria Stability</span><span class="nav-btn-status">● Live</span></a>
     </nav>
 
     <!-- Main content -->
@@ -687,11 +705,16 @@
         </div>
     </div>
 
+    <!-- SIX FLASHPOINTS (Dec 26 2026): filled from data.flashpoints (backend syria_flashpoints.py) -->
+    <div class="section-card" id="flashCard" style="display:none;">
+        <div class="section-title">🔥 SIX FLASHPOINTS TO WATCH</div>
+        <div class="flash-top" id="flashTop"></div>
+        <div class="flash-grid" id="flashGrid"></div>
+        <div class="flash-foot">Read from this week's headlines. One outlet: shown, not confirmed. Two outlets: active. A red line needs a grave event from two outlets.</div>
+    </div>
+
     <!-- SO WHAT / INTERPRETATION CARDS -->
     <div class="interp-so-what" id="soWhatCard" style="display:none;">
-        <div class="low-signal-banner" id="lowSignalBanner" style="display:none;">
-            ℹ️ ANALYST NOTE: Syria at L0/Monitoring is analytically positive in transition context. Low level = transition holding. Unlike other trackers, silence here is signal.
-        </div>
         <div class="interp-scenario-header">
             <span class="interp-scenario-icon" id="soWhatIcon">⚪</span>
             <div>
@@ -704,7 +727,7 @@
         <div id="soWhatIndicators"></div>
         <div class="interp-section-title" style="margin-top:14px;">ASSESSMENT</div>
         <div class="interp-text" id="soWhatAssessment"></div>
-        <div class="interp-section-title" style="margin-top:14px;">WATCH FOR</div>
+        <div class="interp-section-title" id="soWhatWatchTitle" style="margin-top:14px;">WATCH FOR</div>
         <div id="soWhatWatchList"></div>
         <div class="interp-confidence-note" id="soWhatNote"></div>
     </div>
@@ -715,7 +738,7 @@
             <span style="font-size:1rem;">⚠️</span>
             <div style="flex:1;">
                 <div class="interp-card-title">RED LINE PROXIMITY</div>
-                <div class="interp-card-subtitle">HTS, Turkey, ISIS, Iran Re-Entry — Transition Risk Signals</div>
+                <div class="interp-card-subtitle">A red line needs a headline that names the event, and two outlets to count as crossed</div>
             </div>
             <div style="display:flex;gap:16px;">
                 <div style="text-align:right;">
@@ -1044,7 +1067,7 @@ function asifahArticleDate(v, loc, opts) {
     const translations = {
         en: {
             pageTitle: '🇸🇾 SYRIA RHETORIC TRACKER',
-            pageSubtitle: 'HTS · SDF · SNA · Israel · ISIS · Iran Proxies · Turkey · Druze Watch',
+            pageSubtitle: 'Suwayda · Israel in the south · ISIS · Turkey · The Kurds · Lebanon border',
             lastUpdated: 'Last updated: Loading...',
             backLink: '← Back to Syria',
             themeToggle: 'Theme',
@@ -1103,11 +1126,12 @@ function asifahArticleDate(v, loc, opts) {
             const scenEl = document.getElementById('soWhatScenario');
             scenEl.textContent = sw.scenario || '--';
             scenEl.style.color = sw.scenario_color || '#0ea5e9';
-            if (sw.low_signal_is_positive) document.getElementById('lowSignalBanner').style.display = 'block';
-            document.getElementById('soWhatSituation').textContent = sw.situation || '';
+            // The flashpoint card above already shows these: say them once.
+            const fpTop = (data.flashpoints && data.flashpoints.lines && data.flashpoints.lines.length) ? (data.flashpoints.top_line || '') : '';
+            document.getElementById('soWhatSituation').textContent = (sw.situation || '').replace(fpTop, '').trim();
             const indEl = document.getElementById('soWhatIndicators');
             indEl.innerHTML = '';
-            if (sw.key_indicators && sw.key_indicators.length) {
+            if (!fpTop && sw.key_indicators && sw.key_indicators.length) {
                 const t = document.createElement('div');
                 t.className = 'interp-section-title'; t.style.marginTop = '12px';
                 t.textContent = 'KEY INDICATORS'; indEl.appendChild(t);
@@ -1122,7 +1146,8 @@ function asifahArticleDate(v, loc, opts) {
             }
             document.getElementById('soWhatAssessment').textContent = sw.assessment || '';
             const wlEl = document.getElementById('soWhatWatchList'); wlEl.innerHTML = '';
-            (sw.watch_list || []).forEach(item => {
+            document.getElementById('soWhatWatchTitle').style.display = fpTop ? 'none' : '';
+            (fpTop ? [] : (sw.watch_list || [])).forEach(item => {
                 const d = document.createElement('div');
                 d.className = 'interp-watch-item'; d.textContent = '-> ' + item; wlEl.appendChild(d);
             });
@@ -1137,12 +1162,13 @@ function asifahArticleDate(v, loc, opts) {
             document.getElementById('redLineApproachingCount').textContent = rl.approaching_count || 0;
             const rlEl = document.getElementById('redLineItems'); rlEl.innerHTML = '';
             const catLabels = {
-                'governance_trigger':   '🏛️ HTS/GOV', 'isis_trigger':       '☠️ ISIS',
+                'governance_trigger':   '🏛️ GOVERNMENT', 'isis_trigger':       '☠️ ISIS',
                 'turkey_trigger':       '🇹🇷 TURKEY',  'kurdish_trigger':    '🗺️ KURDISH',
                 'israel_trigger':       '🔷 ISRAEL',   'iran_trigger':       '🕌 IRAN',
                 'druze_trigger':        '🏔️ DRUZE',    'normalization_signal':'🤝 NORMALIZATION',
                 'deescalation_signal':  '✅ POSITIVE',
                 'legitimacy_trigger':   '🎖️ LEGITIMACY', 'regional_pressure_trigger': '🇱🇧 LEBANON',
+                'border_trigger':       '🇱🇧 BORDER',
             };
             rl.triggered.forEach(r => {
                 const catLabel = catLabels[r.category] || r.category;
@@ -1225,6 +1251,62 @@ function asifahArticleDate(v, loc, opts) {
             document.getElementById(`${v.id}Badge`).textContent = label;
             document.getElementById(`${v.id}Badge`).style.background = color;
         });
+    }
+
+    // ── SIX FLASHPOINTS ── (text nodes only: headlines come from outside)
+    function renderFlashpoints(fp) {
+        const lines = (fp && fp.lines) || [];
+        if (!lines.length) return false;
+        const el = (tag, cls, text) => {
+            const n = document.createElement(tag);
+            if (cls) n.className = cls;
+            if (text) n.textContent = text;
+            return n;
+        };
+        const said = (label, text) => {
+            const p = el('p');
+            p.appendChild(el('b', '', label + ' '));
+            p.appendChild(document.createTextNode(text || ''));
+            return p;
+        };
+        document.getElementById('flashTop').textContent = fp.top_line || '';
+        const grid = document.getElementById('flashGrid');
+        grid.innerHTML = '';
+        const known = ['quiet', 'talk', 'reported', 'active', 'breached'];
+        lines.forEach(l => {
+            const box = el('div', 'flash-item ' + (known.includes(l.status) ? l.status : 'quiet'));
+            const head = el('div', 'flash-head');
+            head.appendChild(el('span', 'flash-name', `${l.icon || ''} ${l.name || ''}`));
+            head.appendChild(el('span', 'flash-chip', l.status_text || ''));
+            box.appendChild(head);
+            box.appendChild(said('This week:', l.this_week));
+            (l.headlines || []).slice(0, 2).forEach(h => {
+                const p = el('p');
+                const ok = /^https?:\/\//.test(h.url || '');
+                const a = el(ok ? 'a' : 'span', '', h.title);
+                if (ok) { a.href = h.url; a.target = '_blank'; a.rel = 'noopener'; }
+                p.appendChild(a);
+                const day = asifahArticleDate(h.published, 'en-US', { month: 'short', day: 'numeric' });
+                p.appendChild(document.createTextNode(` (${[h.outlet, day].filter(Boolean).join(', ')})`));
+                box.appendChild(p);
+            });
+            box.appendChild(said('Where it stands:', l.now));
+            box.appendChild(said('Red line:', l.spark));
+            const more = el('details');
+            more.appendChild(el('summary', '', 'What it would mean for the neighbors'));
+            const ul = el('ul');
+            (l.neighbors || []).forEach(n => {
+                const li = el('li');
+                li.appendChild(el('b', '', `${n.flag || ''} ${n.name || ''}: `));
+                li.appendChild(document.createTextNode(n.effect || ''));
+                ul.appendChild(li);
+            });
+            more.appendChild(ul);
+            box.appendChild(more);
+            grid.appendChild(box);
+        });
+        document.getElementById('flashCard').style.display = 'block';
+        return true;
     }
 
     // ── DRUZE SIGNALS ──
@@ -1503,7 +1585,9 @@ function asifahArticleDate(v, loc, opts) {
             renderLadder(level);
             renderInterpretation(data);
             renderVectors(data);
-            renderDruzeSignals(data.druze_signals);
+            // The flashpoint card covers Suwayda; the old Druze list stays only while the backend sends no flashpoints.
+            const hasFlash = renderFlashpoints(data.flashpoints);
+            if (!hasFlash) renderDruzeSignals(data.druze_signals);
             renderCoordination(data.coordination_signals, data.actors);
             renderActors(data.actors, data.silence_anomalies || []);
             renderArticles(data.actors);
@@ -1519,7 +1603,7 @@ function asifahArticleDate(v, loc, opts) {
             if (data.factional_level >= 3) alerts.push({ message: `Factional conflict at Level ${data.factional_level} — direct threats or troop movements detected.`, cls: 'alert-high' });
             if (data.israeli_strike_level >= 4) alerts.push({ message: `Israeli strike activity at Level ${data.israeli_strike_level} — confirmed strikes in Syrian territory.`, cls: 'alert-high' });
             if (data.isis_level >= 3) alerts.push({ message: `ISIS resurgence at Level ${data.isis_level} — attack claims or significant incidents detected.`, cls: 'alert-high' });
-            if (data.druze_signals && data.druze_signals.length >= 3) alerts.push({ message: `Elevated Druze/Suwayda signaling — ${data.druze_signals.length} signals in scan window.`, cls: 'alert-coordination' });
+            if (!hasFlash && data.druze_signals && data.druze_signals.length >= 3) alerts.push({ message: `Elevated Druze/Suwayda signaling — ${data.druze_signals.length} signals in scan window.`, cls: 'alert-coordination' });
 
             if (alerts.length > 0) {
                 document.getElementById('alertsCard').style.display = 'block';
