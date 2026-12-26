@@ -15,8 +15,8 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: ukraine-front-${{ github.ref }}
+concurrency:                          # one job at a time writes to the live-data branch
+  group: live-data-${{ github.event_name == 'pull_request' && github.ref || 'publish' }}
 
 jobs:
   build:
@@ -40,12 +40,4 @@ jobs:
         if: steps.build.outputs.changed == 'yes' && github.event_name != 'pull_request'
         env:
           TOKEN: ${{ github.token }}
-        run: |
-          cd out
-          echo "Daily data files for the site. Made by scripts/ukraine_front.py. Do not edit." > README.md
-          git init -q -b live-data
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -q -m "Ukraine front line data"
-          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" live-data
+        run: bash scripts/publish_live_data.sh
