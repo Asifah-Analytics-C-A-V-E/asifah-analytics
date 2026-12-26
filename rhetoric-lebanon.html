@@ -1578,6 +1578,14 @@
         <div style="font-size:0.6rem;letter-spacing:2px;text-transform:uppercase;color:#475569;font-family:'Courier New',monospace;margin-top:8px;">GATE LADDER <span style="text-transform:none;font-style:italic;color:#94a3b8;">(clearance and verification sit upstream of aid and expansion)</span></div>
         <div id="fwGatesLadder" style="margin:6px 0 4px;"></div>
         <div class="fw-gate-row" id="fwGatesChips"></div>
+        <!-- Dec 24 2026: Greece as a third-party verifier. Diplomatic and
+             de-escalatory; never a level. Hidden until there is news. -->
+        <div id="fwGreeceVerifier" style="display:none;margin:8px 0 4px;padding:8px 12px;border-radius:6px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);">
+            <div style="font-size:0.6rem;letter-spacing:1px;text-transform:uppercase;color:#10b981;font-family:'Courier New',monospace;">DIPLOMATIC &mdash; GREECE AS A VERIFIER</div>
+            <div style="font-size:0.78rem;font-weight:700;margin-top:2px;" id="fwGreeceVerifierHeadline"></div>
+            <div style="font-size:0.72rem;margin-top:2px;" id="fwGreeceVerifierNote"></div>
+            <div style="font-size:0.7rem;margin-top:4px;" id="fwGreeceVerifierLinks"></div>
+        </div>
         <div class="fw-assessment" id="fwGatesNote"></div>
     </div>
 
@@ -2057,6 +2065,32 @@
             chip(fg.west_bank_articles_excluded + ' West Bank excluded', '');
 
         document.getElementById('fwGatesNote').textContent = fg.note || '';
+        renderGreeceVerifier(data);
+    }
+
+    // Greece as a third-party verifier (Dec 24 2026): diplomatic, never a level.
+    function renderGreeceVerifier(data) {
+        const box = document.getElementById('fwGreeceVerifier');
+        if (!box) return;
+        const gv = (data && data.greece_verifier_line) || {};
+        if (!gv.active) { box.style.display = 'none'; return; }
+        document.getElementById('fwGreeceVerifierHeadline').textContent = gv.headline || '';
+        document.getElementById('fwGreeceVerifierNote').textContent = gv.note || '';
+        const links = document.getElementById('fwGreeceVerifierLinks');
+        links.innerHTML = '';
+        (gv.stories || []).slice(0, 3).forEach(function (a) {
+            const row = document.createElement('div');
+            const u = /^https?:\/\//i.test(String(a.url || '')) ? String(a.url) : '';
+            const t = String(a.title || '').slice(0, 140) + (a.source ? ' (' + a.source + ')' : '');
+            if (u) {
+                const link = document.createElement('a');
+                link.href = u; link.target = '_blank'; link.rel = 'noopener';
+                link.textContent = t;
+                row.appendChild(link);
+            } else { row.textContent = t; }
+            links.appendChild(row);
+        });
+        box.style.display = 'block';
     }
 
     // ── ESCALATION LADDER ──

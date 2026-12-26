@@ -542,6 +542,14 @@
         <span style="font-size:0.78rem;font-weight:700;" id="diplomaticScenarioText"></span>
         <span style="font-size:0.72rem;font-weight:800;margin-left:8px;" id="diplomaticScoreText"></span>
     </div>
+    <!-- Dec 24 2026: Greek verifiers for Lebanon. A diplomatic, de-escalatory line:
+         it never raises a level, and stays hidden until there is news. -->
+    <div id="verifierLine" style="display:none;margin-bottom:10px;padding:8px 12px;border-radius:6px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);">
+        <span style="font-size:0.6rem;font-family:'Courier New',monospace;color:#10b981;letter-spacing:1px;text-transform:uppercase;" data-i18n="verifierLabel">DIPLOMATIC — LEBANON VERIFIERS — </span>
+        <span style="font-size:0.78rem;font-weight:700;" id="verifierLineText"></span>
+        <div style="font-size:0.72rem;margin-top:4px;" id="verifierLineNote"></div>
+        <div style="font-size:0.7rem;margin-top:4px;" id="verifierLineLinks"></div>
+    </div>
     <!-- Multi-dimensional analyst read (D) -->
     <div class="interp-section-title" data-i18n="analystRead">ANALYST READ</div>
     <div id="soWhatNarrative" class="so-what-narrative"></div>
@@ -723,8 +731,8 @@ const ESCALATION_LEVELS = {
     0: { label: 'Baseline',     color: '#6b7280', desc: 'Routine diplomatic noise -- managed-calm baseline' },
     1: { label: 'Rhetoric',     color: '#3b82f6', desc: 'Greek / Turkish public statements -- no operational signals' },
     2: { label: 'Pressure',     color: '#f59e0b', desc: 'Concrete moves -- NAVTEX, drills, deportations, protests' },
-    3: { label: 'Crisis',       color: '#f97316', desc: 'Formal protest, Aegean incident, talks strain' },
-    4: { label: 'Confrontation',color: '#ef4444', desc: 'Militarized incident, casus belli activation, recall' },
+    3: { label: 'Crisis',       color: '#f97316', desc: 'A real change on two outlets: a Cyprus status-quo move or Athens and Ankara at odds over Lebanon' },
+    4: { label: 'Confrontation',color: '#ef4444', desc: 'An armed incident on two outlets, including an attack on Greek personnel' },
     5: { label: 'Rupture',      color: '#b91c1c', desc: 'Armed clash, detente collapse, ambassadorial recall' },
 };
 
@@ -757,7 +765,7 @@ const T = {
         loading: 'Loading...',
         outboundPanel: '🎯 PRESSURES — Turkey · Migration · Domestic',
         inboundPanel: '⚓ ANCHORS — EU · NATO/US · Regional',
-        soWhatLabel: 'GREECE PRESSURE ASSESSMENT',
+        soWhatLabel: 'GREECE PRESSURE ASSESSMENT', verifierLabel: 'DIPLOMATIC — LEBANON VERIFIERS — ',
         situation: 'SITUATION', assessment: 'ASSESSMENT', watchFor: 'WATCH FOR', analystRead: 'ANALYST READ', blufLabel: 'BLUF',
         redLinesTitle: 'RED LINE PROXIMITY',
         redLinesSub: 'Greece Red Lines — Casus Belli Activation · Drillship into EEZ · Militarized Airspace Incident · Detente Collapse',
@@ -984,6 +992,30 @@ function renderInterpretation(data) {
                 sEl.style.color = dt.color;
                 dLine.style.display = 'block';
             } else { dLine.style.display = 'none'; }
+        }
+        // Greek verifiers for Lebanon (diplomatic; never a level)
+        const vLine = document.getElementById('verifierLine');
+        const vt = data.verifier_track || {};
+        if (vLine) {
+            if (vt.active) {
+                document.getElementById('verifierLineText').textContent = vt.scenario || '';
+                document.getElementById('verifierLineNote').textContent = vt.note || '';
+                const links = document.getElementById('verifierLineLinks');
+                links.innerHTML = '';
+                (vt.top_signals || []).slice(0, 3).forEach(a => {
+                    const row = document.createElement('div');
+                    const u = /^https?:\/\//i.test(String(a.url || '')) ? String(a.url) : '';
+                    const t = String(a.title || '').slice(0, 130);
+                    if (u) {
+                        const link = document.createElement('a');
+                        link.href = u; link.target = '_blank'; link.rel = 'noopener';
+                        link.className = 'article-link'; link.textContent = t;
+                        row.appendChild(link);
+                    } else { row.textContent = t; }
+                    links.appendChild(row);
+                });
+                vLine.style.display = 'block';
+            } else { vLine.style.display = 'none'; }
         }
         const rl0 = data.red_lines || {};
         const wlEl = document.getElementById('soWhatWatchList');
