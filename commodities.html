@@ -1481,6 +1481,7 @@
             margin-top: 5px;
             letter-spacing: 0.3px;
         }
+        .card-search-note { margin-top: 8px; font-size: 0.72rem; line-height: 1.5; color: var(--text-secondary); }
         .card-top-signal.empty .card-top-signal-text {
             color: var(--text-muted);
             font-style: italic;
@@ -3356,6 +3357,19 @@ function buildCommodityCard(cid, m, sp, summary) {
         <div>ALERT: <span class="meta-value" style="color: var(--alert-${alertLevel}-border, var(--text-secondary))">${alertLevel.toUpperCase()}</span></div>
     `;
     card.appendChild(metaStrip);
+
+    // Dec 27 2026: a news search failed. Say whose stories the score stands on.
+    const failed = summary.search_failed;
+    if (failed) {
+        const at = failed.stories_from ? new Date(failed.stories_from) : null;
+        const note = document.createElement('div');
+        note.className = 'card-search-note';
+        note.textContent = at && !isNaN(at)
+            ? 'One news search for this commodity failed. We used the stories it found on '
+              + at.toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' ET.'
+            : 'One news search for this commodity failed, so this score may be too low.';
+        card.appendChild(note);
+    }
 
     // Signal-type pills (Phase 2 classifier — what KIND of stories are these?)
     const stCounts = summary.signal_type_counts || {};
