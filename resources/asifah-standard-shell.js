@@ -10,7 +10,7 @@
      - English everywhere: language switchers are retired (the browser translates);
        source headlines in Arabic, Hebrew, Persian, Russian, Chinese ... stay in their
        own language and script (dir=auto, translate=no). */
-  var SHELL_VERSION = '2.0.12';   // Dec 27 2026 (b): folded warning bars readable on a pale banner; headline lists name the outlet, not our search address | 2.0.11: Dec 27 2026: level sentence below the header on every page; header badge centred; level box side by side | 2.0.10: Dec 24 2026: folded advisory bars follow the live level | 2.0.9: Dec 5 2026 (b): ONE Worldwide Caution for every page (22 Jul 2026 alert) | 2.0.8: Dec 5 2026: CARTO maps rewritten to the keyed rastertiles format + key added | 2.0.7: Dec 5 2026: world-clock strip on the five hub pages | 2.0.6: Nov 6 2026: GPI uses tabs, not phone folds | 2.0.5: Nov 6 2026: phones open long pages with their deep sections folded | 2.0.4: Nov 6 2026: phone width fix for stability pages | 2.0.3: Nov 6 2026: travel-warning banners (worldwide + country) fold on phones; one canonical logo watermark
+  var SHELL_VERSION = '2.0.13';   // Dec 27 2026 (c): loads shock-watch.js | 2.0.12: Dec 27 2026 (b): folded warning bars readable on a pale banner; headline lists name the outlet, not our search address | 2.0.11: Dec 27 2026: level sentence below the header on every page; header badge centred; level box side by side | 2.0.10: Dec 24 2026: folded advisory bars follow the live level | 2.0.9: Dec 5 2026 (b): ONE Worldwide Caution for every page (22 Jul 2026 alert) | 2.0.8: Dec 5 2026: CARTO maps rewritten to the keyed rastertiles format + key added | 2.0.7: Dec 5 2026: world-clock strip on the five hub pages | 2.0.6: Nov 6 2026: GPI uses tabs, not phone folds | 2.0.5: Nov 6 2026: phones open long pages with their deep sections folded | 2.0.4: Nov 6 2026: phone width fix for stability pages | 2.0.3: Nov 6 2026: travel-warning banners (worldwide + country) fold on phones; one canonical logo watermark
   var THEME_MIGRATION_KEY = 'asifah-theme-v2';
   var LEGACY_THEME_KEYS = ['asifah_theme', 'theme', 'wha-theme'];
   var LANG_SELECTOR = '[data-lang], .lang-btn, .language-btn, .lang-switcher, .language-switcher, ' +
@@ -1225,6 +1225,7 @@
     setTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
     watchSourceScripts();
     ensureWorldClock();
+    ensureShockWatch();
     ensureRuleMarks();
     ensureCartoKey();
     document.documentElement.setAttribute('data-asifah-shell', SHELL_VERSION);
@@ -1458,6 +1459,20 @@
       sc.defer = true;
       document.head.appendChild(sc);
     } catch (e) { /* the clock is optional */ }
+  }
+
+  // Dec 27 2026: one line when the world suddenly looks at a country (country,
+  // regional and GPI pages). The file itself decides whether a page qualifies.
+  function ensureShockWatch() {
+    try {
+      if (window.__asifahShockWatch) return;
+      var me = document.querySelector('script[src*="asifah-standard-shell.js"]');
+      var base = me ? me.getAttribute('src').replace(/asifah-standard-shell\.js.*$/, '') : 'resources/';
+      var sc = document.createElement('script');
+      sc.src = base + 'shock-watch.js?v=1';
+      sc.defer = true;
+      document.head.appendChild(sc);
+    } catch (e) { /* the line is optional */ }
   }
 
   // Dec 23 2026: "Country X is at L3, which means ... because ..." below the
