@@ -583,7 +583,7 @@
   }
 
   function drawMap(el, cfg, bluf, world, gpi, lost, mapKey) {
-    import('./pressure-atlas.js?v=5').then(function (atlas) {
+    import('./pressure-atlas.js?v=6').then(function (atlas) {
       var host = onRhetoricHub() ? el : foldable(el, mapSummary(cfg, bluf).phone);
       var lines = {};
       cfg.countries.forEach(function (c) {
