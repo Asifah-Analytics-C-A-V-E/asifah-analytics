@@ -1606,6 +1606,11 @@ function asifahArticleDate(v, loc, opts) {
         }
         grid.innerHTML = cards.join('');
 
+        // The small trend lines need the chart library. Without it the prices still show.
+        if (typeof Chart === 'undefined') {
+            grid.querySelectorAll('.nyse-tile-spark').forEach(el => { el.style.display = 'none'; });
+            return;
+        }
         order.forEach(key => {
             const t = tiles[key];
             if (!t || !t.sparkline || t.sparkline.length === 0) return;
@@ -1796,7 +1801,7 @@ function asifahArticleDate(v, loc, opts) {
             renderFinancialPulse(data);
         } catch (err) {
             console.error('[Nigeria FP] Load error:', err);
-            document.getElementById('refreshMeta').textContent = `⚠️ Financial Pulse unavailable: ${err.message}`;
+            document.getElementById('refreshMeta').textContent = 'The market data did not load. Please try again later.';
             document.getElementById('pulseGrid').innerHTML = '<div class="nyse-empty-state">Market data is not available now. Please try again later.</div>';
         }
     }
