@@ -767,7 +767,7 @@
         .line-label { font-weight: 700; color: var(--text-primary); font-size: 0.85rem; }
         .line-why { color: var(--text-secondary); font-size: 0.78rem; line-height: 1.45; margin-top: 3px; }
         .line-src { font-size: 0.72rem; margin-top: 4px; }
-        .line-src a { color: var(--accent-cyan); }
+        .line-src a, #kwHoldNow a { color: var(--accent-cyan); }
         .so-what-item.standing { opacity: 0.92; font-style: italic; }
         .coverage-note { font-size: 0.72rem; color: var(--text-muted); text-align: center; margin: -6px 0 16px; line-height: 1.5; }
         .page-with-sidebar > .nav-sidebar { position: fixed; }
@@ -1088,7 +1088,7 @@ function renderAttacks() {
     let h = '<p style="margin-bottom:12px;"><strong>' + (recent.length ? recent.length === 1 ? 'Kuwait was attacked once in the last 30 days.' : 'In the 30 days up to the newest attack, Kuwait was attacked ' + recent.length + ' times.' : 'No attack on Kuwait in the last 30 days is confirmed by two outlets.') + '</strong></p><ul class="so-what-list">';
     list.forEach(a => {
         const harm = a.dead ? a.dead + ' killed' : a.harm ? 'injuries or a hit site reported' : 'no harm reported by two outlets';
-        h += row(day(a.first.slice(0, 10)) + ':', escapeHtml(SIDE[a.side] || 'Attacker not named') + (a.us ? ', at a US site' : '') + '. ' + escapeHtml(harm[0].toUpperCase() + harm.slice(1)) + '. ' + (a.confirmed ? '' : 'One outlet only, so it does not count yet. ') + (srcLink(a.item) ? srcLink(a.item) + '.' : ''));
+        h += row(day(a.day || a.first.slice(0, 10)) + ':', escapeHtml(SIDE[a.side] || 'Attacker not named') + (a.us ? ', at a US site' : '') + '. ' + escapeHtml(harm[0].toUpperCase() + harm.slice(1)) + '. ' + (a.confirmed ? '' : 'One outlet only, so it does not count yet. ') + (srcLink(a.item) ? srcLink(a.item) + '.' : ''));
     });
     h += '</ul>';
     const past = ((scanData.dates || {}).items || []).filter(i => !i.ahead);
