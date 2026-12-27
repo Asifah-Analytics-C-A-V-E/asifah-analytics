@@ -662,6 +662,8 @@ class LeaderSignalsCard extends HTMLElement {
       trade_minister:        'Trade minister',
       agriculture_minister:  'Agriculture minister',
       foreign_minister:      'Foreign minister',
+      parliament_speaker:    'Speaker of parliament',
+      un_secretary_general:  'UN Secretary-General',
     };
     return map[role] || role.replace(/_/g, ' ');
   }
@@ -693,7 +695,7 @@ class LeaderSignalsCard extends HTMLElement {
     if (pct === null || pct === undefined) return '';
     const sign = pct > 0 ? '+' : '';
     const cls = pct > 0 ? 'up' : (pct < 0 ? 'down' : 'neutral');
-    return `<span class="tag tag-price tag-${cls}" title="24h price reaction on linked commodity">${sign}${pct.toFixed(2)}%</span>`;
+    return `<span class="tag tag-price tag-${cls}" title="Price move that day. Other news may have moved the price too.">${sign}${pct.toFixed(2)}%</span>`;
   }
 
   _formatDate(iso) {

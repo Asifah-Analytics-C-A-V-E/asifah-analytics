@@ -470,10 +470,7 @@
         .regime-signal-meta { margin-left: 0; }
     }
 
-    /* ────────────────────────────────────────────────────────────
-       XI JAWBONING CARD (Phase 5b — fetches active Xi signatures from ME)
-       Reads /api/jawboning/active/china. Red palette matches China theme.
-       ──────────────────────────────────────────────────────────── */
+    /* WHO SAID WHAT card (resources/leader-voices-card.js, Dec 27 2026) */
     .jawboning-card {
         background: var(--bg-card, rgba(15,23,42,0.7));
         border: 1px solid #ef4444;
@@ -497,85 +494,11 @@
         color: var(--text-primary, #f1f5f9);
         margin-bottom: 4px;
     }
-    .jawboning-subtitle {
-        font-size: 0.88rem;
-        color: var(--text-secondary, #cbd5e1);
-        margin-bottom: 16px;
-        line-height: 1.55;
-    }
-    .jawboning-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-        gap: 12px;
-    }
-    .jawboning-tile {
-        background: rgba(239,68,68,0.06);
-        border: 1px solid rgba(239,68,68,0.25);
-        border-radius: 8px;
-        padding: 14px 16px;
-        transition: all 0.2s ease;
-    }
-    .jawboning-tile:hover {
-        background: rgba(239,68,68,0.10);
-        border-color: rgba(239,68,68,0.45);
-        transform: translateY(-1px);
-    }
-    .jawboning-tile-target {
-        font-size: 1.0rem;
-        font-weight: 600;
-        color: #f87171;
-        margin-bottom: 4px;
-        text-transform: capitalize;
-    }
-    .jawboning-tile-mechanism {
-        font-size: 0.74rem;
-        color: var(--text-muted, #94a3b8);
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        margin-bottom: 8px;
-    }
-    .jawboning-tile-prose {
-        font-size: 0.86rem;
-        color: var(--text-secondary, #cbd5e1);
-        line-height: 1.55;
-    }
-    .jawboning-empty {
-        font-size: 0.92rem;
-        color: var(--text-muted, #94a3b8);
-        font-style: italic;
-        padding: 14px 0;
-        text-align: center;
-    }
-    .jawboning-confidence-badge {
-        display: inline-block;
-        font-size: 0.66rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        padding: 2px 7px;
-        border-radius: 4px;
-        margin-left: 6px;
-        vertical-align: 1px;
-    }
-    .jawboning-confidence-badge.high {
-        background: rgba(34,197,94,0.12);
-        color: #4ade80;
-        border: 1px solid rgba(34,197,94,0.3);
-    }
-    .jawboning-confidence-badge.medium {
-        background: rgba(234,179,8,0.12);
-        color: #facc15;
-        border: 1px solid rgba(234,179,8,0.3);
-    }
-    .jawboning-confidence-badge.low {
-        background: rgba(100,116,139,0.15);
-        color: var(--text-muted, #94a3b8);
-        border: 1px solid rgba(100,116,139,0.35);
-    }
 </style>
 <link rel="stylesheet" href="resources/asifah-standard-shell.css">
 <script src="resources/asifah-standard-shell.js" defer></script>
 <script src="resources/prediction-markets.js" defer></script>
+<script src="resources/leader-voices-card.js" defer></script>
 </head>
 <body>
 
@@ -934,21 +857,11 @@
     <div class="history-legend" id="historyLegend"></div>
 </div>
 
-    <!-- ════════════════════════════════════════════════════════════════════
-     XI JAWBONING CARD — Phase 5b (May 16, 2026)
-     Reads from ME backend /api/jawboning/active/china and renders each
-     active Xi signature with its mechanism, target sector, and analyst
-     prose. Card auto-empties when no signatures in last 24h (Redis TTL).
-     ════════════════════════════════════════════════════════════════════ -->
-<div class="jawboning-card" id="jawboningCard">
-    <div class="jawboning-label" data-i18n="jaw_label">🦋 Currently Jawboning</div>
-    <div class="jawboning-title" data-i18n="jaw_title">Active Leader Interventions</div>
-    <div class="jawboning-subtitle" data-i18n="jaw_subtitle">
-        Targets Xi Jinping / CMC is currently applying public rhetorical pressure to. Each signature shows the mechanism and downstream cross-theater impact path.
-    </div>
-    <div class="jawboning-grid" id="jawboningGrid">
-        <div class="jawboning-empty" data-i18n="jaw_loading">Loading active interventions…</div>
-    </div>
+<!-- WHO SAID WHAT (Dec 27 2026): resources/leader-voices-card.js -->
+<div class="jawboning-card">
+    <div class="jawboning-label">🗣️ Words that move markets</div>
+    <div class="jawboning-title">What China's commerce ministry said this week</div>
+    <leader-voices country="china"></leader-voices>
 </div>
 
 <!-- ACTOR STATUS -->
@@ -1004,7 +917,6 @@
 <script>
     const API_BASE = 'https://asifah-asia-backend.onrender.com';
     const ME_BACKEND = 'https://asifah-backend.onrender.com';
-    const JAWBONING_ACTIVE_ENDPOINT = ME_BACKEND + '/api/jawboning/active/china';
 
     const ESCALATION_LEVELS = {
         0: { label:'Baseline',        color:'#6b7280', description:'Routine statements, no significant signals' },
@@ -1031,9 +943,6 @@
     // ════════════════════════════════════════════════════════════════
     // TRANSLATIONS (EN / ZH / JA / KO) — full static text coverage v2.0.0
     // ════════════════════════════════════════════════════════════════
-    // Nov 6 2026: the language buttons were retired (English only) and the old
-    // t() helper went with them, but the jawboning card still called t() -> crash.
-    function t(key) { return (T.en && T.en[key]) || key; }
     const T = {
         en: {
             backLink:'← Back to China Stability', pageFlag:'CHINA',
@@ -1087,12 +996,6 @@
             btn30day:'30D',
             btnCompare:'COMPARE',
             chartEmpty:'Collecting data — first snapshot saves on next scan cycle',
-            jaw_label:'🦋 Currently Jawboning',
-            jaw_title:'Active Leader Interventions',
-            jaw_subtitle:'Targets Xi Jinping / CMC is currently applying public rhetorical pressure to. Each signature shows the mechanism and downstream cross-theater impact path.',
-            jaw_loading:'Loading active interventions…',
-            jaw_empty_24h:'No active leader interventions in the last 24 hours.',
-            jaw_unreachable:'⚠️ Jawboning service unreachable. Backend may be cold-starting.',
             actorTitle:'🎯 ACTOR STATUS',
             articlesTitle:'📰 TOP ARTICLES BY ACTOR',
             refreshScan:'Refresh Scan',
@@ -1606,77 +1509,7 @@
     document.addEventListener('DOMContentLoaded', function() {
         loadTheme();
         loadRhetoricData();
-        fetchJawboningCard();
     });
-
-    // ════════════════════════════════════════════════════════════════════
-    // JAWBONING CARD (Phase 5b — fetches active Xi signatures from ME)
-    // Reads /api/jawboning/active/china on ME backend. Renders one tile per
-    // fired signature with target, mechanism, and prose. Graceful fallback
-    // if endpoint is unreachable: shows "no active interventions" message.
-    // Card auto-empties when fingerprints expire (24h Redis TTL on the
-    // jawboning:command:china:* keys).
-    // ════════════════════════════════════════════════════════════════════
-
-    // Friendly display names for the Xi catalog entry (and future Xi additions).
-    // Falls back to the raw signature_id if no mapping exists.
-    const JAWBONING_DISPLAY = {
-        'xi_on_rare_earths':        { target: 'Rare Earths',  label: '⚙️ Critical minerals' },
-        'xi_on_taiwan':             { target: 'Taiwan',       label: '🇹🇼 Taiwan / cross-strait' },
-        'xi_on_tech_export_controls': { target: 'Tech exports', label: '💻 Semiconductor / tech export controls' },
-    };
-
-    function escapeHtmlJaw(s) {
-        if (s === null || s === undefined) return '';
-        return String(s)
-            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
-
-    async function fetchJawboningCard() {
-        const grid = document.getElementById('jawboningGrid');
-        if (!grid) return;
-        try {
-            const r = await fetch(JAWBONING_ACTIVE_ENDPOINT, { cache: 'no-store' });
-            if (!r.ok) {
-                grid.innerHTML = '<div class="jawboning-empty">' + t('jaw_unreachable') + '</div>';
-                return;
-            }
-            const data = await r.json();
-            if (!data || !data.success) {
-                grid.innerHTML = '<div class="jawboning-empty">' + t('jaw_empty_24h') + '</div>';
-                return;
-            }
-            const active = Array.isArray(data.active) ? data.active : [];
-            if (active.length === 0) {
-                grid.innerHTML = '<div class="jawboning-empty">' + t('jaw_empty_24h') + '</div>';
-                return;
-            }
-            grid.innerHTML = active.map(entry => {
-                const sigId = entry.signature_id || 'unknown';
-                const display = JAWBONING_DISPLAY[sigId] || { target: sigId, label: sigId };
-                const meta = entry.metadata || {};
-                const conf = (meta.confidence || 'medium').toLowerCase();
-                const mech = (meta.mechanism || '').replace(/_/g, ' ');
-                const prose = meta.analyst_summary
-                    ? meta.analyst_summary.slice(0, 220) + (meta.analyst_summary.length > 220 ? '…' : '')
-                    : 'Public rhetorical pressure detected. Cross-theater amplification expected; downstream trackers should expect amplified scoring on related actor clusters.';
-                return `
-                    <div class="jawboning-tile" title="${escapeHtmlJaw(sigId)}">
-                        <div class="jawboning-tile-target">
-                            ${escapeHtmlJaw(display.label)}
-                            <span class="jawboning-confidence-badge ${conf}">${escapeHtmlJaw(conf)}</span>
-                        </div>
-                        <div class="jawboning-tile-mechanism">${escapeHtmlJaw(mech || 'pressure signaling')}</div>
-                        <div class="jawboning-tile-prose">${escapeHtmlJaw(prose)}</div>
-                    </div>
-                `;
-            }).join('');
-        } catch (err) {
-            console.warn('[jawboning] fetch error:', err);
-            grid.innerHTML = '<div class="jawboning-empty">' + t('jaw_unreachable') + '</div>';
-        }
-    }
 
     // ── MOBILE DRAWER (gold standard) ──
     function openMobileDrawer() {

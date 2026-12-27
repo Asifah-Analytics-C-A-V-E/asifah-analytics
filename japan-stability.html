@@ -801,9 +801,9 @@ footer .footer-copyright {
 
     <!-- HORMUZ × JAPAN OIL CONVERGENCE ALERT -->
     <div class="commodity-convergence-alert" id="commodityConvergenceAlertHormuz">
-        <div class="cca-title" data-i18n="cca_hormuz_title">⚡ Hormuz × Japan Oil Convergence</div>
-        <div class="cca-detail" data-i18n="cca_hormuz_detail">
-            Iran posture compounds Japan's ~99% crude oil import dependency (~90% from Middle East). ~240-day strategic petroleum reserve cushions short-term disruption but Hormuz friction stresses energy security framing of the U.S.-Japan alliance.
+        <div class="cca-title" data-i18n="cca_hormuz_title">🛢️ Strait of Hormuz: Japan's oil imports are at risk</div>
+        <div class="cca-detail" id="hormuzDetail">
+            Trouble at the Strait of Hormuz puts Japan's oil imports at risk.
         </div>
     </div>
 
@@ -1130,8 +1130,7 @@ const TRANSLATIONS = {
         commodity_title:        '🛢️ Commodity Exposure & Strategic Pressure',
         commodity_prose_loading:'Loading commodity exposure profile…',
         commodity_loading:      '⏳ Loading commodity exposure tiles…',
-        cca_hormuz_title:       '⚡ Hormuz × Japan Oil Convergence',
-        cca_hormuz_detail:      'Iran posture compounds Japan\'s ~99% crude oil import dependency (~90% from Middle East). ~240-day strategic petroleum reserve cushions short-term disruption but Hormuz friction stresses energy security framing of the U.S.-Japan alliance.',
+        cca_hormuz_title:       '🛢️ Strait of Hormuz: Japan\'s oil imports are at risk',
         cca_senkaku_title:      '⚗️ Senkaku × China REE Leverage',
         cca_senkaku_detail:     'China outbound posture + active Senkaku CCG intrusions create classic 2010-pattern leverage risk. Japan ~60% China-dependent for heavy rare earths despite Lynas Australia partnership and JOGMEC stockpile. 2010 Senkaku boat collision triggered de facto China REE export embargo.',
         ts_title:               '📰 Top signals (last 24h)',
@@ -1267,8 +1266,9 @@ function renderRhetoric(data) {
     const amps = data.crosstheater_amplifiers || {};
     const hormuzAlert = el('commodityConvergenceAlertHormuz');
     if (hormuzAlert) {
-        if (amps.iran_hormuz_pressure) hormuzAlert.classList.add('active');
-        else hormuzAlert.classList.remove('active');
+        hormuzAlert.classList.toggle('active', !!amps.iran_hormuz_pressure);
+        const hormuzSig = (data.top_signals || []).find(s => s.category === 'hormuz_japan_oil_dependency');
+        if (hormuzSig && el('hormuzDetail')) el('hormuzDetail').textContent = hormuzSig.long_text || hormuzSig.short_text;
     }
     const senkakuAlert = el('commodityConvergenceAlertSenkaku');
     if (senkakuAlert) {
