@@ -1335,6 +1335,12 @@ function asifahArticleDate(v, loc, opts) {
         }
         grid.innerHTML = cards.join('');
 
+        // The small trend lines need the chart library. Without it the prices still show.
+        if (typeof Chart === 'undefined') {
+            grid.querySelectorAll('.nyse-tile-spark').forEach(el => { el.style.display = 'none'; });
+            return;
+        }
+
         // Render sparklines
         order.forEach(key => {
             const t = tiles[key];
