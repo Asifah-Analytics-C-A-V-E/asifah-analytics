@@ -1,1108 +1,1696 @@
 <!DOCTYPE html>
-<!-- Asifah Analytics — South Africa Stability Index v1.0.0 — May 2026 -->
-<!-- Gold Standard Africa shell: Arctic scheme + sidebar + rhetoric placeholder + commodity card + EN only -->
-<!-- COPYRIGHT (c) 2025-2026 Asifah Analytics. All rights reserved. -->
-<html lang="en" data-theme="dark">
+<!-- Asifah Analytics — South Africa Stability Index — May 26, 2026; full build Dec 27, 2026 (coalition, migrants, race and refugees, US dispute, breakup claims, minerals, economy, neighbors, dates). Facts read Dec 27; read again after the AGOA date of Jan 1 and in June 2027. -->
+<!-- EN only (Africa-page convention) — Articles tabs: All / News / Social -->
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>South Africa Stability Index | Asifah Analytics v1.0.0</title>
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>South Africa Stability Index | Asifah Analytics</title>
     <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/Asifah-Analytics-C-A-V-E/asifah-analytics/refs/heads/main/Asifah_Analytics_1_25_26_V1_LOGO.png">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
-<style>
-/* ════════════════════════════════════════════════════════════
-   ARCTIC SCHEME (canonical across all Asifah pages)
-   ════════════════════════════════════════════════════════════ */
-:root {
-    --bg-color:       #f8fafc;
-    --container-bg:   #ffffff;
-    --card-bg:        #ffffff;
-    --card-border:    #e2e8f0;
-    --text-primary:   #0f172a;
-    --text-secondary: #475569;
-    --text-muted:     #64748b;
-    --article-bg:     #f1f5f9;
-    --article-hover:  #e2e8f0;
-    --header-gradient-start: #f1f5f9;
-    --header-gradient-end:   #cbd5e1;
-    --header-text:    #0f172a;
-    --accent:         #0ea5e9;
-    --accent-glow:    rgba(14,165,233,0.15);
-    --card-glow:      0 1px 3px rgba(0,0,0,0.06);
-    --watermark-opacity: 0.05;
-    --watermark-filter: none;
-}
-[data-theme="dark"] {
-    --bg-color:       #060d1a;
-    --container-bg:   #0d1b2e;
-    --card-bg:        #0d1b2e;
-    --card-border:    #1e3a5f;
-    --text-primary:   #e2f0fb;
-    --text-secondary: #93c5fd;
-    --text-muted:     #4a7090;
-    --article-bg:     #0a1525;
-    --article-hover:  #112038;
-    --header-gradient-start: #060d1a;
-    --header-gradient-end:   #1e3a5f;
-    --header-text:    #e2f0fb;
-    --accent:         #38bdf8;
-    --accent-glow:    rgba(56,189,248,0.2);
-    --card-glow:      0 0 6px rgba(56,189,248,0.12), 0 0 1px rgba(56,189,248,0.25);
-    --watermark-opacity: 0.18;
-    --watermark-filter: saturate(3) brightness(0.8) hue-rotate(185deg);
-}
+        /* ── Arctic scheme + MIL canonical watermark vars ── */
+        :root {
+            --bg-color: #e8f0f8;
+            --container-bg: #ffffff;
+            --card-bg: #ffffff;
+            --card-border: #b0c8e0;
+            --text-primary: #0a1628;
+            --text-secondary: #1e3a5f;
+            --text-muted: #4a6080;
+            --header-gradient-start: #1e3a5f;
+            --header-gradient-end: #0ea5e9;
+            --header-text: #ffffff;
+            --article-bg: #f0f6fc;
+            --article-hover: #e1ecf7;
+            --loading-overlay-bg: rgba(232, 240, 248, 0.98);
+            --accent: #0ea5e9;
+            --watermark-opacity: 0.5; --watermark-size: 500px;
+            --grid-color: transparent; --scanline-opacity: 0;
+        }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-    font-family: 'Times New Roman', Times, serif;
-    background-color: var(--bg-color);
-    color: var(--text-primary);
-    min-height: 100vh;
-    transition: background-color 0.3s, color 0.3s;
-}
-body::before {
-    content: '';
-    position: fixed; top: 50%; left: 50%;
-    transform: translate(-50%, -50%);
-    width: 110vmin; height: 110vmin;
-    min-width: 500px; min-height: 500px;
-    max-width: 800px; max-height: 800px;
-    background-image: url('https://raw.githubusercontent.com/Asifah-Analytics-C-A-V-E/asifah-analytics/refs/heads/main/Asifah_Analytics_1_25_26_V1_LOGO.png');
-    background-size: contain; background-repeat: no-repeat; background-position: center;
-    opacity: var(--watermark-opacity);
-    filter: var(--watermark-filter);
-    pointer-events: none;
-    z-index: 0;
-}
-body::after {
-    content: '';
-    position: fixed; top: 0; left: 0;
-    width: 100%; height: 100%;
-    background-image: repeating-linear-gradient(0deg, transparent 0, transparent 2px, rgba(56,189,248,0.015) 2px, rgba(56,189,248,0.015) 3px);
-    pointer-events: none;
-    z-index: 0;
-}
+        [data-theme="dark"] {
+            --bg-color: #060d1a;
+            --container-bg: #0d1b2e;
+            --card-bg: #0d1b2e;
+            --card-border: #1e3a5f;
+            --text-primary: #e2f0fb;
+            --text-secondary: #93c5fd;
+            --text-muted: #4a7090;
+            --header-gradient-start: #060d1a;
+            --header-gradient-end: #1e3a5f;
+            --article-bg: #0a1525;
+            --article-hover: #112038;
+            --loading-overlay-bg: rgba(6, 13, 26, 0.98);
+            --accent: #38bdf8;
+            --watermark-opacity: 1; --watermark-size: 800px;
+            --grid-color: rgba(56,189,248,0.04); --scanline-opacity: 0.03;
+        }
 
-.container { max-width: 1800px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 1; }
-.page-with-sidebar { display: flex; flex-direction: row; gap: 20px; align-items: flex-start; }
-.main-content { flex: 1; min-width: 0; }
-@media (max-width: 1024px) { .page-with-sidebar { flex-direction: column; } }
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 14px;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            position: relative;
+        }
 
-/* ── HEADER ── */
-header {
-    background: linear-gradient(135deg, var(--header-gradient-start), var(--header-gradient-end));
-    color: var(--header-text);
-    padding: 22px 30px;
-    border-radius: 14px;
-    margin: 20px 0;
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 20px; flex-wrap: wrap;
-    box-shadow: var(--card-glow);
-    border: 1px solid var(--card-border);
-}
-.header-logo-wrap { display: flex; align-items: center; gap: 14px; }
-.header-logo { width: 60px; height: 60px; }
-.back-link { font-size: 0.85rem; color: var(--accent); text-decoration: none; font-weight: 700; letter-spacing: 0.5px; padding: 6px 12px; border: 1px solid var(--accent); border-radius: 6px; transition: all 0.2s; }
-.back-link:hover { background: var(--accent); color: white; }
-.header-content { flex: 1; min-width: 280px; }
-.header-content h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: 1px; }
-.subtitle { font-size: 0.82rem; color: var(--text-secondary); margin-top: 4px; line-height: 1.5; }
-.last-updated { font-size: 0.75rem; color: var(--text-muted); margin-top: 6px; }
-.header-controls { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-.theme-toggle { display: flex; align-items: center; gap: 8px; cursor: pointer; }
-.theme-toggle-label { font-size: 0.75rem; color: var(--text-muted); }
-.theme-toggle-switch { width: 44px; height: 22px; background: var(--card-border); border-radius: 12px; position: relative; cursor: pointer; transition: background 0.2s; }
-.theme-toggle-slider { width: 18px; height: 18px; background: var(--accent); border-radius: 50%; position: absolute; top: 2px; left: 2px; transition: left 0.2s; }
-[data-theme="dark"] .theme-toggle-slider { left: 24px; }
+        /* MIL canonical: grid + scanlines + dedicated .watermark div */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image:
+                linear-gradient(var(--grid-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(56,189,248,var(--scanline-opacity)) 2px, rgba(56,189,248,var(--scanline-opacity)) 4px);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .watermark {
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: var(--watermark-size);
+            height: var(--watermark-size);
+            opacity: var(--watermark-opacity);
+            pointer-events: none;
+            user-select: none;
+            z-index: 0;
+            background-image: url('https://raw.githubusercontent.com/Asifah-Analytics-C-A-V-E/asifah-analytics/refs/heads/main/Asifah_Analytics_1_25_26_V1_LOGO.png');
+            background-size: 135%;
+            background-repeat: no-repeat;
+            background-position: center;
+            border-radius: 50%;
+            transition: all 0.4s ease;
+        }
 
-/* ── NAV SIDEBAR (canonical Gold Standard) ── */
-.nav-sidebar {
-    flex: 0 0 200px; min-width: 200px;
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
-    border-radius: 12px;
-    padding: 14px;
-    box-shadow: var(--card-glow);
-}
-.nav-sidebar-label {
-    font-size: 9px; text-transform: uppercase; letter-spacing: 1.5px;
-    color: var(--text-muted);
-    padding: 8px 4px 6px 4px;
-    border-bottom: 1px solid var(--card-border);
-    margin-bottom: 6px;
-}
-.nav-btn {
-    display: block;
-    padding: 9px 12px;
-    margin: 4px 0;
-    border-radius: 8px;
-    text-decoration: none;
-    font-size: 0.8rem;
-    font-weight: 600;
-    transition: all 0.15s;
-    color: var(--text-primary);
-}
-.nav-btn-label { display: block; }
-.nav-btn-status { display: block; font-size: 9px; letter-spacing: 1px; text-transform: uppercase; opacity: 0.95; margin-top: 2px; }
-.nav-btn.active-nav { background: linear-gradient(135deg,rgba(30,58,95,0.55),rgba(56,189,248,0.18)); border: 1px solid rgba(56,189,248,0.5); color: var(--text-primary); }
-.nav-btn.active-nav.you-are-here { background: linear-gradient(135deg,rgba(56,189,248,0.35),rgba(56,189,248,0.15)); border-color: var(--accent); }
-.nav-btn.active-nav:hover { transform: translateX(2px); }
-.nav-btn.commodities-btn { background: linear-gradient(135deg,rgba(12,74,110,0.55),rgba(56,189,248,0.18)); border: 1px solid rgba(56,189,248,0.5); color: #fde68a; }
-.nav-btn.military-btn { background: linear-gradient(135deg,rgba(22,101,52,0.55),rgba(134,239,172,0.18)); border: 1px solid rgba(134,239,172,0.55); color: #bbf7d0; }
-.nav-btn.gpi-btn { background: linear-gradient(135deg,rgba(107,33,168,0.55),rgba(196,181,253,0.18)); border: 1px solid rgba(196,181,253,0.55); color: #ddd6fe; }
-.nav-btn.rhetoric-btn { background: linear-gradient(135deg,rgba(21,94,117,0.55),rgba(103,232,249,0.18)); border: 1px solid rgba(103,232,249,0.55); color: #a5f3fc; }
-.nav-btn.inactive-nav { opacity: 0.5; cursor: not-allowed; background: var(--article-bg); }
+        /* ── LAYOUT: SIDEBAR + MAIN ── */
+        .page-wrapper {
+            display: flex;
+            gap: 20px;
+            max-width: 1800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
 
-/* ── METRIC CARDS ── */
-.metric-card {
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
-    border-radius: 12px;
-    padding: 22px;
-    margin-bottom: 22px;
-    box-shadow: var(--card-glow);
-}
-.section-title { font-size: 0.95rem; font-weight: 700; letter-spacing: 1.5px; color: var(--text-primary); text-transform: uppercase; margin-bottom: 12px; }
-.subsection-title { font-size: 0.85rem; font-weight: 700; color: var(--accent); margin-bottom: 8px; }
+        .sidebar {
+            width: 200px;
+            flex-shrink: 0;
+            background: var(--container-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 16px 12px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+        .sidebar-section { margin-bottom: 16px; }
+        .sidebar-section:last-child { margin-bottom: 0; }
+        .sidebar-title {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 8px;
+            padding: 0 4px;
+        }
+        .sidebar-link {
+            display: block;
+            padding: 8px 10px;
+            margin-bottom: 4px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+        }
+        .sidebar-link:hover { background: var(--article-hover); color: var(--accent); }
+        .sidebar-link.regional   { border-left-color: #38bdf8; }
+        .sidebar-link.core       { border-left-color: #38bdf8; }
+        .sidebar-link.rhetoric   { border-left-color: #22c55e; }
+        .sidebar-link.future     { opacity: 0.5; cursor: not-allowed; border-left-color: #6b7280; }
+        .sidebar-link.future:hover { background: transparent; color: var(--text-secondary); }
 
-/* ── RHETORIC TRACKER PLACEHOLDER ── */
-.rhetoric-placeholder {
-    background: var(--card-bg);
-    border: 1px dashed var(--card-border);
-    border-radius: 12px;
-    padding: 24px;
-    margin-bottom: 22px;
-    text-align: center;
-    opacity: 0.7;
-}
-.rhetoric-placeholder .rh-icon { font-size: 2rem; margin-bottom: 8px; }
-.rhetoric-placeholder .rh-title { font-size: 1rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 4px; }
-.rhetoric-placeholder .rh-subtitle { font-size: 0.8rem; color: var(--text-muted); }
-.rhetoric-placeholder .rh-status {
-    display: inline-block;
-    background: var(--article-bg);
-    border: 1px solid var(--card-border);
-    color: var(--text-muted);
-    font-size: 9px;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    padding: 4px 10px;
-    border-radius: 6px;
-    margin-top: 10px;
-}
+        .main-content { flex: 1; min-width: 0; }
 
-/* ── COMMODITY CARD ── */
-.commodity-card {
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
-    border-left: 4px solid #f59e0b;
-    border-radius: 12px;
-    padding: 22px;
-    margin-bottom: 22px;
-}
-.commodity-card-title { font-size: 0.95rem; font-weight: 700; letter-spacing: 1.5px; color: var(--text-primary); text-transform: uppercase; margin-bottom: 14px; }
-.commodity-prose {
-    font-size: 0.95rem;
-    line-height: 1.6;
-    color: var(--text-primary);
-    padding: 12px 16px;
-    background: rgba(56,189,248,0.06);
-    border-left: 3px solid var(--accent);
-    border-radius: 6px;
-    margin-bottom: 14px;
-}
-[data-theme="light"] .commodity-prose { background: #f8fbfe; }
+        /* Mobile drawer */
+        .menu-toggle {
+            display: none;
+            position: fixed;
+            top: 14px; left: 14px;
+            z-index: 200;
+            background: var(--container-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            width: 42px; height: 42px;
+            font-size: 22px;
+            cursor: pointer;
+            color: var(--text-primary);
+        }
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 150;
+        }
+        @media (max-width: 768px) {
+            .page-wrapper { flex-direction: column; }
+            .menu-toggle { display: flex; align-items: center; justify-content: center; }
+            .sidebar {
+                position: fixed;
+                top: 0; left: -260px;
+                width: 240px;
+                height: 100vh;
+                z-index: 180;
+                overflow-y: auto;
+                transition: left 0.25s ease;
+                border-radius: 0;
+            }
+            .sidebar.open { left: 0; }
+            .sidebar-backdrop.open { display: block; }
+            body { padding: 14px; padding-top: 64px; }
+        }
 
-/* Alert banner */
-.commodity-alert-banner {
-    display: none;
-    padding: 10px 14px;
-    border-radius: 6px;
-    border-left: 4px solid transparent;
-    margin-bottom: 14px;
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-}
-.commodity-alert-banner.show { display: block; }
-.commodity-alert-banner.alert-normal   { background: rgba(34,197,94,0.08);  border-left-color: #22c55e; color: #22c55e; }
-.commodity-alert-banner.alert-elevated { background: rgba(234,179,8,0.10);  border-left-color: #eab308; color: #eab308; }
-.commodity-alert-banner.alert-high     { background: rgba(249,115,22,0.10); border-left-color: #f97316; color: #f97316; }
-.commodity-alert-banner.alert-surge    { background: rgba(239,68,68,0.12);  border-left-color: #ef4444; color: #ef4444; animation: surge-pulse 2.5s ease-in-out infinite; }
-.commodity-alert-banner .ab-meta { color: var(--text-muted); font-weight: 400; margin-left: 10px; }
-@keyframes surge-pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.7; } }
+        /* ── HEADER ── */
+        .header {
+            background: linear-gradient(135deg, var(--header-gradient-start), var(--header-gradient-end));
+            color: var(--header-text);
+            padding: 30px 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .header h1 { font-size: 2rem; font-weight: 700; margin-bottom: 8px; letter-spacing: 0.5px; }
+        .header .subtitle { font-size: 1rem; opacity: 0.9; max-width: 800px; margin: 0 auto; }
+        .header-controls {
+            display: flex; justify-content: center; gap: 10px;
+            margin-top: 16px; flex-wrap: wrap;
+        }
+        .theme-toggle {
+            background: rgba(255,255,255,0.15);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 6px 14px;
+            border-radius: 18px;
+            cursor: pointer;
+            font-size: 0.78rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        .theme-toggle:hover { background: rgba(255,255,255,0.25); }
 
-/* Tile grid */
-.commodity-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 14px;
-    margin-bottom: 14px;
-}
-.commodity-tile {
-    background: var(--article-bg);
-    border: 1px solid var(--card-border);
-    border-radius: 10px;
-    padding: 14px;
-    transition: all 0.2s;
-    display: block;
-    text-decoration: none;
-    color: inherit;
-}
-.commodity-tile:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: var(--card-glow); }
-.commodity-tile-header { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
-.commodity-tile-icon { font-size: 1.6rem; flex-shrink: 0; }
-.commodity-tile-titlewrap { flex: 1; min-width: 0; }
-.commodity-tile-name { font-size: 1rem; font-weight: 700; color: var(--text-primary); }
-.commodity-tile-rank { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
-.commodity-tile-badges { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
-.commodity-tile-badge { font-size: 9px; font-weight: 800; letter-spacing: 1px; padding: 3px 8px; border-radius: 4px; text-transform: uppercase; }
-.commodity-alert-normal   { background: rgba(34,197,94,0.12);  color: #22c55e; border: 1px solid rgba(34,197,94,0.3); }
-.commodity-alert-elevated { background: rgba(234,179,8,0.12);  color: #eab308; border: 1px solid rgba(234,179,8,0.3); }
-.commodity-alert-high     { background: rgba(249,115,22,0.15); color: #f97316; border: 1px solid rgba(249,115,22,0.4); }
-.commodity-alert-surge    { background: rgba(239,68,68,0.15);  color: #ef4444; border: 1px solid rgba(239,68,68,0.4); }
-.commodity-role-producer { background: rgba(56,189,248,0.12); color: var(--accent); border: 1px solid rgba(56,189,248,0.3); }
-.commodity-role-consumer { background: rgba(139,92,246,0.12); color: #c4b5fd; border: 1px solid rgba(139,92,246,0.3); }
-.commodity-tile-signals { font-size: 0.7rem; color: var(--text-muted); }
-.commodity-tile-price { font-size: 0.88rem; color: var(--text-primary); margin-bottom: 6px; font-weight: 600; }
-.commodity-tile-price .delta-up   { color: #22c55e; }
-.commodity-tile-price .delta-down { color: #ef4444; }
-.commodity-tile-sparkline { width: 100%; height: 36px; margin-bottom: 8px; }
-.commodity-tile-desc { font-size: 0.78rem; color: var(--text-secondary); line-height: 1.45; }
+        /* ── WORLDWIDE CAUTION BANNER ── */
+        .ww-caution {
+            background: linear-gradient(135deg, rgba(220,38,38,0.10), rgba(239,68,68,0.05));
+            border: 2px solid rgba(220,38,38,0.45);
+            border-radius: 10px;
+            padding: 14px 18px;
+            margin-bottom: 18px;
+            position: relative;
+            overflow: hidden;
+        }
+        [data-theme="dark"] .ww-caution {
+            background: linear-gradient(135deg, rgba(220,38,38,0.20), rgba(239,68,68,0.08));
+            box-shadow: 0 0 18px rgba(220,38,38,0.16);
+        }
+        .ww-caution-header {
+            display: flex; align-items: center; gap: 10px;
+            font-weight: 700; color: #dc2626;
+            font-size: 0.95rem; margin-bottom: 6px;
+            text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        [data-theme="dark"] .ww-caution-header { color: #f87171; }
+        .ww-caution-body {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+        .ww-caution-link {
+            color: var(--accent);
+            font-weight: 600;
+            text-decoration: none;
+            border-bottom: 1px dotted var(--accent);
+        }
+        .ww-caution-link:hover { border-bottom-style: solid; }
 
-.commodity-link { display: inline-block; margin-top: 10px; padding: 8px 14px; background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.35); border-radius: 6px; color: #f59e0b; text-decoration: none; font-size: 0.8rem; font-weight: 700; }
-.commodity-link:hover { background: rgba(245,158,11,0.2); }
+        /* ── TRAVEL ADVISORY BANNER (blue/navy — country-specific advisory) ── */
+        .travel-advisory {
+            background: linear-gradient(135deg, rgba(30,58,95,0.10), rgba(56,189,248,0.05));
+            border: 2px solid rgba(56,189,248,0.45);
+            border-radius: 10px;
+            padding: 14px 18px;
+            margin-bottom: 18px;
+            position: relative;
+            overflow: hidden;
+        }
+        [data-theme="dark"] .travel-advisory {
+            background: linear-gradient(135deg, rgba(30,58,95,0.30), rgba(56,189,248,0.10));
+            box-shadow: 0 0 18px rgba(56,189,248,0.12);
+        }
+        .travel-advisory-header {
+            display: flex; align-items: center; gap: 10px;
+            font-weight: 700; color: #1e3a5f;
+            font-size: 0.95rem; margin-bottom: 6px;
+            text-transform: uppercase; letter-spacing: 0.5px;
+            flex-wrap: wrap;
+        }
+        [data-theme="dark"] .travel-advisory-header { color: #60a5fa; }
+        .travel-advisory-level-pill {
+            display: inline-block;
+            padding: 2px 10px;
+            background: rgba(220,38,38,0.18);
+            border: 1px solid rgba(220,38,38,0.5);
+            border-radius: 12px;
+            color: #ef4444;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+        .travel-advisory-body {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+        .travel-advisory-link {
+            color: var(--accent);
+            font-weight: 600;
+            text-decoration: none;
+            border-bottom: 1px dotted var(--accent);
+        }
+        .travel-advisory-link:hover { border-bottom-style: solid; }
 
-/* ── MAP SECTION ── */
-.map-section {
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
-    border-radius: 12px;
-    padding: 22px;
-    margin-bottom: 22px;
-    box-shadow: var(--card-glow);
-}
-.map-section h2 { font-size: 0.95rem; font-weight: 700; letter-spacing: 1.5px; color: var(--text-primary); text-transform: uppercase; margin-bottom: 8px; }
-.map-subtitle { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 14px; }
-.map-iframe-wrap { width: 100%; height: 450px; border: 2px solid var(--card-border); border-radius: 8px; overflow: hidden; }
+        /* ── RHETORIC COMING SOON ── */
+        .rhetoric-coming-soon {
+            background: linear-gradient(135deg, rgba(34,197,94,0.08), rgba(22,163,74,0.04));
+            border: 1.5px solid rgba(34,197,94,0.4);
+            border-radius: 12px;
+            padding: 18px 22px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        [data-theme="dark"] .rhetoric-coming-soon {
+            background: linear-gradient(135deg, rgba(34,197,94,0.14), rgba(22,163,74,0.06));
+            box-shadow: 0 0 18px rgba(34,197,94,0.10);
+        }
+        .rhetoric-coming-soon::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, transparent, #22c55e, transparent);
+            opacity: 0.6;
+        }
+        .rcs-icon { font-size: 2rem; flex-shrink: 0; }
+        .rcs-body { flex: 1; min-width: 200px; }
+        .rcs-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #22c55e;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+        .rcs-text {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+        .rcs-pill {
+            background: rgba(34,197,94,0.18);
+            color: #22c55e;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            border: 1px solid rgba(34,197,94,0.4);
+            flex-shrink: 0;
+        }
 
-/* ── KNOWLEDGE LIBRARY ── */
-.knowledge-library {
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
-    border-radius: 12px;
-    padding: 22px;
-    margin-bottom: 22px;
-}
-.knowledge-library h2 { display: flex; align-items: center; gap: 10px; font-size: 1rem; font-weight: 700; letter-spacing: 1px; color: var(--text-primary); text-transform: uppercase; margin-bottom: 4px; }
-.library-icon { font-size: 1.5rem; }
-.open-source-disclaimer { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 16px; }
-.knowledge-categories { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 14px; }
-.knowledge-card {
-    background: var(--article-bg);
-    border: 1px solid var(--card-border);
-    border-radius: 10px;
-    overflow: hidden;
-    transition: all 0.2s;
-}
-.knowledge-header {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 14px 18px;
-    cursor: pointer;
-    background: linear-gradient(135deg, rgba(56,189,248,0.05), transparent);
-    border-bottom: 1px solid transparent;
-    transition: all 0.2s;
-}
-.knowledge-header:hover { background: rgba(56,189,248,0.1); }
-.knowledge-header-title { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 0.9rem; color: var(--text-primary); }
-.category-icon { font-size: 1.3rem; }
-.collapse-icon { font-size: 0.85rem; color: var(--accent); transition: transform 0.2s; }
-.knowledge-card:not(.collapsed) .knowledge-header { border-bottom-color: var(--card-border); }
-.knowledge-card:not(.collapsed) .collapse-icon { transform: rotate(180deg); }
-.knowledge-content {
-    padding: 16px 18px 18px 18px;
-    font-size: 0.88rem;
-    line-height: 1.6;
-    color: var(--text-primary);
-    max-height: 1600px;
-    overflow: hidden;
-    transition: max-height 0.4s ease-out, padding 0.4s ease-out;
-}
-.knowledge-card.collapsed .knowledge-content { max-height: 0; padding-top: 0; padding-bottom: 0; }
-.knowledge-content p { margin-bottom: 10px; }
-.knowledge-content ul { margin: 6px 0 12px 22px; }
-.knowledge-content li { margin-bottom: 4px; }
-.report-links-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 8px; margin-top: 14px;
-}
-.report-link {
-    display: block; padding: 8px 12px;
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
-    border-radius: 6px;
-    color: var(--accent);
-    text-decoration: none;
-    font-size: 0.78rem;
-    font-weight: 600;
-    transition: all 0.2s;
-}
-.report-link:hover { background: var(--accent); color: white; }
+        /* ── COMMODITY EXPOSURE CARD (Chile-pattern pills) ── */
+        .commodity-card {
+            background: linear-gradient(135deg, rgba(251,146,60,0.06), rgba(234,88,12,0.03));
+            border: 1.5px solid rgba(251,146,60,0.4);
+            border-radius: 12px;
+            padding: 22px 24px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        [data-theme="dark"] .commodity-card {
+            background: linear-gradient(135deg, rgba(251,146,60,0.12), rgba(234,88,12,0.05));
+            box-shadow: 0 0 18px rgba(251,146,60,0.10);
+        }
+        .commodity-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, transparent, #fb923c, transparent);
+            opacity: 0.6;
+        }
+        .commodity-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .commodity-card-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #fb923c;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .commodity-prose {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 14px;
+            line-height: 1.6;
+        }
+        .commodity-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 12px;
+            margin-top: 14px;
+        }
+        .commodity-pill {
+            background: rgba(2,6,23,0.5);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 14px;
+            transition: all 0.3s;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        [data-theme="light"] .commodity-pill { background: #f8fbfe; }
+        .commodity-pill:hover {
+            transform: translateY(-2px);
+            border-color: #38bdf8;
+            box-shadow: 0 4px 12px rgba(56,189,248,0.15);
+        }
+        .commodity-pill-header { display: flex; align-items: center; gap: 10px; }
+        .commodity-pill-icon { font-size: 22px; line-height: 1; }
+        .commodity-pill-name { font-size: 13px; font-weight: 700; color: var(--text-primary); flex: 1; }
+        .commodity-pill-rank { font-size: 9px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        .commodity-pill-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .commodity-pill-alert {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .commodity-alert-normal   { background: rgba(34,197,94,0.12);  color: #22c55e; border: 1px solid rgba(34,197,94,0.3); }
+        .commodity-alert-elevated { background: rgba(234,179,8,0.12);  color: #eab308; border: 1px solid rgba(234,179,8,0.3); }
+        .commodity-alert-high     { background: rgba(249,115,22,0.15); color: #f97316; border: 1px solid rgba(249,115,22,0.4); }
+        .commodity-alert-surge    { background: rgba(239,68,68,0.15);  color: #ef4444; border: 1px solid rgba(239,68,68,0.4); }
+        .commodity-pill-role-badge {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 3px;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            background: rgba(56,189,248,0.12);
+            color: #38bdf8;
+            border: 1px solid rgba(56,189,248,0.25);
+        }
+        .commodity-pill-signal-count { font-size: 10px; color: var(--text-muted); font-weight: 600; }
+        .commodity-pill-price { font-size: 12px; color: var(--text-primary); font-weight: 600; font-family: 'Courier New', monospace; }
+        .commodity-pill-price .price-up   { color: #22c55e; }
+        .commodity-pill-price .price-down { color: #ef4444; }
+        .commodity-pill-note { font-size: 11px; color: var(--text-secondary); line-height: 1.45; margin-top: 4px; }
+        .commodity-alert-banner {
+            display: none;
+            padding: 10px 14px;
+            border-radius: 6px;
+            border-left: 4px solid;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+        .commodity-alert-banner.show { display: block; }
+        .commodity-alert-banner.alert-normal   { background: rgba(34,197,94,0.08);  border-left-color: #22c55e; color: #22c55e; }
+        .commodity-alert-banner.alert-elevated { background: rgba(234,179,8,0.10);  border-left-color: #eab308; color: #eab308; }
+        .commodity-alert-banner.alert-high     { background: rgba(249,115,22,0.10); border-left-color: #f97316; color: #f97316; }
+        .commodity-alert-banner.alert-surge    { background: rgba(239,68,68,0.12);  border-left-color: #ef4444; color: #ef4444; }
+        .commodity-alert-banner .ab-meta { color: var(--text-muted); font-weight: 400; margin-left: 10px; }
+        .commodity-footnote {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-style: italic;
+            border-top: 1px dashed var(--card-border);
+            padding-top: 8px;
+            margin-top: 12px;
+        }
 
-/* ── ARTICLES SECTION ── */
-.articles-section {
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
-    border-radius: 12px;
-    padding: 22px;
-    margin-bottom: 22px;
-}
-.article-tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; border-bottom: 1px solid var(--card-border); padding-bottom: 8px; }
-.article-tab { padding: 8px 16px; cursor: pointer; border-radius: 6px 6px 0 0; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); border: 1px solid transparent; }
-.article-tab:hover { background: var(--article-hover); color: var(--text-primary); }
-.article-tab.active { background: var(--article-bg); color: var(--accent); border-color: var(--card-border); border-bottom-color: var(--article-bg); }
-.articles-list { list-style: none; padding: 0; }
-.article-item { padding: 12px 0; border-bottom: 1px solid var(--card-border); font-size: 0.88rem; line-height: 1.5; }
-.article-item:last-child { border-bottom: none; }
-.article-item a { color: var(--text-primary); text-decoration: none; font-weight: 600; }
-.article-item a:hover { color: var(--accent); }
-.article-meta { font-size: 0.72rem; color: var(--text-muted); margin-top: 4px; letter-spacing: 0.5px; }
-.article-description { font-size: 0.82rem; color: var(--text-secondary); margin-top: 6px; line-height: 1.5; }
+        /* ── FINANCIAL PULSE CARD (3 tiles: NSE + NGN/USD + Brent) ── */
+        .nyse-card {
+            background: linear-gradient(135deg, rgba(56,189,248,0.06), rgba(14,165,233,0.03));
+            border: 1.5px solid rgba(56,189,248,0.4);
+            border-radius: 12px;
+            padding: 20px 22px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        [data-theme="dark"] .nyse-card {
+            background: linear-gradient(135deg, rgba(56,189,248,0.10), rgba(14,165,233,0.05));
+            box-shadow: 0 0 18px rgba(56,189,248,0.10);
+        }
+        .nyse-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, transparent, #38bdf8, transparent);
+            opacity: 0.6;
+        }
+        .nyse-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .nyse-card-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #38bdf8;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .nyse-status-pill {
+            background: rgba(56,189,248,0.18);
+            color: #38bdf8;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border: 1px solid rgba(56,189,248,0.4);
+        }
+        .nyse-status-pill.market-open      { background: rgba(34,197,94,0.18);  color: #22c55e; border-color: rgba(34,197,94,0.4); }
+        .nyse-status-pill.market-closed    { background: rgba(107,114,128,0.18); color: #9ca3af; border-color: rgba(107,114,128,0.4); }
+        .nyse-status-pill.market-pre-market{ background: rgba(234,179,8,0.18);  color: #eab308; border-color: rgba(234,179,8,0.4); }
+        .nyse-status-pill.market-after-hours{ background: rgba(167,139,250,0.18); color: #a78bfa; border-color: rgba(167,139,250,0.4); }
+        .nyse-status-pill.market-partial   { background: rgba(96,165,250,0.18); color: #60a5fa; border-color: rgba(96,165,250,0.4); }
+        .nyse-prose {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 14px;
+            line-height: 1.5;
+        }
+        .nyse-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+        @media (max-width: 768px) { .nyse-grid { grid-template-columns: 1fr; } }
+        .nyse-tile {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            position: relative;
+        }
+        [data-theme="dark"] .nyse-tile {
+            background: rgba(13,27,46,0.6);
+            border-color: rgba(56,189,248,0.18);
+        }
+        .nyse-tile.tile-rally   { border-left: 3px solid #38bdf8; }
+        .nyse-tile.tile-stable  { border-left: 3px solid #22c55e; }
+        .nyse-tile.tile-warning { border-left: 3px solid #eab308; }
+        .nyse-tile.tile-stress  { border-left: 3px solid #ef4444; }
+        .nyse-tile-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+        .nyse-tile-name {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .nyse-tile-ticker {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            font-family: 'Courier New', monospace;
+            opacity: 0.7;
+        }
+        .nyse-tile-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            font-family: 'Courier New', monospace;
+            line-height: 1;
+        }
+        .nyse-tile-change {
+            font-size: 0.85rem;
+            font-weight: 600;
+            font-family: 'Courier New', monospace;
+        }
+        .nyse-tile-change.up   { color: #22c55e; }
+        .nyse-tile-change.down { color: #ef4444; }
+        .nyse-tile-change.flat { color: var(--text-muted); }
+        .nyse-tile-spark { height: 32px; margin-top: 4px; position: relative; }
+        .nyse-tile-spark canvas { display: block; width: 100% !important; height: 32px !important; }
+        .nyse-tile-meta {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+        .nyse-empty-state {
+            text-align: center;
+            padding: 18px;
+            color: var(--text-muted);
+            font-style: italic;
+        }
 
-/* ── FOOTER ── */
-.footer-info {
-    text-align: center;
-    padding: 30px 20px;
-    font-size: 11px;
-    color: var(--text-muted);
-    line-height: 1.7;
-    border-top: 1px solid var(--card-border);
-    margin-top: 30px;
-}
-.footer-info a { color: #38bdf8; text-decoration: none; }
-.footer-info a:hover { text-decoration: underline; }
+        /* ── LEAFLET MAP ── */
+        .map-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 20px 22px;
+            margin-bottom: 20px;
+        }
+        .map-card-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        #southAfricaMap {
+            width: 100%;
+            height: 420px;
+            border-radius: 8px;
+            border: 1px solid var(--card-border);
+        }
+        [data-theme="dark"] #southAfricaMap { filter: invert(0.92) hue-rotate(180deg); }
+        .leaflet-popup-content { font-family: 'Times New Roman', serif; font-size: 13px; line-height: 1.4; }
+        .map-legend {
+            display: flex; flex-wrap: wrap; gap: 12px;
+            font-size: 0.78rem; color: var(--text-secondary);
+            margin-top: 12px;
+        }
+        .map-legend-item { display: flex; align-items: center; gap: 6px; }
+        .map-legend-dot {
+            width: 12px; height: 12px; border-radius: 50%;
+            display: inline-block;
+        }
 
-/* ── MOBILE ── */
-.mobile-hamburger { display: none; }
-.mobile-drawer-backdrop { display: none; }
-@media (max-width: 768px) {
-    .mobile-hamburger {
-        display: block;
-        background: var(--accent); color: white;
-        border: none; border-radius: 6px;
-        padding: 8px 14px;
-        font-size: 1.2rem;
-        cursor: pointer;
-        position: fixed; top: 14px; left: 14px;
-        z-index: 999;
-    }
-    .mobile-drawer-backdrop.open {
-        display: block;
-        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-        background: rgba(0,0,0,0.5);
-        z-index: 998;
-    }
-    .nav-sidebar {
-        position: fixed; top: 0; left: -260px;
-        width: 240px; height: 100vh;
-        z-index: 999;
-        transition: left 0.3s;
-        overflow-y: auto;
-        border-radius: 0;
-    }
-    .nav-sidebar.mobile-open { left: 0; }
-}
-</style>
+        /* ── KNOWLEDGE LIBRARY (collapsible) ── */
+        .knowledge-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 20px 22px;
+            margin-bottom: 20px;
+        }
+        .knowledge-card-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .knowledge-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 14px;
+        }
+        @media (max-width: 768px) { .knowledge-grid { grid-template-columns: 1fr; } }
+        .kb-card {
+            background: var(--article-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+        .kb-card:hover { border-color: var(--accent); }
+        .kb-header {
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--card-border);
+            user-select: none;
+        }
+        .kb-card.collapsed .kb-header { border-bottom: none; }
+        .kb-header-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .kb-category-icon { font-size: 1.2rem; }
+        .kb-collapse-icon {
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            transition: transform 0.3s;
+        }
+        .kb-card.collapsed .kb-collapse-icon { transform: rotate(-90deg); }
+        .kb-content {
+            padding: 14px 16px;
+            font-size: 0.85rem;
+            line-height: 1.55;
+            color: var(--text-secondary);
+        }
+        .kb-card.collapsed .kb-content { display: none; }
+        .kb-content p { margin-bottom: 10px; }
+        .kb-content strong { color: var(--text-primary); }
+        .kb-content ul { padding-left: 22px; margin-bottom: 10px; }
+        .kb-content ul li { margin-bottom: 6px; }
+        .kb-content a {
+            color: var(--accent);
+            text-decoration: none;
+            border-bottom: 1px dotted var(--accent);
+            font-weight: 600;
+        }
+        .kb-content a:hover { border-bottom-style: solid; }
+        .kb-source {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            font-style: italic;
+            margin-top: 8px;
+        }
+        .kb-report-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--card-border);
+        }
+        .kb-report-link {
+            padding: 5px 10px;
+            background: rgba(56,189,248,0.10);
+            border: 1px solid rgba(56,189,248,0.25);
+            border-radius: 5px;
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 0.72rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .kb-report-link:hover {
+            background: rgba(56,189,248,0.18);
+            transform: translateY(-1px);
+        }
+
+        /* ── ARTICLES (TABS) ── */
+        .articles-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 20px 22px;
+            margin-bottom: 20px;
+        }
+        .articles-card-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .article-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 10px;
+        }
+        .article-tab {
+            background: var(--article-bg);
+            color: var(--text-secondary);
+            border: 1px solid var(--card-border);
+            padding: 6px 12px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-size: 0.78rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .article-tab:hover { background: var(--article-hover); }
+        .article-tab.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+        .article-tab-count {
+            background: rgba(255,255,255,0.3);
+            padding: 1px 6px;
+            border-radius: 8px;
+            font-size: 0.68rem;
+            font-weight: 700;
+        }
+        .article-tab:not(.active) .article-tab-count {
+            background: rgba(56,189,248,0.18);
+            color: var(--accent);
+        }
+        .article-list { display: flex; flex-direction: column; gap: 10px; }
+        .article-item {
+            background: var(--article-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            padding: 12px 14px;
+            transition: all 0.2s ease;
+        }
+        .article-item:hover { background: var(--article-hover); transform: translateX(2px); }
+        .article-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            line-height: 1.4;
+        }
+        .article-title a { color: inherit; text-decoration: none; }
+        .article-title a:hover { color: var(--accent); }
+        .article-meta {
+            display: flex; flex-wrap: wrap; gap: 8px;
+            font-size: 0.72rem; color: var(--text-muted);
+            align-items: center;
+        }
+        .article-source-pill {
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+        .article-source-pill.gnews   { background: rgba(56,189,248,0.18); color: var(--accent); }
+        .article-source-pill.rss     { background: rgba(34,197,94,0.18);  color: #22c55e; }
+        .article-source-pill.gdelt   { background: rgba(251,146,60,0.18); color: #fb923c; }
+        .article-source-pill.bluesky { background: rgba(167,139,250,0.18); color: #a78bfa; }
+        .article-source-pill.telegram{ background: rgba(96,165,250,0.18); color: #60a5fa; }
+        .article-source-pill.reddit  { background: rgba(251,113,133,0.18); color: #fb7185; }
+        .articles-loading, .articles-empty {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        /* ── FOOTER ── */
+        .asifah-footer {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 22px 24px;
+            margin-top: 24px;
+            text-align: center;
+        }
+        .asifah-footer-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .asifah-footer-backend {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-family: 'Courier New', monospace;
+            margin-bottom: 6px;
+        }
+        .asifah-footer-cadence {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            font-style: italic;
+            margin-bottom: 10px;
+        }
+        .asifah-footer-sources {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            margin-bottom: 14px;
+            line-height: 1.5;
+        }
+        .asifah-footer-pills {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+        .asifah-footer-pill {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            border: 1.5px solid;
+        }
+        .asifah-footer-pill.bmc {
+            background: rgba(251,191,36,0.12);
+            color: #f59e0b;
+            border-color: rgba(251,191,36,0.5);
+        }
+        .asifah-footer-pill.bmc:hover { background: rgba(251,191,36,0.22); }
+        .asifah-footer-pill.contact {
+            background: rgba(56,189,248,0.12);
+            color: var(--accent);
+            border-color: rgba(56,189,248,0.5);
+        }
+        .asifah-footer-pill.contact:hover { background: rgba(56,189,248,0.22); }
+        .asifah-footer-disclaimer {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-style: italic;
+            margin-bottom: 10px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.5;
+        }
+        .asifah-footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            font-size: 0.75rem;
+            flex-wrap: wrap;
+        }
+        .asifah-footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            border-bottom: 1px dotted var(--text-muted);
+        }
+        .asifah-footer-links a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+        .refresh-meta {
+            text-align: center;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            font-style: italic;
+            margin-bottom: 12px;
+        }
+        /* ── FACT CARDS (Dec 26 2026) ── */
+        .fact-card { background: var(--card-bg); border: 1px solid var(--card-border); border-left: 4px solid var(--accent); border-radius: 12px; padding: 20px 22px; margin-bottom: 20px; }
+        .fact-title { font-size: 1rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; }
+        .fact-body { font-size: 0.92rem; line-height: 1.6; color: var(--text-secondary); }
+        .fact-body p { margin-bottom: 10px; }
+        .fact-body strong, .fact-table strong { color: var(--text-primary); }
+        .fact-body a, .fact-src a { color: var(--accent); }
+        .fact-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 14px; }
+        .fact-stat { background: var(--article-bg); border: 1px solid var(--card-border); border-radius: 8px; padding: 12px; }
+        .fact-stat-label { font-size: 0.72rem; color: var(--text-secondary); line-height: 1.35; }
+        .fact-stat-value { font-size: 1.25rem; font-weight: 700; color: var(--text-primary); margin-top: 4px; }
+        .fact-scroll { overflow-x: auto; margin-bottom: 10px; }
+        .fact-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; color: var(--text-secondary); }
+        .fact-table th { text-align: left; color: var(--accent); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .fact-table th, .fact-table td { padding: 8px 10px; border-bottom: 1px solid var(--card-border); vertical-align: top; line-height: 1.45; }
+        .fact-src { font-size: 0.74rem; color: var(--text-secondary); font-style: italic; margin-top: 8px; line-height: 1.5; }
+        .rhet-banner { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: linear-gradient(135deg, rgba(21,94,117,0.35), rgba(56,189,248,0.10)); border: 1px solid rgba(56,189,248,0.45); border-radius: 12px; padding: 14px 18px; margin-bottom: 20px; }
+        .rhet-banner div { flex: 1; min-width: 220px; font-size: 0.86rem; line-height: 1.5; color: var(--text-secondary); }
+        .rhet-banner strong { display: block; color: var(--text-primary); font-size: 1rem; }
+        .rhet-banner a { background: #0e7490; color: #fff; text-decoration: none; font-weight: 700; padding: 9px 14px; border-radius: 8px; font-size: 0.86rem; }
+    </style>
 <link rel="stylesheet" href="resources/asifah-standard-shell.css">
 <script src="resources/asifah-standard-shell.js" defer></script>
 </head>
-<body>
 
-<div class="container">
+<body data-theme="dark">
 
-<!-- ════════════════════════════════════════════════════════════
-     HEADER
-     ════════════════════════════════════════════════════════════ -->
-<header>
-    <div class="header-logo-wrap">
-        <a href="africa.html" class="back-link">← Africa</a>
-        <img src="https://raw.githubusercontent.com/Asifah-Analytics-C-A-V-E/asifah-analytics/refs/heads/main/Asifah_Analytics_1_25_26_V1_LOGO.png"
-             alt="Asifah Analytics Logo" class="header-logo"/>
+    <!-- MIL canonical watermark layer -->
+    <div class="watermark"></div>
+
+    <!-- Mobile menu toggle -->
+    <button class="menu-toggle" id="menuToggle" aria-label="Open navigation">☰</button>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <div class="page-wrapper">
+
+        <!-- ════════════════════ SIDEBAR ════════════════════ -->
+        <nav class="sidebar" id="sidebar">
+
+            <div class="sidebar-section">
+                <div class="sidebar-title">Regional Dashboards</div>
+                <a href="middle-east.html" class="sidebar-link regional">Middle East</a>
+                <a href="asia.html" class="sidebar-link regional">Asia</a>
+                <a href="europe.html" class="sidebar-link regional">Europe</a>
+                <a href="wha.html" class="sidebar-link regional">Western Hemisphere</a>
+                <a href="africa.html" class="sidebar-link regional">Africa</a>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-title">Core Trackers</div>
+                <a href="gpi.html" class="sidebar-link core">Global Pressure Index</a>
+                <a href="military.html" class="sidebar-link core">Military Tracker</a>
+                <a href="commodities.html" class="sidebar-link core">Commodities</a>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-title">Regional Rhetoric</div>
+                <a href="rhetoric-index.html" class="sidebar-link rhetoric">Middle East</a>
+                <a href="rhetoric-asia.html" class="sidebar-link rhetoric">Asia</a>
+                <a href="rhetoric-europe.html" class="sidebar-link rhetoric">Europe</a>
+                <a href="rhetoric-wha.html" class="sidebar-link rhetoric">Western Hemisphere</a>
+                <a href="rhetoric-africa.html" class="sidebar-link rhetoric">Africa</a>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-title">Africa Cross-Links</div>
+                <a href="rhetoric-south_africa.html" class="sidebar-link rhetoric">📡 South Africa Rhetoric</a>
+                <a href="mozambique-stability.html" class="sidebar-link regional">Mozambique Stability ↗</a>
+                <a href="rhetoric-mozambique.html" class="sidebar-link rhetoric">📡 Mozambique Rhetoric</a>
+                <a href="drc-stability.html" class="sidebar-link regional">DR Congo Stability ↗</a>
+                <a href="nigeria-stability.html" class="sidebar-link regional">Nigeria Stability ↗</a>
+            </div>
+
+        </nav>
+
+        <!-- ════════════════════ MAIN CONTENT ════════════════════ -->
+        <main class="main-content">
+
+            <!-- HEADER -->
+            <header class="header">
+                <h1>🇿🇦 South Africa Stability Index</h1>
+                <div class="subtitle">A coalition of rivals, attacks on migrants, a dispute with the United States, the talk of a breakup, and the metals that the world buys here.</div>
+                <div class="header-controls">
+                    <button class="theme-toggle" onclick="toggleTheme()" id="themeToggleBtn">☀️ Light Mode</button>
+                </div>
+            </header>
+
+            <div class="refresh-meta" id="refreshMeta">Facts read on December 27, 2026. News and commodity counts below are live.</div>
+
+            <!-- WORLDWIDE CAUTION -->
+            <div class="ww-caution">
+                <div class="ww-caution-header">
+                    🚨 U.S. Department of State — Worldwide Caution
+                </div>
+                <div class="ww-caution-body">
+                    Following the launch of U.S. combat operations in Iran, Americans worldwide and especially in the Middle East should follow guidance from the nearest U.S. embassy or consulate. <a href="https://travel.state.gov/en/international-travel/travel-advisories/global-events/worldwide-caution.html" target="_blank" rel="noopener" class="ww-caution-link">Read the caution ↗</a>
+                </div>
+            </div>
+
+            <!-- SOUTH AFRICA TRAVEL ADVISORY: live, filled by resources/travel-advisory.js. No level is typed here. -->
+            <div class="asf-ta" data-ta-region="africa" data-ta-country="south_africa" data-ta-name="South Africa" data-ta-flag="🇿🇦"><a href="https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories.html" target="_blank" rel="noopener">U.S. State Department travel advisories</a></div>
+
+            <div class="rhet-banner">
+                <span style="font-size:1.5rem;">📡</span>
+                <div><strong>South Africa Rhetoric &amp; Pressure Tracker</strong>This page holds the facts. The analysis is on the rhetoric page: what each side says, what would raise the level, and what a change would mean for southern Africa and the world.</div>
+                <a href="rhetoric-south_africa.html">Open Tracker →</a>
+            </div>
+
+            <div class="fact-card">
+                <div class="fact-title">🧭 Situation on December 27, 2026</div>
+                <div class="fact-body"><p><strong>South Africa has several disputes at the same time, but its courts, its elections and its coalition still settle them.</strong></p><p>The <strong>coalition</strong> of the ANC and the DA has governed since 2024. After heavy losses for the ANC in the local vote of November 4, the DA is weighing its place in it. <strong>Attacks on migrants</strong> drove more than 160,000 people out of the country in two months of 2026. <strong>US trade preferences</strong> end on January 1, 2027.</p><p>Some things are better than two years ago. The country has had no rolling power cuts for 587 days, and the police counted 1,600 fewer murders from July to September than a year before.</p></div>
+                <div class="fact-src">Sources: Daily Maverick and BusinessTech (Nov and Dec 2026); AFP (Jul 21); US Congress document 119-204; The Citizen (Dec 27); South African government news agency (Nov 20).</div>
+            </div>
+
+            <div class="fact-card">
+                <div class="fact-title">🏛️ Who Governs</div>
+                <div class="fact-body"><p><strong>No party has a majority. The ANC and the DA were rivals for 30 years, and now they share a cabinet.</strong></p><p>President Cyril Ramaphosa leads the ANC until December 2027, when the party elects a new leader. Without the DA, the other coalition parties hold about 200 of the 400 seats in parliament.</p></div>
+                <div class="fact-scroll"><table class="fact-table">
+                    <thead><tr><th>Party</th><th>2024 national vote</th><th>Nov 2026 local vote</th><th>Place now</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>ANC</strong></td><td>40.2%</td><td>30.8%</td><td>Leads the national coalition. Its worst local result since 1994</td></tr>
+                        <tr><td><strong>DA</strong></td><td>21.8%</td><td>24.6%</td><td>In the coalition. Leader Geordin Hill-Lewis says that a vote to dissolve parliament in June 2027 is a "near certainty"</td></tr>
+                        <tr><td><strong>MK party</strong></td><td>14.6%</td><td>9.8%</td><td>In opposition. The party of former president Jacob Zuma, and the largest party in KwaZulu-Natal's legislature</td></tr>
+                        <tr><td><strong>EFF</strong></td><td>9.5%</td><td>6.2%</td><td>In opposition, on the left. Leader Julius Malema</td></tr>
+                        <tr><td><strong>ActionSA</strong></td><td>1.2%</td><td>5.7%</td><td>In opposition. Its members now lead Johannesburg and Pretoria (Tshwane)</td></tr>
+                    </tbody>
+                </table></div>
+                <div class="fact-body"><p><strong>The case against the president.</strong> Thieves stole US dollars that were hidden at Ramaphosa's Phala Phala farm in 2020. A court set aside the report against the president in November 2026. The MK party went to the Constitutional Court, and parliament's impeachment committee waits for that court.</p><p><strong>KwaZulu-Natal.</strong> Premier Thami Ntuli of the IFP governs with 40 of 80 seats, and the MK party has 37. The province has a record of political killings: police counted 21 in the whole country during the election period.</p></div>
+                <div class="fact-src">Sources: Electoral Commission results; Daily Maverick (Nov 6, 2026); TimesLIVE (Dec 15); BusinessTech (Dec 3); Eyewitness News (Dec 22); Africa Unscrambled (Nov 24). Turnout on November 4 was about 52%.</div>
+            </div>
+
+            <div class="fact-card" style="border-left-color:#ef4444;">
+                <div class="fact-title">🧳 Migrants: Attacks, Marches and Flight</div>
+                <div class="fact-body"><p><strong>In mid-2026 more people fled South Africa in two months than in any earlier wave of attacks on migrants that we could find.</strong></p><p>Groups named March and March and Operation Dudula say that foreigners take jobs, clinics and shops. They called for people without papers to leave by June 30. The government rejects the attacks and also wants tighter borders. The groups say that they are not violent.</p></div>
+                <div class="fact-stats">
+                    <div class="fact-stat"><div class="fact-stat-label">Left the country in two months, to July 21 (AFP)</div><div class="fact-stat-value">160,000+</div></div>
+                    <div class="fact-stat"><div class="fact-stat-label">Of these, to Zimbabwe</div><div class="fact-stat-value">108,366</div></div>
+                    <div class="fact-stat"><div class="fact-stat-label">Of these, to Malawi</div><div class="fact-stat-value">46,890</div></div>
+                    <div class="fact-stat"><div class="fact-stat-label">The border agency's own count</div><div class="fact-stat-value">~100,000</div></div>
+                </div>
+                <div class="fact-scroll"><table class="fact-table">
+                    <thead><tr><th>Date in 2026</th><th>What happened</th></tr></thead>
+                    <tbody>
+                        <tr><td>May</td><td>Refugees in Durban leave their homes after threats and attacks</td></tr>
+                        <tr><td>June 30</td><td>The deadline of the groups. Marches in several cities, with looting and a shooting in some places</td></tr>
+                        <tr><td>September 3</td><td>A March and March "clean-up" at the Durban refugee office turns violent</td></tr>
+                        <tr><td>October 8</td><td>New attacks in Durban and Soweto. 24 vehicles are burned</td></tr>
+                        <tr><td>December 26</td><td>Hundreds of refugees still live outside the Durban refugee office, with a March and March camp across the road. The province plans to move them to the Lindela center near Johannesburg, and they reject it</td></tr>
+                    </tbody>
+                </table></div>
+                <div class="fact-body"><p>At least four migrants were killed this year. Their governments say that the number is higher. Nigeria and Ghana, among others, flew citizens home.</p></div>
+                <div class="fact-src">Sources: AFP (Jul 21, 2026); GroundUp (Aug 25, on the border agency); BBC (Oct 2026); Daily News, Durban (Dec 26).</div>
+            </div>
+
+            <div class="fact-card" style="border-left-color:#a78bfa;">
+                <div class="fact-title">⚖️ Race, Land and Refugees: Who Says What</div>
+                <div class="fact-body"><p><strong>Washington and Pretoria describe the same country in opposite ways. This table puts each claim beside its speaker and beside what is on record.</strong></p></div>
+                <div class="fact-scroll"><table class="fact-table">
+                    <thead><tr><th>Subject</th><th>Washington and those who agree</th><th>Pretoria and those who agree</th><th>What is on record</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>Farm murders</strong></td><td>President Trump and US officials say that white farmers are killed because of their race, and call it genocide</td><td>The government says that farm murders are crime, and that crime kills far more Black people</td><td>Police counted 8 farm murders from July to September 2026, among 5,590 murders in the country. The dead were 3 workers, 2 owners, 2 residents and a guard. The count does not give their race. In February 2025 a Cape Town high court called the idea of a white genocide "clearly imagined"</td></tr>
+                        <tr><td><strong>Land</strong></td><td>The US president's order of February 2025 says that the Expropriation Act lets the state take land from Afrikaners without payment</td><td>The government says that the Act needs a public purpose, talks first, and a court when the owner disagrees</td><td>Ramaphosa signed the Act in January 2025. We found no proclamation that puts it in force and no land taken under it. The DA and AfriForum asked a court to strike it down in August 2026, and there is no ruling yet</td></tr>
+                        <tr><td><strong>Hiring and ownership rules</strong></td><td>US officials, the DA and AfriForum say that the rules discriminate by race</td><td>The ANC says that they repair what apartheid did</td><td>White South Africans are about 7% of the people. A state audit in 2017 found that they owned 72% of the farmland held by individuals</td></tr>
+                        <tr><td><strong>Refugees</strong></td><td>The US opened a refugee program for Afrikaners and other minorities in 2025</td><td>Pretoria says that they are not persecuted and may leave freely</td><td>16,287 South Africans entered in the US fiscal year 2026, almost all the refugees that the US took. The limit for 2027 is 17,500</td></tr>
+                    </tbody>
+                </table></div>
+                <div class="fact-body"><p>Do the groups grow apart? In a 2026 poll by the Institute of Race Relations, 44% said that they had met racism, down from 48% in 2025. In an Afrobarometer poll, 31% said that they trust people from other ethnic groups.</p></div>
+                <div class="fact-src">Sources: South African Police Service figures in SA People (Nov 2026); Western Cape High Court (Feb 2025); Business Day (Aug 3 and 4, 2026); 2017 Land Audit; US State Department refugee data; Institute of Race Relations (Apr 2026); Afrobarometer (Jan 2026).</div>
+            </div>
+
+            <div class="fact-card" style="border-left-color:#0ea5e9;">
+                <div class="fact-title">🧭 Could the Country Break Apart?</div>
+                <div class="fact-body"><p><strong>We found no official step toward independence in any province. The talk is louder than the votes.</strong></p><p>The claim is back in the news because the analyst Frans Cronje gives a 65% chance of "fragmentation". This does not mean new countries on the map. It means a weak state, where people who can pay buy their own power, water, schools and guards.</p></div>
+                <div class="fact-scroll"><table class="fact-table">
+                    <thead><tr><th>Where</th><th>Who wants it</th><th>What the votes and the law say</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>Western Cape</strong></td><td>Groups that want an independent Cape</td><td>The Referendum Party won 0.26% in the province in 2024 and joined the Freedom Front Plus in March 2026. President Ramaphosa rejected a referendum in December 2025</td></tr>
+                        <tr><td><strong>KwaZulu-Natal</strong></td><td>Some Zulu nationalists</td><td>The Zulu king has no political power. The MK party asks for more power for traditional leaders, not for a new country</td></tr>
+                        <tr><td><strong>Orania</strong></td><td>An Afrikaner town in the Northern Cape</td><td>A private town of a few thousand people. It runs its own services inside South African law</td></tr>
+                    </tbody>
+                </table></div>
+                <div class="fact-body"><p>The constitution calls South Africa "one, sovereign, democratic state" and gives no province a right to leave. A change would need a very large majority in parliament.</p></div>
+                <div class="fact-src">Sources: Newsday, South Africa (Dec 27, 2026); Electoral Commission (2024); Cape Times (Dec 30, 2025); Constitution of South Africa, section 1.</div>
+            </div>
+
+            <div class="fact-card" style="border-left-color:#6366f1;">
+                <div class="fact-title">🦅 The Dispute With the United States</div>
+                <div class="fact-body"><p><strong>The dispute started with words and now costs trade. It has not reached the leaders' own money.</strong></p></div>
+                <div class="fact-scroll"><table class="fact-table">
+                    <thead><tr><th>Date</th><th>What happened</th></tr></thead>
+                    <tbody>
+                        <tr><td>February 2025</td><td>President Trump stops aid over the land law and the court case against Israel, and opens the refugee program</td></tr>
+                        <tr><td>January 2026</td><td>Iranian, Russian and Chinese warships drill off Cape Town with South Africa. Washington objects</td></tr>
+                        <tr><td>July 24</td><td>The US tariff on most goods from South Africa becomes 12.5%. It was 30% until a US court struck that down in February</td></tr>
+                        <tr><td>September 15</td><td>The US limits visas for South African officials. It names nobody</td></tr>
+                        <tr><td>November 2</td><td>The White House says that South Africa will lose its trade preferences (AGOA) on January 1, 2027</td></tr>
+                        <tr><td>December 11</td><td>The press reports a letter by Ambassador Roelf Meyer that offers the US first call on South African metals. Foreign Minister Ronald Lamola says that the ambassador had no mandate for it</td></tr>
+                    </tbody>
+                </table></div>
+                <div class="fact-body"><p>About $1.7 billion of goods went to the US under AGOA in 2025, about a tenth of what South Africa sells there. Cars, citrus and wine lose the most. China took the other road: it dropped its tariff on African goods on May 1, 2026, and South African exports to China rose 24% from May to August.</p></div>
+                <div class="fact-src">Sources: US Congress document 119-204; Daily Maverick (Sep 16, 2026); Reuters in Engineering News (Dec 11); explain.co.za (Dec 7); TimesLIVE (Nov 17).</div>
+            </div>
+
+            <!-- COMMODITY EXPOSURE CARD (live from /api/africa/commodity/south_africa) -->
+            <div class="commodity-card">
+                <div class="commodity-card-header">
+                    <div class="commodity-card-title">
+                        ⛏️ South Africa Commodity Exposure Profile
+                    </div>
+                    <span class="nyse-status-pill">Analytical</span>
+                </div>
+                <div class="fact-stats">
+                    <div class="fact-stat"><div class="fact-stat-label">Share of the world's mined platinum, 2025</div><div class="fact-stat-value">71%</div></div>
+                    <div class="fact-stat"><div class="fact-stat-label">Share of mined palladium</div><div class="fact-stat-value">37%</div></div>
+                    <div class="fact-stat"><div class="fact-stat-label">Share of mined chrome ore</div><div class="fact-stat-value">45%</div></div>
+                    <div class="fact-stat"><div class="fact-stat-label">Share of mined manganese</div><div class="fact-stat-value">38%</div></div>
+                </div>
+                <div class="commodity-prose">
+                    <strong>The world cannot make most car exhaust systems or stainless steel without South Africa.</strong> Nearly all of its platinum and chrome comes from one place, the Bushveld north of Pretoria. The World Platinum Investment Council expects more supply than demand in 2026 and a shortage in 2027.
+                    <br><br><strong>Moving the metal is now harder than powering the mines.</strong> Trains and ports are slow, so much chrome ore goes by truck to Maputo in Mozambique. In June 2026 the trade ministry proposed a tax and a limit on chrome ore exports to save the country's smelters. It is not law. Factories also depend on gas from Mozambique, and a sharp fall in that supply is expected in 2028.
+                </div>
+
+                <!-- Live commodity-exposure pills (populated from /api/africa/commodity/south_africa) -->
+                <div class="commodity-grid" id="commodityGrid">
+                    <div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:20px;font-size:12px;">Loading commodity exposure profile…</div>
+                </div>
+
+                <div class="commodity-footnote">
+                    Sources: US Geological Survey, 2025 estimates; World Platinum Investment Council (Nov 18, 2026); Daily Maverick (Jun 9); TimesLIVE (Jul 24, on gas). News counts refresh about every 6 hours. Live prices are on <a href="commodities.html" style="color:var(--accent);">Commodities</a>.
+                </div>
+            </div>
+
+            <div class="fact-card" style="border-left-color:#22c55e;">
+                <div class="fact-title">📊 The Economy in Six Numbers</div>
+                <div class="fact-body"><p><strong>The economy grows, but too slowly to give work to a third of the people who want it.</strong></p></div>
+                <div class="fact-stats">
+                    <div class="fact-stat"><div class="fact-stat-label">Growth, third quarter 2026</div><div class="fact-stat-value">0.4%</div></div>
+                    <div class="fact-stat"><div class="fact-stat-label">Unemployment, third quarter 2026</div><div class="fact-stat-value">33.7%</div></div>
+                    <div class="fact-stat"><div class="fact-stat-label">Inflation, November 2026</div><div class="fact-stat-value">5.4%</div></div>
+                    <div class="fact-stat"><div class="fact-stat-label">Central bank rate</div><div class="fact-stat-value">7.25%</div></div>
+                    <div class="fact-stat"><div class="fact-stat-label">Days without power cuts, December 27</div><div class="fact-stat-value">587</div></div>
+                    <div class="fact-stat"><div class="fact-stat-label">Off the money-laundering watch list since</div><div class="fact-stat-value">Oct 24, 2025</div></div>
+                </div>
+                <div class="fact-body"><p>The rand trades day and night, so it often falls first when investors worry about any emerging market. It is on <a href="market-watch.html">Market Watch</a>.</p></div>
+                <div class="fact-src">Sources: Statistics South Africa; South African Reserve Bank; The Citizen (Dec 27, 2026); Financial Action Task Force.</div>
+            </div>
+
+            <div class="fact-card" style="border-left-color:#fb923c;">
+                <div class="fact-title">🚨 Crime, and Soldiers Beside the Police</div>
+                <div class="fact-body"><p><strong>South Africa has one of the highest murder rates in the world. Most of it is crime, not politics.</strong></p><p>The police counted 5,590 murders from July to September 2026, about 60 a day. That is 1,600 fewer than a year before. Gangs, illegal mining and taxi wars cause many of them. On December 23 police found nine bodies near Randfontein, west of Johannesburg, and suspect a fight between illegal miners.</p></div>
+                <div class="fact-scroll"><table class="fact-table">
+                    <thead><tr><th>Force</th><th>Where</th><th>Until</th></tr></thead>
+                    <tbody>
+                        <tr><td>2,200 soldiers beside the police (Operation Prosper)</td><td>Western Cape, Eastern Cape, Gauteng, North West and Free State</td><td>March 31, 2027</td></tr>
+                        <tr><td>510 soldiers after the attacks on migrants</td><td>KwaZulu-Natal</td><td>Ended November 30, 2026</td></tr>
+                        <tr><td>The Congo mission</td><td>The soldiers came home by mid-2026, after 27 years. About 70 people still bring the equipment back</td><td>December 31, 2026</td></tr>
+                    </tbody>
+                </table></div>
+                <div class="fact-body"><p>The police minister says that murders fell 15.4% from April to September in the 17 police areas where soldiers help. Opposition parties ask for proof that the soldiers caused it. South Africa is also on the <a href="military.html">Military Tracker</a>.</p></div>
+                <div class="fact-src">Sources: South African government news agency (Nov 20, 2026); eNCA (Dec 24); The National, South Africa (Dec 21); DefenceWeb (Aug 20, 2026).</div>
+            </div>
+
+            <div class="fact-card" style="border-left-color:#22c55e;">
+                <div class="fact-title">🌍 The Neighbors</div>
+                <div class="fact-body"><p><strong>What happens in South Africa reaches its neighbors within days, through wages, water, gas and roads.</strong></p></div>
+                <div class="fact-scroll"><table class="fact-table">
+                    <thead><tr><th>Neighbor</th><th>What links it to South Africa</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>🇿🇼 Zimbabwe</strong></td><td>The largest group of migrants. Most of its trade crosses at Beitbridge, one of the busiest land borders in Africa</td></tr>
+                        <tr><td><strong>🇲🇿 Mozambique</strong></td><td>Pipes gas to South African factories and ships South African chrome from Maputo</td></tr>
+                        <tr><td><strong>🇱🇸 Lesotho</strong></td><td>Lies inside South Africa. It sells water to Gauteng, the province with a third of the economy</td></tr>
+                        <tr><td><strong>🇲🇼 Malawi</strong></td><td>Tens of thousands of its people came home in mid-2026, without work</td></tr>
+                        <tr><td><strong>🇨🇳 China</strong></td><td>Not a neighbor, but the largest trade partner. It has charged no tariff on African goods since May 2026</td></tr>
+                    </tbody>
+                </table></div>
+                <div class="fact-src">Sources: AFP (Jul 21, 2026); South African Border Management Authority; TimesLIVE (Jul 24 and Nov 17, 2026).</div>
+            </div>
+
+            <div class="fact-card" style="border-left-color:#94a3b8;">
+                <div class="fact-title">📅 Dates to Watch</div>
+                <div class="fact-scroll"><table class="fact-table">
+                    <thead><tr><th>Date</th><th>Event</th></tr></thead>
+                    <tbody>
+                        <tr><td>January 1, 2027</td><td>US trade preferences (AGOA) end</td></tr>
+                        <tr><td>January 18</td><td>The case about the marches of March and March returns to court</td></tr>
+                        <tr><td>March 31</td><td>The order for 2,200 soldiers beside the police ends</td></tr>
+                        <tr><td>June</td><td>Three years after the 2024 election, parliament may vote to dissolve itself</td></tr>
+                        <tr><td>November 22</td><td>South Africa's next written answer is due in its genocide case against Israel. Israel's next one is due on May 22, 2029</td></tr>
+                        <tr><td>December</td><td>The ANC elects a new leader</td></tr>
+                    </tbody>
+                </table></div>
+                <div class="fact-src">Sources: US Congress document 119-204; Constitution of South Africa, section 50; The Citizen; Cape Times (Dec 21, 2026).</div>
+            </div>
+
+            <!-- LEAFLET MAP -->
+            <div class="map-card">
+                <div class="map-card-title">
+                    🗺️ South Africa Strategic Map
+                </div>
+                <div id="southAfricaMap"></div>
+                <div class="map-legend">
+                    <div class="map-legend-item"><span class="map-legend-dot" style="background:#0ea5e9;"></span>Capital / Major City</div>
+                    <div class="map-legend-item"><span class="map-legend-dot" style="background:#fb923c;"></span>Mines</div>
+                    <div class="map-legend-item"><span class="map-legend-dot" style="background:#ef4444;"></span>Attacks or killings in 2026</div>
+                    <div class="map-legend-item"><span class="map-legend-dot" style="background:#a78bfa;"></span>Power, water or navy</div>
+                    <div class="map-legend-item"><span class="map-legend-dot" style="background:#22c55e;"></span>Port / Border post</div>
+                </div>
+            </div>
+
+            <!-- KNOWLEDGE LIBRARY -->
+            <div class="knowledge-card">
+                <div class="knowledge-card-title">
+                    📚 Knowledge Library
+                </div>
+                <div class="knowledge-grid">
+
+                    <div class="kb-card collapsed" id="kb-card-gnu">
+                        <div class="kb-header" onclick="toggleKnowledgeCard('gnu')">
+                            <div class="kb-header-title">
+                                <span class="kb-category-icon">🏛️</span>
+                                <span>How Rivals Came to Share Power</span>
+                            </div>
+                            <span class="kb-collapse-icon">▼</span>
+                        </div>
+                        <div class="kb-content">
+                            <p><strong>In May 2024 the ANC lost its majority for the first time since apartheid ended in 1994.</strong> It won 40.2%, down from 57.5% in 2019.</p><ul><li><strong>The deal (June 2024):</strong> the ANC, the DA, the IFP and smaller parties formed a Government of National Unity and elected Cyril Ramaphosa as president again.</li><li><strong>Outside it:</strong> the MK party of Jacob Zuma and the EFF of Julius Malema.</li><li><strong>What they fight about:</strong> rules that favor Black ownership, land, schools, health insurance, and foreign policy on Israel and Russia.</li><li><strong>New DA leader:</strong> Geordin Hill-Lewis, the mayor of Cape Town, replaced John Steenhuisen in April 2026.</li></ul>
+                            <div class="kb-source">Source: Electoral Commission · Daily Maverick · ISS</div>
+                            <div class="kb-report-links">
+                                <a href="https://www.elections.org.za/" target="_blank" rel="noopener" class="kb-report-link">📑 Electoral Commission</a>
+                                <a href="https://www.dailymaverick.co.za/" target="_blank" rel="noopener" class="kb-report-link">📑 Daily Maverick</a>
+                                <a href="https://issafrica.org/southern-africa" target="_blank" rel="noopener" class="kb-report-link">📑 ISS Southern Africa</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="kb-card collapsed" id="kb-card-july2021">
+                        <div class="kb-header" onclick="toggleKnowledgeCard('july2021')">
+                            <div class="kb-header-title">
+                                <span class="kb-category-icon">🔥</span>
+                                <span>July 2021: What Mass Unrest Looked Like</span>
+                            </div>
+                            <span class="kb-collapse-icon">▼</span>
+                        </div>
+                        <div class="kb-content">
+                            <p><strong>In nine days more than 350 people died, most of them in KwaZulu-Natal and Gauteng.</strong> It is the measure for any new unrest.</p><ul><li><strong>The start:</strong> Jacob Zuma went to prison for contempt of court on July 7, 2021.</li><li><strong>The spread:</strong> protests turned into looting of malls and warehouses. The road from Durban to Johannesburg closed.</li><li><strong>The end:</strong> the government sent up to 25,000 soldiers.</li><li><strong>What it showed:</strong> hunger, joblessness and a political fight can burn together, and the police alone cannot stop it.</li></ul>
+                            <div class="kb-source">Source: South African Human Rights Commission · Presidency expert panel (2022)</div>
+                            <div class="kb-report-links">
+                                <a href="rhetoric-south_africa.html" class="kb-report-link">📑 Tracker</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="kb-card collapsed" id="kb-card-power">
+                        <div class="kb-header" onclick="toggleKnowledgeCard('power')">
+                            <div class="kb-header-title">
+                                <span class="kb-category-icon">⚡</span>
+                                <span>Power Cuts, Rail and Water</span>
+                            </div>
+                            <span class="kb-collapse-icon">▼</span>
+                        </div>
+                        <div class="kb-content">
+                            <p><strong>The rolling power cuts have stopped. The problems moved to rail, ports and water.</strong></p><ul><li><strong>The bad years:</strong> in 2023 the state company Eskom cut power on most days of the year.</li><li><strong>What changed:</strong> better work at the coal plants, and solar panels that homes and firms bought for themselves.</li><li><strong>Rail and ports:</strong> the state company Transnet moves less coal and ore than ten years ago. Private trains may now use its tracks.</li><li><strong>Water:</strong> parts of Johannesburg and Durban have dry taps for days, because the towns do not repair the pipes.</li></ul>
+                            <div class="kb-source">Source: Eskom · The Citizen · US EIA</div>
+                            <div class="kb-report-links">
+                                <a href="https://www.eskom.co.za/" target="_blank" rel="noopener" class="kb-report-link">📑 Eskom</a>
+                                <a href="https://www.eia.gov/international/analysis/country/ZAF" target="_blank" rel="noopener" class="kb-report-link">📑 US EIA</a>
+                                <a href="https://www.statssa.gov.za/" target="_blank" rel="noopener" class="kb-report-link">📑 Statistics South Africa</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="kb-card collapsed" id="kb-card-minerals">
+                        <div class="kb-header" onclick="toggleKnowledgeCard('minerals')">
+                            <div class="kb-header-title">
+                                <span class="kb-category-icon">💎</span>
+                                <span>The Metals and Who Mines Them</span>
+                            </div>
+                            <span class="kb-collapse-icon">▼</span>
+                        </div>
+                        <div class="kb-content">
+                            <p><strong>South Africa holds most of the world's known platinum.</strong> Mines bring in much of the country's foreign money.</p><ul><li><strong>Platinum metals:</strong> Valterra (the former Anglo American Platinum), Impala, Sibanye-Stillwater and Northam.</li><li><strong>Chrome and manganese:</strong> both go into steel. Most of the ore goes to China.</li><li><strong>Gold:</strong> old and deep mines close, and illegal miners go down the empty shafts. Armed groups fight over them.</li><li><strong>Marikana, 2012:</strong> police killed 34 striking platinum miners. Wage talks still carry that memory.</li></ul>
+                            <div class="kb-source">Source: USGS · company reports</div>
+                            <div class="kb-report-links">
+                                <a href="https://www.usgs.gov/centers/national-minerals-information-center" target="_blank" rel="noopener" class="kb-report-link">📑 USGS Minerals</a>
+                                <a href="commodities.html" class="kb-report-link">📑 Commodities Tracker</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="kb-card collapsed" id="kb-card-brics">
+                        <div class="kb-header" onclick="toggleKnowledgeCard('brics')">
+                            <div class="kb-header-title">
+                                <span class="kb-category-icon">🌐</span>
+                                <span>BRICS, Russia and the Case Against Israel</span>
+                            </div>
+                            <span class="kb-collapse-icon">▼</span>
+                        </div>
+                        <div class="kb-content">
+                            <p><strong>Pretoria calls its policy non-aligned. Washington calls it hostile.</strong></p><ul><li><strong>BRICS:</strong> South Africa joined Brazil, Russia, India and China in 2010.</li><li><strong>Russia:</strong> the Soviet Union helped the ANC against apartheid. South Africa did not vote to condemn the invasion of Ukraine. Pretoria says that it takes no side.</li><li><strong>Israel:</strong> in December 2023 South Africa accused Israel of genocide in Gaza at the International Court of Justice. Israel rejects the charge. In January 2026 each country expelled the other's senior diplomat.</li><li><strong>The G20:</strong> South Africa hosted the 2025 summit without the US. The US did not invite it to the 2026 summit in Miami.</li></ul>
+                            <div class="kb-source">Source: International Court of Justice · Al Jazeera (Jan 30, 2026) · Reuters</div>
+                            <div class="kb-report-links">
+                                <a href="https://www.icj-cij.org/case/192" target="_blank" rel="noopener" class="kb-report-link">📑 ICJ case 192</a>
+                                <a href="https://www.cfr.org/region/sub-saharan-africa/south-africa" target="_blank" rel="noopener" class="kb-report-link">📑 CFR South Africa</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="kb-card collapsed" id="kb-card-congo">
+                        <div class="kb-header" onclick="toggleKnowledgeCard('congo')">
+                            <div class="kb-header-title">
+                                <span class="kb-category-icon">🛡️</span>
+                                <span>Why the Soldiers Came Home From Congo</span>
+                            </div>
+                            <span class="kb-collapse-icon">▼</span>
+                        </div>
+                        <div class="kb-content">
+                            <p><strong>Fourteen South African soldiers died near Goma in January 2025, and the country asked why they were there.</strong></p><ul><li><strong>The mission:</strong> South Africa led a southern African force that helped Congo's army against the M23 rebels from December 2023.</li><li><strong>The loss:</strong> M23 took Goma in January 2025. The regional force left later that year.</li><li><strong>The UN mission:</strong> South Africa then decided to leave it too. The last soldiers came home by mid-2026, after 27 years.</li><li><strong>The state of the army:</strong> generals and experts say that it has too little money for its tasks.</li></ul>
+                            <div class="kb-source">Source: SADC · DefenceWeb · ISS</div>
+                            <div class="kb-report-links">
+                                <a href="drc-stability.html" class="kb-report-link">📑 DR Congo Stability</a>
+                                <a href="https://www.sadc.int/" target="_blank" rel="noopener" class="kb-report-link">📑 SADC</a>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ARTICLES (TABBED) -->
+            <div class="articles-card">
+                <div class="articles-card-title">
+                    📰 South Africa Signal Stream
+                </div>
+                <div class="article-tabs" id="articleTabs">
+                    <button class="article-tab active" data-tab="all" onclick="switchArticleTab('all')">
+                        All <span class="article-tab-count" id="countAll">0</span>
+                    </button>
+                    <button class="article-tab" data-tab="news" onclick="switchArticleTab('news')">
+                        News <span class="article-tab-count" id="countNews">0</span>
+                    </button>
+                    <button class="article-tab" data-tab="social" onclick="switchArticleTab('social')">
+                        Social <span class="article-tab-count" id="countSocial">0</span>
+                    </button>
+                </div>
+                <div class="article-list" id="articleList">
+                    <div class="articles-loading">Fetching latest signals…</div>
+                </div>
+            </div>
+
+            <!-- FOOTER -->
+            <footer class="asifah-footer">
+                <div class="asifah-footer-title">Asifah Analytics — South Africa Module</div>
+                <div class="asifah-footer-backend">api: asifah-africa-backend.onrender.com/api/rhetoric/south_africa</div>
+                <div class="asifah-footer-cadence">News and commodity counts are live · Facts carry their own date</div>
+                <div class="asifah-footer-sources">
+                    Electoral Commission · Statistics South Africa · South African Reserve Bank · South African Police Service · USGS · World Platinum Investment Council · AFP · GroundUp · Daily Maverick · GDELT and Google News
+                </div>
+                <div class="asifah-footer-pills">
+                    <a href="https://www.buymeacoffee.com/asifahanalytics" target="_blank" class="asifah-footer-pill bmc">☕ Buy Me a Coffee</a>
+                    <a href="mailto:hello@asifahanalytics.com" class="asifah-footer-pill contact">✉️ Contact Asifah</a>
+                </div>
+                <div class="asifah-footer-disclaimer">
+                    Asifah Analytics is an open-source OSINT platform. All scoring and assessments are convergence indicators based on publicly observable signals — not predictions of action. Not for operational use.
+                </div>
+                <div class="asifah-footer-links">
+                    <a href="mission.html">Mission Statement</a>
+                    <a href="privacy.html">Privacy Policy</a>
+                    <a href="index.html">Home</a>
+                </div>
+            </footer>
+
+        </main>
     </div>
-    <div class="header-content">
-        <h1>🇿🇦 SOUTH AFRICA STABILITY INDEX</h1>
-        <div class="subtitle">GNU Coalition Government · ANC Decline · Load Shedding · Strategic Minerals · BRICS+ Membership · Foreign Policy Posture</div>
-        <div class="last-updated" id="lastUpdated">Connecting to backend...</div>
-    </div>
-    <div class="header-controls">
-        <div class="theme-toggle" onclick="toggleTheme()">
-            <span class="theme-toggle-label">Theme</span>
-            <div class="theme-toggle-switch">
-                <div class="theme-toggle-slider"></div>
-            </div>
-        </div>
-    </div>
-</header>
 
-<!-- ════════════════════════════════════════════════════════════
-     PAGE WITH SIDEBAR
-     ════════════════════════════════════════════════════════════ -->
-<button class="mobile-hamburger" id="mobileHamburger" onclick="toggleMobileDrawer()" aria-label="Open menu">☰</button>
-<div class="mobile-drawer-backdrop" id="mobileDrawerBackdrop" onclick="closeMobileDrawer()"></div>
-
-<div class="page-with-sidebar">
-
-<!-- ── NAV SIDEBAR (canonical Gold Standard) ── -->
-<nav class="nav-sidebar" id="navSidebar">
-    <div class="nav-sidebar-label">Dashboards</div>
-    <a href="africa.html" class="nav-btn active-nav you-are-here"><span class="nav-btn-label">🌍 Africa</span><span class="nav-btn-status">● You are here</span></a>
-    <a href="asia.html" class="nav-btn active-nav"><span class="nav-btn-label">🌏 Asia &amp; Pacific</span><span class="nav-btn-status">● Live</span></a>
-    <a href="europe.html" class="nav-btn active-nav"><span class="nav-btn-label">🌍 Europe</span><span class="nav-btn-status">● Live</span></a>
-    <a href="middle-east.html" class="nav-btn active-nav"><span class="nav-btn-label">🕌 Middle East</span><span class="nav-btn-status">● Live</span></a>
-    <a href="wha.html" class="nav-btn active-nav"><span class="nav-btn-label">🌎 W. Hemisphere</span><span class="nav-btn-status">● Live</span></a>
-
-    <div class="nav-sidebar-label" style="margin-top: 14px;">Cross-Cutting Tools</div>
-    <a href="commodities.html" class="nav-btn commodities-btn"><span class="nav-btn-label">📊 Commodity Tracker</span><span class="nav-btn-status">● Live</span></a>
-    <a href="military.html" class="nav-btn military-btn"><span class="nav-btn-label">🪖 Military Tracker</span><span class="nav-btn-status">● Live</span></a>
-    <a href="gpi.html" class="nav-btn gpi-btn"><span class="nav-btn-label">🌐 Global Pressure Index</span><span class="nav-btn-status">● Live</span></a>
-
-    <div class="nav-sidebar-label" style="margin-top: 14px;">Regional Rhetoric</div>
-    <a href="rhetoric-middle-east.html" class="nav-btn rhetoric-btn"><span class="nav-btn-label">📡 Middle East</span><span class="nav-btn-status">● Live</span></a>
-    <a href="rhetoric-asia.html" class="nav-btn rhetoric-btn"><span class="nav-btn-label">📡 Asia</span><span class="nav-btn-status">● Live</span></a>
-    <a href="rhetoric-europe.html" class="nav-btn rhetoric-btn"><span class="nav-btn-label">📡 Europe</span><span class="nav-btn-status">● Live</span></a>
-    <a href="rhetoric-wha.html" class="nav-btn rhetoric-btn"><span class="nav-btn-label">📡 W. Hemisphere</span><span class="nav-btn-status">● Live</span></a>
-    <div class="nav-btn inactive-nav"><span class="nav-btn-label">📡 Africa</span><span class="nav-btn-status">🔒 In Dev</span></div>
-</nav>
-
-<div class="main-content">
-
-<!-- ── U.S. STATE DEPARTMENT WORLDWIDE CAUTION ── -->
-<div style="background:linear-gradient(135deg,#7f1d1d 0%,#991b1b 50%,#7f1d1d 100%);border:2px solid #ef4444;border-radius:10px;padding:16px 24px;margin:0 auto 25px auto;display:flex;align-items:center;gap:14px;box-shadow:0 4px 15px rgba(239,68,68,0.3);animation:caution-pulse 3s ease-in-out infinite;position:relative;z-index:10;">
-    <div style="font-size:28px;flex-shrink:0;">🚨</div>
-    <div style="flex:1;">
-        <div style="font-size:13px;font-weight:bold;color:#fca5a5;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:4px;">⚠️ U.S. State Department — Worldwide Caution</div>
-        <div style="font-size:13px;color:#fde8e8;line-height:1.5;">Following the launch of U.S. combat operations in Iran, Americans worldwide and especially in the Middle East should follow the guidance in the latest security alerts issued by the nearest U.S. embassy or consulate. They may experience travel disruptions due to periodic airspace closures. The Department of State advises Americans worldwide to exercise increased caution.</div>
-        <div style="font-size:10px;color:#fca5a5;margin-top:6px;opacity:0.85;letter-spacing:0.5px;">Source: travel.state.gov · Last updated: February 28, 2026</div>
-    </div>
-    <a href="https://travel.state.gov/en/international-travel/travel-advisories/global-events/worldwide-caution.html" target="_blank" rel="noopener" style="flex-shrink:0;padding:8px 16px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);border-radius:6px;color:white;text-decoration:none;font-size:12px;font-weight:bold;white-space:nowrap;">VIEW ADVISORY →</a>
-</div>
-<style>@keyframes caution-pulse{0%,100%{box-shadow:0 4px 15px rgba(239,68,68,0.3)}50%{box-shadow:0 4px 25px rgba(239,68,68,0.5)}}</style>
-
-<!-- ── COUNTRY-SPECIFIC TRAVEL ADVISORY (canonical blue style — matches China) ── -->
-<div id="travelAdvisoryCard" style="background: linear-gradient(135deg, #1e3a5f 0%, #2c5282 100%); border: 2px solid #f59e0b; border-radius: 10px; padding: 14px 20px; margin-bottom: 15px; display: flex; align-items: center; gap: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
-    <div style="font-size: 24px; flex-shrink: 0;">🇿🇦</div>
-    <div style="flex: 1;">
-        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
-            <span id="advisoryLabel" style="font-size: 11px; font-weight: bold; color: #fca5a5; text-transform: uppercase; letter-spacing: 1.5px;">U.S. State Department — South Africa Travel Advisory</span>
-            <span id="advisoryLevelBadge" style="background: #f59e0b; color: white; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 3px; letter-spacing: 1px;">LEVEL —</span>
-        </div>
-        <div id="advisoryText" style="font-size: 12px; color: #e2e8f0; line-height: 1.4;">Loading current State Department travel advisory…</div>
-    </div>
-    <a id="advisoryLink" href="https://travel.state.gov/" target="_blank" rel="noopener" style="flex-shrink:0; padding:6px 14px; background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.3); border-radius:6px; color:white; text-decoration:none; font-size:11px; font-weight:bold; white-space:nowrap;">VIEW ADVISORY →</a>
-</div>
-
-<!-- ── COMMODITY EXPOSURE CARD — Gold Standard v2.0 (live tiles) ── -->
-<div class="commodity-card" id="commodityCard">
-    <div class="commodity-card-title">📊 SOUTH AFRICA — COMMODITY EXPOSURE: DIAMONDS & PLATINUM</div>
-    <div class="commodity-prose" id="commodityProse">Loading commodity exposure profile…</div>
-    <div class="commodity-alert-banner" id="commodityAlertBanner"></div>
-    <div class="commodity-grid" id="commodityGrid"></div>
-    <a href="commodities.html" class="commodity-link">View full Commodity Tracker →</a>
-</div>
-
-<!-- ── STRATEGIC MAP ── -->
-<div class="map-section">
-    <h2>🗺️ South Africa — Strategic Overview</h2>
-    <div class="map-subtitle">Interactive map centered on Pretoria. Pan and zoom to explore strategic geography.</div>
-    <div class="map-iframe-wrap">
-        <iframe
-            src="https://www.openstreetmap.org/export/embed.html?bbox=16,-35,33,-22&layer=mapnik&marker=-25.7479,28.2293"
-            width="100%" height="100%" frameborder="0" scrolling="no" style="border: none;">
-        </iframe>
-    </div>
-</div>
-
-<!-- ════════════════════════════════════════════════════════════
-     KNOWLEDGE LIBRARY
-     ════════════════════════════════════════════════════════════ -->
-<div class="knowledge-library">
-    <h2>
-        <span class="library-icon">📚</span>
-        <span>Knowledge Library</span>
-    </h2>
-    <p class="open-source-disclaimer">
-        Background information compiled from open-source research, policy briefs, and humanitarian reports. Click any card to expand. Source links provided for primary references.
-    </p>
-
-    <div class="knowledge-categories">
-        <!-- GNU Coalition Government Post-2024 -->
-        <div class="knowledge-card" id="card-gnu-government">
-            <div class="knowledge-header" onclick="toggleKnowledgeCard('gnu-government')">
-                <div class="knowledge-header-title">
-                    <span class="category-icon">🏛️</span>
-                    <span>GNU Coalition Government Post-2024</span>
-                </div>
-                <span class="collapse-icon">▼</span>
-            </div>
-            <div class="knowledge-content">
-                <p><strong>South Africa's 2024 election marked a historic political earthquake</strong> — the ANC lost its parliamentary majority for the first time since 1994, forcing the formation of a Government of National Unity (GNU) coalition.</p>
-<p><strong>2024 Election Results:</strong></p>
-<ul>
-    <li><strong>ANC (African National Congress):</strong> 40.18% — down from 57.5% in 2019; first time below 50% since end of apartheid.</li>
-    <li><strong>DA (Democratic Alliance):</strong> 21.81% — main opposition; primarily white/coloured/Indian base.</li>
-    <li><strong>MK Party (uMkhonto we Sizwe):</strong> 14.58% — new Jacob Zuma-led party splinter from ANC; major surprise winner.</li>
-    <li><strong>EFF (Economic Freedom Fighters):</strong> 9.52% — Julius Malema's populist left party; lost ground to MK.</li>
-    <li><strong>Other parties:</strong> Significant fragmentation; ~10 parties in parliament with seats.</li>
-</ul>
-<p><strong>GNU Formation (June 2024):</strong></p>
-<ul>
-    <li><strong>Cyril Ramaphosa:</strong> Re-elected President with DA support; ANC retains majority of cabinet positions.</li>
-    <li><strong>DA in government:</strong> Historic — opposition party joins ANC-led government; The DA has been led by Geordin Hill-Lewis since April 2026, when Hill-Lewis replaced John Steenhuisen.</li>
-    <li><strong>10-party coalition:</strong> GNU includes ANC, DA, IFP, PA, GOOD, PAC, FF+, RISE Mzansi, UDM, and Al Jama-ah.</li>
-    <li><strong>Excluded:</strong> MK Party and EFF remain in opposition; both have rejected GNU legitimacy.</li>
-</ul>
-<p><strong>Internal Tensions:</strong></p>
-<ul>
-    <li><strong>ANC-DA friction:</strong> Frequent public disagreements over BEE (Black Economic Empowerment), land reform, foreign policy (especially Israel/Palestine), education policy.</li>
-    <li><strong>ANC factional divides:</strong> Internal ANC tension between Ramaphosa centrists and "RET" (Radical Economic Transformation) faction sympathetic to Zuma legacy.</li>
-    <li><strong>Local elections (4 November 2026):</strong> The ANC fell to about 31% (46% in 2021), its worst result; the DA took about 25%. Few cities have an outright winner, so coalition deals at city level now test the national one.</li>
-</ul>
-                
-                <div class="open-source-disclaimer">* Background based on open-source intelligence, academic research, and publicly available government / NGO reports</div>
-                <div class="report-links-grid">
-                    <a href="https://www.elections.org.za/" target="_blank" rel="noopener" class="report-link">📑 Electoral Commission of SA</a>
-                    <a href="https://www.dailymaverick.co.za/" target="_blank" rel="noopener" class="report-link">📑 Daily Maverick (SA news)</a>
-                    <a href="https://www.iol.co.za/" target="_blank" rel="noopener" class="report-link">📑 Independent Online (SA)</a>
-                    <a href="https://issafrica.org/southern-africa" target="_blank" rel="noopener" class="report-link">📑 ISS Southern Africa</a>
-                </div>
-            </div>
-        </div>
-
-        <!-- Load Shedding & Economic Challenges -->
-        <div class="knowledge-card collapsed" id="card-load-shedding-economy">
-            <div class="knowledge-header" onclick="toggleKnowledgeCard('load-shedding-economy')">
-                <div class="knowledge-header-title">
-                    <span class="category-icon">⚡</span>
-                    <span>Load Shedding & Economic Challenges</span>
-                </div>
-                <span class="collapse-icon">▼</span>
-            </div>
-            <div class="knowledge-content">
-                <p><strong>South Africa's electricity crisis ("load shedding")</strong> has been one of the country's defining challenges — though it has notably improved in 2024-2025 after years of severe disruption.</p>
-<p><strong>Load Shedding Background:</strong></p>
-<ul>
-    <li><strong>Eskom (state utility):</strong> Single state monopoly; deeply troubled by debt (~$24B), aging coal plants, corruption, management churn.</li>
-    <li><strong>Stage system:</strong> Load shedding rated Stage 1 (1 hour cuts) to Stage 8 (12+ hour cuts) based on capacity deficit.</li>
-    <li><strong>2022-2023 peak crisis:</strong> Reached Stage 6 routinely; 200+ days of load shedding in 2023.</li>
-    <li><strong>2024-2025 improvement:</strong> Sustained periods with minimal/no load shedding; attributed to Eskom plant maintenance, private solar/IPP additions, and reduced demand.</li>
-</ul>
-<p><strong>Energy Transition:</strong></p>
-<ul>
-    <li><strong>Renewable energy IPP (Independent Power Producer) Program:</strong> ~5GW renewable capacity added by private sector since 2014; significant pipeline.</li>
-    <li><strong>Just Energy Transition Partnership (JETP):</strong> $8.5B international financing package (EU, UK, US, France, Germany) to support coal-to-renewables transition; complex implementation.</li>
-    <li><strong>Solar boom:</strong> Massive residential and commercial solar PV adoption 2022-2024 — partly market response to load shedding.</li>
-    <li><strong>Coal lobby:</strong> Significant domestic political resistance to coal phase-out; Mineral and Energy minister positions historically contested.</li>
-</ul>
-<p><strong>Broader Economy:</strong></p>
-<ul>
-    <li><strong>Unemployment:</strong> ~32-33% official rate; youth unemployment ~60%; structural challenge.</li>
-    <li><strong>GDP growth:</strong> Sub-1% for most of last decade; 2024-2025 modest improvement.</li>
-    <li><strong>Inequality:</strong> Among world's highest Gini coefficients; legacy of apartheid economic structures.</li>
-    <li><strong>FATF grey-list:</strong> Listed Feb 2023 over money laundering/terror financing failures; progress on remediation 2024-2025.</li>
-</ul>
-                
-                <div class="open-source-disclaimer">* Background based on open-source intelligence, academic research, and publicly available government / NGO reports</div>
-                <div class="report-links-grid">
-                    <a href="https://www.eskom.co.za/" target="_blank" rel="noopener" class="report-link">📑 Eskom (utility)</a>
-                    <a href="https://www.statssa.gov.za/" target="_blank" rel="noopener" class="report-link">📑 Statistics South Africa</a>
-                    <a href="https://www.resbank.co.za/" target="_blank" rel="noopener" class="report-link">📑 SA Reserve Bank</a>
-                    <a href="https://www.eia.gov/international/analysis/country/ZAF" target="_blank" rel="noopener" class="report-link">📑 US EIA South Africa</a>
-                </div>
-            </div>
-        </div>
-
-        <!-- Strategic Minerals — Platinum, Diamonds, Chrome, Manganese -->
-        <div class="knowledge-card collapsed" id="card-strategic-minerals">
-            <div class="knowledge-header" onclick="toggleKnowledgeCard('strategic-minerals')">
-                <div class="knowledge-header-title">
-                    <span class="category-icon">💎</span>
-                    <span>Strategic Minerals — Platinum, Diamonds, Chrome, Manganese</span>
-                </div>
-                <span class="collapse-icon">▼</span>
-            </div>
-            <div class="knowledge-content">
-                <p><strong>South Africa is a global mining powerhouse</strong> with the world's largest reserves of platinum group metals (PGMs), chrome, manganese, and major gold and diamond positions. Mining represents ~8% of GDP and ~60% of merchandise exports.</p>
-<p><strong>Platinum Group Metals (PGMs):</strong></p>
-<ul>
-    <li><strong>World #1:</strong> South Africa holds ~80% of world PGM reserves; produces ~70% of global platinum, ~40% of palladium, dominant in rhodium.</li>
-    <li><strong>Bushveld Igneous Complex:</strong> Geological formation containing the world's most concentrated PGM deposits.</li>
-    <li><strong>Major operators:</strong> Anglo American Platinum (Amplats), Impala Platinum (Implats), Sibanye-Stillwater, Northam Platinum.</li>
-    <li><strong>Strategic role:</strong> Platinum for catalytic converters and hydrogen economy; palladium for catalytic converters and electronics; rhodium for emissions control.</li>
-</ul>
-<p><strong>Diamonds:</strong></p>
-<ul>
-    <li><strong>De Beers heritage:</strong> South Africa is the historical home of De Beers (founded 1888); De Beers headquarters now in London but South African operations remain significant.</li>
-    <li><strong>Current production:</strong> ~7 million carats annually; declined from historical peaks but still meaningful global player.</li>
-    <li><strong>Cullinan and Venetia mines:</strong> Major operations; Cullinan known for largest gem-quality diamonds ever found.</li>
-</ul>
-<p><strong>Chrome and Manganese:</strong></p>
-<ul>
-    <li><strong>Chrome:</strong> South Africa is the world's largest chrome producer (~50% of global ferrochrome production); critical for stainless steel.</li>
-    <li><strong>Manganese:</strong> South Africa holds ~80% of world manganese reserves; ~40% of global production.</li>
-    <li><strong>Strategic role:</strong> Both essential for steel production; supply chain choke points.</li>
-</ul>
-<p><strong>Coal:</strong></p>
-<ul>
-    <li><strong>Major exporter:</strong> Historically a major coal exporter; Richards Bay Coal Terminal one of world's largest.</li>
-    <li><strong>Transition pressure:</strong> Domestic Eskom dependence + export market shifts (India dominant buyer post-EU pivot).</li>
-</ul>
-<p><strong>Investment Climate:</strong></p>
-<ul>
-    <li><strong>Mining Charter:</strong> Black Economic Empowerment requirements create ongoing investor uncertainty.</li>
-    <li><strong>Power supply:</strong> Load shedding has historically constrained mining operations; recent improvement positive.</li>
-    <li><strong>Logistics challenges:</strong> Transnet rail and port performance issues constrain export capacity.</li>
-</ul>
-                
-                <div class="open-source-disclaimer">* Background based on open-source intelligence, academic research, and publicly available government / NGO reports</div>
-                <div class="report-links-grid">
-                    <a href="https://www.usgs.gov/centers/national-minerals-information-center" target="_blank" rel="noopener" class="report-link">📑 USGS Minerals</a>
-                    <a href="https://www.angloamerican.com/" target="_blank" rel="noopener" class="report-link">📑 Anglo American</a>
-                    <a href="https://www.implats.co.za/" target="_blank" rel="noopener" class="report-link">📑 Impala Platinum</a>
-                    <a href="https://www.debeersgroup.com/" target="_blank" rel="noopener" class="report-link">📑 De Beers</a>
-                </div>
-            </div>
-        </div>
-
-        <!-- BRICS+ Membership & Foreign Policy -->
-        <div class="knowledge-card collapsed" id="card-brics-foreign-policy">
-            <div class="knowledge-header" onclick="toggleKnowledgeCard('brics-foreign-policy')">
-                <div class="knowledge-header-title">
-                    <span class="category-icon">🌐</span>
-                    <span>BRICS+ Membership & Foreign Policy</span>
-                </div>
-                <span class="collapse-icon">▼</span>
-            </div>
-            <div class="knowledge-content">
-                <p><strong>South Africa's foreign policy under the ANC and now GNU has emphasized non-alignment, Global South solidarity, and BRICS+ membership</strong> — sometimes creating friction with traditional Western partners.</p>
-<p><strong>BRICS+ Position:</strong></p>
-<ul>
-    <li><strong>Founding member:</strong> South Africa joined BRICS (Brazil-Russia-India-China-South Africa) in 2010.</li>
-    <li><strong>BRICS+ expansion:</strong> 2023-2024 expansion added Egypt, Ethiopia, Iran, UAE (and partly Saudi Arabia); South Africa's relative weight reduced but founding-member status retained.</li>
-    <li><strong>2023 Johannesburg Summit:</strong> South Africa hosted BRICS Summit August 2023; Putin attended virtually due to ICC warrant.</li>
-    <li><strong>BRICS chair:</strong> India holds the 2026 BRICS presidency, after Brazil in 2025; South Africa held the G20 presidency in 2025.</li>
-</ul>
-<p><strong>Russia Relationship:</strong></p>
-<ul>
-    <li><strong>ANC historical ties:</strong> Soviet support to ANC during apartheid struggle creates enduring sympathy.</li>
-    <li><strong>Lady R incident (2022):</strong> Russian cargo ship docking at Simon's Town naval base sparked allegations of arms transfers to Russia; SA government denied.</li>
-    <li><strong>Ukraine position:</strong> SA has refused to condemn Russian invasion of Ukraine; abstained on UN votes; created friction with Western partners.</li>
-    <li><strong>Sanctions navigation:</strong> SA officially complies with UN sanctions but has not joined Western secondary sanctions on Russia.</li>
-</ul>
-<p><strong>Israel-Palestine Position:</strong></p>
-<ul>
-    <li><strong>ICJ genocide case:</strong> South Africa filed International Court of Justice case against Israel December 2023 alleging genocide in Gaza; ongoing.</li>
-    <li><strong>US tension:</strong> US has publicly criticized SA's case; Trump administration has signaled potential consequences.</li>
-    <li><strong>Ramaphosa-Trump (May 2025):</strong> White House meeting; tensions over "white genocide" claims and Israel; significant public friction.</li>
-</ul>
-<p><strong>AGOA Status:</strong></p>
-<ul>
-    <li><strong>AGOA eligibility:</strong> Critical to SA exports (auto industry particularly); under review under Trump administration.</li>
-    <li><strong>2025 friction:</strong> Trump administration has linked AGOA renewal to SA foreign policy alignment.</li>
-</ul>
-                
-                <div class="open-source-disclaimer">* Background based on open-source intelligence, academic research, and publicly available government / NGO reports</div>
-                <div class="report-links-grid">
-                    <a href="https://www.gov.za/about-government/international-relations" target="_blank" rel="noopener" class="report-link">📑 SA Department of International Relations</a>
-                    <a href="https://www.brics2024.gov.ru/" target="_blank" rel="noopener" class="report-link">📑 BRICS Information</a>
-                    <a href="https://www.icj-cij.org/case/192" target="_blank" rel="noopener" class="report-link">📑 ICJ South Africa v. Israel</a>
-                    <a href="https://www.cfr.org/region/sub-saharan-africa/south-africa" target="_blank" rel="noopener" class="report-link">📑 CFR South Africa</a>
-                </div>
-            </div>
-        </div>
-
-        <!-- SAMIDRC Withdrawal & Regional Security -->
-        <div class="knowledge-card collapsed" id="card-samidrc-regional">
-            <div class="knowledge-header" onclick="toggleKnowledgeCard('samidrc-regional')">
-                <div class="knowledge-header-title">
-                    <span class="category-icon">🛡️</span>
-                    <span>SAMIDRC Withdrawal & Regional Security</span>
-                </div>
-                <span class="collapse-icon">▼</span>
-            </div>
-            <div class="knowledge-content">
-                <p><strong>South Africa's military involvement in the SADC Mission in DRC (SAMIDRC) ended in 2025</strong> — a significant strategic recalibration following heavy SANDF casualties during the M23 offensive.</p>
-<p><strong>SAMIDRC Background:</strong></p>
-<ul>
-    <li><strong>Deployment (Dec 2023):</strong> SADC Mission in DRC deployed at request of DRC government; replaced EAC East African Community Regional Force.</li>
-    <li><strong>Force composition:</strong> South Africa (lead contributor, ~2,900 troops), Tanzania, Malawi; combined ~5,000 personnel.</li>
-    <li><strong>Mandate:</strong> Counter M23 and other armed groups in eastern DRC; protect civilians; support FARDC operations.</li>
-</ul>
-<p><strong>Goma Fall and Casualties (Jan 2025):</strong></p>
-<ul>
-    <li><strong>14 SANDF KIA:</strong> During M23 offensive on Goma January 2025, 14 South African National Defence Force soldiers killed in single engagement — major political shock.</li>
-    <li><strong>Total deaths:</strong> Beyond Goma engagement, additional SANDF casualties throughout SAMIDRC deployment.</li>
-    <li><strong>Equipment losses:</strong> Reports of significant SANDF equipment losses; questions about SANDF readiness and supply.</li>
-</ul>
-<p><strong>Domestic Backlash and Withdrawal:</strong></p>
-<ul>
-    <li><strong>Public outcry:</strong> Casualties prompted intense public scrutiny of SANDF capabilities and SAMIDRC mission.</li>
-    <li><strong>DA criticism:</strong> Opposition party (now GNU coalition partner) criticized deployment as ill-conceived.</li>
-    <li><strong>SADC withdrawal (announced March 2025):</strong> SADC announced phased SAMIDRC withdrawal; completed by late 2025.</li>
-    <li><strong>SANDF reform debates:</strong> Calls for SANDF modernization and funding; budget constraints persist.</li>
-</ul>
-<p><strong>Strategic Implications:</strong></p>
-<ul>
-    <li><strong>SADC capability question:</strong> Failure raises questions about Southern African regional military capacity.</li>
-    <li><strong>SANDF posture:</strong> SA military increasingly perceived as overstretched; equipment aging; recruitment challenges.</li>
-    <li><strong>DRC support reduction:</strong> SA's exit reduces SADC-aligned external support to FARDC.</li>
-</ul>
-                
-                <div class="open-source-disclaimer">* Background based on open-source intelligence, academic research, and publicly available government / NGO reports</div>
-                <div class="report-links-grid">
-                    <a href="https://www.dod.mil.za/" target="_blank" rel="noopener" class="report-link">📑 SA Department of Defence</a>
-                    <a href="https://www.sadc.int/" target="_blank" rel="noopener" class="report-link">📑 SADC</a>
-                    <a href="https://issafrica.org/southern-africa" target="_blank" rel="noopener" class="report-link">📑 ISS Southern Africa</a>
-                    <a href="https://www.dailymaverick.co.za/" target="_blank" rel="noopener" class="report-link">📑 Daily Maverick</a>
-                </div>
-            </div>
-        </div>
-
-        <!-- US–South Africa Relations -->
-        <div class="knowledge-card collapsed" id="card-us-relations">
-            <div class="knowledge-header" onclick="toggleKnowledgeCard('us-relations')">
-                <div class="knowledge-header-title">
-                    <span class="category-icon">🇺🇸</span>
-                    <span>US–South Africa Relations</span>
-                </div>
-                <span class="collapse-icon">▼</span>
-            </div>
-            <div class="knowledge-content">
-                <p><strong>The US-South Africa relationship has come under significant strain in 2024-2026</strong> — primarily over foreign policy alignment (Russia, Israel, China) rather than economic disputes.</p>
-<p><strong>Bilateral Framework:</strong></p>
-<ul>
-    <li><strong>Major commercial relationship:</strong> US is one of SA's top trading partners; significant FDI both directions.</li>
-    <li><strong>AGOA eligibility:</strong> Critical to SA exports (especially automotive); has been a foundation of bilateral trade since 2000.</li>
-    <li><strong>Diplomatic relations:</strong> Full diplomatic relations; US Embassy in Pretoria; SA Embassy in Washington.</li>
-</ul>
-<p><strong>Friction Points (2024-2026):</strong></p>
-<ul>
-    <li><strong>ICJ case:</strong> SA's case against Israel at ICJ has created significant US backlash; Trump administration has been critical.</li>
-    <li><strong>Russia relationship:</strong> Lady R incident (2022); abstentions on Ukraine UN votes; BRICS+ engagement with Russia.</li>
-    <li><strong>"White genocide" allegations (2025):</strong> Trump administration revived concerns about treatment of white farmers in SA; Trump-Ramaphosa White House meeting (May 2025) featured public dispute over these claims; Trump cut aid to SA shortly after.</li>
-    <li><strong>Expropriation law:</strong> SA Expropriation Act 2024 created friction over property rights protections.</li>
-</ul>
-<p><strong>AGOA Pressure:</strong></p>
-<ul>
-    <li><strong>Renewal debates:</strong> AGOA expiration debates have featured pressure to remove SA over foreign policy.</li>
-    <li><strong>Tariff threats:</strong> Trump administration tariff threats specifically targeting SA exports.</li>
-</ul>
-<p><strong>Strategic Counter-China Posture:</strong></p>
-<ul>
-    <li><strong>BRICS concerns:</strong> US has concerns about SA's BRICS+ deepening and potential moves on de-dollarization.</li>
-    <li><strong>Tech infrastructure:</strong> US has concerns about Chinese telecom and tech infrastructure in SA.</li>
-</ul>
-<p><strong>Watch Items:</strong> AGOA renewal decision; Trump-Ramaphosa diplomatic temperature; possible secondary sanctions over Russia ties; ICJ case rulings; mineral supply chain dependencies.</p>
-                
-                <div class="open-source-disclaimer">* Background based on open-source intelligence, academic research, and publicly available government / NGO reports</div>
-                <div class="report-links-grid">
-                    <a href="https://www.state.gov/countries-areas/south-africa/" target="_blank" rel="noopener" class="report-link">📑 US State Department South Africa</a>
-                    <a href="https://www.ustr.gov/countries-regions/africa" target="_blank" rel="noopener" class="report-link">📑 USTR Africa</a>
-                    <a href="https://home.treasury.gov/policy-issues/financial-sanctions" target="_blank" rel="noopener" class="report-link">📑 OFAC Sanctions</a>
-                    <a href="https://www.cfr.org/region/sub-saharan-africa/south-africa" target="_blank" rel="noopener" class="report-link">📑 CFR South Africa</a>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- ── RECENT ARTICLES (tabbed: News / Socials / NGOs) ── -->
-<div class="articles-section">
-    <div class="section-title">📰 Recent South Africa Articles &amp; Reports</div>
-    <div class="article-tabs" id="articleTabs">
-        <div class="article-tab active" data-tab="news" onclick="filterArticles('news', this)">News</div>
-        <div class="article-tab" data-tab="socials" onclick="filterArticles('socials', this)">Socials</div>
-        <div class="article-tab" data-tab="ngos" onclick="filterArticles('ngos', this)">NGOs &amp; Reports</div>
-    </div>
-    <ul class="articles-list" id="articlesList">
-        <li class="article-item" style="text-align: center; color: var(--text-muted); padding: 30px;">
-            ● ● ● Loading articles...
-        </li>
-    </ul>
-</div>
-
-</div> <!-- /.main-content -->
-</div> <!-- /.page-with-sidebar -->
-
-<!-- ════════════════════════════════════════════════════════════
-     FOOTER (canonical, May 2026)
-     ════════════════════════════════════════════════════════════ -->
-<div class="footer-info">
-    <p><strong>ASIFAH ANALYTICS · SOUTH AFRICA STABILITY INDEX</strong></p>
-    <p>asifah-africa-backend.onrender.com · Updates every 12 hours · Force refresh via Scan</p>
-    <p>OSINT aggregation from GDELT (en/fr where applicable), NewsAPI, Brave Search, RSS · ReliefWeb &amp; The New Humanitarian · ISS Africa · WHO Disease Outbreak News · U.S. State Department travel advisories · FAA NOTAMs</p>
-
-    <!-- Support + Contact CTAs (canonical pattern, May 2026) -->
-    <div style="margin:22px auto 10px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
-        <a href="https://buymeacoffee.com/asifahanalytics" target="_blank" rel="noopener" style="padding:10px 18px;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#1f1f1f;border-radius:8px;text-decoration:none;font-weight:bold;font-size:13px;box-shadow:0 3px 10px rgba(245,158,11,0.3);transition:all 0.2s;display:inline-flex;align-items:center;gap:6px;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 5px 16px rgba(245,158,11,0.45)'" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 3px 10px rgba(245,158,11,0.3)'">☕ Buy Me a Coffee</a>
-        <a href="mailto:asifahanalytics@gmail.com" style="padding:10px 18px;background:linear-gradient(135deg,#1e3a5f,#38bdf8);color:#fff;border-radius:8px;text-decoration:none;font-weight:bold;font-size:13px;box-shadow:0 3px 10px rgba(56,189,248,0.3);transition:all 0.2s;display:inline-flex;align-items:center;gap:6px;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 5px 16px rgba(56,189,248,0.45)'" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 3px 10px rgba(56,189,248,0.3)'">✉️ Contact Asifah</a>
-    </div>
-
-    <p style="margin-top:14px;font-size:10px;color:var(--text-muted);">FOR RESEARCH PURPOSES ONLY · NOT OFFICIAL U.S. GOVERNMENT POSITION · © 2025-2026 Asifah Analytics</p>
-    <p style="margin-top:10px;">
-        <a href="mission.html">Mission Statement</a> ·
-        <a href="privacy.html">Privacy Policy</a> ·
-        <a href="https://asifahanalytics.com">Home</a>
-    </p>
-</div>
-
-</div> <!-- /.container -->
-
-<!-- ════════════════════════════════════════════════════════════
-     JAVASCRIPT
-     ════════════════════════════════════════════════════════════ -->
-<script>
-const COUNTRY_ID      = 'south_africa';
-const COUNTRY_DISPLAY = 'South Africa';
-const AFRICA_API      = 'https://asifah-africa-backend.onrender.com';
-
-// ── THEME TOGGLE ──
-function toggleTheme() {
-    const cur = document.documentElement.getAttribute('data-theme');
-    const next = cur === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', next);
-    try { localStorage.setItem('asifah-theme', next); } catch(e) {}
-}
-(function loadTheme() {
-    try {
-        const saved = localStorage.getItem('asifah-theme');
-        if (saved) document.documentElement.setAttribute('data-theme', saved);
-    } catch(e) {}
-})();
-
-// ── MOBILE DRAWER ──
-function toggleMobileDrawer() {
-    document.getElementById('navSidebar').classList.add('mobile-open');
-    document.getElementById('mobileDrawerBackdrop').classList.add('open');
-}
-function closeMobileDrawer() {
-    document.getElementById('navSidebar').classList.remove('mobile-open');
-    document.getElementById('mobileDrawerBackdrop').classList.remove('open');
-}
-document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeMobileDrawer(); });
-
-// ── KNOWLEDGE LIBRARY ACCORDION ──
-function toggleKnowledgeCard(id) {
-    const card = document.getElementById('card-' + id);
-    if (card) card.classList.toggle('collapsed');
+    <!-- ════════════════════ SCRIPTS ════════════════════ -->
+    <script>
+// Dec 24 2026: headline dates that never print "Invalid Date". Reads ISO, RSS, GDELT compact (20261224T101500Z) and epoch dates; blank when unreadable.
+function asifahArticleDate(v, loc, opts) {
+    if (v === null || v === undefined || v === '') return '';
+    const s = String(v).trim(); let d;
+    const m = s.match(/^(\d{4})(\d{2})(\d{2})(?:T?(\d{2})(\d{2})(\d{2})?)?Z?$/);
+    if (m) d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)));
+    else if (/^\d{10}(\d{3})?$/.test(s)) { const n = Number(s); d = new Date(n < 1e12 ? n * 1000 : n); }
+    else d = new Date(s);
+    return (d && !isNaN(d.getTime())) ? d.toLocaleDateString(loc, opts) : '';
 }
 
-// ── TRAVEL ADVISORY FETCH ──
-async function loadTravelAdvisory() {
-    try {
-        const resp = await fetch(AFRICA_API + '/api/africa/travel-advisories');
-        if (!resp.ok) throw new Error('HTTP ' + resp.status);
-        const data = await resp.json();
-        const adv = (data.advisories || {})[COUNTRY_ID];
-        if (!adv) {
-            document.getElementById('advisoryText').textContent = 'Travel advisory data not available for this country.';
-            return;
+    /* ──────────────── CONFIG ──────────────── */
+    const AFRICA_API = 'https://asifah-africa-backend.onrender.com';
+    const ME_API     = 'https://asifah-backend.onrender.com';
+    const COUNTRY_ID = 'south_africa';
+
+    let currentTheme   = 'dark';
+    let allArticles    = [];
+    let activeArticleTab = 'all';
+
+    /* ──────────────── THEME TOGGLE ──────────────── */
+    function toggleTheme() {
+        currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        document.body.setAttribute('data-theme', currentTheme);
+        const btn = document.getElementById('themeToggleBtn');
+        btn.innerHTML = currentTheme === 'dark' ? '☀️ Light Mode' : '🌙 Dark Mode';
+    }
+
+    /* ──────────────── MOBILE SIDEBAR ──────────────── */
+    document.getElementById('menuToggle').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.toggle('open');
+        document.getElementById('sidebarBackdrop').classList.toggle('open');
+    });
+    document.getElementById('sidebarBackdrop').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.remove('open');
+        document.getElementById('sidebarBackdrop').classList.remove('open');
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('sidebarBackdrop').classList.remove('open');
         }
-        // Level badge — keep amber/orange canonical regardless of level (visual continuity with China page)
-        document.getElementById('advisoryLevelBadge').textContent = 'LEVEL ' + (adv.level || '?');
-        // Headline text: bold colored level_label + remainder of summary
-        const txt = document.getElementById('advisoryText');
-        if (txt) {
-            const headline = adv.level_label || ('Level ' + (adv.level || '?'));
-            const summary  = (adv.short_summary || '').replace(/^<p[^>]*>|<\/p>$/g, '').replace(/<[^>]+>/g, '').trim();
-            txt.innerHTML = '<strong style="color:#f59e0b;">' + headline + '</strong>' + (summary ? ' — ' + summary : '');
-        }
-        if (adv.link) document.getElementById('advisoryLink').href = adv.link;
-        document.getElementById('lastUpdated').textContent = 'Travel advisory updated: ' + (adv.updated || data.timestamp || 'Unknown').slice(0, 10);
-    } catch (err) {
-        console.warn('Travel advisory error:', err);
-        document.getElementById('advisoryText').textContent = 'Could not fetch advisory data. Check back later.';
-    }
-}
-
-// ── ARTICLES FETCH ──
-let _articleBuckets = { news: [], socials: [], ngos: [] };
-let _activeTab = 'news';
-
-async function loadArticles() {
-    try {
-        const resp = await fetch(AFRICA_API + '/api/africa/articles/' + COUNTRY_ID);
-        if (!resp.ok) throw new Error('HTTP ' + resp.status);
-        const data = await resp.json();
-        if (data && data.buckets) {
-            _articleBuckets.news    = (data.buckets.news    || {}).articles || [];
-            _articleBuckets.socials = (data.buckets.socials || {}).articles || [];
-            _articleBuckets.ngos    = (data.buckets.ngos    || {}).articles || [];
-        }
-        renderArticles();
-    } catch (err) {
-        console.warn('Articles error:', err);
-        document.getElementById('articlesList').innerHTML = '<li class="article-item" style="text-align:center;color:var(--text-muted);padding:30px;">Articles loading — first scan in progress, check back shortly.</li>';
-    }
-}
-
-function renderArticles() {
-    const articles = _articleBuckets[_activeTab] || [];
-    const ul = document.getElementById('articlesList');
-    if (articles.length === 0) {
-        const empties = {
-            news:    'No recent news articles found.',
-            socials: 'Social feed integration coming in v1.1 (Bluesky + Telegram).',
-            ngos:    'No recent NGO / policy reports found.',
-        };
-        ul.innerHTML = '<li class="article-item" style="text-align:center;color:var(--text-muted);padding:30px;">' + (empties[_activeTab] || 'No articles found.') + '</li>';
-        return;
-    }
-    ul.innerHTML = articles.slice(0, 25).map(function(a) {
-        const title = (a.title || '').replace(/</g, '&lt;');
-        const desc  = (a.description || '').replace(/</g, '&lt;');
-        const src   = (a.source || '').replace(/</g, '&lt;');
-        const pub   = (a.published || '').slice(0, 10);
-        return '<li class="article-item">' +
-               '<a href="' + (a.url || '#') + '" target="_blank" rel="noopener">' + title + '</a>' +
-               (desc ? '<div class="article-description">' + desc + '</div>' : '') +
-               '<div class="article-meta">' + src + (pub ? ' · ' + pub : '') + '</div>' +
-               '</li>';
-    }).join('');
-}
-
-function filterArticles(tab, btn) {
-    _activeTab = tab;
-    document.querySelectorAll('.article-tab').forEach(function(el) { el.classList.remove('active'); });
-    if (btn) btn.classList.add('active');
-    renderArticles();
-}
-
-// ── COMMODITY EXPOSURE — Gold Standard v2.0 (live tiles) ──
-// Mirrors china-stability.html. Fetches /api/africa/commodity/<country>
-// (which proxies through to ME backend /api/commodity-pressure/<country>).
-// Renders: prose paragraph + alert banner + tiles with sparklines + role/alert badges
-async function loadCommodity() {
-    const card = document.getElementById('commodityCard');
-    if (!card) return;   // page has no commodity card (e.g. Ethiopia, Kenya, etc.)
-
-    let data = null;
-    try {
-        const r = await fetch(AFRICA_API + '/api/africa/commodity/' + COUNTRY_ID);
-        if (!r.ok) throw new Error('Africa proxy HTTP ' + r.status);
-        data = await r.json();
-        if (!data || data.success === false) throw new Error('Africa proxy returned failure');
-    } catch (e) {
-        console.warn('[Commodity] Africa proxy failed, trying ME backend direct...', e.message);
-        try {
-            const r2 = await fetch('https://asifah-backend.onrender.com/api/commodity-pressure/' + COUNTRY_ID);
-            if (!r2.ok) throw new Error('ME backend HTTP ' + r2.status);
-            data = await r2.json();
-        } catch (e2) {
-            console.warn('[Commodity] ME backend fallback also failed:', e2.message);
-            const proseEl = document.getElementById('commodityProse');
-            if (proseEl) proseEl.textContent = 'Commodity exposure data temporarily unavailable. Please refresh.';
-            return;
-        }
-    }
-
-    // Prose
-    const proseEl = document.getElementById('commodityProse');
-    const summariesCount = (data.commodity_summaries || []).length;
-    if (proseEl) {
-        proseEl.textContent = data.prose ||
-            (summariesCount > 0
-                ? COUNTRY_DISPLAY + ' tracks ' + summariesCount + ' strategic commodity exposures. See tiles below for live status.'
-                : COUNTRY_DISPLAY + '\u2019s commodity profile is being wired in. Live tiles will populate once the backend has data for this country.');
-    }
-
-    // Alert banner
-    const banner = document.getElementById('commodityAlertBanner');
-    // Pressure score and alert band removed (stability pages carry no scores).
-    if (banner) {
-        banner.className = 'commodity-alert-banner show';
-        banner.innerHTML = '<span style="color:var(--text-muted);font-weight:400;">' +
-            summariesCount + ' exposures tracked' +
-            (data.has_live_data === false ? ' \u00b7 awaiting live signals' : '') + '</span>';
-    }
-
-    // Tiles
-    const grid = document.getElementById('commodityGrid');
-    if (!grid) return;
-    grid.innerHTML = '';
-    (data.commodity_summaries || []).forEach(function(c) {
-        const role = (c.role || 'consumer').toLowerCase();
-        const rankText = c.rank ? '#' + c.rank + ' globally' : '';
-        const sigCount = c.signal_count || 0;
-        const sigText = sigCount > 0 ? sigCount + ' signal' + (sigCount !== 1 ? 's' : '') : '';
-
-        // Sparkline (SVG polyline) — canonical China pattern
-        let sparklineHtml = '';
-        let priceHtml = '';
-        if (c.sparkline && c.sparkline.spark && c.sparkline.spark.length > 1) {
-            const spark = c.sparkline.spark;
-            const min = Math.min.apply(null, spark);
-            const max = Math.max.apply(null, spark);
-            const range = max - min || 1;
-            const points = spark.map(function(v, i) {
-                const x = (i / (spark.length - 1)) * 100;
-                const y = 100 - ((v - min) / range) * 100;
-                return x.toFixed(1) + ',' + y.toFixed(1);
-            }).join(' ');
-            const pctChange = c.sparkline.change_pct_30d || 0;
-            const sparkColor = pctChange >= 0 ? '#22c55e' : '#ef4444';
-            sparklineHtml = '<svg class="commodity-tile-sparkline" viewBox="0 0 100 100" preserveAspectRatio="none">' +
-                '<polyline fill="none" stroke="' + sparkColor + '" stroke-width="1.5" vector-effect="non-scaling-stroke" points="' + points + '"/>' +
-                '</svg>';
-            const price = (c.sparkline.price !== undefined && c.sparkline.price !== null) ? c.sparkline.price : null;
-            if (price !== null) {
-                const arrow = pctChange >= 0 ? '\u25B2' : '\u25BC';
-                const deltaClass = pctChange >= 0 ? 'delta-up' : 'delta-down';
-                const priceFmt = '$' + Number(price).toFixed(2);
-                priceHtml = '<div class="commodity-tile-price">' + priceFmt +
-                    ' <span class="' + deltaClass + '">' + arrow + ' ' + Number(pctChange).toFixed(2) + '%</span>' +
-                    ' <span style="color:var(--text-muted);font-size:0.72rem;">(30d)</span>' +
-                    '</div>';
-            }
-        }
-
-        const note = c.note || '';
-        const icon = c.icon || '\uD83D\uDCCA';
-        const commodityName = c.name || c.commodity || 'Commodity';
-        const commodityId = c.commodity || (c.name || '').toLowerCase();
-
-        grid.insertAdjacentHTML('beforeend',
-            '<a href="commodities.html#' + commodityId + '" class="commodity-tile">' +
-                '<div class="commodity-tile-header">' +
-                    '<div class="commodity-tile-icon">' + icon + '</div>' +
-                    '<div class="commodity-tile-titlewrap">' +
-                        '<div class="commodity-tile-name">' + commodityName + '</div>' +
-                        (rankText ? '<div class="commodity-tile-rank">' + rankText + '</div>' : '') +
-                    '</div>' +
-                '</div>' +
-                '<div class="commodity-tile-badges">' +
-                    '<span class="commodity-tile-badge commodity-role-' + role + '">' + role + '</span>' +
-                    (sigText ? '<span class="commodity-tile-signals">' + sigText + '</span>' : '') +
-                '</div>' +
-                priceHtml +
-                sparklineHtml +
-                (note ? '<div class="commodity-tile-desc">' + note.slice(0, 200) + (note.length > 200 ? '\u2026' : '') + '</div>' : '') +
-            '</a>'
-        );
     });
 
-    // If no tiles came back, show graceful empty-state
-    if ((data.commodity_summaries || []).length === 0) {
-        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:20px;font-size:12px;">No commodity exposure tiles available yet for ' + COUNTRY_DISPLAY + '. Backend may still be warming up.</div>';
-    }
-}
+    /* ──────────────── LEAFLET MAP ──────────────── */
+    function initMap() {
+        const map = L.map('southAfricaMap').setView([-28.6, 25.2], 5);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap', maxZoom: 12, minZoom: 4
+        }).addTo(map);
 
-// ── BOOT ──
-document.addEventListener('DOMContentLoaded', function() {
-    loadTravelAdvisory();
-    loadArticles();
-    loadCommodity();
-});
-</script>
+        const markers = [
+            { lat: -25.7479, lng: 28.2293, color: '#0ea5e9', name: 'Pretoria', desc: 'The seat of government' },
+            { lat: -33.9249, lng: 18.4241, color: '#0ea5e9', name: 'Cape Town', desc: 'Parliament. The DA governs the city and the province' },
+            { lat: -26.2041, lng: 28.0473, color: '#0ea5e9', name: 'Johannesburg', desc: 'The largest city and the money center' },
+            { lat: -29.0852, lng: 26.1596, color: '#0ea5e9', name: 'Bloemfontein', desc: 'The seat of the Supreme Court of Appeal' },
+            { lat: -29.8587, lng: 31.0218, color: '#ef4444', name: 'Durban', desc: 'The main container port. Attacks on migrants in 2026, and refugees who still live outside the refugee office' },
+            { lat: -26.2678, lng: 27.8585, color: '#ef4444', name: 'Soweto', desc: 'Attacks on migrants on October 8, 2026' },
+            { lat: -26.1840, lng: 27.7020, color: '#ef4444', name: 'Randfontein', desc: 'Nine bodies found on December 23, 2026. Police suspect illegal miners' },
+            { lat: -33.9900, lng: 18.6000, color: '#ef4444', name: 'Cape Flats', desc: 'Gang killings. Soldiers help the police here' },
+            { lat: -25.6670, lng: 27.2420, color: '#fb923c', name: 'Rustenburg', desc: 'Platinum and chrome mines of the Bushveld' },
+            { lat: -24.0000, lng: 28.9000, color: '#fb923c', name: 'Mogalakwena', desc: 'The largest open platinum mine in the world' },
+            { lat: -27.2100, lng: 22.9700, color: '#fb923c', name: 'Hotazel', desc: 'Manganese of the Kalahari field' },
+            { lat: -27.7900, lng: 23.0000, color: '#fb923c', name: 'Sishen', desc: 'Iron ore for the port of Saldanha' },
+            { lat: -26.5500, lng: 29.1700, color: '#a78bfa', name: 'Secunda', desc: 'Sasol makes fuel from coal and gas here' },
+            { lat: -34.1900, lng: 18.4400, color: '#a78bfa', name: 'Simon\'s Town', desc: 'The main navy base. Drills with China, Russia and Iran in January 2026' },
+            { lat: -29.3400, lng: 28.5000, color: '#a78bfa', name: 'Katse Dam (Lesotho)', desc: 'Water for Johannesburg and Pretoria' },
+            { lat: -29.8200, lng: 24.6000, color: '#a78bfa', name: 'Orania', desc: 'A private Afrikaner town' },
+            { lat: -28.8000, lng: 32.0800, color: '#22c55e', name: 'Richards Bay', desc: 'Coal port' },
+            { lat: -33.0200, lng: 17.9600, color: '#22c55e', name: 'Saldanha', desc: 'Iron ore port' },
+            { lat: -33.8000, lng: 25.6800, color: '#22c55e', name: 'Ngqura and Gqeberha', desc: 'Manganese and car exports' },
+            { lat: -22.2200, lng: 29.9900, color: '#22c55e', name: 'Beitbridge', desc: 'The border with Zimbabwe' },
+            { lat: -25.4400, lng: 31.9900, color: '#22c55e', name: 'Lebombo', desc: 'The road to the port of Maputo' }
+        ];
+
+        markers.forEach(m => {
+            L.circleMarker([m.lat, m.lng], {
+                radius: 8, fillColor: m.color, color: '#fff', weight: 2,
+                opacity: 1, fillOpacity: 0.85
+            }).addTo(map).bindPopup(`<strong>${m.name}</strong><br>${m.desc}`);
+        });
+    }
+
+    /* ──────────────── COMMODITY PRESSURE (Chile pattern via Africa proxy) ──────────────── */
+    function escapeHtml(s) {
+        return String(s || '').replace(/[&<>"']/g, function (c) {
+            return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+        });
+    }
+
+    function renderCommodityTiles(data) {
+        const grid = document.getElementById('commodityGrid');
+        if (!grid) return;
+        const tiles = data.commodity_summaries || [];
+        if (!tiles.length) {
+            grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:20px;font-size:12px;">No commodity exposure profile available</div>';
+            return;
+        }
+        grid.innerHTML = tiles.map(function (t) {
+            const role = (t.role || '').toUpperCase();
+            const rank = t.rank ? '#' + t.rank : '';
+            const sigCount = t.signal_count || 0;
+            const note = t.note || '';
+            const sp = t.sparkline;
+            let priceHtml = '';
+            if (sp && sp.price != null) {
+                const ch = sp.change_pct_1d;
+                const dir = ch > 0 ? 'price-up' : ch < 0 ? 'price-down' : '';
+                const sign = ch >= 0 ? '+' : '';
+                priceHtml = '<div class="commodity-pill-price">$' + Number(sp.price).toFixed(2) +
+                    (typeof ch === 'number' ? ' <span class="' + dir + '">' + sign + ch.toFixed(1) + '%</span>' : '') +
+                    '</div>';
+            }
+            return '<div class="commodity-pill">' +
+                '<div class="commodity-pill-header">' +
+                    '<span class="commodity-pill-icon">' + (t.icon || '🛢️') + '</span>' +
+                    '<div class="commodity-pill-name">' + escapeHtml(t.name || t.commodity) + '</div>' +
+                    (rank ? '<span class="commodity-pill-rank">' + rank + '</span>' : '') +
+                '</div>' +
+                '<div class="commodity-pill-row">' +
+                    (role ? '<span class="commodity-pill-role-badge">' + role + '</span>' : '') +
+                    (sigCount ? '<span class="commodity-pill-signal-count">' + sigCount + ' sig</span>' : '') +
+                '</div>' +
+                priceHtml +
+                (note ? '<div class="commodity-pill-note">' + escapeHtml(note) + '</div>' : '') +
+            '</div>';
+        }).join('');
+    }
+
+    async function loadCommodityPressure() {
+        // Primary: Africa proxy. Fallback: direct ME backend.
+        try {
+            let resp = await fetch(AFRICA_API + '/api/africa/commodity/' + COUNTRY_ID);
+            if (!resp.ok) {
+                console.warn('[South Africa Commodity] Africa proxy failed, falling back to ME backend');
+                resp = await fetch(ME_API + '/api/commodity-pressure/' + COUNTRY_ID);
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            }
+            const data = await resp.json();
+            renderCommodityTiles(data);
+        } catch (err) {
+            console.error('[South Africa Commodity] Load error:', err);
+            const grid = document.getElementById('commodityGrid');
+            if (grid) grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:20px;font-size:12px;">⚠️ Commodity tracker unavailable — ' + escapeHtml(err.message) + '</div>';
+        }
+    }
+
+    /* ──────────────── KNOWLEDGE LIBRARY TOGGLE ──────────────── */
+    function toggleKnowledgeCard(cardId) {
+        const card = document.getElementById('kb-card-' + cardId);
+        if (card) card.classList.toggle('collapsed');
+    }
+
+    /* ──────────────── ARTICLES ──────────────── */
+    function classifyArticle(article) {
+        const src = ((article.source && article.source.name) || article.source_type || '').toLowerCase();
+        // Social = bluesky / telegram / reddit / twitter
+        if (src.includes('bluesky') || src.includes('telegram') || src.includes('reddit') || src.includes('lemmy') || src.includes('twitter') || src.includes('nitter')) return 'social';
+        // Everything else (gnews, gdelt, rss, newsapi, brave) = news
+        return 'news';
+    }
+
+    function countArticles() {
+        const counts = { all: allArticles.length, news: 0, social: 0 };
+        allArticles.forEach(a => {
+            const klass = classifyArticle(a);
+            counts[klass] = (counts[klass] || 0) + 1;
+        });
+        document.getElementById('countAll').textContent    = counts.all;
+        document.getElementById('countNews').textContent   = counts.news;
+        document.getElementById('countSocial').textContent = counts.social;
+    }
+
+    function switchArticleTab(tab) {
+        activeArticleTab = tab;
+        document.querySelectorAll('.article-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+        renderArticles();
+    }
+
+    function renderArticles() {
+        const list = document.getElementById('articleList');
+        if (!allArticles || allArticles.length === 0) {
+            list.innerHTML = '<div class="articles-empty">No articles available yet.</div>';
+            return;
+        }
+        let filtered = allArticles;
+        if (activeArticleTab !== 'all') {
+            filtered = allArticles.filter(a => classifyArticle(a) === activeArticleTab);
+        }
+        if (filtered.length === 0) {
+            list.innerHTML = '<div class="articles-empty">No articles in this category yet.</div>';
+            return;
+        }
+        filtered.sort((a, b) => {
+            const da = new Date(a.publishedAt || a.published_at || 0);
+            const db = new Date(b.publishedAt || b.published_at || 0);
+            return db - da;
+        });
+        const html = filtered.slice(0, 60).map(a => {
+            const src = (a.source && a.source.name) || a.source_type || 'Source';
+            const srcLower = src.toLowerCase();
+            let pillClass = 'gnews';
+            if (srcLower.includes('rss')) pillClass = 'rss';
+            else if (srcLower.includes('gdelt')) pillClass = 'gdelt';
+            else if (srcLower.includes('bluesky')) pillClass = 'bluesky';
+            else if (srcLower.includes('telegram')) pillClass = 'telegram';
+            else if (srcLower.includes('reddit')) pillClass = 'reddit';
+            const pub = a.publishedAt || a.published_at;
+            const date = pub ? asifahArticleDate(pub, undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '';
+            return `
+                <div class="article-item">
+                    <div class="article-title"><a href="${a.url}" target="_blank">${escapeHtml(a.title || '(no title)')}</a></div>
+                    <div class="article-meta">
+                        <span class="article-source-pill ${pillClass}">${escapeHtml(src)}</span>
+                        <span>${date}</span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+        list.innerHTML = html;
+    }
+
+    /* ──────────────── ARTICLES LOADER ──────────────── */
+    async function loadArticles() {
+        try {
+            const resp = await fetch(AFRICA_API + '/api/africa/articles/' + COUNTRY_ID);
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const data = await resp.json();
+            // Dec 24 2026: the backend sends articles in news / ngos / socials
+            // buckets. This page looked for one flat list and always read empty.
+            const buckets = data.buckets || {};
+            allArticles = ['news', 'ngos', 'socials']
+                .flatMap(k => (buckets[k] && buckets[k].articles) || [])
+                .filter(a => /^https?:\/\//i.test(a.url || ''))
+                .map(a => ({
+                    title: a.title,
+                    url: escapeHtml(a.url),
+                    source: { name: (a.source && a.source.name) || a.source || 'Source' },
+                    publishedAt: a.published || a.publishedAt || ''
+                }));
+            countArticles();
+            renderArticles();
+        } catch (err) {
+            console.error('[South Africa Articles] Load error:', err);
+            document.getElementById('articleList').innerHTML =
+                '<div class="articles-empty">⚠️ Articles unavailable — ' + escapeHtml(err.message) + '</div>';
+        }
+    }
+
+    /* ──────────────── BOOT ──────────────── */
+    document.addEventListener('DOMContentLoaded', () => {
+        initMap();
+        loadCommodityPressure();
+        loadArticles();
+    });
+    </script>
+<script src="resources/travel-advisory.js?v=1" defer></script>
 </body>
 </html>
