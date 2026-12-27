@@ -31,6 +31,7 @@
     host.innerHTML = '<div style="padding:14px;font-size:.8rem;opacity:.7">Loading the hubs\u2019 wheels\u2026</div>';
     var p = (window.AsifahRegionGlance && window.AsifahRegionGlance.gpi) ||
       fetch(GPI).then(function (r) { return r.ok ? r.json() : null; });
+    window.AsifahCountryGpi = p;                         // Dec 27 2026: china-gulf.js reads the same answer
     p.then(function (gpi) {
       var cp = gpi && gpi.convergence_panel;
       var onWheel = cp && (cp.resident_wheels || []).some(function (w) {
