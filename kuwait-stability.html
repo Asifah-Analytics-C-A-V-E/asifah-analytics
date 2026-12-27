@@ -1,260 +1,1354 @@
 <!DOCTYPE html>
-<!-- Asifah Analytics - Kuwait Stability Index v1.0.0 -->
+<!-- Asifah Analytics — Kuwait Stability Index — v2.0.0, Dec 27, 2026: full refresh on the South Africa layout (attacks, US bases and embassy, government, oil, water, economy, neighbors, dates). Facts read Dec 27; read the embassy, base and oil facts again in March 2027. -->
+<!-- EN only. The travel advisory, the headlines and the commodity counts are live. No advisory level and no embassy status is typed as current. -->
 <html lang="en">
 <head>
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z9114D1Z5C"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-Z9114D1Z5C');
-    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>Kuwait Stability Index | Asifah Analytics v1.0.0</title>
-    <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/SassAndSweet/asifah-analytics/main/Asifah_Analytics_1_25_26_V1_LOGO.png">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Kuwait Stability Index | Asifah Analytics</title>
+    <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/Asifah-Analytics-C-A-V-E/asifah-analytics/refs/heads/main/Asifah_Analytics_1_25_26_V1_LOGO.png">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        /* ── Arctic scheme + MIL canonical watermark vars ── */
         :root {
-            --bg-color: #f5f5f5; --container-bg: #ffffff; --card-bg: #ffffff;
-            --card-border: #e1e8ed; --text-primary: #2c3e50; --text-secondary: #7f8c8d;
-            --text-muted: #95a5a6; --header-gradient-start: #1e3a5f; --header-gradient-end: #2c5282;
-            --header-text: #ffffff; --metric-bg: #ffffff; --article-bg: #f8f9fa;
-            --article-hover: #e8f4f8; --accent: #6495ED;
+            --bg-color: #e8f0f8;
+            --container-bg: #ffffff;
+            --card-bg: #ffffff;
+            --card-border: #b0c8e0;
+            --text-primary: #0a1628;
+            --text-secondary: #1e3a5f;
+            --text-muted: #4a6080;
+            --header-gradient-start: #1e3a5f;
+            --header-gradient-end: #0ea5e9;
+            --header-text: #ffffff;
+            --article-bg: #f0f6fc;
+            --article-hover: #e1ecf7;
+            --loading-overlay-bg: rgba(232, 240, 248, 0.98);
+            --accent: #0ea5e9;
+            --watermark-opacity: 0.5; --watermark-size: 500px;
+            --grid-color: transparent; --scanline-opacity: 0;
         }
+
         [data-theme="dark"] {
-            --bg-color: #1a1a1a; --container-bg: #2d2d2d; --card-bg: #2d2d2d;
-            --card-border: #404040; --text-primary: #e0e0e0; --text-secondary: #b0b0b0;
-            --text-muted: #808080; --header-gradient-start: #1e3a5f; --header-gradient-end: #2c5282;
-            --header-text: #ffffff; --metric-bg: #2d2d2d; --article-bg: #333333;
-            --article-hover: #3a3a3a; --accent: #6495ED;
+            --bg-color: #060d1a;
+            --container-bg: #0d1b2e;
+            --card-bg: #0d1b2e;
+            --card-border: #1e3a5f;
+            --text-primary: #e2f0fb;
+            --text-secondary: #93c5fd;
+            --text-muted: #4a7090;
+            --header-gradient-start: #060d1a;
+            --header-gradient-end: #1e3a5f;
+            --article-bg: #0a1525;
+            --article-hover: #112038;
+            --loading-overlay-bg: rgba(6, 13, 26, 0.98);
+            --accent: #38bdf8;
+            --watermark-opacity: 1; --watermark-size: 800px;
+            --grid-color: rgba(56,189,248,0.04); --scanline-opacity: 0.03;
         }
-        body { font-family: 'Times New Roman', Times, serif; font-size: 14px; background: var(--bg-color); color: var(--text-primary); line-height: 1.6; }
-        .container { max-width: 1400px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 1; }
-        header {
-            background: linear-gradient(135deg, var(--header-gradient-start) 0%, var(--header-gradient-end) 100%);
-            color: var(--header-text); padding: 30px; border-radius: 12px; margin-bottom: 10px;
-            text-align: center; position: relative;
+
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 14px;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            position: relative;
         }
-        header h1 { font-size: 28px; margin-bottom: 8px; letter-spacing: 2px; }
-        .subtitle { font-size: 16px; opacity: 0.95; }
-        .last-updated { font-size: 13px; opacity: 0.85; margin-top: 10px; }
-        .header-controls { position: absolute; top: 15px; right: 20px; display: flex; gap: 8px; align-items: center; }
-        
-        
-        
-        .home-btn { display: inline-block; padding: 8px 16px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.3); border-radius: 6px; color: white; text-decoration: none; font-size: 13px; font-weight: bold; position: absolute; top: 15px; left: 20px; }
-        .home-btn:hover { background: rgba(255,255,255,0.3); }
-        .theme-toggle { display: flex; align-items: center; gap: 6px; color: white; font-size: 12px; cursor: pointer; }
-        .theme-toggle input { width: 36px; height: 20px; appearance: none; background: rgba(255,255,255,0.2); border-radius: 10px; position: relative; cursor: pointer; }
-        .theme-toggle input::after { content: ''; position: absolute; width: 16px; height: 16px; background: white; border-radius: 50%; top: 2px; left: 2px; transition: 0.3s; }
-        .theme-toggle input:checked::after { left: 18px; }
-        .map-section, .knowledge-library, .articles-section { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 25px; margin-bottom: 20px; }
-        .map-section h2, .knowledge-library h2 { font-size: 20px; margin-bottom: 15px; color: var(--text-primary); }
-        .map-subtitle { font-size: 13px; color: var(--text-secondary); margin-bottom: 15px; font-style: italic; }
-        .knowledge-categories { display: grid; gap: 12px; }
-        .knowledge-card { border: 1px solid var(--card-border); border-radius: 8px; overflow: hidden; }
-        .knowledge-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; cursor: pointer; background: var(--article-bg); }
-        .knowledge-header:hover { background: var(--article-hover); }
-        .knowledge-header-title { display: flex; align-items: center; gap: 10px; font-weight: bold; }
-        .category-icon { font-size: 20px; }
-        .collapse-icon { font-size: 12px; color: var(--text-muted); transition: transform 0.3s; }
-        .knowledge-card.collapsed .knowledge-content { display: none; }
-        .knowledge-card:not(.collapsed) .collapse-icon { transform: rotate(180deg); }
-        .knowledge-content { padding: 18px; line-height: 1.8; }
-        .knowledge-content p { margin-bottom: 12px; }
-        .knowledge-content ul { margin: 10px 0 15px 20px; }
-        .knowledge-content li { margin-bottom: 6px; }
-        .report-links-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-        .report-link { display: inline-block; padding: 6px 14px; background: var(--article-bg); border: 1px solid var(--card-border); border-radius: 6px; color: var(--accent); text-decoration: none; font-size: 12px; font-weight: bold; }
-        .report-link:hover { background: var(--article-hover); }
-        .open-source-disclaimer { font-size: 11px; color: var(--text-muted); font-style: italic; margin-top: 10px; }
-        .section-title { font-size: 18px; font-weight: bold; margin-bottom: 15px; }
-        .article-item { padding: 15px; border: 1px solid var(--card-border); border-radius: 8px; margin-bottom: 10px; background: var(--article-bg); }
-        .article-item:hover { background: var(--article-hover); }
-        .article-title { font-weight: bold; margin-bottom: 5px; }
-        .article-meta { font-size: 12px; color: var(--text-muted); }
-        .article-link { display: inline-block; margin-top: 8px; color: var(--accent); text-decoration: none; font-size: 13px; }
-        footer { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 30px; margin-top: 30px; margin-bottom: 30px; text-align: center; font-size: 13px; color: var(--text-secondary); }
+
+        /* MIL canonical: grid + scanlines + dedicated .watermark div */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image:
+                linear-gradient(var(--grid-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(56,189,248,var(--scanline-opacity)) 2px, rgba(56,189,248,var(--scanline-opacity)) 4px);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .watermark {
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: var(--watermark-size);
+            height: var(--watermark-size);
+            opacity: var(--watermark-opacity);
+            pointer-events: none;
+            user-select: none;
+            z-index: 0;
+            background-image: url('https://raw.githubusercontent.com/Asifah-Analytics-C-A-V-E/asifah-analytics/refs/heads/main/Asifah_Analytics_1_25_26_V1_LOGO.png');
+            background-size: 135%;
+            background-repeat: no-repeat;
+            background-position: center;
+            border-radius: 50%;
+            transition: all 0.4s ease;
+        }
+
+        /* ── LAYOUT: SIDEBAR + MAIN ── */
+        .page-wrapper {
+            display: flex;
+            gap: 20px;
+            max-width: 1800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .sidebar {
+            width: 200px;
+            flex-shrink: 0;
+            background: var(--container-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 16px 12px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+        .sidebar-section { margin-bottom: 16px; }
+        .sidebar-section:last-child { margin-bottom: 0; }
+        .sidebar-title {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 8px;
+            padding: 0 4px;
+        }
+        .sidebar-link {
+            display: block;
+            padding: 8px 10px;
+            margin-bottom: 4px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+        }
+        .sidebar-link:hover { background: var(--article-hover); color: var(--accent); }
+        .sidebar-link.regional   { border-left-color: #38bdf8; }
+        .sidebar-link.core       { border-left-color: #38bdf8; }
+        .sidebar-link.rhetoric   { border-left-color: #22c55e; }
+        .sidebar-link.future     { opacity: 0.5; cursor: not-allowed; border-left-color: #6b7280; }
+        .sidebar-link.future:hover { background: transparent; color: var(--text-secondary); }
+
+        .main-content { flex: 1; min-width: 0; }
+
+        /* Mobile drawer */
+        .menu-toggle {
+            display: none;
+            position: fixed;
+            top: 14px; left: 14px;
+            z-index: 200;
+            background: var(--container-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            width: 42px; height: 42px;
+            font-size: 22px;
+            cursor: pointer;
+            color: var(--text-primary);
+        }
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 150;
+        }
         @media (max-width: 768px) {
-            header h1 { font-size: 20px; }
-            .home-btn { position: static; margin-bottom: 10px; }
-            .header-controls { position: static; justify-content: center; margin-top: 10px; }
+            .page-wrapper { flex-direction: column; }
+            .menu-toggle { display: flex; align-items: center; justify-content: center; }
+            .sidebar {
+                position: fixed;
+                top: 0; left: -260px;
+                width: 240px;
+                height: 100vh;
+                z-index: 180;
+                overflow-y: auto;
+                transition: left 0.25s ease;
+                border-radius: 0;
+            }
+            .sidebar.open { left: 0; }
+            .sidebar-backdrop.open { display: block; }
+            body { padding: 14px; padding-top: 64px; }
         }
+
+        /* ── HEADER ── */
+        .header {
+            background: linear-gradient(135deg, var(--header-gradient-start), var(--header-gradient-end));
+            color: var(--header-text);
+            padding: 30px 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .header h1 { font-size: 2rem; font-weight: 700; margin-bottom: 8px; letter-spacing: 0.5px; }
+        .header .subtitle { font-size: 1rem; opacity: 0.9; max-width: 800px; margin: 0 auto; }
+        .header-controls {
+            display: flex; justify-content: center; gap: 10px;
+            margin-top: 16px; flex-wrap: wrap;
+        }
+        .theme-toggle {
+            background: rgba(255,255,255,0.15);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 6px 14px;
+            border-radius: 18px;
+            cursor: pointer;
+            font-size: 0.78rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        .theme-toggle:hover { background: rgba(255,255,255,0.25); }
+
+        /* ── WORLDWIDE CAUTION BANNER ── */
+        .ww-caution {
+            background: linear-gradient(135deg, rgba(220,38,38,0.10), rgba(239,68,68,0.05));
+            border: 2px solid rgba(220,38,38,0.45);
+            border-radius: 10px;
+            padding: 14px 18px;
+            margin-bottom: 18px;
+            position: relative;
+            overflow: hidden;
+        }
+        [data-theme="dark"] .ww-caution {
+            background: linear-gradient(135deg, rgba(220,38,38,0.20), rgba(239,68,68,0.08));
+            box-shadow: 0 0 18px rgba(220,38,38,0.16);
+        }
+        .ww-caution-header {
+            display: flex; align-items: center; gap: 10px;
+            font-weight: 700; color: #dc2626;
+            font-size: 0.95rem; margin-bottom: 6px;
+            text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        [data-theme="dark"] .ww-caution-header { color: #f87171; }
+        .ww-caution-body {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+        .ww-caution-link {
+            color: var(--accent);
+            font-weight: 600;
+            text-decoration: none;
+            border-bottom: 1px dotted var(--accent);
+        }
+        .ww-caution-link:hover { border-bottom-style: solid; }
+
+        /* ── TRAVEL ADVISORY BANNER (blue/navy — country-specific advisory) ── */
+        .travel-advisory {
+            background: linear-gradient(135deg, rgba(30,58,95,0.10), rgba(56,189,248,0.05));
+            border: 2px solid rgba(56,189,248,0.45);
+            border-radius: 10px;
+            padding: 14px 18px;
+            margin-bottom: 18px;
+            position: relative;
+            overflow: hidden;
+        }
+        [data-theme="dark"] .travel-advisory {
+            background: linear-gradient(135deg, rgba(30,58,95,0.30), rgba(56,189,248,0.10));
+            box-shadow: 0 0 18px rgba(56,189,248,0.12);
+        }
+        .travel-advisory-header {
+            display: flex; align-items: center; gap: 10px;
+            font-weight: 700; color: #1e3a5f;
+            font-size: 0.95rem; margin-bottom: 6px;
+            text-transform: uppercase; letter-spacing: 0.5px;
+            flex-wrap: wrap;
+        }
+        [data-theme="dark"] .travel-advisory-header { color: #60a5fa; }
+        .travel-advisory-level-pill {
+            display: inline-block;
+            padding: 2px 10px;
+            background: rgba(220,38,38,0.18);
+            border: 1px solid rgba(220,38,38,0.5);
+            border-radius: 12px;
+            color: #ef4444;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+        .travel-advisory-body {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+        .travel-advisory-link {
+            color: var(--accent);
+            font-weight: 600;
+            text-decoration: none;
+            border-bottom: 1px dotted var(--accent);
+        }
+        .travel-advisory-link:hover { border-bottom-style: solid; }
+
+        /* ── RHETORIC COMING SOON ── */
+        .rhetoric-coming-soon {
+            background: linear-gradient(135deg, rgba(34,197,94,0.08), rgba(22,163,74,0.04));
+            border: 1.5px solid rgba(34,197,94,0.4);
+            border-radius: 12px;
+            padding: 18px 22px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        [data-theme="dark"] .rhetoric-coming-soon {
+            background: linear-gradient(135deg, rgba(34,197,94,0.14), rgba(22,163,74,0.06));
+            box-shadow: 0 0 18px rgba(34,197,94,0.10);
+        }
+        .rhetoric-coming-soon::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, transparent, #22c55e, transparent);
+            opacity: 0.6;
+        }
+        .rcs-icon { font-size: 2rem; flex-shrink: 0; }
+        .rcs-body { flex: 1; min-width: 200px; }
+        .rcs-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #22c55e;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+        .rcs-text {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+        .rcs-pill {
+            background: rgba(34,197,94,0.18);
+            color: #22c55e;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            border: 1px solid rgba(34,197,94,0.4);
+            flex-shrink: 0;
+        }
+
+        /* ── COMMODITY EXPOSURE CARD (Chile-pattern pills) ── */
+        .commodity-card {
+            background: linear-gradient(135deg, rgba(251,146,60,0.06), rgba(234,88,12,0.03));
+            border: 1.5px solid rgba(251,146,60,0.4);
+            border-radius: 12px;
+            padding: 22px 24px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        [data-theme="dark"] .commodity-card {
+            background: linear-gradient(135deg, rgba(251,146,60,0.12), rgba(234,88,12,0.05));
+            box-shadow: 0 0 18px rgba(251,146,60,0.10);
+        }
+        .commodity-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, transparent, #fb923c, transparent);
+            opacity: 0.6;
+        }
+        .commodity-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .commodity-card-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #fb923c;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .commodity-prose {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 14px;
+            line-height: 1.6;
+        }
+        .commodity-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 12px;
+            margin-top: 14px;
+        }
+        .commodity-pill {
+            background: rgba(2,6,23,0.5);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 14px;
+            transition: all 0.3s;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        [data-theme="light"] .commodity-pill { background: #f8fbfe; }
+        .commodity-pill:hover {
+            transform: translateY(-2px);
+            border-color: #38bdf8;
+            box-shadow: 0 4px 12px rgba(56,189,248,0.15);
+        }
+        .commodity-pill-header { display: flex; align-items: center; gap: 10px; }
+        .commodity-pill-icon { font-size: 22px; line-height: 1; }
+        .commodity-pill-name { font-size: 13px; font-weight: 700; color: var(--text-primary); flex: 1; }
+        .commodity-pill-rank { font-size: 9px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        .commodity-pill-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .commodity-pill-alert {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .commodity-alert-normal   { background: rgba(34,197,94,0.12);  color: #22c55e; border: 1px solid rgba(34,197,94,0.3); }
+        .commodity-alert-elevated { background: rgba(234,179,8,0.12);  color: #eab308; border: 1px solid rgba(234,179,8,0.3); }
+        .commodity-alert-high     { background: rgba(249,115,22,0.15); color: #f97316; border: 1px solid rgba(249,115,22,0.4); }
+        .commodity-alert-surge    { background: rgba(239,68,68,0.15);  color: #ef4444; border: 1px solid rgba(239,68,68,0.4); }
+        .commodity-pill-role-badge {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 3px;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            background: rgba(56,189,248,0.12);
+            color: #38bdf8;
+            border: 1px solid rgba(56,189,248,0.25);
+        }
+        .commodity-pill-signal-count { font-size: 10px; color: var(--text-muted); font-weight: 600; }
+        .commodity-pill-price { font-size: 12px; color: var(--text-primary); font-weight: 600; font-family: 'Courier New', monospace; }
+        .commodity-pill-price .price-up   { color: #22c55e; }
+        .commodity-pill-price .price-down { color: #ef4444; }
+        .commodity-pill-note { font-size: 11px; color: var(--text-secondary); line-height: 1.45; margin-top: 4px; }
+        .commodity-alert-banner {
+            display: none;
+            padding: 10px 14px;
+            border-radius: 6px;
+            border-left: 4px solid;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+        .commodity-alert-banner.show { display: block; }
+        .commodity-alert-banner.alert-normal   { background: rgba(34,197,94,0.08);  border-left-color: #22c55e; color: #22c55e; }
+        .commodity-alert-banner.alert-elevated { background: rgba(234,179,8,0.10);  border-left-color: #eab308; color: #eab308; }
+        .commodity-alert-banner.alert-high     { background: rgba(249,115,22,0.10); border-left-color: #f97316; color: #f97316; }
+        .commodity-alert-banner.alert-surge    { background: rgba(239,68,68,0.12);  border-left-color: #ef4444; color: #ef4444; }
+        .commodity-alert-banner .ab-meta { color: var(--text-muted); font-weight: 400; margin-left: 10px; }
+        .commodity-footnote {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-style: italic;
+            border-top: 1px dashed var(--card-border);
+            padding-top: 8px;
+            margin-top: 12px;
+        }
+
+        /* ── FINANCIAL PULSE CARD (3 tiles: NSE + NGN/USD + Brent) ── */
+        .nyse-card {
+            background: linear-gradient(135deg, rgba(56,189,248,0.06), rgba(14,165,233,0.03));
+            border: 1.5px solid rgba(56,189,248,0.4);
+            border-radius: 12px;
+            padding: 20px 22px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        [data-theme="dark"] .nyse-card {
+            background: linear-gradient(135deg, rgba(56,189,248,0.10), rgba(14,165,233,0.05));
+            box-shadow: 0 0 18px rgba(56,189,248,0.10);
+        }
+        .nyse-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, transparent, #38bdf8, transparent);
+            opacity: 0.6;
+        }
+        .nyse-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .nyse-card-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #38bdf8;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .nyse-status-pill {
+            background: rgba(56,189,248,0.18);
+            color: #38bdf8;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border: 1px solid rgba(56,189,248,0.4);
+        }
+        .nyse-status-pill.market-open      { background: rgba(34,197,94,0.18);  color: #22c55e; border-color: rgba(34,197,94,0.4); }
+        .nyse-status-pill.market-closed    { background: rgba(107,114,128,0.18); color: #9ca3af; border-color: rgba(107,114,128,0.4); }
+        .nyse-status-pill.market-pre-market{ background: rgba(234,179,8,0.18);  color: #eab308; border-color: rgba(234,179,8,0.4); }
+        .nyse-status-pill.market-after-hours{ background: rgba(167,139,250,0.18); color: #a78bfa; border-color: rgba(167,139,250,0.4); }
+        .nyse-status-pill.market-partial   { background: rgba(96,165,250,0.18); color: #60a5fa; border-color: rgba(96,165,250,0.4); }
+        .nyse-prose {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 14px;
+            line-height: 1.5;
+        }
+        .nyse-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+        @media (max-width: 768px) { .nyse-grid { grid-template-columns: 1fr; } }
+        .nyse-tile {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            position: relative;
+        }
+        [data-theme="dark"] .nyse-tile {
+            background: rgba(13,27,46,0.6);
+            border-color: rgba(56,189,248,0.18);
+        }
+        .nyse-tile.tile-rally   { border-left: 3px solid #38bdf8; }
+        .nyse-tile.tile-stable  { border-left: 3px solid #22c55e; }
+        .nyse-tile.tile-warning { border-left: 3px solid #eab308; }
+        .nyse-tile.tile-stress  { border-left: 3px solid #ef4444; }
+        .nyse-tile-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+        .nyse-tile-name {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .nyse-tile-ticker {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            font-family: 'Courier New', monospace;
+            opacity: 0.7;
+        }
+        .nyse-tile-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            font-family: 'Courier New', monospace;
+            line-height: 1;
+        }
+        .nyse-tile-change {
+            font-size: 0.85rem;
+            font-weight: 600;
+            font-family: 'Courier New', monospace;
+        }
+        .nyse-tile-change.up   { color: #22c55e; }
+        .nyse-tile-change.down { color: #ef4444; }
+        .nyse-tile-change.flat { color: var(--text-muted); }
+        .nyse-tile-spark { height: 32px; margin-top: 4px; position: relative; }
+        .nyse-tile-spark canvas { display: block; width: 100% !important; height: 32px !important; }
+        .nyse-tile-meta {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+        .nyse-empty-state {
+            text-align: center;
+            padding: 18px;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        /* ── LEAFLET MAP ── */
+        .map-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 20px 22px;
+            margin-bottom: 20px;
+        }
+        .map-card-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        #kuwaitMap {
+            width: 100%;
+            height: 420px;
+            border-radius: 8px;
+            border: 1px solid var(--card-border);
+        }
+        [data-theme="dark"] #kuwaitMap { filter: invert(0.92) hue-rotate(180deg); }
+        .leaflet-popup-content { font-family: 'Times New Roman', serif; font-size: 13px; line-height: 1.4; }
+        .map-legend {
+            display: flex; flex-wrap: wrap; gap: 12px;
+            font-size: 0.78rem; color: var(--text-secondary);
+            margin-top: 12px;
+        }
+        .map-legend-item { display: flex; align-items: center; gap: 6px; }
+        .map-legend-dot {
+            width: 12px; height: 12px; border-radius: 50%;
+            display: inline-block;
+        }
+
+        /* ── KNOWLEDGE LIBRARY (collapsible) ── */
+        .knowledge-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 20px 22px;
+            margin-bottom: 20px;
+        }
+        .knowledge-card-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .knowledge-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 14px;
+        }
+        @media (max-width: 768px) { .knowledge-grid { grid-template-columns: 1fr; } }
+        .kb-card {
+            background: var(--article-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+        .kb-card:hover { border-color: var(--accent); }
+        .kb-header {
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--card-border);
+            user-select: none;
+        }
+        .kb-card.collapsed .kb-header { border-bottom: none; }
+        .kb-header-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .kb-category-icon { font-size: 1.2rem; }
+        .kb-collapse-icon {
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            transition: transform 0.3s;
+        }
+        .kb-card.collapsed .kb-collapse-icon { transform: rotate(-90deg); }
+        .kb-content {
+            padding: 14px 16px;
+            font-size: 0.85rem;
+            line-height: 1.55;
+            color: var(--text-secondary);
+        }
+        .kb-card.collapsed .kb-content { display: none; }
+        .kb-content p { margin-bottom: 10px; }
+        .kb-content strong { color: var(--text-primary); }
+        .kb-content ul { padding-left: 22px; margin-bottom: 10px; }
+        .kb-content ul li { margin-bottom: 6px; }
+        .kb-content a {
+            color: var(--accent);
+            text-decoration: none;
+            border-bottom: 1px dotted var(--accent);
+            font-weight: 600;
+        }
+        .kb-content a:hover { border-bottom-style: solid; }
+        .kb-source {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            font-style: italic;
+            margin-top: 8px;
+        }
+        .kb-report-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--card-border);
+        }
+        .kb-report-link {
+            padding: 5px 10px;
+            background: rgba(56,189,248,0.10);
+            border: 1px solid rgba(56,189,248,0.25);
+            border-radius: 5px;
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 0.72rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .kb-report-link:hover {
+            background: rgba(56,189,248,0.18);
+            transform: translateY(-1px);
+        }
+
+        /* ── ARTICLES (TABS) ── */
+        .articles-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 20px 22px;
+            margin-bottom: 20px;
+        }
+        .articles-card-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .article-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 10px;
+        }
+        .article-tab {
+            background: var(--article-bg);
+            color: var(--text-secondary);
+            border: 1px solid var(--card-border);
+            padding: 6px 12px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-size: 0.78rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .article-tab:hover { background: var(--article-hover); }
+        .article-tab.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+        .article-tab-count {
+            background: rgba(255,255,255,0.3);
+            padding: 1px 6px;
+            border-radius: 8px;
+            font-size: 0.68rem;
+            font-weight: 700;
+        }
+        .article-tab:not(.active) .article-tab-count {
+            background: rgba(56,189,248,0.18);
+            color: var(--accent);
+        }
+        .article-list { display: flex; flex-direction: column; gap: 10px; }
+        .article-item {
+            background: var(--article-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            padding: 12px 14px;
+            transition: all 0.2s ease;
+        }
+        .article-item:hover { background: var(--article-hover); transform: translateX(2px); }
+        .article-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            line-height: 1.4;
+        }
+        .article-title a { color: inherit; text-decoration: none; }
+        .article-title a:hover { color: var(--accent); }
+        .article-meta {
+            display: flex; flex-wrap: wrap; gap: 8px;
+            font-size: 0.72rem; color: var(--text-muted);
+            align-items: center;
+        }
+        .article-source-pill {
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+        .article-source-pill.gnews   { background: rgba(56,189,248,0.18); color: var(--accent); }
+        .article-source-pill.rss     { background: rgba(34,197,94,0.18);  color: #22c55e; }
+        .article-source-pill.gdelt   { background: rgba(251,146,60,0.18); color: #fb923c; }
+        .article-source-pill.bluesky { background: rgba(167,139,250,0.18); color: #a78bfa; }
+        .article-source-pill.telegram{ background: rgba(96,165,250,0.18); color: #60a5fa; }
+        .article-source-pill.reddit  { background: rgba(251,113,133,0.18); color: #fb7185; }
+        .articles-loading, .articles-empty {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        /* ── FOOTER ── */
+        .asifah-footer {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 22px 24px;
+            margin-top: 24px;
+            text-align: center;
+        }
+        .asifah-footer-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .asifah-footer-backend {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-family: 'Courier New', monospace;
+            margin-bottom: 6px;
+        }
+        .asifah-footer-cadence {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            font-style: italic;
+            margin-bottom: 10px;
+        }
+        .asifah-footer-sources {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            margin-bottom: 14px;
+            line-height: 1.5;
+        }
+        .asifah-footer-pills {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+        .asifah-footer-pill {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            border: 1.5px solid;
+        }
+        .asifah-footer-pill.bmc {
+            background: rgba(251,191,36,0.12);
+            color: #f59e0b;
+            border-color: rgba(251,191,36,0.5);
+        }
+        .asifah-footer-pill.bmc:hover { background: rgba(251,191,36,0.22); }
+        .asifah-footer-pill.contact {
+            background: rgba(56,189,248,0.12);
+            color: var(--accent);
+            border-color: rgba(56,189,248,0.5);
+        }
+        .asifah-footer-pill.contact:hover { background: rgba(56,189,248,0.22); }
+        .asifah-footer-disclaimer {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-style: italic;
+            margin-bottom: 10px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.5;
+        }
+        .asifah-footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            font-size: 0.75rem;
+            flex-wrap: wrap;
+        }
+        .asifah-footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            border-bottom: 1px dotted var(--text-muted);
+        }
+        .asifah-footer-links a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+        .refresh-meta {
+            text-align: center;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            font-style: italic;
+            margin-bottom: 12px;
+        }
+        /* ── FACT CARDS (Dec 26 2026) ── */
+        .fact-card { background: var(--card-bg); border: 1px solid var(--card-border); border-left: 4px solid var(--accent); border-radius: 12px; padding: 20px 22px; margin-bottom: 20px; }
+        .fact-title { font-size: 1rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; }
+        .fact-body { font-size: 0.92rem; line-height: 1.6; color: var(--text-secondary); }
+        .fact-body p { margin-bottom: 10px; }
+        .fact-body strong, .fact-table strong { color: var(--text-primary); }
+        .fact-body a, .fact-src a { color: var(--accent); }
+        .fact-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 14px; }
+        .fact-stat { background: var(--article-bg); border: 1px solid var(--card-border); border-radius: 8px; padding: 12px; }
+        .fact-stat-label { font-size: 0.72rem; color: var(--text-secondary); line-height: 1.35; }
+        .fact-stat-value { font-size: 1.25rem; font-weight: 700; color: var(--text-primary); margin-top: 4px; }
+        .fact-scroll { overflow-x: auto; margin-bottom: 10px; }
+        .fact-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; color: var(--text-secondary); }
+        .fact-table th { text-align: left; color: var(--accent); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .fact-table th, .fact-table td { padding: 8px 10px; border-bottom: 1px solid var(--card-border); vertical-align: top; line-height: 1.45; }
+        .fact-src { font-size: 0.74rem; color: var(--text-secondary); font-style: italic; margin-top: 8px; line-height: 1.5; }
+        .rhet-banner { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: linear-gradient(135deg, rgba(21,94,117,0.35), rgba(56,189,248,0.10)); border: 1px solid rgba(56,189,248,0.45); border-radius: 12px; padding: 14px 18px; margin-bottom: 20px; }
+        .rhet-banner div { flex: 1; min-width: 220px; font-size: 0.86rem; line-height: 1.5; color: var(--text-secondary); }
+        .rhet-banner strong { display: block; color: var(--text-primary); font-size: 1rem; }
+        .rhet-banner a { background: #0e7490; color: #fff; text-decoration: none; font-weight: 700; padding: 9px 14px; border-radius: 8px; font-size: 0.86rem; }
     </style>
 <link rel="stylesheet" href="resources/asifah-standard-shell.css">
 <script src="resources/asifah-standard-shell.js" defer></script>
 </head>
-<body>
-    <div class="container">
-        <header>
-            <a href="middle-east.html" class="home-btn">&larr; Back to Dashboard</a>
-            <div class="header-controls">
-                <label class="theme-toggle">
-                    <span>Theme</span>
-                    <input type="checkbox" onchange="toggleTheme()">
-                </label>
+
+<body data-theme="dark">
+
+    <!-- MIL canonical watermark layer -->
+    <div class="watermark"></div>
+
+    <!-- Mobile menu toggle -->
+    <button class="menu-toggle" id="menuToggle" aria-label="Open navigation">☰</button>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <div class="page-wrapper">
+
+        <!-- ════════════════════ SIDEBAR ════════════════════ -->
+        <nav class="sidebar" id="sidebar">
+
+            <div class="sidebar-section">
+                <div class="sidebar-title">Regional Dashboards</div>
+                <a href="middle-east.html" class="sidebar-link regional">Middle East</a>
+                <a href="asia.html" class="sidebar-link regional">Asia</a>
+                <a href="europe.html" class="sidebar-link regional">Europe</a>
+                <a href="wha.html" class="sidebar-link regional">Western Hemisphere</a>
+                <a href="africa.html" class="sidebar-link regional">Africa</a>
             </div>
-            <h1>🇰🇼 KUWAIT STABILITY INDEX</h1>
-            <div class="subtitle">Multi-Factor Analysis: Iranian Bombardment, U.S. Embassy Closure, Military Mobilization & Gulf Security</div>
-            <div class="last-updated" id="lastUpdated">Last updated: Loading...</div>
-        </header>
 
-        <!-- U.S. STATE DEPARTMENT — WORLDWIDE CAUTION -->
-        <div style="
-            background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 50%, #7f1d1d 100%);
-            border: 2px solid #ef4444; border-radius: 10px; padding: 14px 20px;
-            margin-bottom: 10px; display: flex; align-items: center; gap: 14px;
-            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
-        ">
-            <div style="font-size: 24px; flex-shrink: 0;">&#x1F6A8;</div>
-            <div style="flex: 1;">
-                <div style="font-size: 12px; font-weight: bold; color: #fca5a5; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 3px;">&#x26A0;&#xFE0F; U.S. State Department — Worldwide Caution</div>
-                <div style="font-size: 12px; color: #fde8e8; line-height: 1.4;">Following the launch of U.S. combat operations in Iran, Americans worldwide and especially in the Middle East should follow guidance from the nearest U.S. embassy or consulate.</div>
+            <div class="sidebar-section">
+                <div class="sidebar-title">Core Trackers</div>
+                <a href="gpi.html" class="sidebar-link core">Global Pressure Index</a>
+                <a href="military.html" class="sidebar-link core">Military Tracker</a>
+                <a href="commodities.html" class="sidebar-link core">Commodities</a>
             </div>
-            <a href="https://travel.state.gov/en/international-travel/travel-advisories/global-events/worldwide-caution.html" target="_blank" rel="noopener" style="flex-shrink:0; padding:6px 14px; background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.3); border-radius:6px; color:white; text-decoration:none; font-size:11px; font-weight:bold; white-space:nowrap;">VIEW CAUTION &rarr;</a>
-        </div>
 
-        <!-- KUWAIT TRAVEL ADVISORY: live, filled by resources/travel-advisory.js. No level is typed here. -->
-        <div class="asf-ta" data-ta-region="me" data-ta-country="kuwait" data-ta-name="Kuwait" data-ta-flag="🇰🇼"><a href="https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories.html" target="_blank" rel="noopener">U.S. State Department travel advisories</a></div>
-
-        <!-- ATTACK FROM IRAQ ON KUWAIT (Dec 27 2026): filled by resources/iraq-launch.js, hidden when there is none -->
-        <div class="articles-section" data-iraq-launch="kuwait" hidden></div>
-
-        <!-- MAP SECTION -->
-        <div class="map-section">
-            <h2>&#x1F5FA;&#xFE0F; Kuwait — Strategic Overview</h2>
-            <div class="map-subtitle">Interactive map centered on Kuwait. U.S. base locations, Iranian strike zones, and military positions coming soon.</div>
-            <div style="width: 100%; height: 450px; border: 2px solid var(--card-border); border-radius: 8px; overflow: hidden;">
-                <iframe 
-                    src="https://www.openstreetmap.org/export/embed.html?bbox=46.5%2C28.5%2C48.5%2C30.1&layer=mapnik&marker=29.38%2C47.99"
-                    width="100%" height="100%" frameborder="0" scrolling="no" style="border: none;">
-                </iframe>
+            <div class="sidebar-section">
+                <div class="sidebar-title">Regional Rhetoric</div>
+                <a href="rhetoric-index.html" class="sidebar-link rhetoric">Middle East</a>
+                <a href="rhetoric-asia.html" class="sidebar-link rhetoric">Asia</a>
+                <a href="rhetoric-europe.html" class="sidebar-link rhetoric">Europe</a>
+                <a href="rhetoric-wha.html" class="sidebar-link rhetoric">Western Hemisphere</a>
+                <a href="rhetoric-africa.html" class="sidebar-link rhetoric">Africa</a>
             </div>
-        </div>
 
-        <!-- KNOWLEDGE LIBRARY -->
-        <div class="knowledge-library">
-            <h2>
-                <span class="library-icon">&#x1F4DA;</span>
-                Knowledge Library
-            </h2>
-            <p class="open-source-disclaimer">
-                Note: Background information is compiled from open-source research and analysis. One-pager documents for each category are under development.
-            </p>
-            <div class="knowledge-categories">
+            <div class="sidebar-section">
+                <div class="sidebar-title">Kuwait Cross-Links</div>
+                <a href="rhetoric-kuwait.html" class="sidebar-link rhetoric">📡 Kuwait Rhetoric</a>
+                <a href="rhetoric-iran.html" class="sidebar-link rhetoric">📡 Iran Rhetoric</a>
+                <a href="iraq-stability.html" class="sidebar-link regional">Iraq Stability ↗</a>
+                <a href="rhetoric-iraq.html" class="sidebar-link rhetoric">📡 Iraq Rhetoric</a>
+                <a href="saudi_arabia-stability.html" class="sidebar-link regional">Saudi Arabia Stability ↗</a>
+            </div>
 
-                <!-- Iranian Bombardment & Military Threat -->
-                <div class="knowledge-card collapsed" id="card-iran_strikes">
-                    <div class="knowledge-header" onclick="toggleKnowledgeCard('iran_strikes')">
-                        <div class="knowledge-header-title">
-                            <span class="category-icon">🚀</span>
-                            <span>Iranian Bombardment & Military Threat</span>
-                        </div>
-                        <span class="collapse-icon">&#x25BC;</span>
+        </nav>
+
+        <!-- ════════════════════ MAIN CONTENT ════════════════════ -->
+        <main class="main-content">
+
+            <!-- HEADER -->
+            <header class="header">
+                <h1>🇰🇼 Kuwait Stability Index</h1>
+                <div class="subtitle">A small state between Iran and Iraq that hosts US forces: the attacks, the bases, the oil that has one way out, and the water that the desert does not give.</div>
+                <div class="header-controls">
+                    <button class="theme-toggle" onclick="toggleTheme()" id="themeToggleBtn">☀️ Light Mode</button>
+                </div>
+            </header>
+
+            <div class="refresh-meta" id="refreshMeta">Facts read on December 27, 2026. The travel advisory, the headlines and the commodity counts are live.</div>
+
+            <!-- WORLDWIDE CAUTION -->
+            <div class="ww-caution">
+                <div class="ww-caution-header">
+                    🚨 U.S. Department of State — Worldwide Caution
+                </div>
+                <div class="ww-caution-body">
+                    Following the launch of U.S. combat operations in Iran, Americans worldwide and especially in the Middle East should follow guidance from the nearest U.S. embassy or consulate. <a href="https://travel.state.gov/en/international-travel/travel-advisories/global-events/worldwide-caution.html" target="_blank" rel="noopener" class="ww-caution-link">Read the caution ↗</a>
+                </div>
+            </div>
+
+            <!-- KUWAIT TRAVEL ADVISORY: live, filled by resources/travel-advisory.js. No level is typed here. -->
+            <div class="asf-ta" data-ta-region="me" data-ta-country="kuwait" data-ta-name="Kuwait" data-ta-flag="🇰🇼"><a href="https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories.html" target="_blank" rel="noopener">U.S. State Department travel advisories</a></div>
+
+            <div class="rhet-banner">
+                <span style="font-size:1.5rem;">📡</span>
+                <div><strong>Kuwait Rhetoric &amp; Pressure Tracker</strong>This page holds the facts. The analysis is on the rhetoric page: the level today, what would raise it, and what each attack means for the Gulf, the US and oil.</div>
+                <a href="rhetoric-kuwait.html">Open Tracker →</a>
+            </div>
+
+            <!-- ATTACK FROM IRAQ ON KUWAIT (Dec 27 2026): filled by resources/iraq-launch.js, hidden when there is none -->
+            <div class="fact-card" data-iraq-launch="kuwait" hidden></div>
+
+            <div class="fact-card">
+                <div class="fact-title">🧭 Situation on December 27, 2026</div>
+                <div class="fact-body"><p><strong>Kuwait is attacked for the forces that it hosts, and it is not a party to the war.</strong></p><p>Iran and the United States have fought since February 28, 2026. Attacks on Kuwait came again in November and December, from Iran and now also from a militia in Iraq. We found no report of damage or deaths from the attacks of December 22 and 24.</p><p>The state still works. In October all its fuel refineries ran, and oil output was about three quarters of the level before the war. But every barrel leaves through the Strait of Hormuz.</p></div>
+                <div class="fact-src">Sources: Al Jazeera (Dec 22, 2026); The Defense Post (Dec 25); Al Arabiya (Dec 26); Bloomberg in gCaptain (Oct 5).</div>
+            </div>
+
+            <div class="fact-card" style="border-left-color:#ef4444;">
+                <div class="fact-title">🚀 The Attacks of 2026</div>
+                <div class="fact-body"><p><strong>The war reached Kuwait in its first days, and the attacks came back in November.</strong></p><p>This table lists the attacks that changed something. It is not a full count. The rhetoric page adds new ones after each scan.</p></div>
+                <div class="fact-scroll"><table class="fact-table">
+                    <thead><tr><th>Date in 2026</th><th>What happened</th><th>Who is blamed</th><th>Deaths and damage</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>March 1</strong></td><td>A drone hits a US operations center at Port Shuaiba</td><td>Iran</td><td>Six US soldiers killed</td></tr>
+                        <tr><td><strong>April</strong></td><td>Drones hit the headquarters of the state oil company</td><td>Iran</td><td>The chief executive moves to a temporary office</td></tr>
+                        <tr><td><strong>May 1</strong></td><td>Armed men land on Bubiyan island</td><td>Iran’s Revolutionary Guards, Kuwait says</td><td>One Kuwaiti soldier wounded, four men captured</td></tr>
+                        <tr><td><strong>June 3</strong></td><td>Drones hit Kuwait International Airport</td><td>Iran. The Revolutionary Guards deny it</td><td>One killed, 63 injured, Terminal 1 damaged</td></tr>
+                        <tr><td><strong>July 17</strong></td><td>A strike on a power and water plant</td><td>Iran</td><td>A fire, and many power units damaged</td></tr>
+                        <tr><td><strong>November 17</strong></td><td>Drones</td><td>Iran, the UAE says</td><td>None reported</td></tr>
+                        <tr><td><strong>November 26</strong></td><td>Drones hit an air-defense site</td><td>Iran, Kuwait and Italy say. Iran denies it</td><td>Two Italian technicians killed, two people hurt</td></tr>
+                        <tr><td><strong>December 14 and 22</strong></td><td>Missiles and drones at Ali Al Salem Air Base</td><td>Iran’s Revolutionary Guards claim both</td><td>Iran claims damage. A US official called the first claim false</td></tr>
+                        <tr><td><strong>December 24</strong></td><td>Drones from Iraq</td><td>Kataib Hizballah claims it</td><td>None reported</td></tr>
+                    </tbody>
+                </table></div>
+                <div class="fact-body"><p>Kuwait called the attack of December 24 a "flagrant violation" of its sovereignty and named its right to defend itself under Article 51 of the UN Charter. It asked Baghdad to stop the launches.</p></div>
+                <div class="fact-src">Sources: PBS and USNI News (Mar 2026); Al-Monitor (Aug 13); The National (May); Khaleej Times and Dawn (Jun 3); AP (Jul); Al Jazeera (Nov 17, Nov 26, Dec 22); Al-Araby Al-Jadeed (Dec 25).</div>
+            </div>
+
+            <div class="fact-card" style="border-left-color:#6366f1;">
+                <div class="fact-title">🎖️ US Forces and the Embassy</div>
+                <div class="fact-body"><p><strong>Kuwait is one of the main US bases in the world, and that makes it a target.</strong></p><p>About 13,500 US troops were in Kuwait in January 2025, the last public figure with a date that we found. Only Germany, Japan and South Korea hosted more. The number today is not public.</p></div>
+                <div class="fact-scroll"><table class="fact-table">
+                    <thead><tr><th>Site</th><th>What it is for</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>Camp Arifjan</strong></td><td>The forward headquarters and main depot of the US Army in the Middle East</td></tr>
+                        <tr><td><strong>Ali Al Salem Air Base</strong></td><td>Transport aircraft and drones. Iran’s Revolutionary Guards claimed attacks here on December 14 and 22</td></tr>
+                        <tr><td><strong>Camp Buehring</strong></td><td>Training and staging in the northwest desert</td></tr>
+                        <tr><td><strong>Port Shuaiba</strong></td><td>The port for heavy equipment. Six US soldiers died here on March 1</td></tr>
+                    </tbody>
+                </table></div>
+                <div class="fact-body"><p><strong>The embassy.</strong> The US embassy suspended its work in March 2026 after Iranian attacks. On June 24 the State Department said that it had resumed operations, first with emergency help for US citizens and with other services in stages. For its status today, read <a href="https://kw.usembassy.gov/" target="_blank" rel="noopener">the embassy’s own page</a> and the live advisory above.</p><p><strong>The other partner.</strong> On August 28 Kuwait signed a defense deal with Pakistan for training and border security. It holds no promise to fight for each other.</p></div>
+                <div class="fact-src">Sources: US Congressional Research Service (Jan 14, 2026); Al Jazeera (Aug 28 and Dec 22); The Peninsula and Middle East Eye (Jun 24). Kuwait is also on the <a href="military.html">Military Tracker</a>.</div>
+            </div>
+
+            <div class="fact-card">
+                <div class="fact-title">🏛️ Who Governs</div>
+                <div class="fact-body"><p><strong>The emir rules by decree. Kuwait has had no parliament since May 2024.</strong></p><p>Kuwait had the strongest elected parliament in the Gulf. The emir dissolved it on May 10, 2024 and suspended parts of the constitution for up to four years.</p></div>
+                <div class="fact-scroll"><table class="fact-table">
+                    <thead><tr><th>Office</th><th>Who</th><th>Since</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>Emir</strong></td><td>Sheikh Mishal al-Ahmad al-Sabah, born in 1940</td><td>December 2023</td></tr>
+                        <tr><td><strong>Crown prince</strong></td><td>Sheikh Sabah Khaled al-Sabah, a former prime minister</td><td>June 2024</td></tr>
+                        <tr><td><strong>Prime minister</strong></td><td>Sheikh Ahmad Abdullah al-Sabah</td><td>2024</td></tr>
+                    </tbody>
+                </table></div>
+                <div class="fact-body"><p><strong>Lost citizenships.</strong> Since 2024 the state has taken citizenship from tens of thousands of people. The totals differ: the US Congressional Research Service gives nearly 50,000 by August 2025, and an independent group that reads the official gazette counts more than 71,000 by April 15, 2026. That is about one citizen in twenty.</p><p><strong>Why it matters outside Kuwait:</strong> decisions on the war, the bases and spending have no vote behind them. A crisis at home would come at a time when the state needs unity.</p></div>
+                <div class="fact-src">Sources: US Congressional Research Service (Jan 14, 2026); The National (May 10, 2024); ADHRB (Jul 2026).</div>
+            </div>
+
+            <!-- COMMODITY EXPOSURE CARD (live from /api/commodity-pressure/kuwait) -->
+            <div class="commodity-card">
+                <div class="commodity-card-header">
+                    <div class="commodity-card-title">
+                        🛢️ Kuwait Commodity Exposure Profile
                     </div>
-                    <div class="knowledge-content">
-                        <p><strong>Kuwait has been struck by Iranian missiles and drones</strong> as part of Iran's broader conflict with the United States. Camp Arifjan (U.S. Army Central forward HQ) and Ali Al Salem Air Base have been primary targets. The U.S. Embassy in Kuwait has been closed due to the security situation.</p><p><strong>Kuwait's Response:</strong> Kuwait has declared military mobilization and deployed forces toward the Iranian threat axis. Patriot missile batteries and other air defense systems are active.</p>
-                        <div class="open-source-disclaimer">* Based on open-source intelligence, think tank analysis, and government publications</div>
-                        <div class="report-links-grid">
-                            <a href="https://www.centcom.mil/" target="_blank" class="report-link">📑 U.S. CENTCOM</a>
-                            <a href="https://missilethreat.csis.org/" target="_blank" class="report-link">📑 CSIS Missile Threat</a>
-                        </div>
-                    </div>
+                    <span class="nyse-status-pill">Analytical</span>
+                </div>
+                <div class="fact-stats">
+                    <div class="fact-stat"><div class="fact-stat-label">Oil and products a day, early October 2026</div><div class="fact-stat-value">just over 2 million barrels</div></div>
+                    <div class="fact-stat"><div class="fact-stat-label">Before the war</div><div class="fact-stat-value">about 2.6 million</div></div>
+                    <div class="fact-stat"><div class="fact-stat-label">Share of the world’s oil reserves</div><div class="fact-stat-value">about 6%</div></div>
+                    <div class="fact-stat"><div class="fact-stat-label">Share of state income from oil</div><div class="fact-stat-value">more than 90%</div></div>
+                </div>
+                <div class="commodity-prose">
+                    <strong>Kuwait has oil for the world and one door to send it through.</strong> No pipeline goes around the Strait of Hormuz, as Saudi and UAE pipelines do. In the first months of the war output fell below one million barrels a day. The state oil company now talks with Saudi Arabia and the UAE about pipelines and ports.
+                    <br><br><strong>Europe feels it in the price of flying.</strong> After the Al-Zour refinery opened, Kuwait became the largest supplier of jet fuel to Europe and the second-largest supplier of diesel. Those flows are now smaller. Asia buys most of the crude.
                 </div>
 
-                <!-- U.S. Military Presence -->
-                <div class="knowledge-card collapsed" id="card-us_bases">
-                    <div class="knowledge-header" onclick="toggleKnowledgeCard('us_bases')">
-                        <div class="knowledge-header-title">
-                            <span class="category-icon">🎖️</span>
-                            <span>U.S. Military Presence</span>
-                        </div>
-                        <span class="collapse-icon">&#x25BC;</span>
-                    </div>
-                    <div class="knowledge-content">
-                        <p><strong>Kuwait hosts major U.S. military installations</strong> including Camp Arifjan (U.S. Army Central forward headquarters), Ali Al Salem Air Base (U.S. Air Force operations), and Camp Buehring (troop staging). These bases serve as critical logistics and staging hubs for CENTCOM operations across the region.</p>
-                        <div class="open-source-disclaimer">* Based on open-source intelligence, think tank analysis, and government publications</div>
-                        <div class="report-links-grid">
-                            <a href="https://www.defense.gov/" target="_blank" class="report-link">📑 U.S. Department of Defense</a>
-                            <a href="https://www.cfr.org/backgrounder/us-military-presence-middle-east" target="_blank" class="report-link">📑 CFR - U.S. Military in ME</a>
-                        </div>
-                    </div>
+                <!-- Live commodity-exposure pills (populated from /api/commodity-pressure/kuwait) -->
+                <div class="commodity-grid" id="commodityGrid">
+                    <div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:20px;font-size:12px;">Loading commodity exposure profile…</div>
                 </div>
 
-                <!-- Government & Domestic Stability -->
-                <div class="knowledge-card collapsed" id="card-domestic">
-                    <div class="knowledge-header" onclick="toggleKnowledgeCard('domestic')">
-                        <div class="knowledge-header-title">
-                            <span class="category-icon">🏛️</span>
-                            <span>Government & Domestic Stability</span>
-                        </div>
-                        <span class="collapse-icon">&#x25BC;</span>
-                    </div>
-                    <div class="knowledge-content">
-                        <p><strong>Kuwait is a constitutional monarchy without a sitting parliament.</strong> The Emir, Sheikh Mishal al-Ahmad al-Sabah, dissolved the elected National Assembly on May 10, 2024 and suspended parts of the constitution for up to four years. Both measures were still in place in January 2026, the latest confirmation found. Before that, Kuwait had the most active elected parliament in the Gulf.</p><p><strong>Why it matters:</strong> the ruling family now governs by decree, so there is no elected check on decisions about the Iranian attacks, spending or citizenship. The four-year window runs to May 2028.</p>
-                        <div class="open-source-disclaimer">* Based on open-source intelligence, think tank analysis, and government publications</div>
-                        <div class="report-links-grid">
-                            <a href="https://www.crisisgroup.org/" target="_blank" class="report-link">📑 Crisis Group</a>
-                            <a href="https://www.chathamhouse.org/" target="_blank" class="report-link">📑 Chatham House</a>
-                        </div>
-                    </div>
+                <div class="commodity-footnote">
+                    Sources: OPIS and Bloomberg in gCaptain (Oct 5, 2026); Al-Monitor (Aug 13). News counts refresh about every 6 hours. Live prices are on <a href="commodities.html" style="color:var(--accent);">Commodities</a>.
                 </div>
+            </div>
 
-                <!-- Oil Economy & Vulnerability -->
-                <div class="knowledge-card collapsed" id="card-economy">
-                    <div class="knowledge-header" onclick="toggleKnowledgeCard('economy')">
-                        <div class="knowledge-header-title">
-                            <span class="category-icon">🛢️</span>
-                            <span>Oil Economy & Vulnerability</span>
-                        </div>
-                        <span class="collapse-icon">&#x25BC;</span>
-                    </div>
-                    <div class="knowledge-content">
-                        <p><strong>Kuwait's economy is overwhelmingly dependent on oil</strong>, with petroleum accounting for roughly 90% of government revenue and 95% of export earnings. The Kuwait Petroleum Corporation (KPC) oversees all aspects of the oil industry. Iranian strikes on oil infrastructure or disruption of Gulf shipping lanes pose an existential economic threat.</p>
-                        <div class="open-source-disclaimer">* Based on open-source intelligence, think tank analysis, and government publications</div>
-                        <div class="report-links-grid">
-                            <a href="https://www.worldbank.org/en/country/kuwait" target="_blank" class="report-link">📑 World Bank - Kuwait</a>
-                            <a href="https://www.imf.org/en/Countries/KWT" target="_blank" class="report-link">📑 IMF - Kuwait</a>
-                        </div>
-                    </div>
+            <div class="fact-card" style="border-left-color:#0ea5e9;">
+                <div class="fact-title">💧 Water and Power</div>
+                <div class="fact-body"><p><strong>About 90% of Kuwait’s drinking water comes from the sea, through plants that need power.</strong></p><p>The desert gives almost no fresh water. Power and water come from the same few plants on the coast, so one hit can stop both. The strike of July 17 damaged many power units and started a fire.</p><p>This is why a cut in power or water to most of the country for three days moves Kuwait to L5 on the rhetoric page.</p></div>
+                <div class="fact-src">Sources: AP (Jul 2026).</div>
+            </div>
+
+            <div class="fact-card" style="border-left-color:#22c55e;">
+                <div class="fact-title">📊 The Economy in Six Numbers</div>
+                <div class="fact-body"><p><strong>The war made the economy shrink more than any other in the Gulf. The state has the savings to wait.</strong></p></div>
+                <div class="fact-stats">
+                    <div class="fact-stat"><div class="fact-stat-label">Growth in 2026, IMF forecast</div><div class="fact-stat-value">-16.7%</div></div>
+                    <div class="fact-stat"><div class="fact-stat-label">Growth in 2027, IMF forecast</div><div class="fact-stat-value">+17.1%</div></div>
+                    <div class="fact-stat"><div class="fact-stat-label">Budget gap 2026/27, share of the economy</div><div class="fact-stat-value">about 20%</div></div>
+                    <div class="fact-stat"><div class="fact-stat-label">Growth outside oil in 2026, bank forecast</div><div class="fact-stat-value">-2.0%</div></div>
+                    <div class="fact-stat"><div class="fact-stat-label">Inflation in 2026, bank forecast</div><div class="fact-stat-value">2.5%</div></div>
+                    <div class="fact-stat"><div class="fact-stat-label">The state’s savings fund</div><div class="fact-stat-value">about $1 trillion</div></div>
                 </div>
+                <div class="fact-body"><p>A bank forecast in Kuwait Times expects oil output to return to the old level only in the second half of 2027. Kuwait’s stock market does not move other markets, so it has no card on Market Watch.</p></div>
+                <div class="fact-src">Sources: IMF World Economic Outlook in IntelliNews (Oct 13, 2026); Kuwait Times (Oct 1); US Congressional Research Service (Jan 14, on the fund).</div>
+            </div>
 
+            <div class="fact-card" style="border-left-color:#fb923c;">
+                <div class="fact-title">🌍 The Neighbors</div>
+                <div class="fact-body"><p><strong>Kuwait lies at the head of the Gulf between three larger neighbors, and it has an open question with two of them.</strong></p></div>
+                <div class="fact-scroll"><table class="fact-table">
+                    <thead><tr><th>Neighbor</th><th>What links it to Kuwait</th><th>What is open</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>🇮🇶 <a href="iraq-stability.html">Iraq</a></strong></td><td>It invaded in 1990. Its ships reach its ports through the Khor Abdullah waterway</td><td>The sea border past marker 162. On December 14 the two prime ministers agreed on a joint committee. Militias launched drones from the south ten days later</td></tr>
+                        <tr><td><strong>🇮🇷 <a href="rhetoric-iran.html">Iran</a></strong></td><td>It lies across the water</td><td>The attacks, and the Durra gas field, which Iran calls Arash. Iran claims a share. Kuwait and Saudi Arabia say that it is theirs alone and plan to start it in 2028</td></tr>
+                        <tr><td><strong>🇸🇦 <a href="saudi_arabia-stability.html">Saudi Arabia</a></strong></td><td>The two states share the oil fields of the border zone and the Durra gas field</td><td>A pipeline or port that would let Kuwaiti oil avoid Hormuz</td></tr>
+                    </tbody>
+                </table></div>
+                <div class="fact-body"><p>The Gulf states, the Arab League and Jordan condemned the attack of December 24.</p></div>
+                <div class="fact-src">Sources: US Congressional Research Service (Jan 14, 2026); The National and EPIC (Dec 14); Discovery Alert (Sep 20); Gulf News (Dec 26).</div>
             </div>
-        </div>
 
-        <!-- RECENT ARTICLES -->
-        <div class="articles-section">
-            <div class="section-title">&#x1F4F0; Recent Kuwait, Camp Arifjan & Iran Conflict Articles (Last 7 Days)</div>
-            <div id="articlesContainer">
-                <div style="text-align: center; color: var(--text-secondary); padding: 30px;">Loading articles...</div>
+            <div class="fact-card" style="border-left-color:#94a3b8;">
+                <div class="fact-title">📅 Dates to Watch</div>
+                <div class="fact-scroll"><table class="fact-table">
+                    <thead><tr><th>Date</th><th>Event</th></tr></thead>
+                    <tbody>
+                        <tr><td>Second half of 2027</td><td>A bank forecast expects oil output to be back at the level before the war</td></tr>
+                        <tr><td>2028</td><td>Kuwait and Saudi Arabia plan to start the Durra gas field</td></tr>
+                        <tr><td>By May 10, 2028</td><td>The suspension of parliament ends at the latest</td></tr>
+                    </tbody>
+                </table></div>
+                <div class="fact-src">Sources: Kuwait Times (Oct 1, 2026); Discovery Alert (Sep 20); US Congressional Research Service (Jan 14).</div>
             </div>
-        </div>
 
-        <footer>
-            <div>Data Sources: NewsAPI, GDELT, CENTCOM, Kuwait News Agency, and OSINT sources</div>
-            <div style="margin-top:15px; font-size:0.85em;">
-                Multilingual content from Arabic, Hebrew, and Farsi feeds via GDELT.
+            <!-- LEAFLET MAP -->
+            <div class="map-card">
+                <div class="map-card-title">
+                    🗺️ Kuwait Strategic Map
+                </div>
+                <div id="kuwaitMap"></div>
+                <div class="map-legend">
+                    <div class="map-legend-item"><span class="map-legend-dot" style="background:#0ea5e9;"></span>Capital</div>
+                    <div class="map-legend-item"><span class="map-legend-dot" style="background:#6366f1;"></span>US forces, public sites</div>
+                    <div class="map-legend-item"><span class="map-legend-dot" style="background:#ef4444;"></span>Attacked in 2026</div>
+                    <div class="map-legend-item"><span class="map-legend-dot" style="background:#fb923c;"></span>Oil and refineries</div>
+                    <div class="map-legend-item"><span class="map-legend-dot" style="background:#22c55e;"></span>Border and sea lanes</div>
+                </div>
             </div>
-            <div style="margin-top:15px;">For inquiries, contact: asifahanalytics@gmail.com</div>
-            <div style="margin-top:25px; padding:15px; background:var(--article-bg); border-radius:8px;">
-                <div style="font-size:0.9em;">Asifah Analytics v1.0.0</div>
-                <div style="font-size:0.8em;">Updated every 30 minutes | Not for operational use</div>
+
+            <!-- KNOWLEDGE LIBRARY -->
+            <div class="knowledge-card">
+                <div class="knowledge-card-title">
+                    📚 Knowledge Library
+                </div>
+                <div class="knowledge-grid">
+
+                    <div class="kb-card collapsed" id="kb-card-1990">
+                        <div class="kb-header" onclick="toggleKnowledgeCard('1990')">
+                            <div class="kb-header-title">
+                                <span class="kb-category-icon">🕰️</span>
+                                <span>1990: The Invasion That Still Shapes Kuwait</span>
+                            </div>
+                            <span class="kb-collapse-icon">▼</span>
+                        </div>
+                        <div class="kb-content">
+                            <p><strong>Iraq invaded on August 2, 1990 and held Kuwait for seven months.</strong> A coalition led by the US drove it out in February 1991.</p><ul><li><strong>What it left:</strong> retreating Iraqi troops set more than 600 oil wells on fire.</li><li><strong>The border:</strong> the UN drew the land border in 1993 and Iraq accepted it in 1994. The sea border past marker 162 is still open.</li><li><strong>The lesson that Kuwait took:</strong> a small state needs a large friend. The US bases follow from it.</li></ul>
+                            <div class="kb-source">Source: United Nations · US Congressional Research Service</div>
+                            <div class="kb-report-links">
+                                <a href="https://www.britannica.com/event/Persian-Gulf-War" target="_blank" rel="noopener" class="kb-report-link">📑 Britannica</a>
+                                <a href="rhetoric-iraq.html" class="kb-report-link">📑 Iraq Tracker</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="kb-card collapsed" id="kb-card-khor">
+                        <div class="kb-header" onclick="toggleKnowledgeCard('khor')">
+                            <div class="kb-header-title">
+                                <span class="kb-category-icon">⚓</span>
+                                <span>Khor Abdullah: One Channel, Two Port Plans</span>
+                            </div>
+                            <span class="kb-collapse-icon">▼</span>
+                        </div>
+                        <div class="kb-content">
+                            <p><strong>The channel between Bubiyan island and Iraq is Iraq’s main way to the sea.</strong></p><ul><li><strong>The deal of 2012:</strong> both states agreed to run the channel together.</li><li><strong>The break of 2023:</strong> Iraq’s highest court struck down the law that approved the deal. Kuwait still holds Iraq to it.</li><li><strong>Two ports:</strong> Kuwait builds Mubarak al-Kabeer on Bubiyan. Iraq builds Grand Faw across the water.</li><li><strong>Now:</strong> the two prime ministers agreed on a joint committee on December 14, 2026.</li></ul>
+                            <div class="kb-source">Source: US Congressional Research Service · The National · EPIC</div>
+                            <div class="kb-report-links">
+                                <a href="iraq-stability.html" class="kb-report-link">📑 Iraq Stability</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="kb-card collapsed" id="kb-card-militias">
+                        <div class="kb-header" onclick="toggleKnowledgeCard('militias')">
+                            <div class="kb-header-title">
+                                <span class="kb-category-icon">🎯</span>
+                                <span>Why a Militia in Iraq Fires at Kuwait</span>
+                            </div>
+                            <span class="kb-collapse-icon">▼</span>
+                        </div>
+                        <div class="kb-content">
+                            <p><strong>Kataib Hizballah says that it attacks US forces, not Kuwait. The drones still cross Kuwait’s border.</strong></p><ul><li><strong>The group:</strong> an Iraqi militia that Iran arms and funds. Washington lists it as a terrorist group. It is not the Hizballah of Lebanon.</li><li><strong>Its reason this time:</strong> it says that the attack of December 24 answered a US strike that killed four of its men.</li><li><strong>The answer of Baghdad:</strong> the prime minister says that the state will control all weapons within six months.</li><li><strong>How we read it:</strong> we assume that Iran coordinates its partners until one of them openly breaks with Iran. That is our assumption, not a reported fact.</li></ul>
+                            <div class="kb-source">Source: The Defense Post · Al Arabiya · The National</div>
+                            <div class="kb-report-links">
+                                <a href="rhetoric-iraq.html" class="kb-report-link">📑 Iraq Tracker</a>
+                                <a href="rhetoric-iran.html" class="kb-report-link">📑 Iran Tracker</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="kb-card collapsed" id="kb-card-politics">
+                        <div class="kb-header" onclick="toggleKnowledgeCard('politics')">
+                            <div class="kb-header-title">
+                                <span class="kb-category-icon">🗳️</span>
+                                <span>A Parliament With Teeth, Then None</span>
+                            </div>
+                            <span class="kb-collapse-icon">▼</span>
+                        </div>
+                        <div class="kb-content">
+                            <p><strong>For 60 years Kuwait’s parliament could question ministers and block laws. No other Gulf state gave its parliament as much power.</strong></p><ul><li><strong>The price:</strong> cabinets and parliaments fell again and again, and large projects waited for years.</li><li><strong>May 2024:</strong> the emir dissolved parliament and said that he would not let democracy be used to destroy the state.</li><li><strong>Since then:</strong> the government passed a debt law and tighter rules on citizenship by decree.</li></ul>
+                            <div class="kb-source">Source: Carnegie Endowment · US Congressional Research Service</div>
+                            <div class="kb-report-links">
+                                <a href="https://carnegieendowment.org/research/2025/03/kuwaits-parliament-suspension-emir-democracy?lang=en" target="_blank" rel="noopener" class="kb-report-link">📑 Carnegie (2025)</a>
+                                <a href="https://arabcenterdc.org/resource/the-supremacy-of-executive-power-in-kuwait/" target="_blank" rel="noopener" class="kb-report-link">📑 Arab Center DC</a>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
             </div>
-            <div style="margin-top:20px; padding:15px; background:rgba(139,0,0,0.2); border-radius:8px;">
-                <span style="font-size:0.9em;">
-                    If you find Asifah Analytics useful, you can 
-                    <a href="https://www.buymeacoffee.com/asifahanalytics" target="_blank" style="color:var(--accent);">&#x2615; buy me a coffee</a>
-                </span>
+
+            <!-- ARTICLES (TABBED) -->
+            <div class="articles-card">
+                <div class="articles-card-title">
+                    📰 Kuwait Headlines
+                </div>
+                <div class="article-tabs" id="articleTabs">
+                    <button class="article-tab active" data-tab="all" onclick="switchArticleTab('all')">
+                        All <span class="article-tab-count" id="countAll">0</span>
+                    </button>
+                    <button class="article-tab" data-tab="news" onclick="switchArticleTab('news')">
+                        News <span class="article-tab-count" id="countNews">0</span>
+                    </button>
+                    <button class="article-tab" data-tab="social" onclick="switchArticleTab('social')">
+                        Social <span class="article-tab-count" id="countSocial">0</span>
+                    </button>
+                </div>
+                <div class="article-list" id="articleList">
+                    <div class="articles-loading">Fetching latest signals…</div>
+                </div>
             </div>
-            <div style="margin-top:25px; font-size:0.75em; color:var(--text-muted);">
-                &copy; 2025 RCGG. All Rights Reserved. Proprietary and Confidential.<br>
-                Unauthorized use, reproduction, or distribution prohibited.
-            </div>
-        </footer>
+
+            <!-- FOOTER -->
+            <footer class="asifah-footer">
+                <div class="asifah-footer-title">Asifah Analytics — Kuwait Module</div>
+                <div class="asifah-footer-backend">api: asifah-backend.onrender.com/api/rhetoric/kuwait</div>
+                <div class="asifah-footer-cadence">The advisory, headlines and commodity counts are live · Facts carry their own date</div>
+                <div class="asifah-footer-sources">
+                    US Congressional Research Service · IMF · OPIS · Bloomberg · AP · Al Jazeera · The National · Khaleej Times · Al Arabiya · Kuwait Times · Google News
+                </div>
+                <div class="asifah-footer-pills">
+                    <a href="https://www.buymeacoffee.com/asifahanalytics" target="_blank" class="asifah-footer-pill bmc">☕ Buy Me a Coffee</a>
+                    <a href="mailto:hello@asifahanalytics.com" class="asifah-footer-pill contact">✉️ Contact Asifah</a>
+                </div>
+                <div class="asifah-footer-disclaimer">
+                    Asifah Analytics is an open-source OSINT platform. All scoring and assessments are convergence indicators based on publicly observable signals — not predictions of action. Not for operational use.
+                </div>
+                <div class="asifah-footer-links">
+                    <a href="mission.html">Mission Statement</a>
+                    <a href="privacy.html">Privacy Policy</a>
+                    <a href="index.html">Home</a>
+                </div>
+            </footer>
+
+        </main>
     </div>
 
+    <!-- ════════════════════ SCRIPTS ════════════════════ -->
     <script>
 // Dec 24 2026: headline dates that never print "Invalid Date". Reads ISO, RSS, GDELT compact (20261224T101500Z) and epoch dates; blank when unreadable.
 function asifahArticleDate(v, loc, opts) {
@@ -267,84 +1361,239 @@ function asifahArticleDate(v, loc, opts) {
     return (d && !isNaN(d.getTime())) ? d.toLocaleDateString(loc, opts) : '';
 }
 
-        const BACKEND_URL = 'https://asifah-backend.onrender.com';
+    /* ──────────────── CONFIG ──────────────── */
+    const ME_API     = 'https://asifah-backend.onrender.com';
+    const COUNTRY_ID = 'kuwait';
 
-        function initTheme() {
-            const saved = localStorage.getItem('asifah-theme') || 'light';
-            document.documentElement.setAttribute('data-theme', saved);
+    let currentTheme   = 'dark';
+    let allArticles    = [];
+    let activeArticleTab = 'all';
+
+    /* ──────────────── THEME TOGGLE ──────────────── */
+    function toggleTheme() {
+        currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        document.body.setAttribute('data-theme', currentTheme);
+        const btn = document.getElementById('themeToggleBtn');
+        btn.innerHTML = currentTheme === 'dark' ? '☀️ Light Mode' : '🌙 Dark Mode';
+    }
+
+    /* ──────────────── MOBILE SIDEBAR ──────────────── */
+    document.getElementById('menuToggle').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.toggle('open');
+        document.getElementById('sidebarBackdrop').classList.toggle('open');
+    });
+    document.getElementById('sidebarBackdrop').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.remove('open');
+        document.getElementById('sidebarBackdrop').classList.remove('open');
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('sidebarBackdrop').classList.remove('open');
         }
-        function toggleTheme() {
-            const current = document.documentElement.getAttribute('data-theme');
-            const next = current === 'dark' ? 'light' : 'dark';
-            document.documentElement.setAttribute('data-theme', next);
-            localStorage.setItem('asifah-theme', next);
-        }
-        initTheme();
+    });
 
-        function toggleKnowledgeCard(cardId) {
-            const card = document.getElementById('card-' + cardId);
-            if (card) card.classList.toggle('collapsed');
-        }
+    /* ──────────────── LEAFLET MAP ──────────────── */
+    function initMap() {
+        const map = L.map('kuwaitMap').setView([29.3, 47.9], 8);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap', maxZoom: 12, minZoom: 4
+        }).addTo(map);
 
-        // Load articles
-        async function loadArticles() {
-            try {
-                const response = await fetch(BACKEND_URL + '/api/threat/kuwait?days=7');
-                if (!response.ok) throw new Error('HTTP ' + response.status);
-                const data = await response.json();
-                const articles = data.top_scoring_articles || data.articles || data.recent_headlines || [];
-                if (articles.length > 0) {
-                    displayArticles(articles);
-                } else {
-                    displayFallback();
-                }
-            } catch (error) {
-                console.warn('Article load failed:', error.message);
-                displayFallback();
-            }
-        }
+        const markers = [
+            { lat: 29.3759, lng: 47.9774, color: '#0ea5e9', name: 'Kuwait City', desc: 'The capital and the seat of government' },
+            { lat: 29.2266, lng: 47.9689, color: '#ef4444', name: 'Kuwait International Airport', desc: 'Drones hit it on June 3. One person was killed and 63 were injured' },
+            { lat: 29.3467, lng: 47.5208, color: '#ef4444', name: 'Ali Al Salem Air Base', desc: 'US and Kuwaiti aircraft. Attacks on December 14 and 22, 2026' },
+            { lat: 28.87, lng: 48.15, color: '#6366f1', name: 'Camp Arifjan', desc: 'Forward headquarters of the US Army in the Middle East' },
+            { lat: 29.7, lng: 47.42, color: '#6366f1', name: 'Camp Buehring', desc: 'US training and staging' },
+            { lat: 29.04, lng: 48.16, color: '#ef4444', name: 'Port Shuaiba', desc: 'Six US soldiers were killed here on March 1, 2026' },
+            { lat: 29.07, lng: 48.13, color: '#fb923c', name: 'Mina al-Ahmadi', desc: 'A large refinery and the main oil port' },
+            { lat: 28.7, lng: 48.33, color: '#fb923c', name: 'Al-Zour', desc: 'The newest and largest refinery. It supplies jet fuel and diesel to Europe' },
+            { lat: 29.1, lng: 47.95, color: '#fb923c', name: 'Burgan', desc: 'One of the largest oil fields in the world' },
+            { lat: 29.78, lng: 48.25, color: '#ef4444', name: 'Bubiyan island', desc: 'Armed men landed here on May 1. Kuwait builds a port on the island' },
+            { lat: 29.9, lng: 48.2, color: '#22c55e', name: 'Khor Abdullah', desc: 'The waterway to Iraq’s ports. Part of the sea border is not settled' },
+            { lat: 30.1, lng: 47.72, color: '#22c55e', name: 'Abdali and Safwan', desc: 'The road crossing to Iraq' },
+            { lat: 28.98, lng: 49.1, color: '#22c55e', name: 'Durra gas field (approximate)', desc: 'Kuwait and Saudi Arabia develop it. Iran claims a share' }
+        ];
 
-        function displayArticles(articles) {
-            const container = document.getElementById('articlesContainer');
-            container.innerHTML = articles.slice(0, 20).map(a => {
-                const title = a.title || a.article_title || 'Untitled';
-                const source = a.source || a.source_name || '';
-                const published = a.published || a.publishedAt || '';
-                const url = a.url || '#';
-                let dateStr = 'Recent';
-                if (published) { try { dateStr = asifahArticleDate(published, 'en-US', { month: 'short', day: 'numeric', year: 'numeric' }); } catch(e) {} }
-                return '<div class="article-item">' +
-                    '<div class="article-title">' + title + '</div>' +
-                    '<div class="article-meta">' + source + ' &bull; ' + dateStr + '</div>' +
-                    (url !== '#' ? '<a href="' + url + '" target="_blank" class="article-link">Read article &rarr;</a>' : '') +
-                    '</div>';
-            }).join('');
-        }
-
-        function displayFallback() {
-            const container = document.getElementById('articlesContainer');
-            container.innerHTML = 
-                '<div style="text-align:center; padding:30px; color:var(--text-secondary);">' +
-                '<p style="font-size:16px; margin-bottom:15px;">&#x1F4E1; Live article feed loading...</p>' +
-                '<p style="font-size:13px; margin-bottom:20px;">Check these curated OSINT sources:</p>' +
-                '<div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:15px;">' +
-                '<a href="https://www.aljazeera.com/tag/kuwait/" target="_blank" style="padding:10px 18px; background:var(--accent); color:white; border-radius:6px; text-decoration:none; font-size:13px; font-weight:bold;">Al Jazeera - Kuwait</a>' +
-                '<a href="https://www.reuters.com/world/middle-east/" target="_blank" style="padding:10px 18px; background:var(--accent); color:white; border-radius:6px; text-decoration:none; font-size:13px; font-weight:bold;">Reuters - Middle East</a>' +
-                '<a href="https://www.centcom.mil/" target="_blank" style="padding:10px 18px; background:var(--accent); color:white; border-radius:6px; text-decoration:none; font-size:13px; font-weight:bold;">U.S. CENTCOM</a>' +
-                '<a href="https://www.acleddata.com/dashboard/#/dashboard" target="_blank" style="padding:10px 18px; background:var(--accent); color:white; border-radius:6px; text-decoration:none; font-size:13px; font-weight:bold;">ACLED Dashboard</a>' +
-                "'</div>' +" +
-                "'</div>';";
-        }
-
-
-        document.addEventListener('DOMContentLoaded', () => {
-            document.getElementById('lastUpdated').textContent = 
-                'Last updated: ' + new Date().toLocaleString('en-US', { 
-                    month: 'short', day: 'numeric', year: 'numeric', 
-                    hour: 'numeric', minute: '2-digit', hour12: true 
-                });
-            loadArticles();
+        markers.forEach(m => {
+            L.circleMarker([m.lat, m.lng], {
+                radius: 8, fillColor: m.color, color: '#fff', weight: 2,
+                opacity: 1, fillOpacity: 0.85
+            }).addTo(map).bindPopup(`<strong>${m.name}</strong><br>${m.desc}`);
         });
+    }
+
+    /* ──────────────── COMMODITY PRESSURE ──────────────── */
+    function escapeHtml(s) {
+        return String(s || '').replace(/[&<>"']/g, function (c) {
+            return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+        });
+    }
+
+    function renderCommodityTiles(data) {
+        const grid = document.getElementById('commodityGrid');
+        if (!grid) return;
+        const tiles = data.commodity_summaries || [];
+        if (!tiles.length) {
+            grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:20px;font-size:12px;">No commodity exposure profile available</div>';
+            return;
+        }
+        grid.innerHTML = tiles.map(function (t) {
+            const role = (t.role || '').toUpperCase();
+            const rank = t.rank ? '#' + t.rank : '';
+            const sigCount = t.signal_count || 0;
+            const note = t.note || '';
+            const sp = t.sparkline;
+            let priceHtml = '';
+            if (sp && sp.price != null) {
+                const ch = sp.change_pct_1d;
+                const dir = ch > 0 ? 'price-up' : ch < 0 ? 'price-down' : '';
+                const sign = ch >= 0 ? '+' : '';
+                priceHtml = '<div class="commodity-pill-price">$' + Number(sp.price).toFixed(2) +
+                    (typeof ch === 'number' ? ' <span class="' + dir + '">' + sign + ch.toFixed(1) + '%</span>' : '') +
+                    '</div>';
+            }
+            return '<div class="commodity-pill">' +
+                '<div class="commodity-pill-header">' +
+                    '<span class="commodity-pill-icon">' + (t.icon || '🛢️') + '</span>' +
+                    '<div class="commodity-pill-name">' + escapeHtml(t.name || t.commodity) + '</div>' +
+                    (rank ? '<span class="commodity-pill-rank">' + rank + '</span>' : '') +
+                '</div>' +
+                '<div class="commodity-pill-row">' +
+                    (role ? '<span class="commodity-pill-role-badge">' + role + '</span>' : '') +
+                    (sigCount ? '<span class="commodity-pill-signal-count">' + sigCount + ' sig</span>' : '') +
+                '</div>' +
+                priceHtml +
+                (note ? '<div class="commodity-pill-note">' + escapeHtml(note) + '</div>' : '') +
+            '</div>';
+        }).join('');
+    }
+
+    async function loadCommodityPressure() {
+        try {
+            const resp = await fetch(ME_API + '/api/commodity-pressure/' + COUNTRY_ID);
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const data = await resp.json();
+            renderCommodityTiles(data);
+        } catch (err) {
+            console.error('[Kuwait Commodity] Load error:', err);
+            const grid = document.getElementById('commodityGrid');
+            if (grid) grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:20px;font-size:12px;">⚠️ Commodity tracker unavailable — ' + escapeHtml(err.message) + '</div>';
+        }
+    }
+
+    /* ──────────────── KNOWLEDGE LIBRARY TOGGLE ──────────────── */
+    function toggleKnowledgeCard(cardId) {
+        const card = document.getElementById('kb-card-' + cardId);
+        if (card) card.classList.toggle('collapsed');
+    }
+
+    /* ──────────────── ARTICLES ──────────────── */
+    function classifyArticle(article) {
+        const src = ((article.source && article.source.name) || article.source_type || '').toLowerCase();
+        // Social = bluesky / telegram / reddit / twitter
+        if (src.includes('bluesky') || src.includes('telegram') || src.includes('reddit') || src.includes('lemmy') || src.includes('twitter') || src.includes('nitter')) return 'social';
+        // Everything else (gnews, gdelt, rss, newsapi, brave) = news
+        return 'news';
+    }
+
+    function countArticles() {
+        const counts = { all: allArticles.length, news: 0, social: 0 };
+        allArticles.forEach(a => {
+            const klass = classifyArticle(a);
+            counts[klass] = (counts[klass] || 0) + 1;
+        });
+        document.getElementById('countAll').textContent    = counts.all;
+        document.getElementById('countNews').textContent   = counts.news;
+        document.getElementById('countSocial').textContent = counts.social;
+    }
+
+    function switchArticleTab(tab) {
+        activeArticleTab = tab;
+        document.querySelectorAll('.article-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+        renderArticles();
+    }
+
+    function renderArticles() {
+        const list = document.getElementById('articleList');
+        if (!allArticles || allArticles.length === 0) {
+            list.innerHTML = '<div class="articles-empty">No articles available yet.</div>';
+            return;
+        }
+        let filtered = allArticles;
+        if (activeArticleTab !== 'all') {
+            filtered = allArticles.filter(a => classifyArticle(a) === activeArticleTab);
+        }
+        if (filtered.length === 0) {
+            list.innerHTML = '<div class="articles-empty">No articles in this category yet.</div>';
+            return;
+        }
+        filtered.sort((a, b) => {
+            const da = new Date(a.publishedAt || a.published_at || 0);
+            const db = new Date(b.publishedAt || b.published_at || 0);
+            return db - da;
+        });
+        const html = filtered.slice(0, 60).map(a => {
+            const src = (a.source && a.source.name) || a.source_type || 'Source';
+            const srcLower = src.toLowerCase();
+            let pillClass = 'gnews';
+            if (srcLower.includes('rss')) pillClass = 'rss';
+            else if (srcLower.includes('gdelt')) pillClass = 'gdelt';
+            else if (srcLower.includes('bluesky')) pillClass = 'bluesky';
+            else if (srcLower.includes('telegram')) pillClass = 'telegram';
+            else if (srcLower.includes('reddit')) pillClass = 'reddit';
+            const pub = a.publishedAt || a.published_at;
+            const date = pub ? asifahArticleDate(pub, undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '';
+            return `
+                <div class="article-item">
+                    <div class="article-title"><a href="${a.url}" target="_blank">${escapeHtml(a.title || '(no title)')}</a></div>
+                    <div class="article-meta">
+                        <span class="article-source-pill ${pillClass}">${escapeHtml(src)}</span>
+                        <span>${date}</span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+        list.innerHTML = html;
+    }
+
+    /* ──────────────── ARTICLES LOADER ──────────────── */
+    async function loadArticles() {
+        try {
+            const resp = await fetch(ME_API + '/api/threat/' + COUNTRY_ID + '?days=7');
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const data = await resp.json();
+            // One story printed by several outlets shows once: compare the first words of each title.
+            const seen = new Set();
+            allArticles = (data.top_scoring_articles || data.articles || data.recent_headlines || [])
+                .filter(a => /^https?:\/\//i.test(a.url || ''))
+                .filter(a => {
+                    const key = String(a.title || '').toLowerCase().replace(/ - [^-]*$/, '').replace(/[^\p{L}\p{N} ]/gu, '').split(/\s+/).slice(0, 8).join(' ');
+                    if (!key || seen.has(key)) return false;
+                    seen.add(key); return true;
+                })
+                .map(a => ({
+                    title: a.title,
+                    url: escapeHtml(a.url),
+                    source: { name: (a.source && a.source.name) || a.source || a.source_name || 'Source' },
+                    publishedAt: a.published || a.publishedAt || ''
+                }));
+            countArticles();
+            renderArticles();
+        } catch (err) {
+            console.error('[Kuwait Articles] Load error:', err);
+            document.getElementById('articleList').innerHTML =
+                '<div class="articles-empty">⚠️ Articles unavailable — ' + escapeHtml(err.message) + '</div>';
+        }
+    }
+
+    /* ──────────────── BOOT ──────────────── */
+    document.addEventListener('DOMContentLoaded', () => {
+        initMap();
+        loadCommodityPressure();
+        loadArticles();
+    });
     </script>
 <script src="resources/travel-advisory.js?v=1" defer></script>
 <script src="resources/iraq-launch.js?v=1" defer></script>
