@@ -591,6 +591,26 @@
         </div>
     </div>
 
+    <!-- WHAT MOVES THIS LEVEL (Dec 27 2026): the agreed rules. iraq_hold.py on the Middle East server applies them. -->
+    <div class="section-card" id="iqLevel">
+        <div class="section-title">🎚️ WHAT MOVES THIS LEVEL</div>
+        <p id="iqHoldNow" style="margin:0 0 10px;line-height:1.6;"><strong>Right now:</strong> loading…</p>
+        <ul id="iqHoldEvents" style="display:none;margin:0 0 12px;padding-left:20px;line-height:1.6;"></ul>
+        <ul style="margin:0;padding-left:20px;line-height:1.6;">
+            <li><strong>Why L2 is the normal level:</strong> Iran-backed militias are part of daily life in Iraq. Many are paid by the state, and some do not obey it.</li>
+            <li><strong>Up to L3:</strong> a militia threatens a named target, such as an embassy or the prime minister. Or it attacks one and kills nobody. Or the state and a militia are in a standoff, with arrests, high alert or troops around a base. Or an attack is launched from Iraq on another country, and no damage or deaths are confirmed.</li>
+            <li><strong>Up to L4:</strong> a foreign power strikes in Iraq without Baghdad's approval. A militia attack kills people. An attack launched from Iraq causes damage, injuries or deaths in another country. Or state and militia forces clash, and people die.</li>
+            <li><strong>Up to L5:</strong> the state and the militias fight in several cities, or a militia overruns the embassy or a state building.</li>
+            <li><strong>Down to L1:</strong> 30 days pass with none of these events.</li>
+            <li><strong>How it counts:</strong> L3 and higher need two separate news outlets. An event stays for seven days after its newest report.</li>
+            <li><strong>A foreign strike:</strong> with Baghdad's approval it is support, and it does not raise the level. If Baghdad condemns it, there was no approval. If the reports do not say, Iraq goes to L3 and not to L4.</li>
+            <li><strong>What does not move it:</strong> events in Kuwait or Syria that have no link to a group in Iraq. Talk about mediation, or an order to stand down. Court cases and old attacks. The number of stories. A small ISIS attack alone does not reach L4.</li>
+        </ul>
+    </div>
+
+    <!-- ATTACK FROM IRAQ ON ANOTHER COUNTRY (Dec 27 2026): filled by resources/iraq-launch.js, hidden when there is none -->
+    <div class="section-card" data-iraq-launch="iraq" hidden></div>
+
     <!-- SO WHAT / INTERPRETATION CARDS -->
     <div class="interp-so-what" id="soWhatCard" style="display:none;">
         <div class="interp-scenario-header">
@@ -1323,8 +1343,42 @@ function asifahArticleDate(v, loc, opts) {
         }
     }
 
+    // ══════════════════════════════════════════════════════════════
+    // WHAT MOVES THIS LEVEL: the events of this week, from iraq_hold.py
+    // ══════════════════════════════════════════════════════════════
+    function renderHold(data) {
+        const now = document.getElementById('iqHoldNow'), list = document.getElementById('iqHoldEvents');
+        if (!now || !list) return;
+        const hold = data.level_hold || {}, level = data.theatre_escalation_level || 0;
+        const events = Array.isArray(hold.events) ? hold.events : [];
+        const strong = document.createElement('strong');
+        strong.textContent = 'Right now: ';
+        const text = !hold.line ? `Iraq is at L${level}.`
+            : events.length ? `Iraq is at L${level}. ${hold.line}`
+            : level === hold.floor ? hold.line
+            : `Iraq is at L${level}. This comes from the week's news on its threat lines below, and not from one of these events.`;
+        now.replaceChildren(strong, document.createTextNode(text));
+        list.replaceChildren(...events.map(e => {
+            const li = document.createElement('li'), item = e.item || {}, say = String(e.say || '');
+            const lead = document.createElement('strong');
+            lead.textContent = `L${e.level}: `;
+            li.append(lead, `${say.charAt(0).toUpperCase()}${say.slice(1)}. ${e.outlets} outlets report it: `);
+            const title = `“${item.title || ''}” (${item.outlet || ''})`;
+            if (/^https:\/\//.test(item.url || '')) {
+                const a = document.createElement('a');
+                a.href = item.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.style.color = 'inherit'; a.textContent = title;
+                li.append(a);
+            } else {
+                li.append(title);
+            }
+            return li;
+        }));
+        list.style.display = events.length ? 'block' : 'none';
+    }
+
     function renderAll(data) {
         currentData = data;
+        renderHold(data);
         const level = data.theatre_escalation_level || 0;
         renderTheatre(data);
         renderLadder(level);
@@ -1405,5 +1459,6 @@ function asifahArticleDate(v, loc, opts) {
 </script>
 <script src="resources/constellation.js?v=4" defer></script>
 <script src="resources/country-wheel.js?v=2" defer></script>
+<script src="resources/iraq-launch.js?v=1" defer></script>
 </body>
 </html>
