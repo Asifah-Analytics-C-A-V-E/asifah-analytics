@@ -68,6 +68,39 @@ function readings(data,all,axis){
   }
   return records;
 }
+// Dec 27 2026: the GPI's signal list keeps only the strongest few of each region, so
+// Colombia, Haiti and Ukraine had no reading here. data.map_countries holds every tracked
+// country: its own level, and its strongest signal per pressure type. An older GPI read
+// does not have it, and then the map draws as before.
+function withCountries(records,data,axis){
+  const list=data?.map_countries;
+  if(!list||typeof list!=='object')return records;
+  const gate={level_gate:data.level_gate,l6:data.l6}, rows=[], own=[];
+  for(const [k,c] of Object.entries(list)){
+    if(!valid(c?.level))continue;
+    own.push({country:k,max_level:+c.level,axes:[],signal_count:0});
+    for(const [a,l] of Object.entries(c.axes||{})) if(axes.includes(a)&&valid(l)) rows.push({theatre:k,pressure_type:a,level:+l});
+  }
+  // The shared rules set both, so a long war reads L4 here as it does for a signal.
+  const byType=G.countryLevels({...gate,_all_signals_raw:rows},'all'), byLevel=G.countryLevels({...gate,country_rollup:own},'all');
+  const rec=id=>records[id]||(records[id]={level:-1,named:-1,axes:{},direct:[],linked:[]});
+  for(const [id,b] of Object.entries(byType)){
+    for(const [a,l] of Object.entries(b.axes)){
+      if(axis!=='all'&&a!==axis)continue;
+      const r=rec(id);
+      if(!(r.axes[a]>=l))r.axes[a]=l;
+      if(axis!=='all'&&l>r.level)r.level=l;
+    }
+  }
+  for(const [k,c] of Object.entries(list)) for(const id of G.idsFor(k)){
+    if(!byLevel[id])continue;
+    const r=rec(id);
+    // One pressure type is not the country's level, so only the full view uses it.
+    r.country={level:byLevel[id].level,why:c.why||''};
+    if(axis==='all'&&r.country.level>r.level){r.level=r.country.level;r.byCountry=true}
+  }
+  return records;
+}
 const css=`
 .pa{--sea:#071728;--land:#21354a;--edge:#486079;--watched:#405974;--bright:#5eeaff;--soft:#b3c7db;--ink:#eff7ff;--line:#29445e;--plate:#10243a;--active:#17405a;--grid:#436882;color:var(--ink);font:14px/1.45 system-ui,sans-serif;container-type:inline-size;min-width:0;isolation:isolate}
 [data-theme=light] .pa{--sea:#e5edf1;--land:#c5cfd6;--edge:#8398a6;--watched:#92aabb;--bright:#006479;--soft:#40586b;--ink:#102235;--line:#bccbd4;--plate:#fff;--active:#d8eef0;--grid:#94aebb}
@@ -132,7 +165,7 @@ export function mount({el,world,data,axis='all',cfg,bluf,key='gpi',focus,lines={
     for(const c of r.countries) if(c[0]!=null) tracked.set(+c[0],c);
   }
   for(const c of cfg?.countries||[]) if(c[0]!=null) local.set(+c[0],c);
-  const all=signals(data), full=readings(data,all,'all'), current=axis==='all'?full:readings(data,all,axis);
+  const all=signals(data), full=withCountries(readings(data,all,'all'),data,'all'), current=axis==='all'?full:withCountries(readings(data,all,axis),data,axis);
   const feats=window.topojson.feature(world,world.objects.countries).features.filter(f=>+f.id!==10);
   const mine=region?feats.filter(f=>local.has(+f.id)):feats;
   const box=cfg?.box;
@@ -198,6 +231,7 @@ export function mount({el,world,data,axis='all',cfg,bluf,key='gpi',focus,lines={
   const lev=levels.slice();
   if(!region) lev.splice(0,7,'Monitoring','','','','','','Global shock');
   function globalLabel(r){
+    if(r.byCountry)return 'L'+r.level+' '+levels[r.level];
     const top=Object.entries(r.axes).filter(([a,v])=>v===r.level&&axes.includes(a)).map(([a])=>display(a));
     return 'L'+r.level+' '+(top.join(' + ')||'pressure')+(r.sust&&r.level===4?' · sustained conflict':'');
   }
@@ -210,7 +244,7 @@ export function mount({el,world,data,axis='all',cfg,bluf,key='gpi',focus,lines={
     let fill='var(--land)',desc='No mapped signal',score=-1,mark='';
     if(r.pin)return {fill:colors[l],desc:'Strategic location · L'+l,score:l};
     if(state.mode==='Coverage'){
-      if(region&&r.own>=0||!region&&l>=0){fill='#008985';desc=region?'Regional reading':'Direct signal';score=3}
+      if(region&&r.own>=0||!region&&l>=0){fill='#008985';desc=region?'Regional reading':r.agg?.direct.length?'Direct signal':'Country level';score=3}
       else if(l>=0||n>=0){fill='#9073c9';desc='Context only';score=2}
       else if(watched){fill='var(--watched)';desc=region?'No regional level':'Watched · no match';score=1}
       else desc='Outside mapped coverage';
@@ -221,7 +255,7 @@ export function mount({el,world,data,axis='all',cfg,bluf,key='gpi',focus,lines={
     }else if(state.mode==='Convergence'){
       const count=r.vectors.length;
       if(r.agg?.level>=0){score=count;fill=stacks[count];desc=count+' of 5 GPI vectors at L2+'}
-      else desc='No direct GPI reading';
+      else desc='No GPI reading';
     }else if(state.mode==='Exposure'){
       if(n>=0){fill='url(#pa-'+key+n+')';desc='Linked to L'+n+' signal';score=n}
       else desc='No indirect reference found';
@@ -252,7 +286,7 @@ export function mount({el,world,data,axis='all',cfg,bluf,key='gpi',focus,lines={
     menu.innerHTML='<option value="">Find a location…</option>'+list.sort((a,b)=>a.name.localeCompare(b.name)).map(r=>'<option value="'+esc(r.id)+'">'+esc(r.name+' · '+r.desc)+'</option>').join('');
     const n=entries.filter(r=>r.level>=1&&(!region||r.own>=1)).length;
     const info={
-      Pressure:(region?n+' regional countries at L1+ · Dashed borders show GPI context where no regional level is available.':n+' countries at L1+ · Highest direct signal by country. Levels depend on the vector. Sustained conflict can read L4 here and L5 regionally.'),
+      Pressure:(region?n+' regional countries at L1+ · Dashed borders show GPI context where no regional level is available.':n+' countries at L1+ · Each country shows its own level, or its strongest GPI signal if that is higher. Levels depend on the vector. Sustained conflict can read L4 here and L5 regionally.'),
       Exposure:'Stripes show countries mentioned or linked to a signal. Color gives the signal’s level, not a local score.',
       Coverage:'Coverage in this read only. A gap does not imply calm or measure source reliability.',
       Convergence:'Where signals overlap · Number of GPI pressure types at L2 or higher. Multiple types may share evidence.',
@@ -313,7 +347,7 @@ export function mount({el,world,data,axis='all',cfg,bluf,key='gpi',focus,lines={
     if(!r){
       const title={Change:'Largest changes',Convergence:region?'Regional priorities · GPI vectors':'Most vectors',Coverage:'Coverage by country',Exposure:'Linked countries',Pressure:'Where to look first'}[state.mode];
       panel.innerHTML='<div class="pa-k">'+title+'</div><div class="pa-rank">'+ranked.slice(0,5).map(v=>{
-        const line=state.mode==='Convergence'?v.vectors.map(([k,l])=>display(k)+' L'+l).join(' · '):visiblePins?v.line||v.g?.direct.slice().sort((a,b)=>b.level-a.level)[0]?.short_text||'':'';
+        const line=state.mode==='Convergence'?v.vectors.map(([k,l])=>display(k)+' L'+l).join(' · '):visiblePins?v.line||(v.g?.byCountry&&v.g.country.why)||v.g?.direct.slice().sort((a,b)=>b.level-a.level)[0]?.short_text||'':'';
         return '<button data-pick="'+v.id+'" style="--c:'+(v.fill.startsWith('url')?colors[v.linked]:v.fill)+'">'+esc(v.name)+'<small>'+esc(v.desc)+'</small>'+(line?'<small>'+esc(line.length>102?line.slice(0,101).replace(/\s+\S*$/,'')+'…':line)+'</small>':'')+'</button>';
       }).join('')+'</div>'+(ranked.length?'':'<div class="pa-small">'+(state.mode==='Change'?(comparison?'No changes among comparable countries.':'Comparison unavailable or loading.'):'No ranked locations in this view.')+'</div>');
       return;
@@ -328,6 +362,7 @@ export function mount({el,world,data,axis='all',cfg,bluf,key='gpi',focus,lines={
       (r.pin?evidence('Named in',r.texts,true):
       (change?evidence('Archived peaks',['Earlier · '+change.before.label,'Later · '+change.after.label],true):'')+
       (r.own>=0?'<div>Regional L'+r.own+' · '+esc(r.line||lev[r.own])+'</div>':'')+
+      (!region&&r.agg?.country?'<div>Country level L'+r.agg.country.level+' '+levels[r.agg.country.level]+(r.agg.country.why?' · '+esc(r.agg.country.why):'')+'</div>':'')+
       (vectorList.length?'<div class="pa-focus">GPI '+vectorList.map(([a,l])=>'<span>'+esc(display(a))+' L'+l+'</span>').join('')+'</div>':'')+
       evidence('Regional signals',regional,true)+
       evidence('Direct GPI signals',(ag?.direct||[]).map(signalText),state.mode!=='Exposure'&&!regional.length&&!change)+
