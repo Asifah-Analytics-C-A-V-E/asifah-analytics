@@ -1,4 +1,4 @@
-/* Asifah Analytics -- ACTOR PAIRS PANEL  v1.0.0  (Dec 23 2026)
+/* Asifah Analytics -- ACTOR PAIRS PANEL  v1.0.1  (Dec 27 2026: the regional panel opens short, see actor-matrix-fold.js)
  *
  * The Europe actor-matrix block, made shareable. One small script, set up by
  * attributes on its own <script> tag:
@@ -201,6 +201,7 @@
         h.innerHTML = head + (d.question ? '<div class="amx-q">' + esc(d.question) + '</div>' : '') +
           '<div class="amx-q">' + (hd ? 'Highest: ' + esc(hd.pair) + ' · L' + lvl(hd) + ' ' + esc(rung(lvl(hd))[0]) : 'No pair read this cycle') + '</div>' +
           linesHtml(d.lines, 6) + fronts(d) + grouped(d.pairs, d) + meta(d);
+        if (window.AsifahMatrixFold) window.AsifahMatrixFold(h, d.pairs, rowHtml);
       }
       setTimeout(function () { cards(d); }, 0);
     }).catch(function () {
