@@ -337,8 +337,8 @@ var LEVEL_COLORS = { 0:'#6b7280', 1:'#3b82f6', 2:'#f59e0b', 3:'#f97316', 4:'#ef4
 var LEVEL_WORDS  = { 0:'Monitoring', 1:'Rhetoric', 2:'Warning', 3:'Confrontation', 4:'Coercion', 5:'Active Conflict' };
 var TEMPO_COLORS = { low:'#6b7280', normal:'#3b82f6', elevated:'#f59e0b', high:'#f97316', surge:'#ef4444', unread:'#6b7280' };
 var TEMPO_FRAC   = { low:0.12, normal:0.3, elevated:0.55, high:0.78, surge:1.0, unread:0 };
-/* The CNPC ultimatum: 16 Oct 2026 + 45 days. Counted at page load. */
-var CNPC_DEADLINE = Date.UTC(2026, 10, 30);
+/* Niger sanctioned CNPC on 28 Nov 2026, when its 45-day deadline ran out. Counted at page load. */
+var CNPC_SANCTIONED = Date.UTC(2026, 10, 28);
 
 function el(id){ return document.getElementById(id); }
 function esc(s){ var d=document.createElement('div'); d.textContent = (s==null?'':String(s)); return d.innerHTML; }
@@ -440,11 +440,10 @@ function renderPartners(d){
 /* ════════════ RESOURCE AXIS ════════════ */
 function renderAxis(a, d){
     var h = '';
-    var days = Math.ceil((CNPC_DEADLINE - Date.now()) / 86400000);
-    h += '<div class="countdown"><b>' + (days > 0 ? days + ' days' : 'deadline passed') + '</b>'
-       + '<span class="prose">' + (days > 0
-            ? 'until the 45-day ultimatum to CNPC, WAPCO and SORAZ (16 Oct 2026) runs out, around 30 November. Niamey wants about $5bn of oil export revenue repatriated.'
-            : 'The 45-day ultimatum to CNPC, WAPCO and SORAZ (16 Oct 2026) ran out around 30 November. Watch what Niamey does next.')
+    var days = Math.floor((Date.now() - CNPC_SANCTIONED) / 86400000);
+    h += '<div class="countdown"><b>' + days + ' days</b>'
+       + '<span class="prose">since Niger sanctioned China\'s CNPC and its partners (28 Nov 2026). A 45-day deadline to bring home more than $5bn of oil export revenue had run out. '
+       + 'Niger took back the undeveloped Agadem fields, and it said that it was still ready to talk. Watch for a deal, more expulsions, or a stop to exports through Benin.'
        + '</span></div>';
     if(!a){ el('axisBody').innerHTML = h + '<div class="errbox">'+NR+' No resource axis in this payload.</div>'; return; }
     // Dec 21 2026: the capture/refusal scores and their bar are no longer shown; the state is.
