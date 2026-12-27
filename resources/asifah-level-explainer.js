@@ -1,5 +1,7 @@
 /*
  * asifah-level-explainer.js -- Asifah Analytics
+ * v1.2.0 -- 27 December 2026 (the sentence always sits below the page header;
+ *           36 pages with no h1 showed it above)
  * v1.1.1 -- 26 December 2026 (reads the backend's answer, never the analytics beacon)
  * v1.1.0 -- 24 December 2026 (a country with no healthy scan for 48 hours shows
  *           "No reading", not L0)
@@ -10,8 +12,8 @@
  *
  * Every rhetoric tracker now sends a `level_explainer` with its result (the
  * shared level_gate.py writes it). This file finds that sentence and shows it
- * beside the "How to read levels" guide, so the reader gets both: what the
- * levels mean in general, and what THIS page's level means and why.
+ * directly below the page header. The "How to read levels" guide says what the
+ * levels mean in general; this says what THIS page's level means and why.
  *
  * It never asks a backend for anything new. It listens to the request the
  * page already makes; only if that request finished before this file loaded
@@ -66,33 +68,32 @@
     return el;
   }
 
-  function visible(node) {
-    return !!(node && node.offsetParent !== null && node.getBoundingClientRect().width > 0);
-  }
-
+  // Directly below the page header, on every page. The anchor is the header
+  // itself (the shell rebuilds what is inside it, never the element), so the
+  // place holds whichever script runs first, with or without an h1.
   function place(el) {
-    var railBody = document.querySelector('#asifahLadderRail .asifah-ladder-body');
-    var rail = document.getElementById('asifahLadderRail');
-    if (railBody && visible(rail) && !rail.classList.contains('collapsed')) {
-      railBody.insertBefore(el, railBody.firstChild);
+    var header = document.querySelector('header, .header');
+    var column = document.querySelector('main, .container');
+    if (header && header.parentNode && (!column || column.contains(header))) {
+      header.parentNode.insertBefore(el, header.nextSibling);
       return;
     }
-    // Narrow screens or a collapsed guide: show it under the page heading.
-    var h1 = document.querySelector('main h1, .container h1, header h1, h1');
-    var anchor = h1 ? (h1.closest('header') || h1.parentElement) : null;
-    if (anchor && anchor.parentNode) {
-      anchor.parentNode.insertBefore(el, anchor.nextSibling);
-    } else {
-      var main = document.querySelector('main, .container') || document.body;
-      main.insertBefore(el, main.firstChild);
-    }
+    // A full-width header above a separate column: top of that column.
+    column = column || document.body;
+    column.insertBefore(el, column.firstChild);
   }
 
   function show(ex) {
+    if (document.readyState === 'loading') {     // no header to sit under yet
+      document.addEventListener('DOMContentLoaded', function () { show(ex); });
+      return;
+    }
     try {
       var el = box(ex);
       place(el);
       shown = true;
+      // The sentence pushes the page down: let the levels guide line up again.
+      window.dispatchEvent(new Event('scroll'));
     } catch (e) { /* the page works without it */ }
   }
 
