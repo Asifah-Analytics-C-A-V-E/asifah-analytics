@@ -10,7 +10,7 @@
      - English everywhere: language switchers are retired (the browser translates);
        source headlines in Arabic, Hebrew, Persian, Russian, Chinese ... stay in their
        own language and script (dir=auto, translate=no). */
-  var SHELL_VERSION = '2.0.11';   // Dec 27 2026: level sentence below the header on every page; header badge centred; level box side by side | 2.0.10: Dec 24 2026: folded advisory bars follow the live level | 2.0.9: Dec 5 2026 (b): ONE Worldwide Caution for every page (22 Jul 2026 alert) | 2.0.8: Dec 5 2026: CARTO maps rewritten to the keyed rastertiles format + key added | 2.0.7: Dec 5 2026: world-clock strip on the five hub pages | 2.0.6: Nov 6 2026: GPI uses tabs, not phone folds | 2.0.5: Nov 6 2026: phones open long pages with their deep sections folded | 2.0.4: Nov 6 2026: phone width fix for stability pages | 2.0.3: Nov 6 2026: travel-warning banners (worldwide + country) fold on phones; one canonical logo watermark
+  var SHELL_VERSION = '2.0.12';   // Dec 27 2026 (b): folded warning bars readable on a pale banner; headline lists name the outlet, not our search address | 2.0.11: Dec 27 2026: level sentence below the header on every page; header badge centred; level box side by side | 2.0.10: Dec 24 2026: folded advisory bars follow the live level | 2.0.9: Dec 5 2026 (b): ONE Worldwide Caution for every page (22 Jul 2026 alert) | 2.0.8: Dec 5 2026: CARTO maps rewritten to the keyed rastertiles format + key added | 2.0.7: Dec 5 2026: world-clock strip on the five hub pages | 2.0.6: Nov 6 2026: GPI uses tabs, not phone folds | 2.0.5: Nov 6 2026: phones open long pages with their deep sections folded | 2.0.4: Nov 6 2026: phone width fix for stability pages | 2.0.3: Nov 6 2026: travel-warning banners (worldwide + country) fold on phones; one canonical logo watermark
   var THEME_MIGRATION_KEY = 'asifah-theme-v2';
   var LEGACY_THEME_KEYS = ['asifah_theme', 'theme', 'wha-theme'];
   var LANG_SELECTOR = '[data-lang], .lang-btn, .language-btn, .lang-switcher, .language-switcher, ' +
@@ -596,6 +596,8 @@
     document.documentElement.setAttribute('data-theme', theme);
     document.body.setAttribute('data-theme', theme);
     lsSet(THEME_KEY, theme);
+    markBarTones();
+    setTimeout(markBarTones, 600);      // again after the pages' colour fades
     LEGACY_THEME_KEYS.forEach(function (k) { lsSet(k, theme); });   // page scripts read these
     document.body.classList.toggle('dark-mode', theme === 'dark');
     document.body.classList.toggle('light-mode', theme === 'light');
@@ -813,6 +815,120 @@
       })(bar, box));
       box.insertBefore(bar, box.firstChild);
     }
+    markBarTones();
+  }
+
+  // ── v2.0.12 (Dec 27 2026) The folded bar has to read on its own banner ──
+  // The bar's text was always white. That suits the solid red banners, but many
+  // pages have a pale banner in the light theme, and there it was white on pink.
+  // Measure what is behind the bar and pick dark or white text.
+  function rgbaOf(str) {
+    var m = String(str).match(/rgba?\(([^)]+)\)/i);
+    if (!m) return null;
+    var p = m[1].split(/[\s,\/]+/).filter(Boolean).map(parseFloat);
+    return p.length < 3 || p.some(isNaN) ? null : [p[0], p[1], p[2], p.length > 3 ? p[3] : 1];
+  }
+  function over(top, base) {
+    return [0, 1, 2].map(function (i) { return top[i] * top[3] + base[i] * (1 - top[3]); });
+  }
+  function colourBehind(el) {
+    var layers = [], n = el, base = null, i;
+    while (n && n.nodeType === 1 && !base) {
+      var cs = window.getComputedStyle(n);
+      var stops = String(cs.backgroundImage || '').indexOf('gradient') < 0 ? null : cs.backgroundImage.match(/rgba?\([^)]+\)/gi);
+      if (stops) {
+        var parsed = stops.map(rgbaOf).filter(Boolean);
+        // the average stop, weighted by how solid each one is
+        var a = parsed.reduce(function (t, c) { return t + c[3]; }, 0);
+        if (a > 0) {
+          var mix = [0, 1, 2].map(function (k) { return parsed.reduce(function (t, c) { return t + c[k] * c[3]; }, 0) / a; });
+          mix.push(a / parsed.length);
+          if (mix[3] > 0.98) base = mix; else layers.push(mix);
+        }
+      }
+      var bg = !base && rgbaOf(cs.backgroundColor);
+      if (bg && bg[3] > 0) { if (bg[3] > 0.98) base = bg; else layers.push(bg); }
+      n = n.parentElement;
+    }
+    var col = base || [255, 255, 255];
+    for (i = layers.length - 1; i >= 0; i--) col = over(layers[i], col);
+    return col;
+  }
+  function markBarTones() {
+    try {
+      Array.prototype.forEach.call(document.querySelectorAll('.asf-wwc'), function (box) {
+        var c = colourBehind(box).slice(0, 3).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+        var lum = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+        box.classList.toggle('asf-wwc-pale', lum > 0.24);
+      });
+    } catch (e) { /* the bar keeps its white text */ }
+  }
+
+  // ── v2.0.12 (Dec 27 2026) Headline lists name the outlet ───────────────
+  // Some servers send the address of our own news search, or "GDELT/eng", as the
+  // source of a story. The long address also made the phone page scroll sideways.
+  // The outlet is in the story itself: Google News puts it at the end of the
+  // headline, and every other link has the outlet's own address.
+  var OUTLET_NAMES = {
+    'aa.com.tr': 'Anadolu', 'aljazeera.com': 'Al Jazeera', 'allafrica.com': 'allAfrica', 'apnews.com': 'AP',
+    'bbc.co.uk': 'BBC', 'bbc.com': 'BBC', 'bloomberg.com': 'Bloomberg', 'channelstv.com': 'Channels Television',
+    'cnn.com': 'CNN', 'dailypost.ng': 'Daily Post', 'dailytrust.com': 'Daily Trust', 'dw.com': 'DW',
+    'france24.com': 'France 24', 'ft.com': 'Financial Times', 'jpost.com': 'Jerusalem Post', 'lemonde.fr': 'Le Monde',
+    'nytimes.com': 'New York Times', 'premiumtimesng.com': 'Premium Times', 'punchng.com': 'Punch', 'reuters.com': 'Reuters',
+    'rfi.fr': 'RFI', 'theguardian.com': 'The Guardian', 'thesun.ng': 'The Sun Nigeria', 'thisdaylive.com': 'ThisDay',
+    'timesofisrael.com': 'Times of Israel', 'vanguardngr.com': 'Vanguard', 'washingtonpost.com': 'Washington Post',
+    'xinhuanet.com': 'Xinhua'
+  };
+  var RAW_SOURCE_RX = /https?:\/\/\S+|\bnews\.google\.com\b|\bGDELT\/[\w.\-]+(?::[^\u00B7\u2022\u2014|]*)?|\S*(?:\+OR\+|%22)\S*/i;
+  var SOURCE_SPOTS = '[class*="source"], [class*="-src"], .article-meta, .articles-meta, .article-list-item, .actor-article-row';
+  function outletForHost(host) {
+    host = String(host || '').toLowerCase().replace(/^(www|m|amp)\./, '');
+    if (!host || /(^|\.)google\./.test(host) || /gdeltproject/.test(host)) return '';
+    if (OUTLET_NAMES[host]) return OUTLET_NAMES[host];
+    var two = host.split('.').slice(-2).join('.'), three = host.split('.').slice(-3).join('.');
+    return OUTLET_NAMES[two] || OUTLET_NAMES[three] || host;
+  }
+  function outletOfStory(el, raw) {
+    var dom = raw.match(/^GDELT\/([\w\-]+(?:\.[\w\-]+)+)/i);
+    if (dom) return outletForHost(dom[1]);
+    // the story's own link: in the same row, never from a neighbouring story
+    var n = el, links = [], up = 0;
+    while (n && up < 5) {
+      links = Array.prototype.filter.call(n.querySelectorAll('a[href^="http"]'), function (a) { return (a.textContent || '').trim().length > 12; });
+      if (n.tagName === 'A' && /^http/.test(n.getAttribute('href') || '')) links = [n];
+      if (links.length) break;
+      n = n.parentElement; up++;
+    }
+    if (links.length === 1) {
+      var name = outletForHost(links[0].hostname);
+      if (name) return name;
+      var t = (links[0].textContent || '').replace(raw, '').trim().match(/\s[-\u2013\u2014]\s([^\u2013\u2014]{2,60})$/);
+      if (t) return t[1].split(/\s-\s/).pop().trim();
+    }
+    if (/google/i.test(raw) || /\+OR\+|%22/i.test(raw)) return 'Google News';
+    if (/^GDELT/i.test(raw)) return 'GDELT';
+    var h = raw.match(/^https?:\/\/([^\/\s]+)/i);
+    return (h && outletForHost(h[1])) || 'News report';
+  }
+  function nameOutlets(root) {
+    if (!root || !root.querySelectorAll || !document.createTreeWalker) return;
+    try {
+      Array.prototype.forEach.call(root.querySelectorAll(SOURCE_SPOTS), function (spot) {
+        if (!RAW_SOURCE_RX.test(spot.textContent || '')) return;
+        var w = document.createTreeWalker(spot, NodeFilter.SHOW_TEXT, null, false), n, hits = [];
+        while ((n = w.nextNode())) if (RAW_SOURCE_RX.test(n.nodeValue)) hits.push(n);
+        hits.forEach(function (node) {
+          var el = node.parentElement;
+          if (!el || /^(SCRIPT|STYLE|TEXTAREA|CODE|PRE)$/.test(el.tagName)) return;
+          // Headlines, posts and links keep their words: only a label that OPENS with
+          // the address (or our search) is a source label.
+          if (el.tagName === 'A') return;
+          var raw = node.nodeValue.match(RAW_SOURCE_RX)[0];
+          if (/^[^A-Za-z0-9%"+]*$/.test(node.nodeValue.slice(0, node.nodeValue.indexOf(raw))) === false) return;
+          node.nodeValue = node.nodeValue.replace(raw, function () { return outletOfStory(el, raw) + (/\s$/.test(raw) ? ' ' : ''); });
+        });
+      });
+    } catch (e) { /* the page keeps the text it had */ }
   }
 
   // ── v2.0.5 (Nov 6 2026) Phones: long pages open with deep sections folded ──
@@ -911,6 +1027,7 @@
 
   function watchSourceScripts() {
     markSourceScripts(document.body);
+    nameOutlets(document.body);
     ensureWorldwideCaution();
     foldCautionBanners();
     foldPhoneSections();
@@ -918,7 +1035,7 @@
     var pending = null;
     new MutationObserver(function () {
       if (pending) return;
-      pending = setTimeout(function () { pending = null; markSourceScripts(document.body); ensureWorldwideCaution(); foldCautionBanners(); foldPhoneSections(); }, 500);
+      pending = setTimeout(function () { pending = null; markSourceScripts(document.body); nameOutlets(document.body); ensureWorldwideCaution(); foldCautionBanners(); foldPhoneSections(); }, 500);
     }).observe(document.body, { childList: true, subtree: true });
   }
 

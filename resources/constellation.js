@@ -335,7 +335,9 @@
   .cw .cw-side p.cw-top{color:var(--fg);font-size:14px;margin:6px 0 4px}
   .cw .cw-side p.cw-why{margin:4px 0}
   .cw .cw-side p.cw-detail{font-size:12px;margin:4px 0 0}
-  .cw .cw-side p.cw-detail a{color:var(--a)}
+  /* Dec 27 2026: a link inside a sentence is text, not a button. The button padding covered the line above it. */
+  .cw .cw-side p a{display:inline;font:inherit;font-weight:600;min-height:0;padding:0;border:0;border-radius:2px;background:none;color:var(--a);text-decoration:underline;text-underline-offset:2px}
+  .cw .cw-side .cw-title a{display:inline-flex;align-items:center}
   .cw .cw-hubs{padding:0 16px 14px}
   .cw .cw-hubs button{font-size:12px;border-radius:20px;min-height:32px;padding:5px 10px}
   .cw .cw-hubs b{margin-left:4px;color:var(--a)}
@@ -380,7 +382,7 @@
     .cw .cw-hubs{flex-wrap:nowrap;overflow-x:auto;padding:0 10px 10px;scrollbar-width:thin}
     .cw .cw-hubs button{white-space:nowrap;flex:none}
     .cw .cw-bar{padding:8px;gap:4px}.cw .cw-bar select{min-width:108px}
-    .cw button,.cw select,.cw .cw-hubs button,.cw .cw-row button,.cw a{min-height:42px}
+    .cw button,.cw select,.cw .cw-hubs button,.cw .cw-row button,.cw .cw-title a{min-height:42px}
     .cw .cw-bar button{min-width:40px;padding:6px}
     .cw .cw-scene{min-height:332px}
     .cw .cw-side{padding:12px}.cw .cw-key{gap:4px 9px;padding:8px}
