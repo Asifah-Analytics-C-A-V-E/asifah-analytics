@@ -1,7 +1,8 @@
 /*
  * asifah-level-explainer.js -- Asifah Analytics
  * v1.2.0 -- 27 December 2026 (the sentence always sits below the page header;
- *           36 pages with no h1 showed it above)
+ *           36 pages with no h1 showed it above; Lebanon showed none, because its
+ *           trend-chart request was read in place of its level)
  * v1.1.1 -- 26 December 2026 (reads the backend's answer, never the analytics beacon)
  * v1.1.0 -- 24 December 2026 (a country with no healthy scan for 48 hours shows
  *           "No reading", not L0)
@@ -132,7 +133,7 @@
   function catchUp() {
     if (shown || caughtUp || !origFetch || !window.performance || !performance.getEntriesByType) return;
     var entries = performance.getEntriesByType('resource').filter(function (e) {
-      return looksLikeRhetoric(e.name) && !/history|refresh=true|force=/.test(e.name);
+      return looksLikeRhetoric(e.name) && !/history|\/trends|refresh=true|force=/.test(e.name);
     });
     if (!entries.length) return;
     caughtUp = true;
