@@ -547,9 +547,7 @@
             color: var(--accent-cyan);
         }
 
-        /* CURRENTLY JAWBONING CARD (Phase 5c — May 15, 2026)
-           Reads from /api/jawboning/active/us and renders each active Trump
-           signature with its mechanism, target sector, and analyst prose. */
+        /* WHO SAID WHAT card (resources/leader-voices-card.js, Dec 27 2026) */
         .jawboning-card {
             background: var(--bg-card);
             border: 1px solid var(--accent-orange);
@@ -571,81 +569,6 @@
             font-weight: 600;
             color: var(--text-primary);
             margin-bottom: 4px;
-        }
-        .jawboning-subtitle {
-            font-size: 0.88rem;
-            color: var(--text-secondary);
-            margin-bottom: 16px;
-            line-height: 1.55;
-        }
-        .jawboning-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 12px;
-        }
-        .jawboning-tile {
-            background: rgba(255,140,0,0.06);
-            border: 1px solid rgba(255,140,0,0.25);
-            border-radius: 8px;
-            padding: 14px 16px;
-            transition: all 0.2s ease;
-        }
-        .jawboning-tile:hover {
-            background: rgba(255,140,0,0.10);
-            border-color: rgba(255,140,0,0.45);
-            transform: translateY(-1px);
-        }
-        .jawboning-tile-target {
-            font-size: 1.0rem;
-            font-weight: 600;
-            color: var(--accent-orange);
-            margin-bottom: 4px;
-            text-transform: capitalize;
-        }
-        .jawboning-tile-mechanism {
-            font-size: 0.74rem;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            margin-bottom: 8px;
-        }
-        .jawboning-tile-prose {
-            font-size: 0.86rem;
-            color: var(--text-secondary);
-            line-height: 1.55;
-        }
-        .jawboning-empty {
-            font-size: 0.92rem;
-            color: var(--text-muted);
-            font-style: italic;
-            padding: 14px 0;
-            text-align: center;
-        }
-        .jawboning-confidence-badge {
-            display: inline-block;
-            font-size: 0.66rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            padding: 2px 7px;
-            border-radius: 4px;
-            margin-left: 6px;
-            vertical-align: 1px;
-        }
-        .jawboning-confidence-badge.high {
-            background: rgba(0,255,136,0.12);
-            color: var(--accent-green);
-            border: 1px solid rgba(0,255,136,0.3);
-        }
-        .jawboning-confidence-badge.medium {
-            background: rgba(255,204,0,0.12);
-            color: var(--accent-yellow);
-            border: 1px solid rgba(255,204,0,0.3);
-        }
-        .jawboning-confidence-badge.low {
-            background: rgba(100,116,139,0.15);
-            color: var(--text-muted);
-            border: 1px solid rgba(100,116,139,0.35);
         }
 
         /* v1.4.0: ELECTION & GOVERNANCE WINDOW */
@@ -1158,6 +1081,7 @@
 <link rel="stylesheet" href="resources/asifah-standard-shell.css">
 <script src="resources/asifah-standard-shell.js" defer></script>
 <script src="resources/polar-gateways.js" defer></script>
+<script src="resources/leader-voices-card.js" defer></script>
 </head>
 <body data-theme="dark">
 
@@ -1258,17 +1182,11 @@
 
 <!-- Polar gateway card (Nov 4 2026): resources/polar-gateways.js -->
 <div data-polar-gateway="arctic"></div>
-        <!-- CURRENTLY JAWBONING (Phase 5c — May 15, 2026) -->
-        <div class="jawboning-card" id="jawboningCard">
-            <div class="jawboning-label" data-i18n="jaw_label">🦋 Currently Jawboning</div>
-            <div class="jawboning-title" data-i18n="jaw_title">Active Leader Interventions</div>
-            <div class="jawboning-subtitle" data-i18n="jaw_subtitle">
-                Targets the U.S. executive is currently applying public rhetorical pressure to.
-                Each signature shows the mechanism and downstream cross-theater impact path.
-            </div>
-            <div class="jawboning-grid" id="jawboningGrid">
-                <div class="jawboning-empty" data-i18n="jaw_loading">Loading active interventions…</div>
-            </div>
+        <!-- WHO SAID WHAT (Dec 27 2026): resources/leader-voices-card.js -->
+        <div class="jawboning-card">
+            <div class="jawboning-label">🗣️ Words that move markets</div>
+            <div class="jawboning-title">What Trump and the Fed chair said this week</div>
+            <leader-voices country="us"></leader-voices>
         </div>
 
         <!-- TOP SIGNALS -->
@@ -1455,9 +1373,7 @@
 const API_BASE = 'https://asifah-wha-backend.onrender.com';
 const RHETORIC_ENDPOINT = API_BASE + '/api/rhetoric/us';
 
-// Phase 5c (May 15, 2026) — Jawboning fingerprints live on ME backend
 const ME_BACKEND = 'https://asifah-backend.onrender.com';
-const JAWBONING_ACTIVE_ENDPOINT = ME_BACKEND + '/api/jawboning/active/us';
 
 let currentLang = 'en';
 let currentTheme = 'dark';
@@ -1509,12 +1425,6 @@ const I18N = {
 
         // So What
         sw_label: 'So What',
-
-        // Jawboning card (Phase 5c)
-        jaw_label: '🦋 Currently Jawboning',
-        jaw_title: 'Active Leader Interventions',
-        jaw_subtitle: 'Targets the U.S. executive is currently applying public rhetorical pressure to. Each signature shows the mechanism and downstream cross-theater impact path.',
-        jaw_loading: 'Loading active interventions…',
 
         // Mobile drawer
         mobile_menu: 'Menu',
@@ -1659,7 +1569,7 @@ async function fetchData(forceRefresh) {
     }
 }
 
-function refreshData() { fetchData(true); fetchJawboningCard(); }
+function refreshData() { fetchData(true); document.querySelector('leader-voices')?.refresh?.(); }
 
 function showLoading(msg) {
     const overlay = document.getElementById('loadingOverlay');
@@ -2264,86 +2174,10 @@ function formatDate(s) {
 }
 
 // ════════════════════════════════════════════════════════════════════
-// JAWBONING CARD (Phase 5c — fetches active Trump signatures from ME)
-// ════════════════════════════════════════════════════════════════════
-// Reads /api/jawboning/active/us on ME backend. Renders one tile per
-// fired signature with target, mechanism, and prose. Graceful fallback
-// if endpoint is unreachable: shows "no active interventions" message.
-
-// Friendly display names for the 11 Trump signatures + Xi entry.
-// Falls back to the raw signature_id if no mapping exists (e.g., for
-// future signatures added to the catalog before this map is updated).
-const JAWBONING_DISPLAY = {
-    'trump_on_oil':            { target: 'Oil',           label: '🛢️ Oil markets / OPEC' },
-    'trump_on_fed':            { target: 'Fed',           label: '🏦 Federal Reserve' },
-    'trump_on_tariffs':        { target: 'Tariffs',       label: '⚖️ Tariff policy' },
-    'trump_on_companies':      { target: 'Companies',     label: '🏢 Specific corporations' },
-    'trump_on_china':          { target: 'China',         label: '🇨🇳 China policy' },
-    'trump_on_iran':           { target: 'Iran',          label: '🇮🇷 Iran policy' },
-    'trump_on_russia_ukraine': { target: 'Russia/Ukraine', label: '🇷🇺🇺🇦 Russia-Ukraine war' },
-    'trump_on_mexico':         { target: 'Mexico',        label: '🇲🇽 Mexico (border + drugs)' },
-    'trump_on_cuba':           { target: 'Cuba',          label: '🇨🇺 Cuba policy' },
-    'trump_on_greenland':      { target: 'Greenland',     label: '🇬🇱 Greenland / Arctic' },
-    'trump_on_saudi':          { target: 'Saudi Arabia',  label: '🇸🇦 Saudi alignment' },
-    'xi_on_rare_earths':       { target: 'Rare Earths',   label: '⚙️ Critical minerals' },
-};
-
-async function fetchJawboningCard() {
-    const grid = document.getElementById('jawboningGrid');
-    if (!grid) return;
-    try {
-        const r = await fetch(JAWBONING_ACTIVE_ENDPOINT, { cache: 'no-store' });
-        if (!r.ok) {
-            grid.innerHTML = '<div class="jawboning-empty">⚠️ Could not reach jawboning service. Try refresh.</div>';
-            return;
-        }
-        const data = await r.json();
-        if (!data || !data.success) {
-            grid.innerHTML = '<div class="jawboning-empty">No data returned from jawboning service.</div>';
-            return;
-        }
-        const active = Array.isArray(data.active) ? data.active : [];
-        if (active.length === 0) {
-            grid.innerHTML = '<div class="jawboning-empty">No active leader interventions in the last 24 hours.</div>';
-            return;
-        }
-        // Render one tile per active signature
-        grid.innerHTML = active.map(entry => {
-            const sigId = entry.signature_id || 'unknown';
-            const display = JAWBONING_DISPLAY[sigId] || { target: sigId, label: sigId };
-            const meta = entry.metadata || {};
-            const conf = (meta.confidence || 'medium').toLowerCase();
-            const mech = (meta.mechanism || '').replace(/_/g, ' ');
-            const writtenAt = entry.written_at ? new Date(entry.written_at).toLocaleString() : '';
-            // Prefer analyst_summary if present in metadata; otherwise generic line.
-            const prose = meta.analyst_summary
-                ? meta.analyst_summary.slice(0, 220) + (meta.analyst_summary.length > 220 ? '…' : '')
-                : 'Public rhetorical pressure detected. Cross-theater amplification expected; downstream trackers should expect amplified scoring on related actor clusters.';
-            return `
-                <div class="jawboning-tile" title="${escapeHtml(sigId)}">
-                    <div class="jawboning-tile-target">
-                        ${escapeHtml(display.label)}
-                        <span class="jawboning-confidence-badge ${conf}">${escapeHtml(conf)}</span>
-                    </div>
-                    <div class="jawboning-tile-mechanism">${escapeHtml(mech || 'pressure signaling')}</div>
-                    <div class="jawboning-tile-prose">${escapeHtml(prose)}</div>
-                </div>
-            `;
-        }).join('');
-    } catch (err) {
-        console.warn('[jawboning] fetch error:', err);
-        grid.innerHTML = '<div class="jawboning-empty">⚠️ Jawboning service unreachable. Backend may be cold-starting.</div>';
-    }
-}
-
-
-
-// ════════════════════════════════════════════════════════════════════
 // INIT
 // ════════════════════════════════════════════════════════════════════
 applyI18n();
 fetchData(false);
-fetchJawboningCard();
 
 </script>
 </body>
