@@ -499,7 +499,7 @@
     .otp-count { font-size: 2.5rem; font-weight: 900; color: #ef4444; line-height: 1; }
     .otp-item { background: rgba(220,38,38,0.06); border-left: 3px solid #dc2626; border-radius: 0 6px 6px 0; padding: 8px 12px; margin-bottom: 6px; font-size: 0.7rem; }
 
-    /* ── CEASEFIRE TRAJECTORY CARD (bidirectional 60-day-window read) ── */
+    /* ── US-IRAN CARD: ceasefire state and signs ── */
     .ceasefire-trajectory-card {
         background: var(--card-bg, rgba(13,27,46,0.6));
         border: 1px solid var(--card-border, #1e3a5f);
@@ -980,9 +980,9 @@
     </div>
 
     <!-- PROXY ACTIVATION INDEX (Iran-specific) -->
-    <!-- CEASEFIRE TRAJECTORY CARD (bidirectional 60-day-window read) -->
+    <!-- US-IRAN CARD: does a ceasefire hold, and which way do the signs point (live, us_iran_state.py) -->
     <div class="ceasefire-trajectory-card" id="ceasefireTrajectoryCard" style="display:none;">
-        <div class="ceasefire-trajectory-title">🧭 <span data-i18n="ceasefireTrajectoryTitle">Ceasefire Trajectory</span></div>
+        <div class="ceasefire-trajectory-title">🧭 <span id="ceasefireTrajectoryTitle">US and Iran</span></div>
         <div class="ceasefire-trajectory-headline" id="ceasefireTrajectoryHeadline">--</div>
         <div class="ceasefire-trajectory-detail" id="ceasefireTrajectoryDetail">--</div>
         <div class="ceasefire-trajectory-meters" id="ceasefireTrajectoryMeters"></div>
@@ -1251,7 +1251,6 @@ function asifahArticleDate(v, loc, opts) {
             historicalFooter:'Sources: RAND, IISS, CSIS, ISW, INSS post-event analysis. Pattern match is analytical, not predictive.',
             // Diplomatic Track
             diplomaticTrackTitle:'Diplomatic Track Active',
-            ceasefireTrajectoryTitle:'Ceasefire Trajectory',
             diplomaticPressureLabel:'Pressure',
             diplomaticDefaultExplainer:'Active negotiations are pulling the rhetoric level down. Threat vectors above remain ground truth.',
             diplomaticNote:'ⓘ Diplomacy and threats coexist — IRGC posture, nuclear program, and proxy activation remain tracked independently above.',
@@ -1910,7 +1909,7 @@ function asifahArticleDate(v, loc, opts) {
     }
 
     // ══════════════════════════════════════════════════════════════
-    // CEASEFIRE TRAJECTORY CARD (phase since 8 Apr + direction; tracker v1.8.0)
+    // US-IRAN CARD: does a ceasefire hold, and which way do the signs point
     // ══════════════════════════════════════════════════════════════
     function renderCeasefireTrajectory(data) {
         const card = document.getElementById('ceasefireTrajectoryCard');
@@ -1928,22 +1927,35 @@ function asifahArticleDate(v, loc, opts) {
         card.style.borderLeftColor = color;
 
         const headEl = document.getElementById('ceasefireTrajectoryHeadline');
-        // Oct 31 2026 (tracker v1.8.0): day count since the 8 Apr ceasefire and
-        // the week-on-week direction ride with the headline.
-        const DIR = {building: 'pressure building vs last week', easing: 'pressure easing vs last week',
-                     steady: 'steady vs last week', unread: 'week-on-week direction not yet readable'};
-        let head = traj.headline || 'Ceasefire trajectory';
-        if (traj.phase_day != null) head += ' · day ' + traj.phase_day + ' since Apr 8';
-        if (traj.direction) head += ' · ' + (DIR[traj.direction] || traj.direction);
+        // Dec 27 2026: the server says if a ceasefire holds (us_iran_state.py). A day count shows
+        // only while one holds. No date is typed in here.
+        const DIR = {building: 'more pressure than last week', easing: 'less pressure than last week',
+                     steady: 'about the same as last week', unread: ''};
+        const state = (data && data.us_iran_state) || {};
+        const titleEl = document.getElementById('ceasefireTrajectoryTitle');
+        if (titleEl) titleEl.textContent = traj.title || 'US and Iran';
+        let head = traj.headline || 'US and Iran';
+        if (traj.state === 'ceasefire' && traj.phase_day != null) head += ' · day ' + traj.phase_day;
+        if (DIR[traj.direction]) head += ' · ' + DIR[traj.direction];
         if (headEl) { headEl.textContent = head; headEl.style.color = color; }
 
         const detEl = document.getElementById('ceasefireTrajectoryDetail');
-        if (detEl) detEl.textContent = traj.detail || '';
+        if (detEl) {
+            detEl.textContent = (traj.detail || '') + ' ';
+            const item = state.newest || {};
+            if (/^https:\/\//.test(item.url || '')) {
+                const a = document.createElement('a');
+                a.textContent = 'Newest report: ' + (item.outlet || 'source');
+                a.href = item.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+                a.style.cssText = 'color:inherit;text-decoration:underline;';
+                detEl.append(a);
+            }
+        }
 
         const metersEl = document.getElementById('ceasefireTrajectoryMeters');
         if (metersEl) {
             const fwd = traj.forward_signal || 0, br = traj.breach_signal || 0;
-            let m = 'Consolidation signal: ' + fwd + '  \u00b7  Breach signal: ' + br;
+            let m = 'Signs of talks: ' + fwd + '  \u00b7  Signs of a wider war: ' + br;
             const ln = traj.lanes || null;
             if (ln) m += '  \u00b7  Threat rhetoric: ' + (ln.rhetoric || 0) + ' \u00b7 US/Israeli preparation: ' +
                          (ln.preparation || 0) + ' \u00b7 Incidents: ' + (ln.incidents || 0) +
