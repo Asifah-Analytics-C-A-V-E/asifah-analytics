@@ -1582,10 +1582,10 @@ function asifahArticleDate(v, loc, opts) {
             const t = tiles[key];
             if (!t) return;
             const tier = t.tier || 'stable';
-            const val = (t.value !== null && t.value !== undefined) ? Number(t.value).toLocaleString(undefined, {maximumFractionDigits: 2}) : 'N/A';
-            const chg = t.change_pct_24h;
+            const val = (t.value !== null && t.value !== undefined) ? Number(t.value).toLocaleString(undefined, {maximumFractionDigits: 2}) : 'No price now';
+            const chg = (t.value !== null && t.value !== undefined) ? t.change_pct_24h : null;
             const chgClass = (chg > 0) ? 'up' : (chg < 0) ? 'down' : 'flat';
-            const chgStr = (chg !== null && chg !== undefined) ? `${chg >= 0 ? '+' : ''}${Number(chg).toFixed(2)}%` : '--';
+            const chgStr = (chg !== null && chg !== undefined) ? `${chg >= 0 ? '+' : ''}${Number(chg).toFixed(2)}%` : '';
             cards.push(`
                 <div class="nyse-tile tile-${tier}">
                     <div class="nyse-tile-header">
@@ -1595,7 +1595,7 @@ function asifahArticleDate(v, loc, opts) {
                     <div class="nyse-tile-value">${val}</div>
                     <div class="nyse-tile-change ${chgClass}">${chgStr}</div>
                     <div class="nyse-tile-spark"><canvas id="spark_${key}"></canvas></div>
-                    <div class="nyse-tile-meta">${t.source || ''}</div>
+                    <div class="nyse-tile-meta">${chg === null && val === 'No price now' ? 'The exchange’s data did not load. The next try is within 12 hours.' : (t.source || '')}</div>
                 </div>
             `);
         });
