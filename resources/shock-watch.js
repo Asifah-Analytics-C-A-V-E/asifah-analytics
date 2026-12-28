@@ -1,5 +1,7 @@
 /*
  * shock-watch.js -- Asifah Analytics
+ * v1.1.1 -- 28 December 2026 (c): on the regional pages the line sits below the
+ *           BLUF card (the landing pages have no BLUF card: below their map)
  * v1.1.0 -- 28 December 2026 (b): says what happened first, then why it matters,
  *           then the reader numbers. News from after the jump is labelled as newer
  * v1.0.1 -- 28 December 2026: on the GPI the line sits below the Global Pressure
@@ -11,7 +13,8 @@
  * and its shock_voice.py writes; this file only shows it.
  *
  *   country pages    what happened, why it matters, the reader numbers, the sources
- *   regional pages   one opening sentence, then one line for each flagged country
+ *   regional pages   one opening sentence, then one line for each flagged country,
+ *                    below the BLUF card
  *   gpi.html         the same for all of them, below the Global Pressure panel
  *
  * A country with no written text yet shows the plain sentence with the number.
@@ -138,7 +141,10 @@
   // GPI: below the Global Pressure panel. Other pages: below the header, and
   // below the level sentence when the page has one. Never above the header.
   function place(b) {
-    var panel = region === 'all' && document.getElementById('gpiBanner');
+    // The page's own answer comes first: the Global Pressure panel, the BLUF card or the region's map.
+    var panel = region === 'all' ? document.getElementById('gpiBanner')
+              : region ? document.getElementById('blufCard') || document.querySelector('.targets-grid [data-asifah-region-map]') : null;
+    if (panel && panel.closest('.targets-grid')) b.style.gridColumn = '1 / -1';   // the full width of the card grid
     var after = panel || document.getElementById('asifahLevelExplainer') || document.querySelector('header, .header');
     var column = document.querySelector('main, .container');
     var above = after && column && (after.compareDocumentPosition(column) & Node.DOCUMENT_POSITION_FOLLOWING);
