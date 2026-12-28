@@ -902,6 +902,21 @@
             border-radius: 4px;
             margin-left: 6px;
         }
+        /* Ripples from abroad */
+        .ripple-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 16px 18px;
+            margin-bottom: 18px;
+        }
+        .ripple-title { font-size: 1.05rem; font-weight: 700; color: var(--text-primary); }
+        .ripple-lead { font-size: 0.88rem; color: var(--text-primary); margin: 6px 0 12px; line-height: 1.5; }
+        .ripple-line { border-top: 1px solid var(--card-border); padding: 10px 0; font-size: 0.85rem; line-height: 1.5; color: var(--text-primary); overflow-wrap: anywhere; }
+        .ripple-line a { color: var(--accent); text-decoration: none; }
+        .ripple-line a:hover { text-decoration: underline; }
+        .ripple-tag { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 1px 8px; margin-left: 6px; border-radius: 10px; border: 1px solid var(--band-fractured); color: var(--band-fractured); }
+        .ripple-small { font-size: 0.75rem; color: var(--text-secondary); }
         .signal-cat-meta {
             font-size: 0.7rem;
             color: var(--text-muted);
@@ -2046,6 +2061,9 @@
                 <!-- GOVERNANCE: the Federal Reserve line (Dec 28 2026). Text, dates and headlines come from the backend. -->
                 <div class="asf-cb" data-cb-region="wha" data-cb-country="united_states"></div>
 
+                <!-- RIPPLES FROM ABROAD (Dec 28 2026): hidden until the server sends data.ripples -->
+                <div class="ripple-card" id="rippleCard" style="display:none;"></div>
+
                 <!-- ── SIX STABILITY DIMENSION CARDS ── -->
                 <div id="dimensionContainer">
                     <!-- DIMENSION 1: ECONOMIC STABILITY -->
@@ -2627,6 +2645,7 @@ function showError(msg) {
 function renderAll(data) {
     var t = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
     renderMeta(data, t);
+    renderRipples(data);
     renderEconomicDimension(data, t);
     renderKeywordDimension('political_cohesion', data, t);
     renderKeywordDimension('civil_social', data, t);
@@ -2800,6 +2819,40 @@ function renderNYSE(data, t) {
 function windowLabel(data) {
     var days = Number((data || {}).window_days);
     return days > 0 ? ' (' + days + ' days)' : '';
+}
+
+// Ripples from abroad: events in other countries that could change what the US decides.
+// They are not counted as events inside the US. The words come from the server.
+function renderRipples(data) {
+    var card = document.getElementById('rippleCard');
+    if (!card) return;
+    var r = (data || {}).ripples;
+    if (!r || !Array.isArray(r.lines)) { card.style.display = 'none'; card.innerHTML = ''; return; }
+    var n = r.lines.length;
+    var lead = n === 0
+        ? 'No event abroad in this scan looks able to change what the US decides.'
+        : (n === 1 ? 'Events in 1 place abroad could change what the US decides. They do' : 'Events in ' + n + ' places abroad could change what the US decides. They do') +
+          ' not count as events inside the US.';
+    var html = '<div class="ripple-title">Ripples from abroad' + escapeHtml(windowLabel(data)) + '</div>' +
+        '<div class="ripple-lead">' + lead + '</div>';
+    r.lines.forEach(function(x) {
+        var place = String(x.place || '');
+        place = place.charAt(0).toUpperCase() + place.slice(1);
+        var head = escapeHtml(x.headline);
+        if (/^https:\/\//.test(x.link || '')) head = '<a href="' + escapeHtml(x.link) + '" target="_blank" rel="noopener">' + head + '</a>';
+        var count = x.outlets > 1 ? x.outlets + ' news outlets report on this.' : (x.outlets === 1 ? 'One news outlet so far.' : 'Social posts only so far.');
+        html += '<div class="ripple-line"><strong>' + escapeHtml(place) + '</strong>' +
+            (x.effect ? '<span class="ripple-tag">Affects the US now</span>' : '') +
+            '<div>' + head + ' (' + escapeHtml(x.outlet) + ')</div>' +
+            '<div><strong>Why it matters:</strong> ' + escapeHtml(x.why) + '</div>' +
+            '<div class="ripple-small">' + count + '</div></div>';
+    });
+    if (n && r.reasons_as_of) {
+        html += '<div class="ripple-small">We last checked the reasons on ' +
+            escapeHtml(new Date(r.reasons_as_of + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })) + '.</div>';
+    }
+    card.innerHTML = html;
+    card.style.display = 'block';
 }
 
 function renderMeta(data, t) {
