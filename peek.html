@@ -1,0 +1,8 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>peek</title></head><body><h1 id="s">running</h1><pre id="o" style="white-space:pre-wrap;font:12px monospace"></pre><script>
+const q=new URLSearchParams(location.search),u=q.get('u').split(','),rx=new RegExp(q.get('rx')||'hormuz','i'),path=q.get('path'),B='https://asifah-backend.onrender.com',o=document.getElementById('o');
+(async()=>{for(const x of u){try{const j=await(await fetch(B+x)).json();o.textContent+='=== '+x+'\n';
+ if(path){let v=j;for(const k of path.split('.'))v=v&&v[k];o.textContent+=JSON.stringify(v,null,1)+'\n';continue}
+ const seen=new Set();(function w(v){if(!v||typeof v!=='object')return;if(Array.isArray(v)){v.forEach(w);return}
+  const t=v.title||v.headline;if(typeof t==='string'&&rx.test(t)&&!seen.has(t)){seen.add(t);const s=v.source;o.textContent+=(v.published||v.publishedAt||v.date||'?')+'\t'+((s&&s.name)||s||v.outlet||'?')+'\t'+t+'\n'}
+  Object.values(v).forEach(w)})(j)}catch(e){o.textContent+='ERR '+x+' '+e+'\n'}}document.getElementById('s').textContent='finished'})();
+</script></body></html>
