@@ -181,6 +181,17 @@ header h1 { font-family: 'Times New Roman', Times, serif; font-size: 26px; margi
 .gpi-level-gate { max-width: 340px; margin-top: 8px; font-size: 12px; line-height: 1.5; color: var(--text-secondary); text-align: right; font-family: 'Times New Roman', Times, serif; }
 .gpi-level-gate strong { color: var(--text-primary); }
 @media (max-width: 768px) { .gpi-level-gate { text-align: left; max-width: 100%; } }
+/* Dec 28 2026 -- the level stays at the right on laptop widths. A long stats row
+   ("10 HUBS CONVERGED") used to push it under the title. Now the row wraps, and
+   the title takes its size from the room beside the level. */
+@media (min-width: 769px) {
+    .gpi-banner-left { flex: 1 1 280px; min-width: 0; container-type: inline-size; }
+    .gpi-banner-right { flex: 0 1 auto; min-width: 0; margin-left: auto; }
+    .gpi-title { font-size: clamp(24px, 8.5cqi, 36px); }
+    .gpi-stats { flex-wrap: wrap; gap: 6px 18px; }
+    .gpi-stats .cvg-chip { margin-left: 0; }
+}
+@media (min-width: 769px) and (max-width: 1599px) { .gpi-level-gate { max-width: 260px; } }
 /* v3.14 -- hero header wraps on narrow screens: axis-native labels are longer
    ("MASS-CASUALTY HUMANITARIAN DISASTER") than the old chip words, and a
    nowrap pill pushed a 390px phone 77px sideways. */
@@ -392,6 +403,26 @@ a.sig-location-link:hover { opacity: 0.8; }
 }
 @media (max-width: 480px) {
     .pressure-axes-tabbar .pressure-axes-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Dec 28 2026 -- the lens cards follow the room they have, not the window: the
+   side menu and the levels guide take part of it. Two rows of three before a
+   name runs past its card. */
+.pressure-axes-tabbar { container-type: inline-size; }
+@container (max-width: 879px) {
+    .pressure-axes-tabbar .pressure-axes-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container (max-width: 519px) {
+    .pressure-axes-tabbar .pressure-axes-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (min-width: 0px) {
+    .pressure-axes-tabs .pressure-axis-card.axis-compact .pressure-axis-name { letter-spacing: 0.8px; font-size: 13px; }
+}
+@container (min-width: 880px) {
+    .pressure-axes-tabs .pressure-axis-card.axis-compact .pressure-axis-name { font-size: clamp(10px, 1.25cqi, 13px); }
+}
+@container (max-width: 519px) {
+    .pressure-axes-tabs .pressure-axis-card.axis-compact .pressure-axis-name { font-size: clamp(10px, 3.8cqi, 13px); }
 }
 
 /* Base card styles */
@@ -966,7 +997,7 @@ a.sig-location-link:hover { opacity: 0.8; }
 .gpi-vis-tabs button.on { opacity: 1; background: rgba(56,189,248,.14); border-color: var(--accent-cyan, #38bdf8); }
 @media (max-width: 700px) {
   #gpiMain { display: flex; flex-direction: column; }
-  #gpiMain > .gpi-banner { order: 1; }
+  #gpiMain > .gpi-banner, #gpiMain > #asifahShockWatch { order: 1; flex: 0 0 auto; }
   #gpiMain > .pressure-axes-section { order: 2; margin-top: 18px; }
   #gpiMain > .pressure-axes-tabbar { order: 3; margin-top: 18px; }
   #gpiMain > #gpiVisTabs, #gpiMain > #gpiWorldMap, #gpiMain > #gpiWheelGraph { order: 4; }

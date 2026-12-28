@@ -1,5 +1,7 @@
 /*
  * shock-watch.js -- Asifah Analytics
+ * v1.0.1 -- 28 December 2026: on the GPI the line sits below the Global Pressure
+ *           panel, in its column; on no page can it land above the header
  * v1.0.0 -- 27 December 2026
  *
  * One line when the world suddenly looks at a country: "4 times as many people
@@ -8,7 +10,7 @@
  *
  *   country pages    this country's flag, below the page header
  *   regional pages   one line that names the region's flagged countries
- *   gpi.html         one line that names all of them
+ *   gpi.html         one line that names all of them, below the Global Pressure panel
  *
  * No flag, no line: nothing is drawn and no space is kept. The line never
  * changes a level. One small request per page, kept for 30 minutes.
@@ -81,12 +83,15 @@
     return b;
   }
 
-  // Below the header, and below the level sentence when the page has one.
+  // GPI: below the Global Pressure panel. Other pages: below the header, and
+  // below the level sentence when the page has one. Never above the header.
   function place(b) {
-    var after = document.getElementById('asifahLevelExplainer') || document.querySelector('header, .header');
+    var panel = region === 'all' && document.getElementById('gpiBanner');
+    var after = panel || document.getElementById('asifahLevelExplainer') || document.querySelector('header, .header');
     var column = document.querySelector('main, .container');
-    if (after && after.parentNode && (!column || column.contains(after))) after.parentNode.insertBefore(b, after.nextSibling);
-    else { column = column || document.body; column.insertBefore(b, column.firstChild); }
+    var above = after && column && (after.compareDocumentPosition(column) & Node.DOCUMENT_POSITION_FOLLOWING);
+    if (after && after.parentNode && (!column || column.contains(after) || !above)) after.parentNode.insertBefore(b, after.nextSibling);
+    else { column = column || document.body; column.insertBefore(b, column.firstChild); }   // a full-width header, then the column
   }
 
   function show(d) {
