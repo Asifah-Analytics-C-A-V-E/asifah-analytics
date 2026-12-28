@@ -55,6 +55,8 @@
             --level-high-border: #f97316;
             --level-surge-bg: rgba(239,68,68,0.12);
             --level-surge-border: #ef4444;
+            --level-crisis-bg: rgba(153,27,27,0.22);
+            --level-crisis-border: #f87171;
 
             --shadow-sm: 0 1px 3px rgba(0,0,0,0.4);
             --shadow-md: 0 4px 12px rgba(0,0,0,0.5);
@@ -348,6 +350,7 @@
         .level-pill.level-elevated { background: var(--level-elevated-bg); border-color: var(--level-elevated-border); color: var(--level-elevated-border); }
         .level-pill.level-high { background: var(--level-high-bg); border-color: var(--level-high-border); color: var(--level-high-border); }
         .level-pill.level-surge { background: var(--level-surge-bg); border-color: var(--level-surge-border); color: var(--level-surge-border); }
+        .level-pill.level-crisis { background: var(--level-crisis-bg); border-color: var(--level-crisis-border); color: var(--level-crisis-border); font-weight: 800; }
 
         /* Section header */
         .section-header {
@@ -492,6 +495,7 @@
         }
         .signal-card:hover { border-color: var(--accent-cyan); transform: translateY(-1px); }
         .signal-card.level-surge { border-left-color: var(--level-surge-border); }
+        .signal-card.level-crisis { border-left-color: var(--level-crisis-border); }
         .signal-card.level-high { border-left-color: var(--level-high-border); }
         .signal-card.level-elevated { border-left-color: var(--level-elevated-border); }
         .signal-card.level-normal { border-left-color: var(--level-normal-border); }
@@ -1034,6 +1038,8 @@ const T = {
         level_elevated: 'L2 Elevated',
         level_high: 'L3 High',
         level_surge: 'L4 Surge',
+        level_crisis: 'L5 Active conflict',
+        type_act: 'Event',
 
         // Actor card labels
         actor_signals: 'Signals',
@@ -1178,7 +1184,8 @@ function maybeShowPendingBanner() {
 
 function renderComposite() {
     const t = T[currentLang] || T.en;
-    setPill('compositeLevel', scanData.composite_level || 'low');
+    // Dec 28 2026: the words stop at L4. L5 is one step more, and the server sends it as theatre_level.
+    setPill('compositeLevel', Number(scanData.theatre_level) >= 5 ? 'crisis' : (scanData.composite_level || 'low'));
 
     const vl = scanData.vector_levels || {};
     setPill('vecKineticLevel', vl.kinetic_afpak || 'low');
@@ -1218,7 +1225,8 @@ function renderTopSignals() {
 
     let html = '';
     signals.forEach(sig => {
-        const level = sig.level || 'low';
+        const NUM_LEVEL = { 0: 'low', 1: 'normal', 2: 'elevated', 3: 'high', 4: 'surge', 5: 'crisis' };      // some signals carry a number
+        const level = (typeof sig.level === 'number' ? NUM_LEVEL[sig.level] : sig.level) || 'low';
         const type = sig.type || 'actor_signal';
         const typeLabel = t['type_' + type] || type;
         let sourcesHtml = '';
