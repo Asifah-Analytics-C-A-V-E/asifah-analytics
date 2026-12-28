@@ -1051,6 +1051,23 @@
         .if-shift.thin { border-left-color:#cbd5e1; }
         .if-shift-label { font-size:0.78rem; font-weight:700; color:#0f172a; }
         .if-shift-why { font-size:0.72rem; line-height:1.5; color:#334155; margin-top:3px; font-family:'Times New Roman',serif; }
+        .ww-claims { width:100%; border-collapse:collapse; margin:4px 0 10px; }
+        .ww-claims td { padding:8px 10px 8px 0; border-top:1px solid rgba(148,163,184,0.35); font-size:0.78rem; line-height:1.5; color:#1e293b; vertical-align:top; }
+        .ww-claims td:first-child { width:112px; }
+        .ww-label { display:inline-block; font-size:0.62rem; font-weight:800; padding:3px 7px; border-radius:4px; font-family:'Courier New',monospace; text-transform:uppercase; white-space:nowrap; }
+        .ww-label.confirmed { background:#065f46; color:#fff; }
+        .ww-label.claimed { background:#1e3a5f; color:#fff; }
+        .ww-label.not-confirmed { background:transparent; color:#92400e; box-shadow:inset 0 0 0 1px #92400e; }
+        .ww-list { margin:0 0 10px; padding-left:18px; font-size:0.78rem; line-height:1.6; color:#1e293b; }
+        .ww-list li { margin-bottom:5px; }
+        .ww-event + .ww-event { margin-top:16px; }
+        .ww-event .if-col-title { color:#475569; }
+        [data-theme="dark"] .ww-event .if-col-title { color:#cbd5e1; }
+        [data-theme="dark"] .ww-claims td, [data-theme="dark"] .ww-list { color:#cbd5e1; }
+        [data-theme="dark"] .ww-event a { color:#67e8f9 !important; }
+        [data-theme="dark"] .ww-event .if-src { color:#94a3b8; }
+        [data-theme="dark"] .ww-label.not-confirmed { color:#fbbf24; box-shadow:inset 0 0 0 1px #fbbf24; }
+        @media (max-width:640px) { .ww-claims td { display:block; padding:4px 0; border-top:none; } .ww-claims td:first-child { width:auto; border-top:1px solid rgba(148,163,184,0.35); padding-top:10px; } }
         .if-src { font-size:0.62rem; color:#64748b; margin-top:4px; font-family:'Courier New',monospace; word-break:break-word; }
         .if-src a { color:#0e7490; text-decoration:none; }
         .if-half { padding:10px 12px; border-radius:8px; background:rgba(255,255,255,0.55); }
@@ -1356,6 +1373,14 @@
         <div class="interp-confidence-note" id="soWhatNote"></div>
     </div>
 
+
+    <!-- ═══ WEAPONS WATCH (Dec 28 2026): hidden explosives inside Lebanon ═══
+         Reads data.weapons_watch (lebanon_weapons_watch.py on the ME backend). It shows only
+         while two newsrooms report such an event this week. It sets no level. -->
+    <div id="weaponsWatchWrap" style="display:none;">
+        <div class="if-section-title">🧨 Weapons Watch: hidden explosives inside Lebanon</div>
+        <div id="weaponsWatchCards"></div>
+    </div>
 
     <!-- ═══ INTERNAL FRONT (Dec 2026): state vs Hizballah ═══
          Reads interp.two_front_test, interp.internal_scenario, interp.rhetoric_shift,
@@ -2229,7 +2254,41 @@
         }
     }
 
+    // ── Weapons Watch (Dec 28 2026): the answer, who says what, why it matters, what to watch ──
+    function renderWeaponsWatch(data) {
+        const wrap = document.getElementById('weaponsWatchWrap');
+        const ww = (data && data.weapons_watch) || {};
+        const events = (ww.on && ww.events) || [];
+        wrap.style.display = events.length ? 'block' : 'none';
+        const day = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}); };
+        const list = rows => '<ul class="ww-list">' + (rows || []).map(r => '<li>' + ifEsc(r) + '</li>').join('') + '</ul>';
+        const title = t => '<div class="if-col-title" style="margin-top:12px;">' + t + '</div>';
+        document.getElementById('weaponsWatchCards').innerHTML = events.map(e => {
+            const claims = (e.claims || []).map(c =>
+                '<tr><td><span class="ww-label ' + (c.label === 'not confirmed' ? 'not-confirmed' : c.label === 'confirmed' ? 'confirmed' : 'claimed') + '">' + ifEsc(c.label) + '</span></td>' +
+                '<td><b>' + ifEsc(c.says) + '</b> ' + (c.label === 'claimed' && !/^One outlet/.test(c.note || '') ? 'Said by: ' : 'Reported by: ') + ifEsc(String(c.who || '').replace(/^(The|An?) /, m => m.toLowerCase())) + '.' + (c.note ? ' ' + ifEsc(c.note) : '') +
+                (c.reports || []).slice(0, 2).map(ifSrcLine).join('') + '</td></tr>').join('');
+            const back = (e.background || []).map(b => {
+                const u = ifSafeUrl(b.url);
+                return '<li>' + ifEsc(b.text) + ' ' + (u ? '<a href="' + ifEsc(u) + '" target="_blank" rel="noopener" style="color:#0e7490;">' + ifEsc(b.source) + '</a>' : ifEsc(b.source)) + '</li>';
+            }).join('');
+            const from = day(e.first_report), to = day(e.last_report);
+            return '<div class="framework-impl-card ww-event">' +
+                '<div class="interp-card-header"><div style="flex:1;"><div class="interp-card-title">' + ifEsc(e.short) + '</div>' +
+                '<div class="interp-card-subtitle">' + e.outlets + ' news outlets, ' + (from === to ? from : from + ' to ' + to) + '</div></div></div>' +
+                '<div class="fw-answer">' + ifEsc(e.answer) + '</div>' +
+                (e.detail ? '<div class="fw-assessment">' + ifEsc(e.detail) + '</div>' : '') +
+                title('Who says what') + '<table class="ww-claims">' + claims + '</table>' +
+                title('Why it matters') + list(e.why) +
+                ((e.targets || []).length ? title('Who could be a target') + list(e.targets) : '') +
+                (back ? title('What happened before') + '<ul class="ww-list">' + back + '</ul>' : '') +
+                title('What to watch next') + list(e.watch) +
+                '<div class="fw-disclaimer">' + ifEsc(ww.level_note) + ' ' + ifEsc(ww.fades) + '</div></div>';
+        }).join('');
+    }
+
     function renderInterpretation(data) {
+        try { renderWeaponsWatch(data); } catch (e) { console.warn('[Lebanon] weapons watch render error', e); }
         renderFrameworkGates(data);   // tracker-sourced; must run before the early return
         const interp = data.interpretation;
         if (!interp) return;
