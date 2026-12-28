@@ -2295,36 +2295,32 @@
                             <span id="hormuz-emoji" style="font-size: 24px; margin-left: auto;">⚪</span>
                         </div>
 
-                        <!-- Traffic level bar -->
-                        <div style="margin-bottom: 10px;">
-                            <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; font-weight: 600;">Traffic Level</div>
+                        <!-- Dec 28 2026: every number here is live. The count is the one on the Military Tracker
+                             (IMF PortWatch), and the reports come from the headlines that the Iran scan reads. -->
+                        <div id="hormuz-bar-wrap" style="margin-bottom: 10px;">
+                            <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; font-weight: 600;">Ships that show their position, compared with 2025</div>
                             <div style="height: 12px; background: var(--card-border); border-radius: 6px; overflow: hidden;">
-                                <div id="hormuz-traffic-bar" style="height: 100%; width: 0%; background: linear-gradient(90deg, #ef4444, #f97316, #22c55e); border-radius: 6px; transition: width 1s ease;"></div>
+                                <div id="hormuz-traffic-bar" style="height: 100%; width: 0%; border-radius: 6px; transition: width 1s ease;"></div>
                             </div>
-                            <div style="display: flex; justify-content: space-between; font-size: 9px; color: var(--text-muted); margin-top: 2px;">
+                            <div style="display: flex; justify-content: space-between; font-size: 10px; color: var(--text-muted); margin-top: 2px;">
                                 <span>0%</span>
                                 <span id="hormuz-traffic-pct">--</span>
                                 <span>100%</span>
                             </div>
                         </div>
 
-                        <!-- Detail text -->
-                        <div id="hormuz-detail" style="font-size: 11px; color: var(--text-secondary); line-height: 1.4; margin-bottom: 8px;">Scanning...</div>
+                        <div id="hormuz-detail" style="font-size: 12px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 6px;">The ship count is loading.</div>
+                        <div id="hormuz-source" style="font-size: 10px; color: var(--text-muted); line-height: 1.5;"></div>
 
-                        <!-- Insurance status -->
-                        <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 8px;">
-                            <span style="font-size: 14px;">🛡️</span>
-                            <div style="font-size: 10px; color: var(--text-muted);">Insurance: <strong id="hormuz-insurance" style="color: var(--text-secondary);">--</strong></div>
+                        <!-- What the news says this week -->
+                        <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--card-border);">
+                            <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; font-weight: 600;">What the news says this week</div>
+                            <div id="hormuz-news" style="font-size: 12px; color: var(--text-secondary); line-height: 1.5;">The reports are loading.</div>
+                            <div id="hormuz-reports" style="margin-top: 6px;"></div>
                         </div>
 
-                        <!-- Suspended carriers -->
-                        <div id="hormuz-carriers" style="font-size: 10px; color: var(--text-muted); line-height: 1.5;"></div>
-
-                        <!-- Key facts -->
-                        <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--card-border); font-size: 10px; color: var(--text-muted); line-height: 1.6;">
-                            <div>🛢️ <strong>20%</strong> of world daily oil supply</div>
-                            <div>🚢 Normal: ~60-80 tankers/day</div>
-                            <div id="hormuz-current-est">⚡ Current: Scanning...</div>
+                        <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--card-border); font-size: 11px; color: var(--text-muted); line-height: 1.5;">
+                            📑 Why the strait matters → <a href="strait-of-hormuz.html" style="color: var(--iran-accent); text-decoration: none; font-weight: 600;">Strait of Hormuz one-pager</a>
                         </div>
 
                         <!-- Market readouts consolidated into Financial Pulse (Jun 12 2026) -->
@@ -2362,10 +2358,10 @@
                                     <span data-i18n="productionStatusTitle">Iran Oil Production Status</span>
                                 </div>
                                 <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
-                                    <span id="production-status-emoji" style="font-size: 20px;">🟢</span>
+                                    <span id="production-status-emoji" style="font-size: 20px;">⚪</span>
                                     <div style="flex: 1;">
-                                        <div id="production-status-text" style="font-weight: 700; font-size: 13px; color: var(--text-primary);">EXPORTING OIL</div>
-                                        <div id="production-status-detail" style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">3.19M bpd (Normal operations)</div>
+                                        <div id="production-status-text" style="font-weight: 700; font-size: 13px; color: var(--text-primary);">Loading...</div>
+                                        <div id="production-status-detail" style="font-size: 11px; color: var(--text-muted); margin-top: 2px;"></div>
                                     </div>
                                 </div>
                                 <div style="font-size: 10px; color: var(--text-muted); margin-top: 8px;">
@@ -3285,6 +3281,66 @@
         }
 
         // ============================================
+        // STRAIT OF HORMUZ CARD
+        // The count is the Military Tracker's (IMF PortWatch), read when this page asks.
+        // No fixed number stands behind it: with no count, the card says so.
+        // ============================================
+        function updateHormuzCard(h) {
+            const el = id => document.getElementById(id);
+            const statusEl = el('hormuz-status-text');
+            if (!statusEl) return;
+            const count = h.count || null;
+            if (!count) {                                  // an older saved answer, with no real count in it
+                statusEl.textContent = 'SHIP COUNT IS LOADING';
+                el('hormuz-detail').textContent = 'The ship count comes with the next scan. This card shows no number until it does.';
+                el('hormuz-news').textContent = 'The reports come with the next scan.';
+                el('hormuz-bar-wrap').style.display = 'none';
+                return;
+            }
+            const fresh = count.state === 'fresh';
+            const pct = Number(count.share_pct);
+            const colour = !fresh ? 'var(--text-secondary)' : pct < 25 ? '#ef4444' : pct < 50 ? '#f97316' : pct < 75 ? '#eab308' : '#22c55e';
+            statusEl.textContent = h.status_text || '';
+            statusEl.style.color = colour;
+            el('hormuz-emoji').textContent = h.emoji || '⚪';
+            el('hormuz-detail').textContent = h.status_detail || '';
+            el('hormuz-bar-wrap').style.display = fresh ? '' : 'none';
+            if (fresh) {
+                const bar = el('hormuz-traffic-bar');
+                bar.style.background = colour;
+                bar.style.width = Math.max(1.5, Math.min(100, pct)) + '%';
+                el('hormuz-traffic-pct').textContent = pct + '% of normal';
+            }
+
+            const link = (href, text) => {
+                const a = document.createElement(/^https?:\/\//.test(href || '') ? 'a' : 'span');
+                a.textContent = text;
+                if (a.tagName === 'A') {
+                    a.href = href; a.target = '_blank'; a.rel = 'noopener';
+                    a.style.cssText = 'color: var(--iran-accent); text-decoration: none; font-weight: 600;';
+                }
+                return a;
+            };
+            const src = el('hormuz-source');
+            src.textContent = '';
+            if (count.source) src.append('Source: ', link(count.source_url, count.source), fresh ? '. The count is about a week behind.' : '.');
+
+            el('hormuz-news').textContent = h.news_text || '';
+            const list = el('hormuz-reports');
+            list.textContent = '';
+            (h.reports || []).forEach(r => {
+                const row = document.createElement('div');
+                row.style.cssText = 'padding: 6px 0; border-top: 1px dashed var(--card-border); font-size: 11px; line-height: 1.45; color: var(--text-muted); overflow-wrap: anywhere;';
+                const tag = document.createElement('strong');
+                tag.style.color = 'var(--text-secondary)';
+                tag.textContent = r.label + ': ';
+                const more = r.more_outlets > 0 ? ' and ' + r.more_outlets + ' more outlet' + (r.more_outlets > 1 ? 's' : '') : '';
+                row.append(tag, link(r.url, r.headline), document.createElement('br'), r.outlet + more + ' · ' + r.day);
+                list.appendChild(row);
+            });
+        }
+
+        // ============================================
         // UPDATE OIL DATA (from embedded data.oil_data)
         // ============================================
         function updateOilData(data) {
@@ -3295,49 +3351,9 @@
             const ps = oilData.production_status || {};
             const hormuz = oilData.hormuz_status || {};
 
-            // --- Strait of Hormuz ---
-            if (hormuz.status_text) {
-                const statusEl = document.getElementById('hormuz-status-text');
-                const emojiEl = document.getElementById('hormuz-emoji');
-                const trafficBar = document.getElementById('hormuz-traffic-bar');
-                const trafficPct = document.getElementById('hormuz-traffic-pct');
-                const detailEl = document.getElementById('hormuz-detail');
-                const insuranceEl = document.getElementById('hormuz-insurance');
-                const carriersEl = document.getElementById('hormuz-carriers');
-                const currentEst = document.getElementById('hormuz-current-est');
+            // --- Strait of Hormuz (Dec 28 2026: live count and reports) ---
+            updateHormuzCard(hormuz);
 
-                if (statusEl) statusEl.textContent = hormuz.status_text;
-                if (emojiEl) emojiEl.textContent = hormuz.emoji || '⚪';
-
-                const traffic = hormuz.traffic_level_pct || 0;
-                if (trafficBar) trafficBar.style.width = traffic + '%';
-                if (trafficPct) trafficPct.textContent = traffic + '% of normal';
-
-                // Color the status text
-                if (statusEl) {
-                    if (traffic <= 15) statusEl.style.color = '#ef4444';
-                    else if (traffic <= 40) statusEl.style.color = '#f97316';
-                    else if (traffic <= 70) statusEl.style.color = '#eab308';
-                    else statusEl.style.color = '#22c55e';
-                }
-
-                if (detailEl) detailEl.textContent = hormuz.status_detail || '';
-                if (insuranceEl) insuranceEl.textContent = hormuz.insurance_status || '--';
-
-                if (carriersEl && hormuz.suspended_carriers && hormuz.suspended_carriers.length > 0) {
-                    carriersEl.innerHTML = '🚫 <strong>Suspended:</strong> ' + hormuz.suspended_carriers.join(', ');
-                }
-
-                if (currentEst && hormuz.key_facts) {
-                    currentEst.textContent = '⚡ Current: ' + (hormuz.key_facts.current_estimate || 'Unknown');
-                }
-
-                if (hormuz.live_tracker_url) {
-                    const link = document.getElementById('hormuz-tracker-link');
-                    if (link) link.href = hormuz.live_tracker_url;
-                }
-            }
-            
             // Oil price + sparkline: consolidated into Financial Pulse card (Jun 12 2026)
 
             // Reserves
