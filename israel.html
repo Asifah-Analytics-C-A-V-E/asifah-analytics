@@ -938,11 +938,11 @@
                     <div class="activity-grid" style="margin-top:12px;">
                         <div class="activity-item">
                             <div class="activity-number" id="highSeverityCount">--</div>
-                            <div class="activity-label">High-Severity Events (7d)</div>
+                            <div class="activity-label" id="fightingLabel">Reports of fighting or deaths</div>
                         </div>
                         <div class="activity-item">
                             <div class="activity-number" id="strikeEventCount">--</div>
-                            <div class="activity-label">Strike Events (RSS)</div>
+                            <div class="activity-label" id="strikeLabel">Reports that mention strikes</div>
                         </div>
                     </div>
                     <div style="margin-top:10px; font-size:11px; color:var(--text-secondary); padding:8px; background:var(--article-bg); border-radius:6px;" id="ceasefireStatus">
@@ -980,9 +980,9 @@
 
                 <!-- Strike Activity -->
                 <div class="metric-card">
-                    <div class="metric-title">🎯 RECENT STRIKE ACTIVITY</div>
+                    <div class="metric-title">🎯 REPORTS OF STRIKES</div>
                     <div class="metric-value" id="strikeCount">--</div>
-                    <div class="metric-subtitle">Events (ACLED/RSS, 30d)</div>
+                    <div class="metric-subtitle" id="strikeSubtitle">Reports that mention strikes</div>
                     <div id="strikeArticlesList" style="margin-top:12px; font-size:12px;"></div>
                 </div>
 
@@ -990,7 +990,7 @@
                 <div class="metric-card">
                     <div class="metric-title">🌟 <span data-i18n="oppWatchTitle">OPPOSITION WATCH</span></div>
                     <div class="metric-value" id="oppositionMentions">--</div>
-                    <div class="metric-subtitle" data-i18n="oppWatchSubtitle">Mentions (7d) — party leaders, government and opposition</div>
+                    <div class="metric-subtitle" id="oppositionSubtitle">Mentions of party leaders, government and opposition</div>
 
                     <!-- v2.4.0 (Oct 28 2026): election RESULTS replace the April poll.
                          Rendered by renderElectionResults() from the backend's
@@ -1015,7 +1015,7 @@
                             <div style="font-size:14px; font-weight:600; color:var(--text-primary);" id="electionsDeadlineValue">--</div>
                         </div>
                         <div style="padding:8px; background:var(--article-bg); border-radius:6px;">
-                            <div style="font-size:10px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;" data-i18n="electionsMentions">Election mentions (7d)</div>
+                            <div style="font-size:10px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;" data-i18n="electionsMentions">Election mentions (7 days)</div>
                             <div style="font-size:14px; font-weight:600; color:var(--text-primary);" id="electionsMentions7d">--</div>
                         </div>
                     </div>
@@ -2025,6 +2025,23 @@ function asifahArticleDate(v, loc, opts) {
             }
         }
 
+        // Dec 28 2026: say what each number counts. The server names it: 'reports' are news
+        // stories and messages, 'events' are ACLED's records. It gives window_days only when old
+        // stories are held out. A server from before this change gives neither, and then the
+        // numbers are only what it read.
+        function labelNewsCounts(conflict, strikes) {
+            const days = n => n ? ` (${Number(n)} days)` : '';
+            const strike = strikes.counts === 'events' ? 'Strike events (ACLED' + (strikes.window_days ? `, ${Number(strikes.window_days)} days)` : ')')
+                         : strikes.counts === 'reports' ? 'Reports that mention strikes' + days(strikes.window_days)
+                         : 'News stories and messages read';
+            document.getElementById('strikeLabel').textContent = strike;
+            document.getElementById('strikeSubtitle').textContent = strike;
+            document.getElementById('fightingLabel').textContent = conflict.high_severity_counts === 'reports'
+                ? 'Reports of fighting or deaths' + days(conflict.window_days) : 'Reports with conflict words';
+            document.getElementById('oppositionSubtitle').textContent =
+                'Mentions of party leaders, government and opposition' + days(conflict.window_days);
+        }
+
         function displayData(data) {
             document.getElementById('content').style.display = 'block';
             document.getElementById('lastUpdated').textContent =
@@ -2046,6 +2063,7 @@ function asifahArticleDate(v, loc, opts) {
 
             // Strikes
             const strikes = data.strikes || {};
+            labelNewsCounts(conflict, strikes);
             document.getElementById('strikeCount').textContent = strikes.event_count || 0;
             const strikeArts = (strikes.articles || []).slice(0, 4);
             document.getElementById('strikeArticlesList').innerHTML = strikeArts.map(a =>
@@ -2072,7 +2090,7 @@ function asifahArticleDate(v, loc, opts) {
             const electionsArts = (conflict.elections_articles || []).slice(0, 3);
             document.getElementById('electionsArticlesList').innerHTML = electionsArts.map(a =>
                 `<div style="margin-bottom:6px;"><a href="${a.url}" target="_blank" style="color:var(--accent); text-decoration:none;">→ ${(a.title || 'Article').substring(0, 70)}${(a.title||'').length > 70 ? '...' : ''}</a></div>`
-            ).join('') || '<div style="color:var(--text-secondary); font-style:italic;" data-i18n="electionsNoneNote">No election-proximity signals in this scan window</div>';
+            ).join('') || '<div style="color:var(--text-secondary); font-style:italic;" data-i18n="electionsNoneNote">No news of an early election this week</div>';
 
             // ── Election Cycle + Decision Freeze (Slice 1) ──
             // Informational only: stage + duration + freeze flag. No forecast,
@@ -2548,21 +2566,21 @@ function asifahArticleDate(v, loc, opts) {
             financialPulseTileNIS: "NIS / USD",
             financialPulseTileEIS: "iShares MSCI Israel",
             warConflict: "⚔️ WAR & CONFLICT",
-            highSeverityLabel: "High-Severity Events (7d)",
-            strikeEventLabel: "Strike Events (RSS)",
+            highSeverityLabel: "Reports of fighting or deaths",
+            strikeEventLabel: "Reports that mention strikes",
             coalitionStatus: "🏛️ COALITION STATUS",
             coalitionSubtitle: "Knesset seats (61 needed)",
             coalitionTrial: "⚠️ On trial: bribery, fraud, breach of trust",
             keyFigures: "👥 KEY FIGURES",
-            strikeActivity: "🎯 RECENT STRIKE ACTIVITY",
-            strikeSubtitle: "Events (ACLED/RSS, 30d)",
+            strikeActivity: "🎯 REPORTS OF STRIKES",
+            strikeSubtitle: "Reports that mention strikes",
             // Legacy keys (kept for backward compat)
             bennettWatch: "🌟 OPPOSITION WATCH",
             bennettSubtitle: "Mentions (7d) — anti-Netanyahu bloc",
             bennettNote: "Bennett & Lapid merged into 'Together' (April 26, 2026) — Bennett to lead. Eisenkot's Yashar! courted to join. Anti-Netanyahu bloc consolidating.",
             // v2.1.0 — Opposition Watch
             oppWatchTitle: "OPPOSITION WATCH",
-            oppWatchSubtitle: "Mentions (7d) — party leaders, government and opposition",
+            oppWatchSubtitle: "Mentions of party leaders, government and opposition",
             oppPollHeader: "📊 Latest Knesset Poll Snapshot",
             oppPollAsOf: "As of: April 28, 2026 (manual)",
             oppTogether: "Together (Bennett+Lapid)",
@@ -2577,8 +2595,8 @@ function asifahArticleDate(v, loc, opts) {
             // v2.1.0 — Elections Vector
             electionsTitle: "ELECTIONS VECTOR",
             electionsScheduled: "Scheduled by",
-            electionsMentions: "Election mentions (7d)",
-            electionsNoneNote: "No election-proximity signals in this scan window",
+            electionsMentions: "Election mentions (7 days)",
+            electionsNoneNote: "No news of an early election this week",
             // Map / Knowledge / Articles
             mapTitle: "🗺️ Israel & Surrounding Territories — Strategic Overview",
             knowledgeLibraryTitle: "Knowledge Library",
