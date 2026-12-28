@@ -1,5 +1,9 @@
 /*
  * shock-watch.js -- Asifah Analytics
+ * v1.3.0 -- 28 December 2026 (g): three lengths. The GPI alert is short (what happened,
+ *           why it matters) and links to the region's page. The region's page has the
+ *           longer text and links to the country's page. The country's page has the
+ *           longest one: also what led up to the event, and every report with its headline
  * v1.2.2 -- 28 December 2026 (f): a later event that is not in the text shows as
  *           a newer report, with its date and link
  * v1.2.1 -- 28 December 2026 (e): the reader numbers are sentences
@@ -46,6 +50,14 @@
     'asia.html': 'asia', 'rhetoric-asia.html': 'asia', 'africa.html': 'africa', 'rhetoric-africa.html': 'africa',
     'wha.html': 'wha', 'rhetoric-wha.html': 'wha'
   };
+  var REGION_PAGE = {
+    me: ['rhetoric-index.html', 'Middle East'], europe: ['rhetoric-europe.html', 'Europe'], asia: ['rhetoric-asia.html', 'Asia'],
+    africa: ['rhetoric-africa.html', 'Africa'], wha: ['rhetoric-wha.html', 'Western Hemisphere']
+  };
+  // The country's own page is rhetoric-<name>.html. These countries have no such page yet.
+  var COUNTRY_PAGE = { jordan: 'jordan.html', gaza: 'rhetoric-israel.html', estonia: 'rhetoric-baltics.html', latvia: 'rhetoric-baltics.html', lithuania: 'rhetoric-baltics.html' };
+  ['bahrain', 'algeria', 'morocco', 'tunisia', 'turkmenistan', 'albania', 'belgium', 'south_sudan', 'ethiopia', 'chad', 'kenya', 'uganda',
+    'tanzania', 'madagascar', 'guinea', 'equatorial_guinea'].forEach(function (c) { COUNTRY_PAGE[c] = c + '-stability.html'; });
   var CLOSING = 'This is attention, not proof of an event, and it changes no level.';
   var OWN_PAGES = ['russia', 'ukraine', 'israel', 'jordan', 'greenland', 'poland', 'syria-conflicts', 'iran-protests'];
 
@@ -92,19 +104,30 @@
     b.appendChild(n);
   }
 
+  // "Read more on the Africa page", to a page of this site
+  function more(parent, page, words) {
+    var a = el('a', 'color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:2px;', words);
+    a.href = page;
+    parent.appendChild(a);
+  }
+
+  function pageOf(x) { return COUNTRY_PAGE[x.country] || 'rhetoric-' + ((x.pages || [])[0] || x.country) + '.html'; }
+
   function country(b, x) {
     if (x.prose) {
       b.appendChild(el('span', '', x.prose.said));
+      if (x.prose.led_up) b.appendChild(el('div', 'margin-top:4px;', 'What led up to it: ' + x.prose.led_up));
       report(b, x.prose.newer, true);
       small(b).textContent = x.prose.evidence;
       var src = (x.prose.sources || []).filter(function (s) { return s && s.outlet; });
       if (src.length) {
         var p = small(b);
-        p.appendChild(el('span', '', 'Reports: '));
-        src.forEach(function (s, i) {
-          if (i) p.appendChild(el('span', '', ', '));
-          p.appendChild(link(s, s.outlet));
-          if (s.date) p.appendChild(el('span', '', ' (' + day(s.date) + ')'));
+        p.appendChild(el('span', '', 'The reports behind this text:'));
+        src.forEach(function (s) {                 // the longest read: each report with its headline
+          var one = el('div', 'margin-top:2px;');
+          one.appendChild(el('span', '', (s.date ? day(s.date) + ', ' : '') + s.outlet + ': '));
+          one.appendChild(link(s));
+          p.appendChild(one);
         });
       }
       return;
@@ -161,6 +184,17 @@
     return Object.keys(seen).length >= 2;
   }
 
+  // The GPI: what happened and why it matters, then the way to the region's page.
+  function brief(b, x) {
+    var parts = (x.prose.said || '').match(/[^\s].*?[a-z0-9\u201d)]\.(?=\s+[A-Z]|\s*$)/g) || [];     // an older server sends no parts
+    var one = el('div', 'margin:0 0 10px 0;color:#ffffff;'), to = REGION_PAGE[x.region];
+    one.appendChild(el('div', 'font-size:1.08rem;font-weight:700;color:#ffffff;', x.name + ': ' + (x.prose.happened || parts[0] || x.prose.clause + '.')));
+    var why = el('div', 'margin-top:3px;color:#ffffff;', (x.prose.why || (parts.length > 1 ? parts[parts.length - 1] : '')) + ' ');
+    if (to) more(why, to[0], 'Read more on the ' + to[1] + ' page');
+    one.appendChild(why);
+    b.appendChild(one);
+  }
+
   // The alert: what happened first. The reader numbers come last and small.
   function alertBox(items) {
     var b = el('div', 'margin:0 0 14px 0;padding:12px 16px 13px;border-radius:10px;border:2px solid #d8b4fe;background:#7e22ce;' +
@@ -172,6 +206,7 @@
     b.appendChild(el('div', 'display:inline-block;margin:0 0 6px 0;padding:2px 10px;border-radius:999px;background:#ffffff;color:#6b21a8;' +
       'font-size:0.74rem;font-weight:800;letter-spacing:0.8px;', 'SHOCK WATCH'));
     items.slice(0, 3).forEach(function (x) {
+      if (region === 'all') { brief(b, x); return; }
       var one = el('div', 'margin:0 0 8px 0;color:#ffffff;');
       // One or two countries: the first sentence in bold, then the rest. More: one line for each.
       var said = items.length < 3 && /^(.{30,}?[a-z0-9\u201d)]\.)(?:\s+(?=[A-Z])([\s\S]*))?$/.exec(x.prose.said || '');
@@ -187,10 +222,14 @@
         if (s.date) p.appendChild(el('span', '', ' (' + day(s.date) + ')'));
       });
       one.appendChild(p);
+      var last = el('div', 'margin-top:4px;color:#ffffff;');
+      more(last, pageOf(x), 'Full read on the ' + x.name + ' page');
+      one.appendChild(last);
       b.appendChild(one);
     });
     if (items.length > 3) b.appendChild(el('div', 'margin:0 0 8px 0;color:#ffffff;', 'Also: ' + join(items.slice(3).map(function (x) { return x.name; })) + '.'));
-    b.appendChild(el('div', 'font-size:0.78rem;color:#f3e8ff;', items.slice(0, 3).map(readers).join(' ') + ' ' + CLOSING));
+    b.appendChild(el('div', 'font-size:0.78rem;color:#f3e8ff;', (region === 'all' ? 'Far more people than usual read about ' +
+      join(items.map(function (x) { return x.name; })) + ' on Wikipedia.' : items.slice(0, 3).map(readers).join(' ')) + ' ' + CLOSING));
     return b;
   }
 
