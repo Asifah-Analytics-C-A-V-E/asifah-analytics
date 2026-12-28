@@ -895,7 +895,7 @@
     <div class="card-expanded-view">
         <h3>🇨🇩 Democratic Republic of Congo</h3>
         <a href="drc-stability.html" class="country-stability-btn">🇨🇩 DR Congo Stability Index<span class="btn-subtitle">Ebola in the war zone, the FRN offensive, deal vs ground, cobalt & copper</span></a>
-        <div class="context-box" id="drc-context">Bundibugyo Ebola is a WHO global health emergency: 11,613 confirmed cases and 5,678 deaths by 17 Nov 2026, worst in Ituri and North Kivu, where the fighting is. Joseph Kabila's FRN (M23/AFC inside it, launched 12 Oct 2026) opened an offensive in South Kivu on 6 Nov. UN experts and the US say Rwanda backs M23; Kigali denies it. The Washington and Doha peace tracks are stalled; MONUSCO's mandate ends 20 Dec 2026. Cobalt and copper convergence anchor.</div>
+        <div class="context-box" id="drc-context">Bundibugyo Ebola is a WHO global health emergency: <span id="drc-ebola-live">11,613 confirmed cases and 5,678 deaths by 17 Nov 2026</span>, worst in Ituri and North Kivu, where the fighting is. Joseph Kabila's FRN (M23/AFC inside it, launched 12 Oct 2026) opened an offensive in South Kivu on 6 Nov. UN experts and the US say Rwanda backs M23; Kigali denies it. The Washington and Doha peace tracks are stalled; MONUSCO's mandate ends 20 Dec 2026. Cobalt and copper convergence anchor.</div>
         <div class="card-scan-controls">
             <div class="card-time-window">
                 <label><input type="radio" name="drc-days" value="1"> 24hrs</label>
@@ -2266,6 +2266,21 @@
 // CONFIG
 // ════════════════════════════════════════════════════════════════
 var AFRICA_API = 'https://asifah-africa-backend.onrender.com';
+// Dec 28 2026: DR Congo's Ebola count is WHO's live count (the same reading as the DR Congo page).
+(function () {
+    fetch(AFRICA_API + '/api/africa/humanitarian/drc').then(function (r) { return r.json(); }).then(function (d) {
+        if (!d || !d.live_who) return;
+        var c = null, k = null;
+        (d.headline_stats || []).forEach(function (s) {
+            if (/Ebola.*confirmed cases/.test(s.label || '')) c = s;
+            if ((s.label || '') === 'Ebola deaths') k = s;
+        });
+        var el = document.getElementById('drc-ebola-live');
+        if (!el || !c || !k || !c.as_of) return;
+        var p = c.as_of.split('-'), m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][parseInt(p[1], 10) - 1];
+        el.textContent = 'WHO confirms ' + c.display + ' cases and ' + k.display + ' deaths as of ' + parseInt(p[2], 10) + ' ' + m + ' ' + p[0];
+    }).catch(function () {});
+})();
 var MIL_API    = 'https://asifah-backend.onrender.com';
 var TA_ENDPOINT       = AFRICA_API + '/api/africa/travel-advisories';
 var COUNTRIES_ENDPOINT= AFRICA_API + '/api/africa/countries';
