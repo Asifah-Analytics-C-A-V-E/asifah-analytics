@@ -1,5 +1,9 @@
 /*
  * shock-watch.js -- Asifah Analytics
+ * v1.2.0 -- 28 December 2026 (d): two forms on the regional pages and the GPI.
+ *           PURPLE ALERT, above the summary: the jump is under 48 hours old and
+ *           two outlets report the event behind it. QUIET LINE, below the
+ *           summary: every other flag (older, or with no confirmed cause)
  * v1.1.1 -- 28 December 2026 (c): on the regional pages the line sits below the
  *           BLUF card (the landing pages have no BLUF card: below their map)
  * v1.1.0 -- 28 December 2026 (b): says what happened first, then why it matters,
@@ -13,9 +17,12 @@
  * and its shock_voice.py writes; this file only shows it.
  *
  *   country pages    what happened, why it matters, the reader numbers, the sources
- *   regional pages   one opening sentence, then one line for each flagged country,
- *                    below the BLUF card
- *   gpi.html         the same for all of them, below the Global Pressure panel
+ *   regional pages   the alert above the BLUF card, the quiet line below it (one
+ *                    opening sentence, then one line for each flagged country)
+ *   gpi.html         the same for all of them, around the Global Pressure panel
+ *
+ * The backend says when a jump stops being new (alert_until) and what two outlets
+ * report (prose). When either is missing, the flag gets the quiet line.
  *
  * A country with no written text yet shows the plain sentence with the number.
  *
@@ -125,6 +132,47 @@
       (items.length > 5 ? ' and ' + (items.length - 5) + ' more' : '') + '. This is attention, not proof of an event, and it changes no level.';
   }
 
+  // Under 48 hours old, and two different outlets report the event behind it.
+  function isAlert(x) {
+    var until = Date.parse(x.alert_until || ''), seen = {};
+    if (!region || !(Date.now() < until) || !x.prose || x.prose.explained !== true) return false;
+    (x.prose.sources || []).forEach(function (s) {        // a report from after the jump cannot be its cause
+      if (s && s.outlet && !s.since) seen[s.outlet.toLowerCase().trim()] = 1;
+    });
+    return Object.keys(seen).length >= 2;
+  }
+
+  // The alert: what happened first. The reader numbers come last and small.
+  function alertBox(items) {
+    var b = el('div', 'margin:0 0 14px 0;padding:12px 16px 13px;border-radius:10px;border:2px solid #d8b4fe;background:#7e22ce;' +
+      'color:#ffffff;font-size:0.95rem;line-height:1.5;box-shadow:0 0 0 3px rgba(126,34,206,0.28);overflow-wrap:anywhere;');
+    b.id = 'asifahShockAlert';
+    b.className = 'asifah-shock-alert';
+    b.setAttribute('role', 'region');
+    b.setAttribute('aria-label', 'Shock watch alert');
+    b.appendChild(el('div', 'display:inline-block;margin:0 0 6px 0;padding:2px 10px;border-radius:999px;background:#ffffff;color:#6b21a8;' +
+      'font-size:0.74rem;font-weight:800;letter-spacing:0.8px;', 'SHOCK WATCH'));
+    items.slice(0, 3).forEach(function (x) {
+      var one = el('div', 'margin:0 0 8px 0;color:#ffffff;');
+      one.appendChild(el('div', 'font-size:1.08rem;font-weight:700;color:#ffffff;', x.name + ': ' + x.prose.clause + '.'));
+      if (items.length < 3) one.appendChild(el('div', 'margin-top:3px;color:#ffffff;', x.prose.said));
+      var src = (x.prose.sources || []).filter(function (s) { return s && s.outlet; });
+      var p = el('div', 'margin-top:4px;font-size:0.8rem;color:#f3e8ff;');
+      p.appendChild(el('span', '', 'Reports: '));
+      src.forEach(function (s, i) {
+        if (i) p.appendChild(el('span', '', ', '));
+        p.appendChild(link(s, s.outlet));
+        if (s.date) p.appendChild(el('span', '', ' (' + day(s.date) + ')'));
+      });
+      one.appendChild(p);
+      b.appendChild(one);
+    });
+    if (items.length > 3) b.appendChild(el('div', 'margin:0 0 8px 0;color:#ffffff;', 'Also: ' + join(items.slice(3).map(function (x) { return x.name; })) + '.'));
+    b.appendChild(el('div', 'font-size:0.78rem;color:#f3e8ff;', 'Wikipedia readers on the busiest day, in times the usual number: ' +
+      join(items.slice(0, 5).map(function (x) { return x.name + ' ' + x.ratio; })) + '. This is attention, not proof of an event, and it changes no level.'));
+    return b;
+  }
+
   function box(items, d) {
     var b = el('div', 'margin:0 0 12px 0;padding:10px 12px;border-radius:8px;border-left:4px solid #a855f7;' +
       'background:rgba(127,127,127,0.10);font-size:0.86rem;line-height:1.5;color:inherit;');
@@ -138,13 +186,14 @@
     return b;
   }
 
-  // GPI: below the Global Pressure panel. Other pages: below the header, and
-  // below the level sentence when the page has one. Never above the header.
-  function place(b) {
-    // The page's own answer comes first: the Global Pressure panel, the BLUF card or the region's map.
+  // The page's own answer: the Global Pressure panel, the BLUF card or the region's map.
+  // The alert goes above it and the quiet line below it. Other pages: below the header,
+  // and below the level sentence when the page has one. Never above the header.
+  function place(b, onTop) {
     var panel = region === 'all' ? document.getElementById('gpiBanner')
               : region ? document.getElementById('blufCard') || document.querySelector('.targets-grid [data-asifah-region-map]') : null;
     if (panel && panel.closest('.targets-grid')) b.style.gridColumn = '1 / -1';   // the full width of the card grid
+    if (onTop && panel && panel.parentNode) { panel.parentNode.insertBefore(b, panel); return; }
     var after = panel || document.getElementById('asifahLevelExplainer') || document.querySelector('header, .header');
     var column = document.querySelector('main, .container');
     var above = after && column && (after.compareDocumentPosition(column) & Node.DOCUMENT_POSITION_FOLLOWING);
@@ -156,8 +205,11 @@
     var items = ((d && d.active) || []).filter(function (x) {
       return region ? (region === 'all' || x.region === region) : (x.pages || []).indexOf(slug) >= 0;
     });
-    if (!items.length || document.getElementById('asifahShockWatch')) return;
-    place(box(items, d));
+    if (!items.length || document.getElementById('asifahShockWatch') || document.getElementById('asifahShockAlert')) return;
+    var alerts = items.filter(isAlert), quiet = items.filter(function (x) { return !isAlert(x); });
+    // The opening sentence was written for all of them. With an alert above, the quiet line has its own.
+    if (quiet.length) place(box(quiet, alerts.length ? {} : d));
+    if (alerts.length) place(alertBox(alerts), true);
     window.dispatchEvent(new Event('scroll'));       // the levels guide lines up again
   }
 
