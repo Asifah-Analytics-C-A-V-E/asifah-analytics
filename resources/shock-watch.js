@@ -1,5 +1,7 @@
 /*
  * shock-watch.js -- Asifah Analytics
+ * v1.2.2 -- 28 December 2026 (f): a later event that is not in the text shows as
+ *           a newer report, with its date and link
  * v1.2.1 -- 28 December 2026 (e): the reader numbers are sentences
  * v1.2.0 -- 28 December 2026 (d): two forms on the regional pages and the GPI.
  *           PURPLE ALERT, above the summary: the jump is under 48 hours old and
@@ -80,9 +82,20 @@
 
   function small(parent) { var p = el('div', 'margin-top:5px;font-size:0.8rem;opacity:0.85;'); parent.appendChild(p); return p; }
 
+  // One line for a headline, with its link. News from after the jump says so.
+  function report(b, h, after, name) {
+    if (!h || !h.title) return;
+    var n = el('div', 'margin-top:4px;opacity:0.9;');
+    n.appendChild(el('span', '', after ? 'Newer report' + (name ? ' on ' + name : '') + ' (' + day(h.date) + '), from after this jump: ' : 'In the news: '));
+    n.appendChild(link(h));
+    if (h.outlet) n.appendChild(el('span', '', ' (' + h.outlet + ')'));
+    b.appendChild(n);
+  }
+
   function country(b, x) {
     if (x.prose) {
       b.appendChild(el('span', '', x.prose.said));
+      report(b, x.prose.newer, true);
       small(b).textContent = x.prose.evidence;
       var src = (x.prose.sources || []).filter(function (s) { return s && s.outlet; });
       if (src.length) {
@@ -97,14 +110,7 @@
       return;
     }
     b.appendChild(el('span', '', x.text));
-    var h = x.headline;
-    if (h && h.title) {
-      var n = el('div', 'margin-top:4px;opacity:0.9;');
-      n.appendChild(el('span', '', h.after_jump ? 'Newer report (' + day(h.date) + '), from after this jump: ' : 'In the news: '));
-      n.appendChild(link(h));
-      if (h.outlet) n.appendChild(el('span', '', ' (' + h.outlet + ')'));
-      b.appendChild(n);
-    }
+    report(b, x.headline, (x.headline || {}).after_jump);
   }
 
   function join(names) {
@@ -138,6 +144,7 @@
     told.forEach(function (x) { line(x.name, x.prose.clause + '.'); });
     if (open.length) line(names(open), 'The cause is not clear yet.');
     if (bare.length) line('', 'Far more people than usual ' + (told.length || open.length ? 'also ' : '') + 'read about ' + names(bare) + ' this week.');
+    items.forEach(function (x) { if (x.prose) report(b, x.prose.newer, true, x.name); });
     small(b).textContent = (items.length === 1 ? readers(items[0]) :
       'On the busiest day, the Wikipedia pages had far more readers than usual: ' + join(items.slice(0, 5).map(function (x, i) {
         return (i ? '' : 'about ') + times(x) + (i ? ' times for ' : ' times as many for ') + x.name;
@@ -170,6 +177,7 @@
       var said = items.length < 3 && /^(.{30,}?[a-z0-9\u201d)]\.)(?:\s+(?=[A-Z])([\s\S]*))?$/.exec(x.prose.said || '');
       one.appendChild(el('div', 'font-size:1.08rem;font-weight:700;color:#ffffff;', x.name + ': ' + (said ? said[1] : x.prose.clause + '.')));
       if (said && said[2]) one.appendChild(el('div', 'margin-top:3px;color:#ffffff;', said[2]));
+      report(one, x.prose.newer, true);
       var src = (x.prose.sources || []).filter(function (s) { return s && s.outlet; });
       var p = el('div', 'margin-top:4px;font-size:0.8rem;color:#f3e8ff;');
       p.appendChild(el('span', '', 'Reports: '));
