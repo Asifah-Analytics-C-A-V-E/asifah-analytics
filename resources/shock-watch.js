@@ -1,5 +1,6 @@
 /*
  * shock-watch.js -- Asifah Analytics
+ * v1.2.1 -- 28 December 2026 (e): the reader numbers are sentences
  * v1.2.0 -- 28 December 2026 (d): two forms on the regional pages and the GPI.
  *           PURPLE ALERT, above the summary: the jump is under 48 hours old and
  *           two outlets report the event behind it. QUIET LINE, below the
@@ -43,6 +44,7 @@
     'asia.html': 'asia', 'rhetoric-asia.html': 'asia', 'africa.html': 'africa', 'rhetoric-africa.html': 'africa',
     'wha.html': 'wha', 'rhetoric-wha.html': 'wha'
   };
+  var CLOSING = 'This is attention, not proof of an event, and it changes no level.';
   var OWN_PAGES = ['russia', 'ukraine', 'israel', 'jordan', 'greenland', 'poland', 'syria-conflicts', 'iran-protests'];
 
   var file = (location.pathname.split('/').pop() || '').toLowerCase();
@@ -109,6 +111,15 @@
     return names.length < 2 ? names.join('') : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
   }
 
+  // 10.2 reads "10 times", and 2.5 reads "2.5 times"
+  function times(x) { return String(x.ratio >= 3 ? Math.round(x.ratio) : x.ratio); }
+
+  // The reader number of one country as a sentence. The backend writes it; an older text has none.
+  function readers(x) {
+    return (x.prose && x.prose.readers) || 'On the busiest day' + (x.peak_day ? ', ' + day(x.peak_day) : '') + ', the Wikipedia page on ' +
+      (x.article || x.name) + ' had about ' + times(x) + ' times its usual readers.';
+  }
+
   // Region and world: the opening sentence, a line for each country, then the numbers.
   function list(b, items, lead) {
     var told = items.filter(function (x) { return x.prose && x.prose.explained; });
@@ -127,9 +138,10 @@
     told.forEach(function (x) { line(x.name, x.prose.clause + '.'); });
     if (open.length) line(names(open), 'The cause is not clear yet.');
     if (bare.length) line('', 'Far more people than usual ' + (told.length || open.length ? 'also ' : '') + 'read about ' + names(bare) + ' this week.');
-    var most = items.slice(0, 5).map(function (x) { return x.name + ' ' + x.ratio; });
-    small(b).textContent = 'Wikipedia readers on the busiest day, in times the usual number: ' + most.join(', ') +
-      (items.length > 5 ? ' and ' + (items.length - 5) + ' more' : '') + '. This is attention, not proof of an event, and it changes no level.';
+    small(b).textContent = (items.length === 1 ? readers(items[0]) :
+      'On the busiest day, the Wikipedia pages had far more readers than usual: ' + join(items.slice(0, 5).map(function (x, i) {
+        return (i ? '' : 'about ') + times(x) + (i ? ' times for ' : ' times as many for ') + x.name;
+      })) + '.') + ' ' + CLOSING;
   }
 
   // Under 48 hours old, and two different outlets report the event behind it.
@@ -170,8 +182,7 @@
       b.appendChild(one);
     });
     if (items.length > 3) b.appendChild(el('div', 'margin:0 0 8px 0;color:#ffffff;', 'Also: ' + join(items.slice(3).map(function (x) { return x.name; })) + '.'));
-    b.appendChild(el('div', 'font-size:0.78rem;color:#f3e8ff;', 'Wikipedia readers on the busiest day, in times the usual number: ' +
-      join(items.slice(0, 5).map(function (x) { return x.name + ' ' + x.ratio; })) + '. This is attention, not proof of an event, and it changes no level.'));
+    b.appendChild(el('div', 'font-size:0.78rem;color:#f3e8ff;', items.slice(0, 3).map(readers).join(' ') + ' ' + CLOSING));
     return b;
   }
 
