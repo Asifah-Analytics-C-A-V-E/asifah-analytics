@@ -1,0 +1,17 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>phone check</title><style>body{font:14px monospace;margin:8px}iframe{border:1px solid #888}</style></head><body><h1 id="s">running</h1><pre id="o"></pre><div id="v"></div><script>
+const q=new URLSearchParams(location.search),sha=q.get('c'),only=q.get('p'),W=(q.get('w')||'320,360,375,390').split(',').map(Number);
+const P=(only||'iran-protests,oman-stability,qatar-stability,kuwait-stability,uae-stability,saudi_arabia-stability,bahrain-stability,iraq-stability,yemen-stability,egypt-stability,india-stability,pakistan-stability,china-stability,japan-stability,south-korea-stability,taiwan-stability').split(',');
+const base='/Asifah-Analytics-C-A-V-E/asifah-analytics/'+sha+'/',o=document.getElementById('o');
+const wait=t=>new Promise(r=>setTimeout(r,t));
+async function one(p,w){const f=document.createElement('iframe');f.width=w;f.height=780;f.style.width=w+'px';document.getElementById('v').appendChild(f);
+ await new Promise(r=>{f.onload=r;setTimeout(r,20000);f.src=base+p+'.html'});await wait(1200);
+ const d=f.contentDocument,a=[...d.querySelectorAll('a[href="strait-of-hormuz.html"]')].pop();if(!a){o.textContent+=p+' '+w+' NO LINK\n';f.remove();return}
+ const card=a.closest('.knowledge-card.collapsed,.kb-card,.kb-item,[id*="card-hormuz"]')||a.closest('[class*=card]');card.classList.remove('collapsed');card.classList.add('open');
+ let h=card.querySelector('[onclick]');await wait(500);if(a.getBoundingClientRect().height<5&&h){h.click();await wait(500)}
+ const lib=card.parentElement.parentElement,r=x=>Math.round(x.getBoundingClientRect().right*10)/10,R=a.getBoundingClientRect();
+ const box=a.closest('.knowledge-content,.kb-content,.kb-body,.kb-card-body')||a.parentElement,cs=f.contentWindow.getComputedStyle(box),inner=box.getBoundingClientRect().right-parseFloat(cs.paddingRight);
+ const others=[...lib.querySelectorAll('a.report-link,a.kb-report-link')].filter(x=>x!==a).length;
+ o.textContent+=[p,w,'link',r(a),'h',Math.round(R.height),'inner',Math.round(inner*10)/10,'card',r(card),'libR',r(lib),'libPad',f.contentWindow.getComputedStyle(lib).paddingRight,'pageW',d.documentElement.scrollWidth,(r(a)>inner+1?'LINK-OVER':'ok'),(r(card)>r(lib)-parseFloat(f.contentWindow.getComputedStyle(lib).paddingRight||0)+2?'CARD-OVER':'ok')].join(' ')+'\n';
+ if(!only)f.remove();else{[...d.querySelectorAll('[id*=oading],[class*=loading-overlay]')].forEach(x=>{if(f.contentWindow.getComputedStyle(x).position==='fixed')x.style.display='none'});card.scrollIntoView({block:'start'})}}
+(async()=>{for(const p of P)await Promise.all(W.map(w=>one(p,w)));document.getElementById('s').textContent='finished'})();
+</script></body></html>
