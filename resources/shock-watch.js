@@ -154,8 +154,10 @@
       'font-size:0.74rem;font-weight:800;letter-spacing:0.8px;', 'SHOCK WATCH'));
     items.slice(0, 3).forEach(function (x) {
       var one = el('div', 'margin:0 0 8px 0;color:#ffffff;');
-      one.appendChild(el('div', 'font-size:1.08rem;font-weight:700;color:#ffffff;', x.name + ': ' + x.prose.clause + '.'));
-      if (items.length < 3) one.appendChild(el('div', 'margin-top:3px;color:#ffffff;', x.prose.said));
+      // One or two countries: the first sentence in bold, then the rest. More: one line for each.
+      var said = items.length < 3 && /^(.{30,}?[a-z0-9\u201d)]\.)(?:\s+(?=[A-Z])([\s\S]*))?$/.exec(x.prose.said || '');
+      one.appendChild(el('div', 'font-size:1.08rem;font-weight:700;color:#ffffff;', x.name + ': ' + (said ? said[1] : x.prose.clause + '.')));
+      if (said && said[2]) one.appendChild(el('div', 'margin-top:3px;color:#ffffff;', said[2]));
       var src = (x.prose.sources || []).filter(function (s) { return s && s.outlet; });
       var p = el('div', 'margin-top:4px;font-size:0.8rem;color:#f3e8ff;');
       p.appendChild(el('span', '', 'Reports: '));
