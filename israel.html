@@ -1667,6 +1667,23 @@ function asifahArticleDate(v, loc, opts) {
 
         // Central bank governor's early exit (Dec 28 2026). All text and the stage come from
         // central_bank.py on the backend; nothing is typed here, so nothing here goes stale.
+        // Dec 28 2026 -- the Gaza ceasefire line has its own source (gaza_ceasefire.py on the
+        // backend): a dated record with sources, which news from two outlets can change.
+        function renderCeasefire(conflict) {
+            const el = document.getElementById('ceasefireStatus');
+            const g = conflict.gaza_ceasefire;
+            if (!g || !g.text) { el.textContent = 'The Gaza ceasefire line will show after the next scan, within about 4 hours.'; return; }
+            const link = (u, t) => /^https:\/\/[^"'<>\s]+$/.test(u || '')
+                ? '<a href="' + _esc(u) + '" target="_blank" rel="noopener" style="color:var(--accent);">' + _esc(t) + '</a>' : _esc(t);
+            const r = g.report;
+            el.innerHTML = '<div style="color:var(--text-primary); font-weight:600;">' + (g.active ? '🕊️ ' : '🔴 ') + _esc(g.text) + '</div>' +
+                (r ? '<div style="margin-top:4px;">First report: ' + link(r.url, r.headline) + ' (' + _esc([r.outlet, r.date].filter(Boolean).join(', ')) + ')</div>' : '') +
+                (g.detail ? '<div style="margin-top:4px;">' + _esc(g.detail) + '</div>' : '') +
+                ((g.sources || []).length ? '<div style="margin-top:4px;">Sources: ' + g.sources.map(x => link(x.url, x.name)).join(' · ') + '</div>' : '') +
+                '<div style="margin-top:4px; font-size:10px; color:var(--text-muted);">Reviewed ' + _esc(g.reviewed) +
+                    (g.review_due ? ' <span class="fin-stale">REVIEW DUE</span>' : '') + '</div>';
+        }
+
         function renderCentralBank(cb) {
             const el = document.getElementById('centralBankLine');
             if (!el) return;
@@ -2025,10 +2042,7 @@ function asifahArticleDate(v, loc, opts) {
             const conflict = data.conflict || {};
             document.getElementById('highSeverityCount').textContent = conflict.high_severity_count || 0;
             document.getElementById('strikeEventCount').textContent = (data.strikes || {}).event_count || 0;
-            const ceasefire = conflict.ceasefire_active;
-            document.getElementById('ceasefireStatus').innerHTML = ceasefire
-                ? '🕊️ <strong>Gaza ceasefire active</strong> — Phase 2 negotiations ongoing'
-                : '🔴 <strong>Active war operations</strong> — No ceasefire in effect';
+            renderCeasefire(conflict);
 
             // Strikes
             const strikes = data.strikes || {};
@@ -2578,8 +2592,6 @@ function asifahArticleDate(v, loc, opts) {
             noArticles: "No recent articles found",
             readArticle: "Read article →",
             loading: "Loading...",
-            ceasefireActive: "🕊️ Gaza ceasefire active — Phase 2 negotiations ongoing",
-            ceasefireInactive: "🔴 Active war operations — No ceasefire in effect",
             electionSignalSuffix: "early election signal detected",
             electionSignalSuffixPlural: "early election signals detected",
             // v2.1.0 — Canonical sidebar
