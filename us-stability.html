@@ -2795,11 +2795,18 @@ function renderNYSE(data, t) {
     });
 }
 
+// The server sends window_days (7) when every count covers only the last 7 days.
+// Without it the page adds nothing, so no label promises a limit that is not there.
+function windowLabel(data) {
+    var days = Number((data || {}).window_days);
+    return days > 0 ? ' (' + days + ' days)' : '';
+}
+
 function renderMeta(data, t) {
     document.getElementById('metaUpdated').textContent =
         data.last_updated ? new Date(data.last_updated).toLocaleString() : '—';
     document.getElementById('metaArticles').textContent =
-        (data.articles_scanned || 0).toLocaleString();
+        (data.articles_scanned || 0).toLocaleString() + windowLabel(data);
     var ec = data.election_cycle || {};
     var phase = ec.phase_label || '—';
     // v1.2.0: show the NEXT MILESTONE. In the lame duck days_until_next_election
@@ -2935,7 +2942,7 @@ function renderKeywordDimension(dimId, data, t) {
         html += '<div class="signal-cat">' +
             '<div class="signal-cat-row">' +
                 '<div class="signal-cat-name">' + escapeHtml(catName) + '</div>' +
-                '<div class="signal-cat-count">' + cat.count + ' signal' + (cat.count !== 1 ? 's' : '') + '</div>' +
+                '<div class="signal-cat-count">' + cat.count + ' signal' + (cat.count !== 1 ? 's' : '') + windowLabel(data) + '</div>' +
             '</div>' +
             articlesHtml +
             '<div class="signal-cat-meta">' + escapeHtml(statesText) + '</div>' +
