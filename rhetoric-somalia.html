@@ -486,6 +486,7 @@
     <div class="interp-section-title" style="margin-top:14px;" data-i18n="historicalTitle">HISTORICAL ANALOGS</div>
     <div id="soWhatHistorical"></div>
     <div class="interp-section-title" style="margin-top:14px;" data-i18n="watchFor">WATCH FOR</div>
+    <div id="soWhatWatchList"></div>
     <div class="interp-text" id="soWhatWatch" style="font-size:0.78rem;"></div>
     <div class="interp-confidence-note" id="soWhatNote"></div>
 </div>
@@ -886,6 +887,15 @@ function renderInterpretation(data) {
         document.getElementById('soWhatScenario').textContent = sw.scenario || '--';
         document.getElementById('soWhatAssessment').textContent = sw.assessment || '';
         document.getElementById('soWhatWatch').textContent = sw.watch || '';
+        // Watch items the backend sends (Dec 30 2026: piracy off Somalia, piracy_act.py), as on the Yemen page
+        const wlEl = document.getElementById('soWhatWatchList');
+        wlEl.innerHTML = '';
+        (sw.watch_list || []).forEach(item => {
+            const d = document.createElement('div');
+            d.className = 'interp-watch-item';
+            d.textContent = '→ ' + item;
+            wlEl.appendChild(d);
+        });
         document.getElementById('soWhatNote').textContent = sw.disclaimer || '';
     }
 
