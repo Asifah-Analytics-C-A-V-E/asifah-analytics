@@ -491,13 +491,13 @@
     <div class="interp-card-header">
         <span style="font-size:1rem;">📚</span>
         <div>
-            <div class="interp-card-title">HISTORICAL PATTERN MATCH</div>
-            <div class="interp-card-subtitle">Signal Similarity to Documented Arctic Sovereignty & Coercive Acquisition Events</div>
+            <div class="interp-card-title">SIMILAR CASES IN HISTORY</div>
+            <div class="interp-card-subtitle">Cases that share a few features with this week. They are not a forecast.</div>
         </div>
     </div>
     <div id="historicalItems"></div>
     <div style="font-size:0.62rem;color:#0e7490;font-family:'Courier New',monospace;margin-top:10px;font-style:italic;">
-        Sources: US State Dept archives, NARA, Danish Foreign Ministry, IISS Arctic Security, ISW, Norwegian Polar Institute. Pattern match is analytical, not predictive.
+        Sources: US State Dept archives, NARA, Danish Foreign Ministry, IISS Arctic Security, ISW, Norwegian Polar Institute. These cases are for comparison only.
     </div>
 </div>
 
@@ -547,7 +547,7 @@
 <footer style="background:#0d1b2e;border:1px solid #1e3a5f;border-radius:12px;padding:30px;margin:30px auto;max-width:900px;font-size:13px;color:#93c5fd;text-align:center;">
     <div style="font-weight:800;font-size:15px;color:#e2f0fb;letter-spacing:1px;margin-bottom:8px;">ASIFAH ANALYTICS — GREENLAND</div>
     <div style="margin-bottom:6px;">Backend: asifa-europe-backend.onrender.com · Scans refresh ~every 6 hours</div>
-    <div style="margin-bottom:16px;color:#64748b;">Open-source signals: GDELT · RSS · Nitter (X mirrors — Trump / Vance) · Telegram · travel.state.gov advisories</div>
+    <div style="margin-bottom:16px;color:#64748b;">Open-source signals: GDELT · RSS and Google News · Telegram · travel.state.gov advisories</div>
     <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:16px;">
         <a href="https://buymeacoffee.com/asifahanalytics" target="_blank" rel="noopener" style="background:#f59e0b;color:#1a1206;font-weight:800;padding:9px 18px;border-radius:8px;text-decoration:none;transition:transform .15s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">☕ Buy Me a Coffee</a>
         <a href="mailto:asifahanalytics@gmail.com" style="background:rgba(56,189,248,0.12);border:1px solid #38bdf8;color:#38bdf8;font-weight:800;padding:9px 18px;border-radius:8px;text-decoration:none;transition:transform .15s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">✉️ Contact Asifah</a>
@@ -983,7 +983,7 @@ function asifahArticleDate(v, loc, opts) {
             const hmEl = document.getElementById('historicalItems');
             hmEl.innerHTML = '';
             hm.forEach(h => {
-                const confColor = h.similarity >= 80 ? '#dc2626' : h.similarity >= 60 ? '#0e7490' : '#64748b';
+                const confColor = '#475569';   // one calm color: a similar case is not an alarm
                 const tags = (h.matched_signals || []).map(s =>
                     `<span class="hist-signal-tag">&#10003; ${esc(s)}</span>`
                 ).join('');
@@ -991,10 +991,10 @@ function asifahArticleDate(v, loc, opts) {
                 item.className = 'hist-match-item';
                 item.innerHTML = `
                     <div class="hist-match-header">
-                        <span class="hist-similarity-badge" style="background:${confColor};">${h.similarity}% MATCH</span>
+                        <span class="hist-similarity-badge" style="background:${confColor};">SIMILAR CASE</span>
                         <span class="hist-match-label">${esc(h.label)}</span>
                         <span style="font-size:0.62rem;color:#64748b;font-family:'Courier New',monospace;margin-left:auto;">
-                            Confidence: ${h.confidence} · Window: ${h.window_hours > 0 ? h.window_hours + 'h' : 'N/A'}
+                            Confidence: ${h.confidence}
                         </span>
                     </div>
                     <div class="hist-match-outcome">-> ${esc(h.outcome)}</div>
@@ -1128,6 +1128,12 @@ document.addEventListener('keydown', function(e) { if (e.key === 'Escape') close
 .ev-rl li{margin:2px 0;overflow-wrap:anywhere;}
 .ev-rl a{color:var(--text-secondary);}
 .ev-outlet{font-family:'Courier New',monospace;font-size:0.62rem;color:var(--text-muted);}
+/* What was said this week (Dec 31 2026) */
+.st-line{border-top:1px solid var(--card-border);padding:8px 0;}
+.st-line summary{cursor:pointer;font-size:0.84rem;font-weight:700;color:var(--text-primary);line-height:1.5;}
+.st-count{font-weight:400;color:var(--text-muted);font-size:0.74rem;}
+.st-body{padding:4px 0 2px 4px;}
+.st-sub{font-size:0.74rem;font-weight:800;color:var(--text-secondary);margin-top:8px;}
 /* pre-existing phone overflow: ladder grid children need min-width:0 */
 .ladder-step{min-width:0;}
 .ladder-step-label{overflow-wrap:anywhere;}
@@ -1156,8 +1162,8 @@ document.addEventListener('keydown', function(e) { if (e.key === 'Escape') close
         broker: 'broker', resource_interest: 'resource interest', security_assistance: 'security assistance',
     };
     const TRACK_STATUS = {
-        holding: ['HOLDING', '#10b981'], contested: ['CONTESTED', '#f59e0b'], strain: ['STRAIN', '#ef4444'],
-        quiet: ['NOT IN CORPUS', '#6b7280'], ACTIVE: ['ACTIVE', '#10b981'], SIGNALED: ['SIGNALLED', '#84cc16'],
+        holding: ['HOLDING', '#10b981'], contested: ['UNDER STRAIN', '#f59e0b'], strain: ['UNDER STRAIN', '#ef4444'],
+        quiet: ['NO NEWS', '#6b7280'], ACTIVE: ['ACTIVE', '#10b981'], SIGNALED: ['SIGNALLED', '#84cc16'],
         DORMANT: ['DORMANT', '#6b7280'],
     };
     function levelColor(n) {
@@ -1179,7 +1185,7 @@ document.addEventListener('keydown', function(e) { if (e.key === 'Escape') close
     function trackHTML(interp) {
         const tr = interp.agreement_track || interp.settlement_momentum || interp.peace_track;
         if (!tr) return '';
-        const title = interp.agreement_track ? 'THE NEGOTIATED TRACK — 2026 DEFENCE AGREEMENT'
+        const title = interp.agreement_track ? 'THE 2026 DEFENSE PACT'
             : interp.settlement_momentum ? 'SETTLEMENT MOMENTUM (THE GREEN READ)'
             : 'PEACE TRACK — TREATY & CORRIDOR';
         const st = TRACK_STATUS[tr.status] || [String(tr.status || '').toUpperCase(), '#6b7280'];
@@ -1198,6 +1204,37 @@ document.addEventListener('keydown', function(e) { if (e.key === 'Escape') close
             ${srcs ? `<div class="ev-src">Sources: ${srcs}</div>` : ''}</div>`;
     }
 
+    // ---- What was said this week (Dec 31 2026): data.statement_lines, built by greenland_lines.py ----
+    const LINE_STATE = { lit: ['LIT', '#b45309'], watch: ['ONE OUTLET', '#475569'] };
+    function dayOf(iso) {
+        const d = new Date(iso || '');
+        return isNaN(d) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' });
+    }
+    function statementsHTML(data) {
+        const st = data.statement_lines;
+        if (!st || !Array.isArray(st.lines) || !st.lines.length) return '';
+        const shown = st.lines.filter(l => LINE_STATE[l.state]);
+        const quiet = st.lines.filter(l => !LINE_STATE[l.state]).map(l => esc(l.label));
+        const rows = shown.map((l, i) => {
+            const [word, color] = LINE_STATE[l.state];
+            const items = (l.items || []).map(a => `<li><a href="${safeUrl(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a>
+                <span class="ev-outlet">${esc(a.outlet || '')}${dayOf(a.published) ? ' · ' + dayOf(a.published) : ''}</span></li>`).join('');
+            const means = (l.means || []).map(m => `<li><b>${esc(m.who)}:</b> ${esc(m.text)}</li>`).join('');
+            return `<details class="st-line"${i === 0 ? ' open' : ''}><summary><span class="ev-pill" style="background:${color}">${word}</span>
+                ${esc(l.label)} <span class="st-count">${Number(l.outlets) || 0} outlet${l.outlets === 1 ? '' : 's'}</span></summary>
+                <div class="st-body"><div class="ev-read">${esc(l.what)}</div><ul class="ev-base">${items}</ul>
+                <div class="st-sub">What it means when this line is lit</div><ul class="ev-base">${means}</ul></div></details>`;
+        }).join('');
+        const record = (st.record || []).map(x => `<li><b>${dayOf(x.date + 'T12:00:00Z')}:</b> ${esc(x.who)} ${esc(x.said)}.
+            <a href="${safeUrl(x.url)}" target="_blank" rel="noopener">${esc(x.outlet)}</a></li>`).join('');
+        return `<div class="ev-card" id="statementLines"><h3>WHAT WAS SAID THIS WEEK</h3>
+            <div class="ev-read">A line is lit when two or more outlets report it in the last ${Number(st.window_days) || 7} days. One statement counts once. Open a line to see the reports and what they mean.</div>
+            ${rows || '<div class="ev-read">All lines are quiet.</div>'}
+            ${quiet.length ? `<div class="ev-src" style="margin-bottom:8px;">Quiet this week: ${quiet.join(', ')}.</div>` : ''}
+            ${record ? `<details class="st-line"><summary>Main statements of 2026</summary><div class="st-body"><ul class="ev-base">${record}</ul>
+                <div class="ev-src">Read at the sources on ${dayOf((st.record_as_of || '') + 'T12:00:00Z')}. This list is background. It does not change the level.</div></div></details>` : ''}</div>`;
+    }
+
     function wheelsHTML(interp) {
         const sp = interp.spokes || {};
         const keys = Object.keys(sp);
@@ -1213,7 +1250,7 @@ document.addEventListener('keydown', function(e) { if (e.key === 'Escape') close
         }).join('');
         return `<div class="ev-card"><h3>WHEELS ON ${esc(COUNTRY.toUpperCase())} — WHO IS TURNING THIS SPOKE</h3>
             <div class="ev-wheels">${cards}</div>
-            <div class="ev-src">Each wheel is written to its hub's spoke-and-wheel key every scan (30h freshness). A quiet wheel is L0, not absent.</div></div>`;
+            <div class="ev-src">Updated at each scan. L0 means quiet, not missing.</div></div>`;
     }
 
     function redLineEvidence(interp) {
@@ -1235,7 +1272,6 @@ document.addEventListener('keydown', function(e) { if (e.key === 'Escape') close
     function renderEvidenceLayer(data) {
         const interp = (data && data.interpretation) || {};
         const w = ensureWrap();
-        const health = interp.corpus_health || {};
         const sensing = data.sensing || {};
         let html = '';
         if (interp.top_indicator) {
@@ -1243,11 +1279,10 @@ document.addEventListener('keydown', function(e) { if (e.key === 'Escape') close
                 <div class="ev-top-text">${esc(interp.top_indicator)}</div></div>`;
         }
         if (interp.thin_read || sensing.degraded) {
-            const why = [health.reason, sensing.degraded ? 'a source family did not answer' : ''].filter(Boolean).join('; ');
-            html += `<div class="ev-thin"><b>THIN READ.</b> This scan is under-read${why ? ' (' + esc(why) + ')' : ''}.
-                Quiet lines on this page may be <i>unread</i>, not calm. Levels are capped by how many outlets carried the story.</div>`;
+            html += `<div class="ev-thin"><b>FEW REPORTS READ.</b> This scan found few reports${sensing.degraded ? ', and one of our sources did not answer' : ''}.
+                A quiet line on this page may be <i>unread</i> and not calm.</div>`;
         }
-        html += trackHTML(interp) + wheelsHTML(interp);
+        html += statementsHTML(data) + trackHTML(interp) + wheelsHTML(interp);
         w.innerHTML = html;
         redLineEvidence(interp);
     }
