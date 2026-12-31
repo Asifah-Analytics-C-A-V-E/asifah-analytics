@@ -46,7 +46,7 @@
         if (!mine.length) { box.hidden = true; return; }
         const hot = mine.filter(l => l.level >= 2), calm = mine.filter(l => l.level < 2);
         const top = mine[0].level;
-        const lead = top >= 5 ? 'Two national armies are fighting on a border.' : top === 4 ? 'An attack across a border did harm this week.' : top === 3 ? 'There are attacks or threats across a border.' :
+        const lead = top >= 5 ? 'Two national armies are fighting on a border.' : top === 4 ? 'An attack across a border did harm this week.' : top === 3 ? (mine[0].kind === 'quiet' && mine.filter(l => l.level === 3).every(l => l.kind === 'quiet') ? 'No new attack is reported, but the last one is less than 30 days old.' : 'There are attacks or threats across a border.') :
             top === 2 ? 'There are disputes on these borders, and no attack.' : 'These borders are quiet now.';
         const out = [el('div', '🛂 ' + (who === 'all' ? 'BORDERS AROUND SUDAN' : 'BORDER WATCH'), 'font-weight:800;letter-spacing:1.5px;font-size:0.95rem;margin-bottom:6px;'), el('p', lead, 'margin:0 0 10px;line-height:1.55;font-weight:700;')];
         (short ? hot : mine).forEach(l => out.push(row(l, short)));
