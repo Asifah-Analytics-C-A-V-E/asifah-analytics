@@ -1208,6 +1208,7 @@
         }
         .security-card .sc-description { font-size: 12px; color: #94a3b8; line-height: 1.5; margin-bottom: 8px; }
         .security-card .sc-note { font-size: 11px; color: #64748b; font-style: italic; }
+        .security-card .sc-note a { color: #60a5fa; }
         .security-card .sc-indicator { font-size: 11px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #334155; }
         .security-card .sc-indicator a { color: #60a5fa; text-decoration: none; font-size: 11px; }
         .security-card .sc-indicator a:hover { text-decoration: underline; }
@@ -1689,7 +1690,7 @@
                         <div class="sc-header">🇺🇳 UNIFIL Status</div>
                         <div class="sc-status-badge" id="unifilBadge" style="background: #6b7280; color: white;">Loading...</div>
                         <div class="sc-description" id="unifilDesc">Scanning news sources...</div>
-                        <div class="sc-note" id="unifilNote">Mandate ends Dec 31, 2026. A phased drawdown runs through 2027.</div>
+                        <div class="sc-note" id="unifilNote">The UN mandate runs to December 31, 2026. The troops leave during 2027.</div>
                         <div class="sc-indicator" id="unifilIndicator"></div>
                     </div>
                 </div>
@@ -2037,7 +2038,9 @@
 
                             <p><strong>Hizballah Leadership Status:</strong> Hizballah's command structure has been severely degraded by successive Israeli assassinations: Secretary-General Hassan Nasrallah (killed Sep 2024), Radwan Force Commander Ibrahim Aqil (killed Sep 2024), and Senior Military Commander Fuad Shukr (killed Jul 2024). Current Secretary-General Naim Qassem assumed leadership in October 2024. Israel claimed to have killed Qassem in an April 9, 2026 strike, but Qassem is still in post and speaking publicly as of December 2026. Hashem Safieddine, head of the Executive Council and Nasrallah's expected successor, was also killed in October 2024; Hizballah confirmed it on October 23, 2024.</p>
 
-                            <p><strong>UNIFIL Under Attack:</strong> UN peacekeepers in southern Lebanon have come under direct fire, with Ghanaian peacekeepers critically wounded by Israeli missile strikes in March 2026. French President Macron condemned the attacks as "unacceptable." UNIFIL's mandate ends on December 31, 2026. On December 18, the Security Council let it keep limited tasks (demining help, support to Lebanon's navy, reporting, and liaison with both armies) during a drawdown that finishes at the end of 2027. The worry is a security vacuum along the Blue Line.</p>
+                            <p><strong>The UN Force Leaves in 2027:</strong> UNIFIL's mandate runs to December 31, 2026, and its troops leave Lebanon during 2027. The departure is planned, so it is not an alarm by itself. The risk is who fills the posts that the force leaves along the Blue Line: Lebanon's army, Hizballah or Israel. Until they go, and if it is safe, the troops can still clear mines, help Lebanon's army and navy, report major events, and keep contact with both armies. The Security Council plans to decide by March 31, 2027 what support Lebanon gets next. (<a href="https://press.un.org/en/2026/sc16549.doc.htm" target="_blank" rel="noopener">UN Security Council resolution 2844, December 18, 2026</a>; <a href="https://thedefensepost.com/2026/12/31/un-peacekeepers-withdrawal-lebanon/" target="_blank" rel="noopener">The Defense Post, December 31, 2026</a>)</p>
+
+                            <p><strong>Attacks on the UN Force:</strong> Seven UN peacekeepers were killed in Lebanon after the war restarted on March 2, 2026. An attack on them still counts as a warning sign for as long as they are there. Israeli missile strikes badly wounded Ghanaian peacekeepers in March 2026, and French President Macron called the attacks "unacceptable."</p>
 
                             <p><strong>Southern Border Security:</strong> The Lebanese Armed Forces (LAF) face severe challenges asserting authority in southern regions historically controlled by Hizballah. The Beirut government has publicly demanded Hizballah hand over its weapons, but enforcement remains impossible given the organization's parallel military infrastructure and ongoing Iranian support.</p>
 
@@ -2169,7 +2172,7 @@
 
                             <p><strong>Gulf Arab Relations:</strong> Saudi Arabia and other Gulf states have largely disengaged from Lebanon amid the regional escalation. Previous diplomatic overtures toward cautious re-engagement have been overtaken by the wider conflict, with Gulf states focused on their own security posture amid Iranian missile threats.</p>
 
-                            <p><strong>French Diplomatic Engagement:</strong> France has condemned Israeli attacks on UNIFIL peacekeepers and maintains active diplomatic involvement, but its leverage remains limited as the conflict escalates beyond diplomatic frameworks. French peacekeepers serving under UNIFIL are directly at risk.</p>
+                            <p><strong>French Diplomatic Engagement:</strong> France has condemned Israeli attacks on UNIFIL peacekeepers and maintains active diplomatic involvement, but its leverage remains limited as the conflict escalates beyond diplomatic frameworks. French peacekeepers in UNIFIL stay at risk while the force withdraws during 2027.</p>
 
                             <p><strong>International Donor Conditionality:</strong> International financial institutions and donor countries condition reconstruction aid on anti-corruption measures, banking sector reform, and addressing Hizballah's influence. Lebanon's failure to meet these conditions, compounded by renewed conflict, has left billions in pledged aid largely undisbursed. The IMF program remains a target for end-2026 but prospects have diminished significantly.</p>
                         </div>
@@ -2669,6 +2672,21 @@ function asifahArticleDate(v, loc, opts) {
                 document.getElementById('unifilBadge').style.background = un.color || '#6b7280';
                 document.getElementById('unifilBadge').style.color = 'white';
                 document.getElementById('unifilDesc').textContent = un.mandate_note || '';
+                // What to watch, then the dated sources. The server works out the dates.
+                if (un.watch_note) {
+                    const note = document.getElementById('unifilNote');
+                    note.textContent = un.watch_note;
+                    const links = (un.sources || []).filter(s => /^https:\/\//.test(s.url || '')).map(s => {
+                        const a = document.createElement('a');
+                        a.href = s.url; a.target = '_blank'; a.rel = 'noopener';
+                        a.textContent = `${s.name}, ${new Date(s.date + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}`;
+                        return a;
+                    });
+                    if (links.length) {
+                        note.append(document.createElement('br'), 'Sources: ');
+                        links.forEach((a, i) => note.append(i ? '; ' : '', a));
+                    }
+                }
                 if (un.indicators && un.indicators.length > 0) {
                     document.getElementById('unifilIndicator').innerHTML = un.indicators.map(i =>
                         `<a href="${i.url}" target="_blank">→ ${i.title}</a>`
