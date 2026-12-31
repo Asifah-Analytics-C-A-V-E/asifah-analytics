@@ -5,7 +5,7 @@
 // The text and the levels come from border_lines.py on the Africa server. Until its first scan ends, or if
 // it does not answer, the box stays hidden. No country's own level uses these lines.
 (function () {
-    const API = 'https://asifah-africa-backend.onrender.com/api/border-lines';
+    const API = 'preview-border-lines.json';
     const COLOR = { 1: '#1d4ed8', 2: '#92400e', 3: '#c2410c', 4: '#b91c1c', 5: '#6d28d9' };
     const el = (tag, text, css) => { const n = document.createElement(tag); if (text) n.textContent = text; if (css) n.style.cssText = css; return n; };
     const day = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }); };
