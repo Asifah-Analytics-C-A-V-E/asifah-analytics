@@ -1564,6 +1564,10 @@ function asifahArticleDate(v, loc, opts) {
 
     /* ──────────────── LEAFLET MAP ──────────────── */
     function initMap() {
+        if (typeof L === 'undefined') {
+            document.getElementById('ethiopiaMap').innerHTML = '<div class="articles-empty">The map library did not load. The rest of the page works.</div>';
+            return;
+        }
         const map = L.map('ethiopiaMap').setView([9.8, 39.4], 6);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '© OpenStreetMap', maxZoom: 12, minZoom: 4
@@ -1766,11 +1770,11 @@ function asifahArticleDate(v, loc, opts) {
 
     /* ──────────────── BOOT ──────────────── */
     document.addEventListener('DOMContentLoaded', () => {
-        initMap();
+        etCountdown();
+        loadLevel();
         loadCommodityPressure();
         loadArticles();
-        loadLevel();
-        etCountdown();
+        initMap();
     });
 
     /* ──────────────── LEVEL (from the rhetoric tracker) ──────────────── */
