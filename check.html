@@ -20,7 +20,7 @@ async function one(p){const f=document.createElement('iframe'),hostEl=document.c
  try{if(mode==='footer'){for(let i=0;i<20&&!f.contentDocument.querySelector('.asifah-footer-pill.contact');i++)await sleep(300);await sleep(wait);r=foot(f.contentDocument,f.contentWindow)}
  else{let last=0,same=0,t=Date.now();await sleep(4000);while(Date.now()-t<wait){await sleep(1000);const h=f.contentDocument.documentElement.scrollHeight;same=h===last?same+1:0;last=h;if(same>=(+q.get('same')||7))break}
   const d=f.contentDocument,b=d.body,ft=d.querySelector('.asifah-footer');const words=(b.innerText||'').split(/\s+/).length;const hh=d.querySelector('header,.header');
-  r={h:d.documentElement.scrollHeight,sw:d.documentElement.scrollWidth,words,foot:ft?Math.round(ft.getBoundingClientRect().height):0,load:/loading|not read yet|--$/i.test((b.innerText||'').slice(0,6000))?1:0};
+  r={h:d.documentElement.scrollHeight,sw:d.documentElement.scrollWidth,words,bl:(x=>x?Math.round(x.closest('section').getBoundingClientRect().top):0)(d.querySelector('#srBlufTitle,#cuBlufTitle,#niBlufTitle')||[...d.querySelectorAll('.section-title')].map(e=>({closest:()=>e})).find(o=>/Bottom Line/.test(o.closest().textContent))),foot:ft?Math.round(ft.getBoundingClientRect().height):0,load:/loading|not read yet|--$/i.test((b.innerText||'').slice(0,6000))?1:0};
   if(q.get('parts')){const m=d.querySelector(q.get('parts'));r.parts=m?[...m.children].map(c=>[c.tagName.toLowerCase()+(c.id?'#'+c.id:'.'+String(c.className).split(' ')[0]),Math.round(c.getBoundingClientRect().height)].join(' ')).join('\n   '):'no '+q.get('parts')}}
  }catch(e){r={err:String(e)}}
  hostEl.remove();return r}
