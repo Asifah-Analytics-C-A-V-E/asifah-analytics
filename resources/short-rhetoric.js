@@ -33,7 +33,7 @@
   const cap = s => String(s || '').replace(/^./, c => c.toUpperCase());
   const stop = s => em(s).replace(/[.\s]*$/, '').replace(/([^?!”"])$/, '$1.').replace(/([”"])$/, '$1.');
   // A sentence that follows a label starts small. Only these words do: a name that is not in the list keeps its capital.
-  const SMALL = /^(?:A|An|Another|The|This|That|These|Those|Each|Every|Any|No|None|One|Two|Three|Four|Five|Several|Some|Many|Most|More|Few|Both|Other|Tens|Part|Shared|New|Large|It|Its|If|When|Where|There|They|In|On|At|By|For|From|After|Before|With|As|About|Access|Aid|Ambassadors|Armed|Armies|Attacks|Calls|Chrome|Civilians|Coca|Commanders|Courts|Crime|Dams|Drones|Exporters|Exports|Factories|Farms|Fighting|Gangs|Governments|Groups|Leaders|Migrants|Mines|Money|People|Police|Race|Rare|Reports|Riots|Soldiers|State|Troops|Unrest|Workers)\b(?!’s|'s)/;
+  const SMALL = /^(?:A|An|Another|The|This|That|These|Those|Each|Every|Any|No|None|One|Two|Three|Four|Five|Several|Some|Many|Most|More|Few|Both|Other|Tens|Part|Shared|New|Large|It|Its|If|When|Where|There|They|In|On|At|By|For|From|After|Before|With|As|About|Access|Aid|Ambassadors|Armed|Armies|Attacks|Calls|Chrome|Civilians|Coca|Commanders|Courts|Crime|Dams|Drones|Exporters|Exports|Factories|Farms|Fighting|Gangs|Governments|Groups|Leaders|Migrants|Mines|Money|People|Police|Race|Rare|Reports|Riots|Soldiers|State|Troops|Unrest|Who|Workers)\b(?!’s|'s)/;
   const low = s => SMALL.test(s || '') ? s.replace(/^./, c => c.toLowerCase()) : String(s || '');
   const the = s => em(s).replace(/^The /, 'the ');
   const andList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
@@ -101,7 +101,7 @@
 
     const V = d.vector_levels || {};
     put('srGroups', (d.vectors_meta || []).map(v => '<a class="sr-group" href="#who-' + esc(v.id) + '"><span>' + esc(v.name) + '</span>' + pill(V[v.id]) + '</a>').join(''));
-    if (el('srGroupsTitle')) el('srGroupsTitle').hidden = false;
+    if (el('srGroupsTitle')) el('srGroupsTitle').hidden = !(d.vectors_meta || []).length;
     const t = new Date(d.last_updated || d.scanned_at || '');
     put('srUpdated', isNaN(t) ? '' : 'Updated ' + esc(t.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })));
     put('srStatus', d.pending || !d.total_articles_scanned ? 'The first scan has not finished. It takes 3 to 5 minutes after the server restarts.' : '');
