@@ -1134,14 +1134,21 @@ function toggleTheme() {
 }
 (function () { try { if (localStorage.getItem('asifah_theme') === 'light') document.body.setAttribute('data-theme', 'light'); } catch (e) {} })();
 
+// A failed read must not look like a page that still loads.
+function loadFailed() {
+    el('updatedBar').textContent = '⚠️ ' + tr('load_error');
+    if (scanData) return;
+    document.querySelectorAll('.empty-state[data-i18n="loading"]').forEach(function (x) { x.removeAttribute('data-i18n'); x.textContent = 'Not read yet. That does not mean calm.'; });
+    el('niHoldNow').innerHTML = '<strong>Right now:</strong> not read yet.';
+}
 async function loadAll(force) {
     const btn = el('refreshBtn'); btn.disabled = true; btn.textContent = '⟳ ' + tr('loading');
     try {
         const r = await fetch(force ? ENDPOINT + '?refresh=true' : ENDPOINT);
         const d = await r.json();
         if (d && d.success) { scanData = d; renderEverything(); }
-        else el('updatedBar').textContent = '⚠️ ' + tr('load_error');
-    } catch (e) { el('updatedBar').textContent = '⚠️ ' + tr('load_error'); }
+        else loadFailed();
+    } catch (e) { loadFailed(); }
     finally { btn.disabled = false; btn.textContent = tr('refresh'); el('loadingOverlay').classList.add('hidden'); }
 }
 function refreshData() { loadAll(true); }
