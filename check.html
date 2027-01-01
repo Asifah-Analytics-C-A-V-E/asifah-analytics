@@ -25,7 +25,7 @@ async function one(p){const f=document.createElement('iframe'),hostEl=document.c
  }catch(e){r={err:String(e)}}
  hostEl.remove();return r}
 (async()=>{const R={},todo=pages.slice();let n=0;await Promise.all([...Array(pool)].map(async()=>{while(todo.length){const p=todo.shift();R[p]=await one(p);document.getElementById('st').textContent='RUNNING '+(++n)+'/'+pages.length}}));
- let o='';if(mode==='footer'){const keys=new Set();pages.forEach(p=>Object.keys(R[p]).forEach(k=>keys.add(k)));
+ let o='';if(mode==='footer'){const bad=pages.filter(p=>R[p].none||R[p].err);bad.forEach(p=>pages.splice(pages.indexOf(p),1));if(bad.length)o+='NOT READ: '+bad.join(' ')+'\n';const keys=new Set();pages.forEach(p=>Object.keys(R[p]).forEach(k=>keys.add(k)));
   [...keys].filter(k=>!SK.test(k)).forEach(k=>{const g={};pages.forEach(p=>{const v=k in R[p]?R[p][k]:'(none)';(g[v]=g[v]||[]).push(p.replace('.html',''))});const a=Object.entries(g).sort((x,y)=>y[1].length-x[1].length);
    if(a.length>1)o+=k+': '+a.map(([v,l],i)=>'['+v+'] x'+l.length+(i?' '+l.slice(0,+(q.get('max')||12)).join(' ')+(l.length>12?' ..':''):'')).join(' | ')+'\n';else if(q.get('all'))o+=k+' = '+a[0][0]+'\n'})}
  else o=pages.slice().sort((a,b)=>(R[b].h||0)-(R[a].h||0)).map(p=>p.replace('.html','')+' '+JSON.stringify(R[p]).replace(/\\n/g,'\n')).join('\n');
