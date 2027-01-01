@@ -1,0 +1,8 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>links</title></head><body><h1 id="st">RUNNING</h1><pre id="o" style="white-space:pre-wrap"></pre><div id="x" style="position:absolute;left:0;top:0;opacity:.01"></div><script>
+const q=new URLSearchParams(location.search),r=x.attachShadow({mode:'closed'});
+const load=u=>new Promise(k=>{const [p,s]=u.split('@'),f=document.createElement('iframe');f.width=1200;f.height=800;r.appendChild(f);f.onload=()=>setTimeout(()=>k(f.contentDocument),15000);f.src='/Asifah-Analytics-C-A-V-E/asifah-analytics/'+s+'/'+p+'.html'});
+const get=d=>{d.querySelectorAll('details').forEach(x=>x.open=true);const m=new Map();d.querySelectorAll('a[href]').forEach(a=>{const h=a.getAttribute('href');m.set(h,a.textContent.trim().slice(0,60))});return m};
+Promise.all([load(q.get('a')),load(q.get('b'))]).then(([A,B])=>{const a=get(A),b=get(B);const t=B.body.textContent.replace(/\s+/g,' ');const miss=[...a].filter(([h])=>!b.has(h));
+ const norm=s=>s.replace(/[\s\u2014-]+/g,' ').replace(/[,.]/g,'').replace(/ +/g,' ').toLowerCase().trim();const bt=norm(B.body.textContent);const W=A.createTreeWalker(A.body,NodeFilter.SHOW_TEXT),lost=new Set();let n,c=0;while(n=W.nextNode()){if(n.parentElement.closest('script,style,nav,svg'))continue;const s=norm(n.nodeValue);if(s.length<12)continue;c++;if(!bt.includes(s))lost.add(n.nodeValue.trim().slice(0,160))}
+ o.textContent='links before '+a.size+' after '+b.size+'\nMISSING LINKS\n'+miss.map(x=>x.join(' | ')).join('\n')+'\nNEW LINKS '+[...b].filter(([h])=>!a.has(h)).map(x=>x[1]).join(' ; ')+'\nTEXT PIECES '+c+' NOT FOUND '+lost.size+'\n'+[...lost].join('\n');st.textContent='DONE'});
+</script></body></html>
