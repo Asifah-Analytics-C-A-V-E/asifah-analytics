@@ -262,7 +262,7 @@
     });
     var leg = document.createElement('div');
     leg.className = 'mg-leg';
-    leg.innerHTML = LOOK.tag('elevated') + LOOK.tag('high') + LOOK.tag('surge') + G.PIN_LEGEND.replace('named in a live signal', 'watched by this tracker') +
+    leg.innerHTML = LOOK.tag('elevated') + LOOK.tag('high') + LOOK.tag('surge') + G.PIN_LEGEND.replace('named in a live signal', 'watched by this tracker').replace('background:#f97316', 'background:' + COL[3]) +
       '<span style="opacity:0.8">US, NATO and Wagner forces operate across many places, so they are listed, not painted.</span>';
     el.appendChild(leg);
   }
