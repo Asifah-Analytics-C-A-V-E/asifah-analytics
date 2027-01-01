@@ -15,9 +15,6 @@
     <!-- Chart.js for sparklines -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     
-    <!-- Leaflet for Lebanon Map -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     
     <style>
         * {
@@ -972,13 +969,6 @@
             letter-spacing: 0.5px;
         }
 
-        #lebanon-map {
-            width: 100%;
-            height: 450px;
-            border-radius: 8px;
-            border: 1px solid var(--card-border);
-        }
-
         /* ============================================
            Responsive - v2.9.0: fixed extra brace
            ============================================ */
@@ -1527,6 +1517,7 @@
 <link rel="stylesheet" href="resources/asifah-standard-shell.css">
 <script src="resources/asifah-standard-shell.js" defer></script>
 <script src="resources/central-bank-line.js" defer></script>
+<script src="resources/lebanon-strike-map.js?v=1" defer></script>
 </head>
 <body>
     <!-- Loading Overlay -->
@@ -2003,10 +1994,11 @@
                 </ul>
             </div>
 
-            <!-- Lebanon Map -->
-            <div class="lebanon-map-section">
-                <h2>🗺️ Map of Lebanon</h2>
-                <div id="lebanon-map"></div>
+            <!-- Strikes and explosions by area (Jan 1 2027): resources/lebanon-strike-map.js, from the last Lebanon scan -->
+            <div class="lebanon-map-section" id="strikesCard">
+                <h2>🗺️ Map of Lebanon: strikes and explosions</h2>
+                <p data-lebanon-strikes-wait style="margin:0;color:var(--text-primary);">Loading the map…</p>
+                <div data-lebanon-strikes data-page="rhetoric-lebanon.html#strikes" hidden></div>
             </div>
 
             <!-- Knowledge Library Section -->
@@ -2618,7 +2610,6 @@ function asifahArticleDate(v, loc, opts) {
                 loadElectionNews();
                 loadCommodityExposure();
                 hideLoadingOverlay();
-                setTimeout(() => { initLebanonMap(); }, 300);
                 
             } catch (error) {
                 console.error('Error loading Lebanon data:', error);
@@ -3141,36 +3132,6 @@ function asifahArticleDate(v, loc, opts) {
                 document.getElementById('electionNewsContainer').innerHTML = 
                     '<span style="color: var(--text-secondary); font-size: 11px;">Election news unavailable</span>';
             }
-        }
-
-        // Initialize Lebanon Map (Leaflet/OpenStreetMap)
-        function initLebanonMap() {
-            const map = L.map('lebanon-map', {
-                center: [33.88, 35.50],
-                zoom: 8,
-                scrollWheelZoom: false
-            });
-            
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-                maxZoom: 18
-            }).addTo(map);
-            
-            const markers = [
-                { lat: 33.8938, lng: 35.5018, name: 'Beirut', desc: 'Capital' },
-                { lat: 33.8547, lng: 35.8623, name: 'Baalbek', desc: 'Bekaa Valley' },
-                { lat: 33.2705, lng: 35.2038, name: 'Tyre (Sour)', desc: 'South Lebanon' },
-                { lat: 34.4367, lng: 35.8497, name: 'Tripoli', desc: 'North Lebanon' },
-                { lat: 33.5630, lng: 35.3758, name: 'Sidon (Saida)', desc: 'South Lebanon' },
-                { lat: 33.8114, lng: 35.4882, name: 'BEY Airport', desc: 'Rafic Hariri Intl' },
-                { lat: 34.5893, lng: 36.0114, name: 'KYE Airport', desc: 'Rene Mouawad (Qlayaat), opened Dec 2026' }
-            ];
-            
-            markers.forEach(m => {
-                L.marker([m.lat, m.lng])
-                    .addTo(map)
-                    .bindPopup(`<strong>${m.name}</strong><br>${m.desc}`);
-            });
         }
 
         // ============================================================

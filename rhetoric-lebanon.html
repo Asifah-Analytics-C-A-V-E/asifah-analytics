@@ -1121,6 +1121,7 @@
     </style>
 <link rel="stylesheet" href="resources/asifah-standard-shell.css">
 <script src="resources/score-trend.js"></script>
+<script src="resources/lebanon-strike-map.js?v=1"></script>
 <script src="resources/asifah-standard-shell.js" defer></script>
 <script src="resources/prediction-markets.js" defer></script>
 </head>
@@ -1373,6 +1374,14 @@
         <div class="interp-confidence-note" id="soWhatNote"></div>
     </div>
 
+
+    <!-- ═══ STRIKES AND EXPLOSIONS (Jan 1 2027): a map of four areas and the list behind it ═══
+         Reads data.strike_map (lebanon_strike_map.py on the ME backend), drawn by resources/lebanon-strike-map.js.
+         The stability page shows the same map with the newest five. It sets no level. -->
+    <div id="strikes" style="display:none;">
+        <div class="if-section-title">🗺️ Strikes and explosions in Lebanon</div>
+        <div class="framework-impl-card"><div id="strikeMapCard"></div></div>
+    </div>
 
     <!-- ═══ WEAPONS WATCH (Dec 28 2026): hidden explosives inside Lebanon ═══
          Reads data.weapons_watch (lebanon_weapons_watch.py on the ME backend). It shows only
@@ -2287,7 +2296,17 @@
         }).join('');
     }
 
+    // ── Strikes and explosions (Jan 1 2027): hidden when the scan has no card ──
+    function renderStrikeMap(data) {
+        const blast = ((data.weapons_watch || {}).on) ? '#weaponsWatchWrap' : '';
+        const on = window.LebanonStrikes && LebanonStrikes.render(document.getElementById('strikeMapCard'), data.strike_map, { jump: blast });
+        document.getElementById('strikes').style.display = on ? 'block' : 'none';
+        // "See the full card" on the stability page links to #strikes, which is hidden until now.
+        if (on && location.hash === '#strikes' && !renderStrikeMap.went) { renderStrikeMap.went = true; document.getElementById('strikes').scrollIntoView(); }
+    }
+
     function renderInterpretation(data) {
+        try { renderStrikeMap(data); } catch (e) { console.warn('[Lebanon] strike map render error', e); }
         try { renderWeaponsWatch(data); } catch (e) { console.warn('[Lebanon] weapons watch render error', e); }
         renderFrameworkGates(data);   // tracker-sourced; must run before the early return
         const interp = data.interpretation;
