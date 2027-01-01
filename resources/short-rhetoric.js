@@ -34,6 +34,7 @@
   const stop = s => em(s).replace(/[.\s]*$/, '').replace(/([^?!”"])$/, '$1.').replace(/([”"])$/, '$1.');
   const KEEP = /^(?:US|UN|EU|UAE|ELN|FARC|DA|ANC|MK|PCC|RSF|OLA|ISIS|Ethiopia|Sudan|Eritrea|Egypt|Turkey|Russia|China|Israel|Abiy|Amhara|Tigray|Oromia|Colombia|Venezuela|Brazil|South|Mozambique|Zimbabwe|Lesotho|Malawi|Somalia|Djibouti|KwaZulu|Washington|Islamic|Hizballah|Gulf|Iran|Cuba)/;
   const low = s => KEEP.test(s || '') ? s : String(s || '').replace(/^./, c => c.toLowerCase());
+  const the = s => em(s).replace(/^The /, 'the ');
   const andList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
   const sentences = t => em(t).split(/(?<=[.?!][”"]?)(?<!\bU\.S\.)\s+(?=[A-Z\u00c0-\u00dd“"])/).filter(Boolean);
   const count = (n, one, many) => n + ' ' + (n === 1 ? one : many || one + 's');
@@ -90,7 +91,7 @@
     let watch = first.slice(Math.max(0, first.findIndex(isWatch) < 0 ? first.length : first.findIndex(isWatch))).join(' ').replace(/^Watch (?:for )?/, '');
     const next = take(cfg.watch) || L.filter((b, i) => i && !used.includes(i))[0] || '';
     watch = [watch, next, lasts()].filter(Boolean).join(' ');
-    if (r.home && r.home !== '--' && home.join(' ').length < 130) home.push(stop(r.home));
+    if (!cfg.spreads && r.home && r.home !== '--' && home.join(' ').length < 130) home.push(stop(r.home));
     const far = cfg.spreads ? ', if it spreads' : '';
     const rows = [['For ' + cfg.name, home.join(' ')], ['For the region' + (cfg.region && region !== r.region ? '' : far), region], [(cfg.continent || 'For the continent') + far, r.continent], ['For the world' + far, r.world], ['What to watch', watch]]
       .filter(x => x[1] && x[1] !== '--');
@@ -132,7 +133,7 @@
   const hubName = w => HUB[w.hub] || em(w.display || w.name || String(w.hub || '').replace(/_/g, ' ').replace(/\b[a-z]/g, c => c.toUpperCase()));
   function renderWheel() {
     if (!el('foldWheel')) return;
-    const R = d ? ripples() : [], lit = R.filter(r => r.lit).map(r => ({ id: r.id, name: low(r.name.replace(/^The /, 'the ')), level: num(r.level) }));
+    const R = d ? ripples() : [], lit = R.filter(r => r.lit).map(r => ({ id: r.id, name: the(r.name), level: num(r.level) }));
     (wheels || []).forEach(w => (w.spokes || []).forEach(s => { if (s.country === cfg.id && s.state === 'lit' && !lit.some(x => x.id === w.hub)) lit.push({ id: w.hub, name: hubName(w), level: num(s.level) }); }));
     lit.sort((a, b) => b.level - a.level);
     if (d && R.length) put('srRipples', R.map(r => '<details class="sr-row"><summary><span aria-hidden="true">' + esc(r.icon || '▸') + '</span><span class="sr-n">' + esc(r.name) + '<small>' + (r.lit ? 'Lit. ' : 'Quiet. ') + esc(em(r.plain)) + '</small></span>' + pill(r.level) + '</summary><div class="sr-b">' +
@@ -189,7 +190,7 @@
       : '<p class="sr-p">No event is reported as a fact this week. That does not mean calm.</p>') +
       '<h3 class="sr-sub">What the week means</h3><ul class="so-what-list">' + (d.so_what || []).map(b => row('', esc(em(b.bullet)))).join('') + '</ul>' + (both ? '<p class="sr-note">' + esc(em(both.long_text)) + '</p>' : '') + drift());
     const big = A.filter(a => a.article_count).sort((a, b) => b.article_count - a.article_count).slice(0, 3);
-    fold('foldNews', { line: ev.length ? ev.slice(0, 2).map(s => stop(cap(plainName(s.short_text)))).join(' ') + (ev.length > 2 ? ' And ' + (ev.length - 2) + ' more.' : '') : 'No event is reported as a fact. Most news: ' + andList(big.map(a => low(a.name.replace(/^The /, 'the ')))) + '.', badge: ev.length ? count(ev.length, 'REPORT') : '', tone: 'orange' });
+    fold('foldNews', { line: ev.length ? ev.slice(0, 2).map(s => stop(cap(plainName(s.short_text)))).join(' ') + (ev.length > 2 ? ' And ' + (ev.length - 2) + ' more.' : '') : 'No event is reported as a fact. Most news: ' + andList(big.map(a => the(a.name))) + '.', badge: ev.length ? ev.length + (ev.length === 1 ? ' REPORT' : ' REPORTS') : '', tone: 'orange' });
   }
 
   // ── Who Is Talking ──
@@ -209,7 +210,7 @@
     };
     put('srWho', (d.vectors_meta || []).map(v => '<h3 class="sr-sub" id="who-' + esc(v.id) + '">' + esc(v.name) + ' ' + pill(V[v.id]) + '</h3>' + v.actors.map(one).join('')).join(''));
     const big = Object.values(A).filter(a => a.article_count).sort((a, b) => b.article_count - a.article_count).slice(0, 3);
-    fold('foldWho', { line: big.length ? 'Most news: ' + big.map(a => low(a.name.replace(/^The /, 'the ')) + ' (' + a.article_count + ')').join('; ') + '. ' + count(Object.keys(A).length, 'line') + ' in all.' : 'We read no articles this time. That does not mean calm.' });
+    fold('foldWho', { line: big.length ? 'Most news: ' + big.map(a => the(a.name) + ' (' + a.article_count + ')').join('; ') + '. ' + count(Object.keys(A).length, 'line') + ' in all.' : 'We read no articles this time. That does not mean calm.' });
   }
 
   function renderHow() {
