@@ -32,8 +32,9 @@
   const em = s => String(s == null ? '' : s).replace(/\s+(?:--|\u2014)\s+/g, ', ').replace(/\s+/g, ' ').trim();
   const cap = s => String(s || '').replace(/^./, c => c.toUpperCase());
   const stop = s => em(s).replace(/[.\s]*$/, '').replace(/([^?!”"])$/, '$1.').replace(/([”"])$/, '$1.');
-  const KEEP = /^(?:US|UN|EU|UAE|ELN|FARC|DA|ANC|MK|PCC|RSF|OLA|ISIS|Ethiopia|Sudan|Eritrea|Egypt|Turkey|Russia|China|Israel|Abiy|Amhara|Tigray|Oromia|Colombia|Venezuela|Brazil|South|Mozambique|Zimbabwe|Lesotho|Malawi|Somalia|Djibouti|KwaZulu|Washington|Islamic|Hizballah|Gulf|Iran|Cuba)/;
-  const low = s => KEEP.test(s || '') ? s : String(s || '').replace(/^./, c => c.toLowerCase());
+  // A sentence that follows a label starts small. Only these words do: a name that is not in the list keeps its capital.
+  const SMALL = /^(?:A|An|Another|The|This|That|These|Those|Each|Every|Any|No|None|One|Two|Three|Four|Five|Several|Some|Many|Most|More|Few|Both|Other|Tens|Part|Shared|New|Large|It|Its|If|When|Where|There|They|In|On|At|By|For|From|After|Before|With|As|About|Access|Aid|Ambassadors|Armed|Armies|Attacks|Calls|Chrome|Civilians|Coca|Commanders|Courts|Crime|Dams|Drones|Exporters|Exports|Factories|Farms|Fighting|Gangs|Governments|Groups|Leaders|Migrants|Mines|Money|People|Police|Race|Rare|Reports|Riots|Soldiers|State|Troops|Unrest|Workers)\b(?!’s|'s)/;
+  const low = s => SMALL.test(s || '') ? s.replace(/^./, c => c.toLowerCase()) : String(s || '');
   const the = s => em(s).replace(/^The /, 'the ');
   const andList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
   const sentences = t => em(t).split(/(?<=[.?!][”"]?)(?<!\bU\.S\.)\s+(?=[A-Z\u00c0-\u00dd“"])/).filter(Boolean);
@@ -100,6 +101,7 @@
 
     const V = d.vector_levels || {};
     put('srGroups', (d.vectors_meta || []).map(v => '<a class="sr-group" href="#who-' + esc(v.id) + '"><span>' + esc(v.name) + '</span>' + pill(V[v.id]) + '</a>').join(''));
+    if (el('srGroupsTitle')) el('srGroupsTitle').hidden = false;
     const t = new Date(d.last_updated || d.scanned_at || '');
     put('srUpdated', isNaN(t) ? '' : 'Updated ' + esc(t.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })));
     put('srStatus', d.pending || !d.total_articles_scanned ? 'The first scan has not finished. It takes 3 to 5 minutes after the server restarts.' : '');
@@ -124,7 +126,7 @@
     put('srLevelMore', (rest.length ? more('The other red lines (' + rest.length + ')<small>None of these is reported this week.</small>', rest.map(lineRow).join('')) : '') +
       lineFold('Early warnings', d.early_warnings, 'sr-early').replace('<small>', '<small>They do not move the level. ') + lineFold('Ways out', d.green_lines) +
       more('Dates ahead (' + ahead.length + ')<small>' + (ahead[0] ? esc('Next: ' + (ahead[0].vague || date(ahead[0].date)) + '.') : '') + '</small>', ahead.length ? ahead.map(i => '<p><strong>' + esc(i.vague || date(i.date)) + ':</strong> ' + esc(em(i.text)) + '</p>').join('') + '<p class="sr-note">Sources: ' + esc(em(dates.sources)) + '</p>' : ''));
-    const line = [crossed.length ? 'Crossed: ' + andList(crossed.map(l => low(em(l.label)))) + '.' : 'No red line is crossed. ' + cfg.rest, near.length ? 'One outlet only: ' + andList(near.map(l => low(em(l.label)))) + '.' : ''].filter(Boolean).join(' ');
+    const line = [crossed.length ? 'Crossed: ' + andList(crossed.map(l => low(em(l.label)))) + '.' : ((d.level_explainer || {}).no_reading ? 'No fresh scan has read the red lines. ' : 'No red line is crossed. ') + cfg.rest, near.length ? 'One outlet only: ' + andList(near.map(l => low(em(l.label)))) + '.' : ''].filter(Boolean).join(' ');
     fold('foldLevel', { line: line, badge: crossed.length ? 'CROSSED' : near.length ? 'ONE OUTLET' : '', tone: crossed.length ? 'red' : 'orange', open: crossed.length > 0 });
   }
 
@@ -145,7 +147,7 @@
   // ── What the country sells (butterfly chains): the card reads its own feed, this line repeats its answer ──
   function renderGoods() {
     const c = ((goods || {}).chains || [])[0]; if (!c) return;
-    const by = s => (c.goods || []).filter(g => g.state === s).map(g => low(g.name)), cut = by('cut'), warn = by('warning'), quiet = by('quiet');
+    const by = s => (c.goods || []).filter(g => g.state === s).map(g => String(g.name || '').replace(/^./, c => c.toLowerCase())), cut = by('cut'), warn = by('warning'), quiet = by('quiet');
     fold('foldGoods', { line: c.state === 'unread' ? 'No scan has read this supply news yet.' : (cut.length ? 'The news reports a cut or a limit: ' + andList(cut) + '. ' : '') + (warn.length ? 'The news warns of a cut: ' + andList(warn) + '. ' : '') + (!cut.length && !warn.length ? 'No cut or threat is reported this week: ' + andList(quiet) + '.' : ''),
       badge: cut.length ? 'CUT' : warn.length ? 'WARNING' : '', tone: cut.length ? 'red' : 'orange' });
   }
@@ -190,7 +192,7 @@
       : '<p class="sr-p">No event is reported as a fact this week. That does not mean calm.</p>') +
       '<h3 class="sr-sub">What the week means</h3><ul class="so-what-list">' + (d.so_what || []).map(b => row('', esc(em(b.bullet)))).join('') + '</ul>' + (both ? '<p class="sr-note">' + esc(em(both.long_text)) + '</p>' : '') + drift());
     const big = A.filter(a => a.article_count).sort((a, b) => b.article_count - a.article_count).slice(0, 3);
-    fold('foldNews', { line: ev.length ? ev.slice(0, 2).map(s => stop(cap(plainName(s.short_text)))).join(' ') + (ev.length > 2 ? ' And ' + (ev.length - 2) + ' more.' : '') : 'No event is reported as a fact. Most news: ' + andList(big.map(a => the(a.name))) + '.', badge: ev.length ? ev.length + (ev.length === 1 ? ' REPORT' : ' REPORTS') : '', tone: 'orange' });
+    fold('foldNews', { line: ev.length ? ev.slice(0, 2).map(s => stop(cap(plainName(s.short_text)))).join(' ') + (ev.length > 2 ? ' And ' + (ev.length - 2) + ' more.' : '') : big.length ? 'No event is reported as a fact. Most news: ' + andList(big.map(a => the(a.name))) + '.' : 'We read no articles this time. That does not mean calm.', badge: ev.length ? ev.length + (ev.length === 1 ? ' REPORT' : ' REPORTS') : '', tone: 'orange' });
   }
 
   // ── Who Is Talking ──
