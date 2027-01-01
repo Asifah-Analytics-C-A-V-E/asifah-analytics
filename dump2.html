@@ -1,0 +1,5 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>dump</title></head><body><pre id="o">loading</pre><script>
+const q=new URLSearchParams(location.search),N=+(q.get('n')||2),L=+(q.get('l')||400);
+const cut=(v,d)=>Array.isArray(v)?(v.length>N&&d>0&&typeof v[0]=='object'&&!q.get('full')?v.slice(0,N).map(x=>cut(x,d+1)).concat('+'+(v.length-N)+' more'):v.map(x=>cut(x,d+1))):v&&typeof v=='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,/url/.test(k)?'U':cut(x,d+1)])):typeof v=='string'&&v.length>L?v.slice(0,L)+'…':v;
+fetch(q.get('u')).then(r=>r.json()).then(d=>{const ks=(q.get('k')||Object.keys(d).join(',')).split(',');const sk=(q.get('x')||'').split(',');o.textContent=ks.filter(k=>!sk.includes(k)).map(k=>'## '+k+': '+JSON.stringify(cut(k.split('.').reduce((a,b)=>a==null?a:a[b],d),0))).join('\n')+'\nDONE'}).catch(e=>{o.textContent='ERR '+e+' DONE'});
+</script></body></html>
