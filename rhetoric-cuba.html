@@ -445,6 +445,7 @@
     <div class="af-body">
         <div id="redLineItems"></div>
         <p class="cu-why" id="cuReport"></p>
+        <p class="cu-why" id="cuWatch"></p>
         <p class="cu-why" id="cuRumor"></p>
     </div>
 </details>
@@ -645,6 +646,8 @@ function foldLevel(data) {
         : '<p class="cu-p">No red line is crossed or close in this scan. A red line counts as crossed only when two or more outlets report it as a fact.</p>';
     const act = (data.level_act || {}).item;
     el('cuReport').innerHTML = act && act.title ? `<strong>The report behind the level:</strong> ${link(act.url, act.title)}${act.outlet ? ' (' + esc(act.outlet) + ')' : ''}` : '';
+    const watch = (data.so_what || {}).watch_list || [];
+    el('cuWatch').innerHTML = watch.length ? `<strong>Watch list:</strong> ${esc(watch.map(w => low(em(w)).replace(/\.$/, '')).join('; '))}.` : '';
     const line = [crossed.length ? 'Crossed: ' + andList(crossed.map(r => low(r.label))) + '.' : '', near.length ? 'Close: ' + andList(near.map(r => low(r.label))) + '.' : '', !crossed.length && rest.length ? 'Rumor only: ' + andList(rest.map(r => low(r.label))) + '.' : ''].filter(Boolean).join(' ');
     AsifahFolds.set('foldLevel', { line: line || 'No red line is crossed or close.', badge: crossed.length ? 'CROSSED' : near.length ? 'CLOSE' : '', tone: crossed.length ? 'red' : 'orange', open: !!(crossed.length || near.length) });
 }
