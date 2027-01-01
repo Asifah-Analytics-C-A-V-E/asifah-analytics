@@ -1,5 +1,7 @@
-/* Asifah Analytics -- COMMODITY GLANCE  v1.3.0  (Jan 1 2027)
+/* Asifah Analytics -- COMMODITY GLANCE  v1.4.0  (Jan 1 2027)
  *
+ * v1.4.0: the price board (price-board.js) comes first, above the chart, and replaces the
+ *   "Biggest 30-day moves" list.
  * v1.3.0: the shared words and colors (tracker-pages.js and .css).
  *
  * v1.2.1: MOBILE FIX. The sticky jump-chip strip pushed the whole page to ~713px
@@ -72,18 +74,6 @@
       '.cg-side{display:flex;flex-direction:column;gap:8px;min-width:0}' +
       '.cg-side .tv-grid.cg-side-grid{grid-template-columns:1fr}' +
       '@media (max-width:900px){.cg-row{grid-template-columns:1fr}}' +
-      '.cg-movers{border:1px solid var(--card-border,#1e3a5f);border-radius:10px;padding:10px 12px}' +
-      '.cg-mv-h{font-weight:800;font-size:0.88rem;margin-bottom:6px}' +
-      '.cg-mv{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 52px 66px;gap:6px;align-items:center;width:100%;' +
-      'background:none;border:0;border-top:1px solid rgba(127,127,127,0.15);padding:5px 0;color:inherit;font:inherit;font-size:0.8rem;cursor:pointer;text-align:left}' +
-      '.cg-mv:hover .cg-mv-n{color:#38bdf8}' +
-      '.cg-mv-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-      '.cg-mv-bar{height:7px;border-radius:4px;background:rgba(127,127,127,0.15);overflow:hidden}' +
-      '.cg-mv-bar i{display:block;height:100%;border-radius:4px}' +
-      '.cg-mv-v{font-weight:800;text-align:right;font-variant-numeric:tabular-nums}' +
-      '.cg-mv-b{font-size:0.62rem;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;text-align:right}' +
-      '.cg-mv-foot{font-size:0.7rem;opacity:0.65;margin-top:4px}' +
-      '.cg-px{font-style:normal;font-size:0.6rem;font-weight:800;letter-spacing:0.5px;text-transform:uppercase;border:1px dashed currentColor;border-radius:4px;padding:0 4px;opacity:0.75;margin-left:4px}' +
       '.cg-h{font-weight:800;font-size:0.92rem;margin-bottom:2px}' +
       '.cg-sub{font-size:0.74rem;opacity:0.75;margin-bottom:6px}' +
       '.cg-box svg{width:100%;height:auto;display:block;overflow:visible}' +
@@ -232,27 +222,6 @@
     return '';
   }
 
-  function movers(d) {
-    var top = d.pts.slice().sort(function (a, b) { return Math.abs(b.chg) - Math.abs(a.chg); }).slice(0, 6);
-    if (!top.length) return null;
-    var max = Math.max.apply(null, top.map(function (p) { return Math.abs(p.chg); })) || 1;
-    var el = document.createElement('div');
-    el.className = 'cg-movers';
-    el.id = 'cgMovers';
-    el.innerHTML = '<div class="cg-mv-h">Biggest 30-day moves</div>' + top.map(function (p) {
-      var w = Math.max(4, Math.round(Math.abs(p.chg) / max * 100)), up = p.chg >= 0;
-      return '<button type="button" class="cg-mv" data-cid="' + esc(p.cid) + '"' + (p.proxy ? ' title="Measured through ' + esc(p.proxy) + ', not the commodity price"' : '') +
-        '><span class="cg-mv-n">' + esc(p.icon + ' ' + p.name) + (p.proxy ? ' <i class="cg-px">proxy</i>' : '') + '</span>' +
-        '<span class="cg-mv-bar"><i style="width:' + w + '%;background:' + (up ? 'var(--tp-up)' : 'var(--tp-down)') + '"></i></span>' +
-        '<span class="cg-mv-v ' + LOOK.dir(up ? 1 : -1) + '">' + (up ? '+' : '') + p.chg.toFixed(1) + '%</span>' +
-        '<span class="cg-mv-b">' + LOOK.tag(BAND_KEY[p.band]) + '</span></button>';
-    }).join('') + '<div class="cg-mv-foot">Bar = size of the move. Last word = how loudly it is being reported. "proxy" = a company\'s shares or a fund, not the commodity price. Tap for the card.</div>';
-    Array.prototype.forEach.call(el.querySelectorAll('.cg-mv'), function (b) {
-      b.addEventListener('click', function () { openCard(b.getAttribute('data-cid')); });
-    });
-    return el;
-  }
-
   function read(d) {
     var g = { agree: [], flat: [], quiet: [], calm: [] };
     var px = [];
@@ -306,6 +275,7 @@
   function openCard(cid) {
     var card = document.querySelector('.commodity-card[data-commodity="' + cid + '"]');
     if (!card) return;
+    LOOK.reveal(card);
     card.scrollIntoView({ behavior: 'smooth', block: 'center' });
     card.classList.add('cg-flash');
     setTimeout(function () { card.classList.remove('cg-flash'); }, 1600);
@@ -314,16 +284,18 @@
   // The At a glance grid is drawn by the tracker voice, which loads on its own
   // clock. Put the chart there when it exists; otherwise at the top of the
   // Commodity Analysis card, so the chart never waits on the voice.
+  var raw = [];
   function place(el) {
-    ['cgBox', 'cgMovers'].forEach(function (id) {
+    ['cgBox', 'priceBoard'].forEach(function (id) {
       var old = document.getElementById(id);
       if (old) old.parentNode.removeChild(old);
     });
+    var board = window.AsifahPriceBoard && window.AsifahPriceBoard.box(raw[0], raw[1], openCard);
     var ca = document.getElementById('caCard');
     var caShown = ca && getComputedStyle(ca).display !== 'none';
     var grid = caShown && document.querySelector('#tvCard .tv-grid');
     if (grid) {
-      // chart LEFT; the voice's tiles + the movers list stacked RIGHT
+      // the price board across the top; then the chart LEFT and the voice's tiles RIGHT
       var row = document.getElementById('cgRow'), side;
       if (!row) {
         row = document.createElement('div');
@@ -339,14 +311,14 @@
         side = row.querySelector('.cg-side');
       }
       row.insertBefore(el, side);
-      var mv = last && movers(last);
-      if (mv) side.appendChild(mv);
+      if (board) row.parentNode.insertBefore(board, row);
       return true;
     }
     var exec = document.getElementById('caExecBlock');
     if (caShown && exec) exec.parentNode.insertBefore(el, exec);
     else if (ca) ca.parentNode.insertBefore(el, ca);      // analysis card hidden: never hide the chart with it
     el.style.marginBottom = '14px';
+    if (board) el.parentNode.insertBefore(board, el);
     return false;
   }
 
@@ -356,6 +328,7 @@
       var d = points(prices, pressure);
       if (!d.pts.length) return;
       last = d;
+      raw = [prices, pressure];
       var inGrid = place(box(d));
       if (!inGrid) waitForGrid();
       chips();
