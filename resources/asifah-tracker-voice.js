@@ -126,23 +126,25 @@
     // Plain status words and a colour per reading. Unknown states get a grey
     // dot and no word -- never a guessed one.
     var TONE = [
-        [/disrupt|closed|firing|active|alarm|surge|breach|evacuat|drawdown|shock|high/, '#ef4444', 'Disrupted'],
-        [/contest|elevat|warn|watch_up|stress|flinch|diverg|mixed/, '#f59e0b', 'Under watch'],
-        [/monitor|standing|long|steady/, '#38bdf8', 'Being watched'],
-        [/open|normal|calm|agree|quiet|low/, '#22c55e', 'Normal']
+        [/disrupt|closed|firing|active|alarm|surge|breach|evacuat|drawdown|shock|high/, 'var(--tp-q4,#ef4444)', 'Disrupted'],
+        [/contest|elevat|warn|watch_up|stress|flinch|diverg|mixed/, 'var(--tp-q3,#f59e0b)', 'Under watch'],
+        [/monitor|standing|long|steady/, 'var(--tp-q2,#38bdf8)', 'Being watched'],
+        [/open|normal|calm|agree|quiet|low/, 'var(--tp-q1,#22c55e)', 'Normal']
     ];
     var WORD = {disrupted: 'Disrupted', contested: 'Under watch', monitored: 'Being watched', open: 'Open',
                 firing: 'Active now', standing_watch: 'Long-running', active: 'Active now'};
     function tone(state) {
         var s = String(state || '').toLowerCase();
+        // The three tracker pages use one set of words (tracker-pages.js): a contested strait reads "Contested" everywhere.
+        var own = window.AsifahLook && /^(open|monitored|contested|disrupted)$/.test(s) ? window.AsifahLook.word(s) : '';
         for (var i = 0; i < TONE.length; i++) {
-            if (TONE[i][0].test(s)) return {c: TONE[i][1], w: WORD[s] || ''};
+            if (TONE[i][0].test(s)) return {c: TONE[i][1], w: own || WORD[s] || ''};
         }
         return {c: '#64748b', w: WORD[s] || ''};
     }
     function rank(ex) {
         var c = tone(ex.state).c;
-        return (ex.is_new ? 0 : 10) + ['#ef4444', '#f59e0b', '#38bdf8', '#22c55e', '#64748b'].indexOf(c);
+        return (ex.is_new ? 0 : 10) + TONE.map(function (t) { return t[1]; }).concat('#64748b').indexOf(c);
     }
     function firstSentence(t) {
         t = String(t || '').trim();

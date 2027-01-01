@@ -440,6 +440,7 @@ header h1 { font-family: 'Times New Roman', Times, serif; font-size: 28px; margi
 <script src="resources/market-week.js" defer></script>
 <link rel="stylesheet" href="resources/asifah-standard-shell.css">
 <link rel="stylesheet" href="resources/tracker-pages.css">
+<script src="resources/tracker-pages.js"></script>
 <script src="resources/asifah-standard-shell.js" defer></script>
 </head>
 <body data-theme="dark">
@@ -653,10 +654,11 @@ header h1 { font-family: 'Times New Roman', Times, serif; font-size: 28px; margi
                     tested only from 1992 on, because older data is missing. Exogenous shocks (9/11, COVID) are included as <strong>null cases</strong> —
                     the detector should stay quiet before them, because broad markets carry no reliable
                     pre-signal for a bolt from the blue. That is a feature, not a miss. The year strip below
-                    is the detector's entire backtested life: <span class="bs-N" style="padding:1px 5px;border-radius:3px;">N</span>ormal
-                    <span class="bs-E" style="padding:1px 5px;border-radius:3px;">E</span>levated
-                    <span class="bs-H" style="padding:1px 5px;border-radius:3px;">H</span>igh
-                    <span class="bs-C" style="padding:1px 5px;border-radius:3px;">C</span>ritical.
+                    is the detector's entire backtested life. Each number is the loudest warning that year:
+                    <span class="bs-N" style="padding:1px 5px;border-radius:3px;">1</span> Quiet,
+                    <span class="bs-E" style="padding:1px 5px;border-radius:3px;">2</span> Raised,
+                    <span class="bs-H" style="padding:1px 5px;border-radius:3px;">3</span> Heavy,
+                    <span class="bs-C" style="padding:1px 5px;border-radius:3px;">4</span> Very heavy.
                 </div>
                 <div class="bandstrip" id="bandStrip"></div>
                 <!-- Dec 27 2026: how often a fall followed an elevated month, beside normal months (track_record) -->
@@ -777,7 +779,6 @@ const GLOBAL_BENCHMARKS = {
 };
 
 
-const tierColor = { stress: '#ef4444', warning: '#eab308', stable: '#22c55e', rally: '#38bdf8' };
 const _charts = {};
 
 // Cross-detector market state -- fragility + per-theater repricing feed one headline.
@@ -857,7 +858,7 @@ function drawSpark(cid, spark, tier){
     try { if(_charts[cid]) _charts[cid].destroy(); } catch(e){}
     _charts[cid] = new Chart(ctx, {
         type:'line',
-        data:{ labels: spark.map((_,i)=>i), datasets:[{ data: spark, borderColor: tierColor[tier]||'#38bdf8', borderWidth:1.5, pointRadius:0, tension:0.3, fill:false }] },
+        data:{ labels: spark.map((_,i)=>i), datasets:[{ data: spark, borderColor: AsifahLook.css('--text-secondary'), borderWidth:1.5, pointRadius:0, tension:0.3, fill:false }] },
         options:{ plugins:{legend:{display:false},tooltip:{enabled:false}}, scales:{x:{display:false},y:{display:false}}, responsive:true, maintainAspectRatio:false }
     });
 }
@@ -877,12 +878,9 @@ const _countryRefs = {};     // ticker -> [country names that reference it]
 function statusPill(status){
     if(!status) return '';
     const s = String(status).toLowerCase();
-    const c = s === 'open' ? '#22c55e'
-            : s.indexOf('pre') === 0 ? '#f59e0b'
-            : s.indexOf('after') === 0 ? '#7c3aed' : '#6b7280';
     return '<span style="font-family:\'Courier New\',monospace;font-size:10px;font-weight:800;'
          + 'letter-spacing:1px;text-transform:uppercase;padding:3px 9px;border-radius:999px;'
-         + 'background:' + c + '22;border:1px solid ' + c + '66;color:' + c + ';">'
+         + 'border:1px solid var(--tp-empty);color:var(--text-secondary);">'
          + esc(s) + '</span>';
 }
 
@@ -904,9 +902,6 @@ function countryCardHTML(p, fp, tiles){
         }
     });
 
-    const worst = own.map(k => (tiles[k]||{}).tier)
-                     .find(t => t === 'stress') || null;
-    const accent = worst ? tierColor.stress : 'var(--accent)';
 
     let body = own.length
         ? '<div class="board-grid" style="margin-top:12px;">' +
@@ -920,7 +915,7 @@ function countryCardHTML(p, fp, tiles){
     }
 
     return '<details class="country-card" open style="border:1px solid var(--card-border);'
-         + 'border-left:3px solid ' + accent + ';border-radius:10px;padding:14px 18px;'
+         + 'border-radius:10px;padding:14px 18px;'
          + 'margin-bottom:12px;background:var(--card-bg);">'
          + '<summary style="cursor:pointer;list-style:none;display:flex;align-items:center;'
          + 'justify-content:space-between;flex-wrap:wrap;gap:10px;">'
@@ -1223,10 +1218,10 @@ function renderEpisodeRows(){
 
 function renderFragility(d){
     const band = d.band || 'normal';
-    el('fragilityScore').innerHTML = (d.composite!=null?d.composite:'—') + '<small>/ ' + band + '</small>';
+    el('fragilityScore').innerHTML = (d.composite!=null?d.composite:'—') + '<small>score</small>';
     const pill = el('fragilityBandPill');
     pill.className = 'fragility-band-pill band-'+band+'-pill';
-    pill.textContent = band.toUpperCase();
+    pill.innerHTML = AsifahLook.tag(band);
     if(d.as_of_month) el('fragilitySub').textContent = 'As of ' + d.as_of_month + ' · 10 feature classes · episodes since 1973';
     if(d.analytical_frame) el('fragilityFrame').textContent = d.analytical_frame;
 
@@ -1537,8 +1532,8 @@ async function loadBacktest(){
         const strip = el('bandStrip');
         if(bt.band_strip_by_year){
             strip.innerHTML = Object.keys(bt.band_strip_by_year).map(y=>{
-                const b = bt.band_strip_by_year[y];
-                return '<div><div class="bandstrip-cell bs-'+b+'">'+b+'</div><div class="bandstrip-year" style="text-align:center;">'+y.slice(2)+'</div></div>';
+                const b = bt.band_strip_by_year[y], w = {N:'normal',E:'elevated',H:'high',C:'critical'}[b] || '';
+                return '<div title="'+y+': '+AsifahLook.word(w)+'"><div class="bandstrip-cell bs-'+b+'">'+AsifahLook.step(w)+'</div><div class="bandstrip-year" style="text-align:center;">'+y.slice(2)+'</div></div>';
             }).join('');
         }
         const tr = bt.track_record;
@@ -1579,7 +1574,7 @@ function renderRepricing(cards){
         const instruments = (d.instruments||[]).map(ins=>{
             const chg = (ins.change_pct!=null) ? ((ins.change_pct>=0?'+':'')+Number(ins.change_pct).toFixed(2)+'%') : '—';
             const voteWord = ins.vote==='peace'?'off-ramp':ins.vote==='escalation'?'escalation':ins.vote;
-            return '<span class="reprice-ins vote-'+esc(ins.vote)+'"><span class="ri-name">'+esc(ins.name)+'</span><span class="ri-chg">'+esc(chg)+'</span><span style="opacity:0.7;">'+esc(voteWord)+'</span></span>';
+            return '<span class="reprice-ins vote-'+esc(ins.vote)+'"><span class="ri-name">'+esc(ins.name)+'</span><span class="ri-chg '+AsifahLook.dir(ins.change_pct)+'">'+esc(chg)+'</span><span style="opacity:0.7;">'+esc(voteWord)+'</span></span>';
         }).join('');
         const analog = d.episode_read ? '<div class="reprice-analog">'+esc(d.episode_read)+'</div>' : '';
         const m = d._meta || {};
@@ -1602,7 +1597,7 @@ function renderRepricing(cards){
 // -- Cross-detector headline: whichever market read is loudest leads the banner --
 function _fragilityHeadline(d){
     const band = d.band || 'normal';
-    const bandWord = {normal:'calm',elevated:'elevated',high:'high',critical:'critical'}[band]||band;
+    const bandWord = AsifahLook.word(band).toLowerCase();
     let prose = 'Endogenous market-fragility convergence reads <strong>'+bandWord+'</strong> at a composite of <strong>'+(d.composite!=null?d.composite:'—')+'</strong>';
     if(d.active_features && d.active_features.length){
         prose += ', driven by '+d.active_features.map(f=>esc(f.name.replace(/_/g,' '))).join(', ')+'.';
@@ -1610,7 +1605,7 @@ function _fragilityHeadline(d){
     if(d.historical_lag_read){ prose += ' ' + esc(d.historical_lag_read); }
     prose += ' <em>Fragility describes how dry the forest is, not whether lightning will strike.</em>';
     return { band: band, sev: {normal:1,elevated:2,high:3,critical:4}[band]||0,
-             title: 'Global market fragility: ' + band.toUpperCase(), prose: prose };
+             title: 'Global market fragility: ' + AsifahLook.word(band).toLowerCase(), prose: prose };
 }
 
 function _repricingHeadline(d){

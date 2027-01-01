@@ -424,6 +424,7 @@
 <script src="resources/prediction-markets.js" defer></script>
 <link rel="stylesheet" href="resources/asifah-standard-shell.css">
 <link rel="stylesheet" href="resources/tracker-pages.css">
+<script src="resources/tracker-pages.js"></script>
 <script src="resources/asifah-standard-shell.js" defer></script>
 </head>
 <body>
@@ -868,7 +869,6 @@ var POLAR = [
     { id:'magellan', name:'Magellan / Drake Passage', icon:'\uD83D\uDC27', partner:'panama_canal', partnerName:'Panama Canal', pair:'panama_magellan',
       why:'The south is the Panama backup. When the canal restricts transits, ships go round South America \u2014 past Argentina, Chile and Britain\'s Falklands, at the door to Antarctica.' }
 ];
-var CP_COL = { open:'#22c55e', monitored:'#eab308', contested:'#f97316', disrupted:'#ef4444' };
 function polarGatewaysHtml(postures, convergences) {
     if (!postures || !Object.keys(postures).length) return '';
     var html = '<div style="margin-top:14px;padding-top:12px;border-top:1px dashed rgba(148,163,184,.35);">' +
@@ -882,9 +882,9 @@ function polarGatewaysHtml(postures, convergences) {
         else if (coupled) read = '\u26A1 COUPLED: the ' + g.partnerName + ' and the ' + g.name + ' are both contested. The backup route is now part of the story.';
         else if (pl === 'contested' || pl === 'disrupted') read = 'The partner chokepoint (' + g.partnerName + ') is ' + pl + '; the gateway is ' + gl + '. Watch for traffic and naval moves shifting here.';
         else read = 'Gateway ' + gl + (gp.signal_count ? ' (' + gp.signal_count + ' signals)' : ' (no signals this scan)') + '; partner ' + g.partnerName + ' ' + (pl || 'unread') + '. No coupling.';
-        html += '<div style="border:1px solid rgba(148,163,184,.3);border-left:3px solid ' + (coupled ? '#f97316' : (CP_COL[gl] || '#6b7280')) + ';border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:12.5px;line-height:1.5;">' +
-            '<strong>' + g.icon + ' ' + escapeHtml(g.name) + '</strong> <span style="font-size:10px;font-weight:800;letter-spacing:1px;color:' + (CP_COL[gl] || '#9ca3af') + ';">' + escapeHtml((gl || 'unread').toUpperCase()) + '</span>' +
-            ' \u00B7 partner <span style="color:' + (CP_COL[pl] || '#9ca3af') + ';font-weight:700;">' + escapeHtml(g.partnerName) + ': ' + escapeHtml((pl || 'unread')) + '</span><br>' +
+        html += '<div style="border:1px solid rgba(148,163,184,.3);border-left:3px solid ' + AsifahLook.color(AsifahLook.step(coupled ? 'contested' : gl)) + ';border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:12.5px;line-height:1.5;">' +
+            '<strong>' + g.icon + ' ' + escapeHtml(g.name) + '</strong> ' + AsifahLook.tag(gl) +
+            ' \u00B7 partner ' + escapeHtml(g.partnerName) + ': ' + AsifahLook.tag(pl) + '<br>' +
             escapeHtml(read) + '<br><span style="opacity:.75;"><strong>So What:</strong> ' + escapeHtml(g.why) + '</span></div>';
     }
     var openIds = Object.keys(postures).filter(function (k) { return (postures[k] || {}).alert_level === 'open'; });
@@ -1046,7 +1046,7 @@ function renderTheaterAnalysis(interp) {
             convHtml += '<div class="ta-prose-block lvl-' + escapeHtml(lvl) + '">';
             convHtml += '<div class="ta-prose-label">'
                 + '<span>' + escapeHtml((c.display || label).toUpperCase()) + '</span>'
-                + '<span class="ta-prose-pill lvl-' + escapeHtml(lvl) + '">' + escapeHtml(lvl.toUpperCase()) + '</span>'
+                + AsifahLook.tag(lvl)
                 + '</div>';
             convHtml += '<div>' + escapeHtml(c.prose || '') + '</div>';
             convHtml += '</div>';
@@ -1303,7 +1303,7 @@ function renderTheaterAnalysis(interp) {
             cpHtml += '<div class="ta-prose-block lvl-' + escapeHtml(cpLvl) + '">';
             cpHtml += '<div class="ta-prose-label">'
                 + '<span>' + escapeHtml(cp.display || cpId) + '</span>'
-                + '<span class="ta-prose-pill lvl-' + escapeHtml(cpLvl) + '">' + escapeHtml(cpLvl.toUpperCase()) + '</span>'
+                + AsifahLook.tag(cpLvl)
                 + '</div>';
             cpHtml += '<div>' + escapeHtml(cp.prose || '') + '</div>';
             cpHtml += '</div>';
@@ -1342,7 +1342,7 @@ function renderTheaterAnalysis(interp) {
         thHtml += '<div class="ta-prose-block lvl-' + escapeHtml(thLvlEl) + '">';
         thHtml += '<div class="ta-prose-label">'
             + '<span>' + escapeHtml(th.display || thId) + '</span>'
-            + '<span class="ta-prose-pill lvl-' + escapeHtml(thLvlEl) + '">' + escapeHtml(thLvlEl.toUpperCase()) + '</span>'
+            + AsifahLook.tag(thLvlEl)
             + '</div>';
         thHtml += '<div>' + escapeHtml(th.prose || '') + '</div>';
         thHtml += '</div>';
@@ -1389,7 +1389,6 @@ function renderTheatres(actors, theatreGroupings, t) {
         section.id = 'theatre-' + theatre.id;
 
         var theatreActors = [];
-        var theatreScore = 0;
         // Nov 4 2026: union with the backend's own theatre list. The page list
         // had fallen behind (Argentina, Canada, Chile, Paraguay, Peru and the
         // UK were tracked but never shown).
@@ -1401,15 +1400,16 @@ function renderTheatres(actors, theatreGroupings, t) {
             var actorId = _ids[ai];
             if (actors[actorId]) {
                 theatreActors.push({ id: actorId, data: actors[actorId] });
-                theatreScore += actors[actorId].total_score || 0;
             }
         }
         theatreActors.sort(function(a, b) { return (a.data.name || '').localeCompare(b.data.name || ''); });
 
-        var theatreAlert = 'normal';
-        if (theatreScore >= 50) theatreAlert = 'surge';
-        else if (theatreScore >= 25) theatreAlert = 'high';
-        else if (theatreScore >= 10) theatreAlert = 'elevated';
+        // Jan 1 2027: a region shows its hottest country. It was the sum of every score in the
+        // region, so many quiet countries together read as a surge.
+        var hottest = theatreActors.slice().sort(function(a, b) {
+            return (AsifahLook.step(b.data.alert_level) - AsifahLook.step(a.data.alert_level)) || ((b.data.total_score || 0) - (a.data.total_score || 0));
+        })[0];
+        var theatreAlert = (hottest && hottest.data.alert_level) || 'normal';
 
         var header = document.createElement('div');
         header.className = 'theatre-header' + (theatre.id === 'global_northcom' ? ' northcom-header' : '');
@@ -1419,7 +1419,8 @@ function renderTheatres(actors, theatreGroupings, t) {
             '<span class="theatre-icon">' + theatre.icon + '</span>' +
             '<span class="theatre-label">' + theatre.label + '</span>' +
             northcomTag +
-            '<span class="theatre-score-badge alert-badge ' + theatreAlert + '">' + theatreAlert.toUpperCase() + ' \u2014 ' + theatreScore.toFixed(1) + '</span>' +
+            AsifahLook.tag(theatreAlert) +
+            (AsifahLook.step(theatreAlert) > 1 ? '<span class="theatre-hot">' + escapeHtml(hottest.data.name || '') + ' is the highest here</span>' : '') +
             '</div>' +
             '<div class="theatre-header-right">' +
             '<span class="theatre-actor-count">' + theatreActors.length + ' actors</span>' +
@@ -1463,7 +1464,7 @@ function renderTheatres(actors, theatreGroupings, t) {
                 '<span class="actor-flag">' + (actor.flag || '\uD83C\uDFF4') + '</span> ' +
                 '<span class="actor-name">' + (actor.name || id) + '</span>' +
                 '<div class="actor-tier">' + tierLabel(id, actor.tier) + '</div>' +
-                '</div><span class="alert-badge ' + (actor.alert_level || 'normal') + '">' + (actor.alert_level || 'NORMAL').toUpperCase() + '</span></div>' +
+                '</div>' + AsifahLook.tag(actor.alert_level || 'normal') + '</div>' +
                 '<div class="actor-stats">' +
                 '<div class="actor-stat"><div class="stat-value">' + (actor.signal_count || 0) + '</div><div class="stat-label">' + (t.signals || 'signals') + '</div></div>' +
                 '<div class="actor-stat"><div class="stat-value">' + (actor.total_score ? actor.total_score.toFixed(1) : '0') + '</div><div class="stat-label">' + (t.score || 'Score') + '</div></div>' +
@@ -1482,7 +1483,6 @@ function renderTheatres(actors, theatreGroupings, t) {
 function renderTargets(targets, t) {
     var grid = document.getElementById('targetGrid');
     grid.innerHTML = '';
-    var colorMap = { normal:'var(--accent-green)', elevated:'var(--accent-yellow)', high:'var(--accent-orange)', surge:'var(--accent-red)' };
     var sorted = Object.entries(targets).sort(function(a, b) { return b[1].score - a[1].score; });
     for (var i = 0; i < sorted.length; i++) {
         var name = sorted[i][0], p = sorted[i][1];
@@ -1513,7 +1513,7 @@ function renderTargets(targets, t) {
         var displayName = name.replace(/_/g,' ');
         if (displayName.toLowerCase() === 'hezbollah') displayName = 'HIZBALLAH';
         else displayName = displayName.toUpperCase();
-        card.innerHTML = '<div class="target-name">' + (p.alert_icon||'\uD83D\uDFE2') + ' ' + displayName + '</div><div style="display:flex;align-items:baseline;gap:10px"><div class="target-score" style="color:' + (colorMap[p.alert_level]||'var(--text-primary)') + '">' + (p.score ? p.score.toFixed(1) : '0') + '</div><span class="alert-badge ' + (p.alert_level||'normal') + '">' + (p.alert_label||'Normal').toUpperCase() + '</span></div><div class="target-score-label">' + t.score + ' \u00B7 ' + (p.tension_multiplier||1.0) + 'x multiplier</div>' + driversHtml;
+        card.innerHTML = '<div class="target-name">' + displayName + '</div><div style="display:flex;align-items:baseline;gap:10px"><div class="target-score">' + (p.score ? p.score.toFixed(1) : '0') + '</div>' + AsifahLook.tag(p.alert_level || 'normal') + '</div><div class="target-score-label">' + t.score + ' \u00B7 ' + (p.tension_multiplier||1.0) + 'x multiplier</div>' + driversHtml;
         grid.appendChild(card);
     }
 }

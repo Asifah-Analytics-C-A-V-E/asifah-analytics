@@ -1774,6 +1774,7 @@
 <script src="resources/commodity-glance.js" defer></script>
 <link rel="stylesheet" href="resources/asifah-standard-shell.css">
 <link rel="stylesheet" href="resources/tracker-pages.css">
+<script src="resources/tracker-pages.js"></script>
 <script src="resources/asifah-standard-shell.js" defer></script>
     <style>.leader-voices-wrapper { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 18px 20px; margin-bottom: 28px; }</style>
 </head>
@@ -2857,9 +2858,7 @@ function renderCommodityAnalysis() {
                  + (isWatch ? ' standing-watch' : '') + '">';
             html += '<div class="ca-prose-label">';
             html += '<span>' + escapeCaHtml(icon) + ' ' + escapeCaHtml(display) + '</span>';
-            html += '<span class="ca-prose-pill '
-                 + (isWatch ? 'watch' : 'lvl-' + escapeCaHtml(lvl)) + '">'
-                 + escapeCaHtml(lvl.toUpperCase()) + '</span>';
+            html += AsifahLook.tag(lvl);
             if (isWatch) {
                 html += '<span class="ca-prose-pill watch" title="'
                      + escapeCaHtml(watchReason(c))
@@ -2923,8 +2922,7 @@ function renderCommodityAnalysis() {
         rHtml += '<div class="ca-prose-label">';
         rHtml += '<span>' + escapeCaHtml(r.icon || '') + ' '
               + escapeCaHtml((r.tag || r.display || rk).toUpperCase()) + '</span>';
-        rHtml += '<span class="ca-prose-pill lvl-' + escapeCaHtml(lvl) + '">'
-              + escapeCaHtml(lvl.toUpperCase()) + '</span>';
+        rHtml += AsifahLook.tag(lvl);
         rHtml += '</div>';
         rHtml += '<div>' + escapeCaHtml(r.prose || '') + '</div>';
         rHtml += '</div>';
@@ -3376,7 +3374,7 @@ function buildCommodityCard(cid, m, sp, summary) {
     metaStrip.innerHTML = `
         <div>SIGNALS: <span class="meta-value">${sigCount}</span></div>
         <div>SCORE: <span class="meta-value">${totalScore.toFixed(1)}</span></div>
-        <div>ALERT: <span class="meta-value" style="color: var(--alert-${alertLevel}-border, var(--text-secondary))">${alertLevel.toUpperCase()}</span></div>
+        <div>NEWS: ${AsifahLook.tag(alertLevel)}</div>
     `;
     card.appendChild(metaStrip);
 
@@ -3430,11 +3428,11 @@ function renderSparkline(cid, sp) {
 
     // Theme-aware coloring
     const isLight = document.body.getAttribute('data-theme') === 'light';
-    const upColor = '#10b981';
-    const downColor = '#ef4444';
+    const upColor = AsifahLook.css('--tp-up');
+    const downColor = AsifahLook.css('--tp-down');
     const flatColor = isLight ? '#5d7ea3' : '#93c5fd';
     const lineColor = change > 1 ? upColor : change < -1 ? downColor : flatColor;
-    const fillColor = change > 1 ? 'rgba(16,185,129,0.15)' : change < -1 ? 'rgba(239,68,68,0.15)' : 'rgba(147,197,253,0.10)';
+    const fillColor = change > 1 || change < -1 ? lineColor + '26' : 'rgba(147,197,253,0.10)';
 
     chartInstances[cid] = new Chart(ctx, {
         type: 'line',
@@ -3607,7 +3605,7 @@ setInterval(() => {
 // ════════════════════════════════════════════════════════════
 (function () {
     const API = 'https://asifa-europe-backend.onrender.com/api/europe/uk/city-pulse';
-    const COL = ['#64748b', '#38bdf8', '#f59e0b', '#f97316', '#ef4444'];
+    const COL = ['var(--tp-empty)', 'var(--tp-q1)', 'var(--tp-q2)', 'var(--tp-q3)', 'var(--tp-q4)'];
     const TXT = ['L0 quiet', 'L1 routine', 'L2 busy', 'L3 corroborated', 'L4'];
     function h(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
     function u(x) { const s = String(x || '').trim(); return /^https?:\/\//i.test(s) ? h(s) : '#'; }
@@ -3621,7 +3619,7 @@ setInterval(() => {
     function lane(l) {
         const col = l.state !== 'read' ? '#64748b' : COL[Math.min(4, l.level || 0)];
         const items = (l.items || []).slice(0, 3).map(i => '<li>' + (i.event ? '⚡ ' : '') + '<a href="' + u(i.url) + '" target="_blank" rel="noopener">' + h(i.title) + '</a> <span style="opacity:.7">— ' + h(i.outlet) + '</span></li>').join('');
-        return '<div class="ld-box" style="border-left-color:' + col + ';"><b>' + h(l.label) + '</b> · <span style="color:' + col + ';font-weight:800;">' +
+        return '<div class="ld-box" style="border-left-color:' + col + ';"><b>' + h(l.label) + '</b> · <span style="font-weight:800;">' +
             (l.state !== 'read' ? 'UNREAD' : TXT[l.level || 0]) + '</span><br>' + h(em((function(x){return x.charAt(0).toUpperCase()+x.slice(1);})(String(l.sentence || '').replace(l.label + ': ', '')))) + (items ? '<ul>' + items + '</ul>' : '') + '</div>';
     }
     function render(d) {

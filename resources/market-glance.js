@@ -1,4 +1,6 @@
-/* Asifah Analytics -- MARKET GLANCE  v1.1.1  (Nov 21 2026)
+/* Asifah Analytics -- MARKET GLANCE  v1.2.0  (Jan 1 2027)
+ *
+ * v1.2.0: the shared words and colors (tracker-pages.js and .css).
  *
  * v1.1.1: MOBILE FIX. The sticky jump-chip strip pushed the whole page to ~713px
  *   wide on phones (its chips set the page min-width). contain:inline-size lets
@@ -41,7 +43,7 @@
                vol_complacency: 'Too calm (low volatility)', curve_inversion: 'Yield curve inverted',
                leader_rollover: 'Market leaders rolling over', credit_stress: 'Credit stress',
                thematic_fever: 'Chip & AI fever', global_sync: 'Markets moving together' };
-  var BAND_COL = { normal: '#10b981', elevated: '#f59e0b', high: '#f97316', critical: '#ef4444' };
+  var LOOK = window.AsifahLook;                            // the shared words and colors (tracker-pages.js)
   var FLAG_AT = 50;          // the backend flags a market at 50% of a pattern (and 2+ shared conditions)
   var FALLEN_AT = -10;       // "fallen" = 10% or more below the two-year high
   var last = { d: null, chain: null };
@@ -64,7 +66,6 @@
       '.mkg-box{border:1px solid var(--card-border,#1e3a5f);border-radius:10px;padding:12px 14px;background:rgba(56,189,248,0.04);min-width:0}' +
       '.mkg-h{font-weight:800;font-size:0.95rem;margin-bottom:2px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}' +
       '.mkg-sub{font-size:0.76rem;opacity:0.75;margin-bottom:10px}' +
-      '.mkg-pill{font-size:0.66rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:3px 10px;border-radius:999px;color:#fff}' +
       '.mkg-lights{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}' +
       '@media (max-width:640px){.mkg-lights{grid-template-columns:repeat(2,minmax(0,1fr))}}' +
       '.mkg-l{border:1px solid var(--card-border,#1e3a5f);border-radius:8px;padding:8px 8px 7px;text-align:center;font-size:0.74rem;line-height:1.3;cursor:help;min-height:62px}' +
@@ -127,8 +128,7 @@
     var el = document.createElement('div');
     el.className = 'mkg-box';
     el.id = 'mkgLights';
-    el.innerHTML = '<div class="mkg-h"><span>Ten conditions (US market)</span><span class="mkg-pill" style="background:' + (BAND_COL[band] || '#64748b') + '">' +
-      esc(band) + (d.composite != null ? ' · ' + esc(d.composite) : '') + '</span></div>' +
+    el.innerHTML = '<div class="mkg-h"><span>Ten conditions (US market)</span>' + LOOK.tag(band, null, d.composite != null ? '· score ' + d.composite : '') + '</div>' +
       '<div class="mkg-sub">What came before past crashes, measured on today’s markets. ' + nLit + ' of ' + keys.length +
       ' lit. Lit = present now; dim = quiet; dashed = no data. Hover for what each one means.</div>' +
       '<div class="mkg-lights">' + keys.map(function (k) {
@@ -178,8 +178,8 @@
     var xs = x(FLAG_AT), ys = y(FALLEN_AT), yb = H - B;
     var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Markets placed by distance from their two-year high and by how much of a past crisis pattern they share">';
     // quadrant tints: the top-right corner is the one to watch
-    s += '<rect x="' + xs + '" y="' + T + '" width="' + (W - R - xs) + '" height="' + (ys - T) + '" fill="rgba(249,115,22,0.11)"/>';
-    s += '<rect x="' + xs + '" y="' + ys + '" width="' + (W - R - xs) + '" height="' + (yb - ys) + '" fill="rgba(239,68,68,0.06)"/>';
+    s += '<rect x="' + xs + '" y="' + T + '" width="' + (W - R - xs) + '" height="' + (ys - T) + '" style="fill:var(--tp-q3)" opacity="0.12"/>';
+    s += '<rect x="' + xs + '" y="' + ys + '" width="' + (W - R - xs) + '" height="' + (yb - ys) + '" style="fill:var(--tp-q3)" opacity="0.06"/>';
     s += '<rect x="' + L + '" y="' + T + '" width="' + (xs - L) + '" height="' + (yb - T) + '" fill="rgba(127,127,127,0.04)"/>';
     s += '<line x1="' + xs + '" x2="' + xs + '" y1="' + T + '" y2="' + yb + '" stroke="currentColor" stroke-opacity="0.3" stroke-dasharray="4 4"/>';
     s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + ys + '" y2="' + ys + '" stroke="currentColor" stroke-opacity="0.3" stroke-dasharray="4 4"/>';
@@ -201,8 +201,8 @@
     var boxes = [];
     var dots = M.pts.map(function (p) { return { p: p, x: x(p.sim), y: y(p.dd), r: p.flagged ? 8 : 6.5 }; });
     dots.forEach(function (d0) {
-      var p = d0.p, col = p.flagged ? '#ef4444' : p.sim >= 40 ? '#f59e0b' : '#64748b';
-      s += '<g class="pt" data-k="' + esc(p.key) + '"><circle cx="' + d0.x + '" cy="' + d0.y + '" r="' + d0.r + '" fill="' + col + '" fill-opacity="0.92" stroke="#0b1628" stroke-width="1.5"/></g>';
+      var p = d0.p, col = LOOK.color(p.flagged ? 4 : p.sim >= 40 ? 3 : 1);
+      s += '<g class="pt" data-k="' + esc(p.key) + '"><circle cx="' + d0.x + '" cy="' + d0.y + '" r="' + d0.r + '" style="fill:' + col + ';stroke:var(--tp-card)" stroke-width="1.5"/></g>';
       boxes.push({ x1: d0.x - d0.r, x2: d0.x + d0.r, y1: d0.y - d0.r, y2: d0.y + d0.r });
     });
     function hits(b) {
@@ -247,7 +247,7 @@
     el.innerHTML = '<div class="mkg-h"><span>Markets around the world</span><span style="font-size:0.7rem;opacity:0.7;font-weight:600">' +
       M.pts.length + ' indexes · ' + M.fx.length + ' currencies · monthly closes</span></div>' +
       '<div class="mkg-sub">Each dot is a market read on its own index and currency. Up/down = how far below its two-year high; ' +
-      'right = how much of a past crisis pattern it shares (red = flagged). Tap a dot for its detail.</div>' + s +
+      'right = how much of a past crisis pattern it shares (the strongest violet = flagged). Tap a dot for its detail.</div>' + s +
       '<div class="mkg-sum">' + sum.join(' ') + '</div>' + fxH +
       '<div class="mkg-leg">A shared pattern is a set of conditions in common, not a forecast; reserves, leverage and bond stress cannot be seen in these prices.</div>' +
       '<div class="mkg-tip"></div>';
@@ -297,7 +297,7 @@
     var firing = it.state === 'firing';
     el.className = 'mkg-chain' + (firing ? ' firing' : '');
     el.innerHTML = '<div class="mkg-chain-h"><span>🔗 ' + esc(it.name || 'Chip supply chain watch') + '</span>' +
-      '<span style="font-size:0.7rem;font-weight:800;color:' + (firing ? '#f97316' : '#94a3b8') + '">' +
+      '<span style="font-size:0.7rem;font-weight:800;color:var(--text-primary)">' +
       (firing ? hot.length + ' LINKS MOVING' : 'STANDING WATCH') + '</span></div>' +
       ((it.text || it.plain) ? '<div class="mkg-chain-p">' + esc(it.text || it.plain) + '</div>' : '') +
       links.map(function (l) {
