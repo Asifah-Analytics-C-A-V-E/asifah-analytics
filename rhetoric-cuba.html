@@ -653,7 +653,7 @@ function foldTies(data) {
     el('foldTies').hidden = !rows.length;
     el('cuTies').innerHTML = rows.map(r => { const m = r.text.match(/^([^:.]{3,40}): ([\s\S]*)$/); return `<p class="cu-p">${esc(r.icon || '')} ${m ? '<strong>' + esc(m[1]) + ':</strong> ' + esc(em(m[2])) : esc(em(r.text))}</p>`; }).join('');
     const still = ['Russian', 'Chinese', 'Iranian'].filter(a => all.includes('No ' + a + ' military move in Cuba is confirmed')), moved = ['Russian', 'Chinese', 'Iranian'].filter(a => new RegExp('outlets report an? ' + a + ' military move').test(all));
-    const line = f.concat(moved.length ? 'Outlets report a ' + andList(moved) + ' military move in Cuba.' : '', still.length ? 'No ' + andList(still).replace(/ and /, ' or ') + ' military move in Cuba is confirmed.' : '').filter(Boolean).join(' ');
+    const line = f.concat(moved.length ? 'Two or more outlets report a military move in Cuba by ' + andList(moved.map(a => ({ Russian: 'Russia', Chinese: 'China', Iranian: 'Iran' }[a]))) + '.' : '', still.length ? 'No ' + andList(still).replace(/ and /, ' or ') + ' military move in Cuba is confirmed.' : '').filter(Boolean).join(' ');
     AsifahFolds.set('foldTies', { line: line || 'How other countries react.', badge: moved.length ? 'MILITARY MOVE' : f.length ? f.length + (f.length === 1 ? ' CHANGE' : ' CHANGES') : '', tone: moved.length ? 'red' : 'orange', open: moved.length > 0 });
 }
 function foldLife(data) {
