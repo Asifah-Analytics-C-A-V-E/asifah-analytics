@@ -1,5 +1,7 @@
-/* Asifah Analytics -- MILITARY GLANCE  v1.1.2  (Jan 1 2027)
+/* Asifah Analytics -- MILITARY GLANCE  v1.2.0  (Jan 1 2027)
  *
+ * v1.2.0: the shared look (tracker-pages.js and .css): Quiet, Raised, Heavy, Very heavy, in violet
+ *   with blocks. Straits keep their own words. The colors follow the Dark/Light switch.
  * v1.1.1: MOBILE FIX. The sticky jump-chip strip pushed the whole page to ~713px
  *   wide on phones (its chips set the page min-width). contain:inline-size lets
  *   the strip scroll sideways inside itself instead.
@@ -41,8 +43,9 @@
   var BAND_LVL = { open: 0, monitored: 2, contested: 3, disrupted: 4 };
   var BAND_WORD = { open: 'Open', monitored: 'Watched', contested: 'Contested', disrupted: 'Disrupted' };
   var ALERT_LVL = { normal: 0, elevated: 2, high: 3, surge: 4 };
-  var ALERT_WORD = { normal: 'Routine', elevated: 'Above normal', high: 'Heavy', surge: 'Heaviest' };
-  var COL = ['#6b7280', '#3b82f6', '#f59e0b', '#f97316', '#ef4444', '#991b1b', '#3b0764'];
+  var LOOK = window.AsifahLook;
+  // level 0 quiet, 2 raised, 3 heavy, 4 very heavy (the map and the pins use the same numbers)
+  var COL = [LOOK.color(1), LOOK.color(1), LOOK.color(2), LOOK.color(3), LOOK.color(4)];
   // actors that are not one country's territory: never tint a whole map shape for them
   var NOT_A_COUNTRY = { us: 1, nato: 1, wagner_africa: 1 };
   var ACTOR_NAME_FIX = { north_korea: 'north korea', drc: 'democratic republic of the congo',
@@ -109,20 +112,18 @@
       '.mg-tip b{display:block}' +
       '.mg-hot{border:1px solid var(--border-color,#1e3a5f);border-radius:10px;padding:10px 12px}' +
       '.mg-hot-h{font-weight:800;font-size:0.88rem;margin-bottom:6px}' +
-      '.mg-hot-r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 78px;gap:8px;align-items:center;width:100%;background:none;border:0;' +
+      '.mg-hot-r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 104px;gap:8px;align-items:center;width:100%;background:none;border:0;' +
       'border-top:1px solid rgba(127,127,127,0.15);padding:5px 0;color:inherit;font:inherit;font-size:0.8rem;cursor:pointer;text-align:left}' +
       '.mg-hot-r:hover .mg-hot-n{color:#38bdf8}' +
       '.mg-hot-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
       '.mg-bar{height:7px;border-radius:4px;background:rgba(127,127,127,0.15);overflow:hidden}.mg-bar i{display:block;height:100%;border-radius:4px}' +
-      '.mg-hot-b{font-size:0.64rem;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;text-align:right}' +
+      '.mg-hot-b{text-align:left}' +
       '.mg-foot{font-size:0.7rem;opacity:0.65;margin-top:4px}' +
       /* chokepoint strip */
       '.mg-cp-wrap{margin:18px 0 6px}' +
       '.mg-cp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}' +
       '.mg-cp{border:1px solid var(--border-color,#1e3a5f);border-left-width:4px;border-radius:9px;padding:9px 12px;background:var(--card-bg,transparent)}' +
-      '.mg-cp.open{opacity:0.72}' +
-      '.mg-cp-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:800;font-size:0.9rem}' +
-      '.mg-cp-chip{font-size:0.62rem;font-weight:800;letter-spacing:0.5px;text-transform:uppercase;padding:2px 8px;border-radius:999px;color:#fff;white-space:nowrap}' +
+            '.mg-cp-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:800;font-size:0.9rem}' +
       '.mg-cp-t{font-size:0.8rem;line-height:1.45;margin-top:4px}' +
       '.mg-cp-w{font-size:0.74rem;opacity:0.7;margin-top:3px;font-style:italic}' +
       '.mg-cp-l{margin-top:5px;display:flex;flex-wrap:wrap;gap:5px}' +
@@ -132,7 +133,7 @@
       '.mg-sm{margin:6px 0 4px;padding:7px 9px;border-radius:7px;background:rgba(127,127,127,0.07);font-size:0.76rem;line-height:1.4;cursor:help}' +
       '.mg-sm-h{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}' +
       '.mg-sm-tag{font-size:0.62rem;font-weight:800;letter-spacing:0.6px;text-transform:uppercase;padding:1px 7px;border-radius:999px;border:1px solid rgba(148,163,184,0.5);opacity:0.9}' +
-      '.mg-sm-tag.new{border-color:#ef4444;color:#ef4444}.mg-sm-tag.up{border-color:#10b981;color:#10b981}' +
+      '.mg-sm-tag.new{border-color:var(--tp-q4)}.mg-sm-tag.up{border-color:var(--tp-q2)}' +
       '.mg-sm-bar{height:7px;border-radius:4px;background:rgba(127,127,127,0.2);margin:5px 0 4px;overflow:hidden}' +
       '.mg-sm-bar span{display:block;height:100%;border-radius:4px}' +
       '.mg-sm-f{font-size:0.68rem;opacity:0.7}.mg-sm-b{font-size:0.68rem;opacity:0.85;margin-top:3px;font-style:italic}' +
@@ -220,7 +221,7 @@
     feats.forEach(function (f) {
       var a = byId[+f.id];
       s += '<path d="' + path(f) + '" stroke-width="0.4"' +
-        (a ? ' fill="' + COL[a.lvl] + '" fill-opacity="0.85" class="mg-land mg-c" data-actor="' + esc(a.id) + '"' : ' class="mg-land mg-quiet"') + '/>';
+        (a ? ' style="fill:' + COL[a.lvl] + '" class="mg-land mg-c" data-actor="' + esc(a.id) + '"' : ' class="mg-land mg-quiet"') + '/>';
     });
     // chokepoint pins via the shared pin painter
     var lv = {};
@@ -239,6 +240,9 @@
     var tip = el.querySelector('.mg-tip');
     G.bindPins(el, tip, lv);
     Array.prototype.forEach.call(el.querySelectorAll('.asf-pin'), function (g) {
+      var r = lv[g.getAttribute('data-place')], box = g.querySelector('rect'), ring = g.querySelector('circle');
+      if (r && box) box.style.fill = COL[r.level];            // the shared violet, not the L0 to L6 colors
+      if (r && ring) ring.style.stroke = COL[r.level];
       g.addEventListener('click', function () { openCp(g.getAttribute('data-place')); });
     });
     var amap = {};
@@ -247,7 +251,7 @@
       var a = amap[p.getAttribute('data-actor')];
       p.addEventListener('mousemove', function (ev) {
         var b = el.getBoundingClientRect();
-        tip.innerHTML = '<b>' + esc(a.flag + ' ' + a.name) + '</b>' + ALERT_WORD[a.band] + ' military reporting · ' + a.n +
+        tip.innerHTML = '<b>' + esc(a.flag + ' ' + a.name) + '</b>' + LOOK.word(a.band) + ' military reporting · ' + a.n +
           ' signal' + (a.n === 1 ? '' : 's') + (a.top ? '<br>' + esc(a.top.slice(0, 120)) : '');
         tip.style.display = 'block';
         tip.style.left = Math.min(ev.clientX - b.left + 14, b.width - 290) + 'px';
@@ -258,8 +262,7 @@
     });
     var leg = document.createElement('div');
     leg.className = 'mg-leg';
-    leg.innerHTML = '<span><i style="background:' + COL[2] + '"></i>Above normal</span><span><i style="background:' + COL[3] + '"></i>Heavy</span>' +
-      '<span><i style="background:' + COL[4] + '"></i>Heaviest</span>' + G.PIN_LEGEND.replace('named in a live signal', 'watched by this tracker') +
+    leg.innerHTML = LOOK.tag('elevated') + LOOK.tag('high') + LOOK.tag('surge') + G.PIN_LEGEND.replace('named in a live signal', 'watched by this tracker') +
       '<span style="opacity:0.8">US, NATO and Wagner forces operate across many places, so they are listed, not painted.</span>';
     el.appendChild(leg);
   }
@@ -275,7 +278,7 @@
     el.innerHTML = '<div class="mg-hot-h">Hottest right now</div>' + top.map(function (a) {
       return '<button type="button" class="mg-hot-r" data-theatre="' + esc(a.theatre) + '"><span class="mg-hot-n">' + esc(a.flag + ' ' + a.name) + '</span>' +
         '<span class="mg-bar"><i style="width:' + Math.max(5, Math.round(a.score / max * 100)) + '%;background:' + COL[a.lvl] + '"></i></span>' +
-        '<span class="mg-hot-b" style="color:' + COL[a.lvl] + '">' + ALERT_WORD[a.band] + '</span></button>';
+        '<span class="mg-hot-b">' + LOOK.tag(a.band) + '</span></button>';
     }).join('') + '<div class="mg-foot">Bar = weight of military reporting this scan. It measures reporting, not forces on the ground. Tap for the theatre.</div>';
     Array.prototype.forEach.call(el.querySelectorAll('.mg-hot-r'), function (b) {
       b.addEventListener('click', function () { openTheatre(b.getAttribute('data-theatre')); });
@@ -310,7 +313,7 @@
     // colour by the WORSE comparison: Bab el-Mandeb at 85% of 2025 is still a
     // third of its pre-2023 traffic, and green would hide that.
     var worst = Math.min(pct, t.long_baseline_pct != null ? t.long_baseline_pct : 100);
-    var col = worst >= 75 ? '#10b981' : worst >= 50 ? '#f59e0b' : worst >= 25 ? '#f97316' : '#ef4444';
+    var col = worst >= 75 ? COL[0] : worst >= 50 ? COL[2] : worst >= 25 ? COL[3] : COL[4];
     var wk = t.latest_date ? new Date(t.latest_date + 'T00:00:00Z').toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' }) : '';
     var d = t.standing_since ? new Date(t.standing_since + 'T00:00:00Z') : null;
     var sinceTxt = d ? d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' }) : '';
@@ -338,7 +341,7 @@
     function tile(c) {
       var col = COL[c.lvl];
       return '<div class="mg-cp ' + c.band + '" id="mgcp-' + esc(c.id) + '" style="border-left-color:' + col + '">' +
-        '<div class="mg-cp-h"><span>' + esc(c.meta.label) + '</span><span class="mg-cp-chip" style="background:' + col + '">' + BAND_WORD[c.band] + '</span></div>' +
+        '<div class="mg-cp-h"><span>' + esc(c.meta.label) + '</span>' + LOOK.tag(c.band) + '</div>' +
         shipMeter(c) +
         (c.line ? '<div class="mg-cp-t">' + esc(c.line.length > 220 ? c.line.slice(0, 217) + '…' : c.line) + '</div>' : '') +
         (c.meta.why ? '<div class="mg-cp-w">Why it matters: ' + esc(c.meta.why) + '</div>' : '') +

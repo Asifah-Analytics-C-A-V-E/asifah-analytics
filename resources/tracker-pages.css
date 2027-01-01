@@ -1,5 +1,9 @@
-/* Asifah Analytics -- TRACKER PAGES  v1.0.0  (Jan 1 2027)
+/* Asifah Analytics -- TRACKER PAGES  v1.1.0  (Jan 1 2027)
  * One file for Commodities, Military and Market Watch, loaded after the shared shell.
+ * v1.1.0: one look. Four words for how loud the reporting is (Quiet, Raised, Heavy,
+ *   Very heavy) in one violet scale with filled blocks; blue for a price that went up
+ *   and orange for one that went down; one header width; the logo stays behind the cards, not behind the data.
+ *   The words and the blocks come from resources/tracker-pages.js.
  * v1.0.0: text that could not be read in light mode (and the advisory's source line). */
 
 /* The State Department box stays dark red in both themes, so its words stay light in both. */
@@ -16,3 +20,147 @@
 .asifah-ladder-axis-title { color: #7cc4ee; font-size: 11px; }
 html[data-theme="light"] .asifah-ladder-title,
 html[data-theme="light"] .asifah-ladder-axis-title { color: #1e4f78; }
+
+/* ── The shared colors ─────────────────────────────────────────────────
+   Checked for color-blind readers in both themes. Violet is not an L0 to L6 color. */
+html body, html body[data-theme="dark"] {
+  --tp-up: #338ced; --tp-down: #e76624; --tp-up-text: #6fb1f7; --tp-down-text: #f59560;
+  --tp-q1: #5f49c4; --tp-q2: #8571e0; --tp-q3: #ab9df5; --tp-q4: #dcd6fd;
+  --tp-empty: rgba(148, 163, 184, 0.28); --tp-link: #5cc3f5; --tp-tint: rgba(171, 157, 245, 0.10); --tp-card: #0d1b2e;
+  --text-muted: #9bb3c9;
+}
+html body[data-theme="light"] {
+  --tp-up: #1f6fc4; --tp-down: #b8440f; --tp-up-text: #1a62b0; --tp-down-text: #a33c0c;
+  --tp-q1: #9085e9; --tp-q2: #7360d6; --tp-q3: #5538bd; --tp-q4: #37208a;
+  --tp-empty: rgba(71, 85, 105, 0.22); --tp-link: #0a66a0; --tp-tint: rgba(85, 56, 189, 0.07); --tp-card: #ffffff;
+  --text-muted: #4f6378; --accent: #0a6ba8; --accent-cyan: #0a6ba8; --accent-blue: #1f6fc4; --cyber-cyan: #0a6ba8;
+}
+
+/* A level: four blocks and a word. The blocks carry it with no color at all. */
+.tp-lv { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 0.72rem; font-weight: 700;
+  letter-spacing: 0; text-transform: none; font-family: inherit; color: var(--text-primary); }
+.tp-bl { display: inline-flex; gap: 2px; flex: 0 0 auto; }
+.tp-bl i { width: 5px; height: 11px; border-radius: 1.5px; background: var(--tp-empty); }
+.tp-s1 .tp-bl i.on { background: var(--tp-q1); }
+.tp-s2 .tp-bl i.on { background: var(--tp-q2); }
+.tp-s3 .tp-bl i.on { background: var(--tp-q3); }
+.tp-s4 .tp-bl i.on { background: var(--tp-q4); }
+.tp-s0 { color: var(--text-muted); font-style: italic; }
+.tp-key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 0 0 12px; padding: 8px 12px;
+  border: 1px solid var(--card-border, var(--border-color)); border-radius: 8px; font-size: 0.78rem; color: var(--text-secondary); }
+.tp-key b { color: var(--text-primary); }
+.tp-key .tp-dir { display: inline-flex; align-items: center; gap: 4px; }
+.tp-up { color: var(--tp-up-text) !important; }
+.tp-down { color: var(--tp-down-text) !important; }
+
+/* ── One header width, and solid cards so the logo does not sit behind the data ─────────────────── */
+.tv-card, .ca-card, .ta-card, .cg-box, .cg-movers, .mg-box, .mg-hot, .mg-cp, .mkg-box, .mkg-chain, .commodity-card, .nyse-tile,
+.country-card, .headline-banner, .fragility-card, .repricing-card, .library-card, .status-card, .theatre-header, .actor-card,
+.target-card { background-color: var(--tp-card) !important; background-image: none !important; }
+@media (min-width: 1200px) {
+  body.asifah-ladder-active:not(.asifah-ladder-collapsed) :is(.header, .container > header) { margin-right: -246px; max-width: 2046px; }
+  body.asifah-standardized .container { max-width: 1800px; }
+}
+.cg-chips, .mg-chips, .mkg-chips { scrollbar-width: none; }
+.cg-chips::-webkit-scrollbar, .mg-chips::-webkit-scrollbar, .mkg-chips::-webkit-scrollbar { display: none; }
+
+/* ── Plain-language read ───────────────────────────────────────────── */
+.tv-card { border-left-color: var(--tp-link) !important; }
+.tv-kicker, .tv-more, .tv-new, .tv-card details > summary { color: var(--tp-link) !important; }
+.tv-card .tv-tile > summary { color: var(--text-primary) !important; }
+.tv-card .tv-why > summary { color: var(--text-muted) !important; }
+.tv-tag { color: var(--text-primary) !important; border-color: var(--card-border, var(--border-color)) !important; opacity: 1; }
+
+/* ── Military ──────────────────────────────────────────────────────── */
+.ta-prose-block { border-left-color: var(--tp-q1); }
+.ta-prose-block.lvl-elevated, .ta-prose-block.lvl-monitored { border-left-color: var(--tp-q2); }
+.ta-prose-block.lvl-high, .ta-prose-block.lvl-contested, .ta-prose-block.lvl-active { border-left-color: var(--tp-q3); }
+.ta-prose-block.lvl-surge, .ta-prose-block.lvl-disrupted, .ta-prose-block.lvl-critical { border-left-color: var(--tp-q4); }
+.ta-prose-pill[class*="lvl-"] { background: var(--tp-tint); color: var(--text-primary); border: 1px solid var(--tp-q2); }
+.target-card.elevated { border-top: 3px solid var(--tp-q2); }
+.target-card.high { border-top: 3px solid var(--tp-q3); }
+.target-card.surge { border-top: 3px solid var(--tp-q4); }
+.target-card .target-drivers, .target-card.elevated .target-drivers, .target-card.high .target-drivers,
+.target-card.surge .target-drivers { border-left-color: var(--tp-q2) !important; }
+.target-card .target-drivers-text .driver-tag { background: var(--tp-tint) !important; border-color: var(--tp-empty) !important; color: var(--text-primary) !important; }
+.status-card[class*="alert-"] { background: var(--bg-card) !important; border-left-color: var(--tp-q3) !important; animation: none !important; box-shadow: none !important; }
+.loc-badge { background: var(--tp-tint); color: var(--text-primary); }
+.theatre-hot { font-size: 0.72rem; color: var(--text-muted); margin-left: 8px; }
+
+/* ── Commodities ───────────────────────────────────────────────────── */
+.commodity-card.tier-1, .commodity-card.tier-2, .commodity-card.tier-3 { border-top-color: var(--tp-q1); }
+.commodity-card.alert-elevated { border-top-color: var(--tp-q2); box-shadow: var(--shadow-sm); }
+.commodity-card.alert-high { border-top-color: var(--tp-q3); box-shadow: var(--shadow-sm); }
+.commodity-card.alert-surge { border-top-color: var(--tp-q4); box-shadow: var(--shadow-sm); animation: none; }
+.card-change.up, .card-change-30d .delta-up { color: var(--tp-up-text); }
+.card-change.down, .card-change-30d .delta-down { color: var(--tp-down-text); }
+.card-tier-badge.t1, .card-tier-badge.t2, .card-tier-badge.t3 { background: transparent; color: var(--text-muted); border-color: var(--tp-empty); }
+.signal-type-pill[class*="st-"] { background: var(--tp-tint); color: var(--text-secondary); border-color: var(--tp-empty); }
+.ca-prose-block.lvl-normal { border-left-color: var(--tp-q1); }
+.ca-prose-block.lvl-elevated { border-left-color: var(--tp-q2); }
+.ca-prose-block.lvl-high { border-left-color: var(--tp-q3); }
+.ca-prose-block.lvl-surge { border-left-color: var(--tp-q4); }
+.ca-prose-pill.lvl-normal, .ca-prose-pill.lvl-elevated, .ca-prose-pill.lvl-high, .ca-prose-pill.lvl-surge,
+.ca-prose-pill.watch { background: var(--tp-tint); color: var(--text-primary); border-color: var(--tp-q2); }
+.stress-chip.b-watch, .stress-chip.b-elevated, .stress-chip.b-high { background: var(--tp-tint); color: var(--text-primary); border-color: var(--tp-q2); }
+
+/* ── Market Watch ──────────────────────────────────────────────────── */
+.headline-banner.band-normal, .headline-banner.band-elevated, .headline-banner.band-high, .headline-banner.band-critical { border-color: var(--card-border); box-shadow: none; }
+.fragility-lead.band-normal { border-left-color: var(--tp-q1); }
+.fragility-lead.band-elevated { border-left-color: var(--tp-q2); }
+.fragility-lead.band-high { border-left-color: var(--tp-q3); }
+.fragility-lead.band-critical { border-left-color: var(--tp-q4); }
+.fragility-band-pill { background: var(--tp-tint) !important; color: var(--text-primary) !important; border-color: var(--tp-q2) !important; }
+.nyse-tile.tile-rally, .nyse-tile.tile-stable, .nyse-tile.tile-warning, .nyse-tile.tile-stress { border-left: 1px solid var(--card-border); }
+.nyse-tile-change.up { color: var(--tp-up-text); }
+.nyse-tile-change.down { color: var(--tp-down-text); }
+.nyse-status-pill[class*="market-"] { background: transparent; color: var(--text-secondary); border-color: var(--tp-empty); }
+.rs-good, .rs-warn, .rs-bad, .rs-mut { background: var(--tp-tint); color: var(--text-primary); border-color: var(--tp-empty); }
+.rs-warn { border-color: var(--tp-q3); }
+.rs-bad { border-color: var(--tp-q4); }
+.reprice-theater[class*="state-"] { border-left-color: var(--tp-q2); }
+.reprice-theater.state-escalation_repricing, .reprice-theater.state-offramp_contradicted { border-left-color: var(--tp-q4); }
+.reprice-ins.vote-peace, .reprice-ins.vote-escalation { background: transparent; border-color: var(--tp-empty); }
+.reprice-ins.vote-escalation { border-color: var(--tp-q3); }
+.reprice-ins.vote-peace .ri-chg, .reprice-ins.vote-escalation .ri-chg { color: var(--text-primary); }
+.reprice-ins .ri-chg.tp-up { color: var(--tp-up-text); }
+.reprice-ins .ri-chg.tp-down { color: var(--tp-down-text); }
+.bs-N { background: transparent; color: var(--text-muted); box-shadow: inset 0 0 0 1px var(--tp-empty); }
+.bs-E { background: var(--tp-q2); color: #fff; }
+.bs-H { background: var(--tp-q3); color: #14102b; }
+.bs-C { background: var(--tp-q4); color: #14102b; }
+body[data-theme="light"] .bs-H, body[data-theme="light"] .bs-C { color: #fff; }
+.mwk-pill[class] { background: var(--tp-tint) !important; color: var(--text-primary) !important; border: 1px solid var(--tp-q2); }
+.mwk-dots { color: var(--tp-q3) !important; }
+.mwk-w .bar i { background: var(--tp-down) !important; }
+.mwk-w .bar i.up { background: var(--tp-up) !important; }
+.mwk-not div { border-color: var(--tp-empty) !important; }
+.mkg-l.lit { border-color: var(--tp-q3) !important; background: var(--tp-tint) !important; }
+.mkg-l.lit .dot { background: var(--tp-q3) !important; border-color: var(--tp-q3) !important; box-shadow: none !important; }
+.mkg-world .q.hot { fill: currentColor !important; opacity: 0.85; }
+.mkg-chain.firing { border-left-color: var(--tp-q3) !important; }
+.mkg-chain-r.hot .v { color: var(--text-primary) !important; font-weight: 800; }
+.mkg-fx span.c.flag { border-color: var(--tp-q3) !important; color: var(--text-primary) !important; }
+
+/* ── Text that could not be read ───────────────────────────────────── */
+.mg-cp-l a, .mkg-chain-l a { color: var(--tp-link) !important; border-color: var(--tp-link) !important; }
+.nav-sidebar-label, .nyse-tile-ticker, .region-count, .cg-q, .ca-meta-ver, .fl-note, .fragility-frame { color: var(--text-muted) !important; fill: var(--text-muted); opacity: 1 !important; }
+.nav-btn .nav-btn-status { opacity: 1 !important; }
+.nav-btn.current-page .nav-btn-status { color: #ffd78a !important; }
+html body[data-theme="light"] .nav-btn.current-page .nav-btn-status { color: #7fe3f5 !important; }
+.region-name, .region-icon, .card-no-price-value { color: var(--text-primary) !important; opacity: 1; }
+.ca-freshness { background: transparent !important; color: var(--text-secondary) !important; border-color: var(--tp-empty) !important; }
+.ta-section-title, .ta-section-title *, .ta-section-count { color: var(--text-primary) !important; }
+.signal-weight, .signal-weight.high { background: var(--tp-tint) !important; color: var(--text-primary) !important; }
+.signal-details, .signal-details * { color: var(--text-secondary); }
+.northcom-tag { background: transparent !important; color: var(--text-secondary) !important; border-color: var(--tp-empty) !important; }
+.disclaimer-strip strong { color: var(--text-primary); }
+body[data-theme="dark"] .tab.active { color: #06121f; }
+.loading-text { color: var(--text-secondary) !important; }
+.region-block { background-color: var(--tp-card) !important; }
+.region-toggle, .asf-pf-tag { color: var(--tp-link) !important; }
+.asf-pf-tag { border-color: var(--tp-link) !important; background: transparent !important; }
+.header .refresh-btn { color: #d5f0ff; border-color: rgba(213, 240, 255, 0.6); }
+.signal-details span { color: var(--text-secondary) !important; }
+.card-meta-strip { flex-wrap: wrap; gap: 4px 12px !important; justify-content: flex-start !important; }
+.mg-leg .tp-bl i { width: 5px; height: 11px; border-radius: 1.5px; margin: 0; }

@@ -1,4 +1,6 @@
-/* Asifah Analytics -- COMMODITY GLANCE  v1.2.1  (Nov 21 2026)
+/* Asifah Analytics -- COMMODITY GLANCE  v1.3.0  (Jan 1 2027)
+ *
+ * v1.3.0: the shared words and colors (tracker-pages.js and .css).
  *
  * v1.2.1: MOBILE FIX. The sticky jump-chip strip pushed the whole page to ~713px
  *   wide on phones (its chips set the page min-width). contain:inline-size lets
@@ -45,8 +47,10 @@
 
   var MOVING_PCT = 5;                       // |30-day move| at or above this = "moving"
   var BAND = { normal: 0, elevated: 1, high: 2, surge: 3 };
-  var BAND_WORD = ['Normal', 'Elevated', 'High', 'Surge'];
-  var BAND_COL = ['#64748b', '#f59e0b', '#f97316', '#ef4444'];
+  var LOOK = window.AsifahLook;                            // the shared words and colors (tracker-pages.js)
+  var BAND_KEY = ['normal', 'elevated', 'high', 'surge'];
+  var BAND_WORD = BAND_KEY.map(LOOK.word);
+  var BAND_COL = [1, 2, 3, 4].map(LOOK.color);
   var LOUD_AT = 2;                          // high or surge = "loud"
   var last = null;
   // used only until the backend sends commodity_meta.price_proxy (B56)
@@ -157,10 +161,10 @@
     var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Commodities: news pressure against 30-day price move">';
     // quadrant shading: right half = loud, outer bands = moving
     var xLoud = L + pw / 2, yUp = y(MOVING_PCT), yDn = y(-MOVING_PCT);
-    s += '<rect x="' + xLoud + '" y="' + T + '" width="' + (pw / 2) + '" height="' + (yUp - T) + '" fill="#ef4444" opacity="0.07"/>';
-    s += '<rect x="' + xLoud + '" y="' + yDn + '" width="' + (pw / 2) + '" height="' + (T + ph - yDn) + '" fill="#ef4444" opacity="0.07"/>';
-    s += '<rect x="' + L + '" y="' + T + '" width="' + (pw / 2) + '" height="' + (yUp - T) + '" fill="#a855f7" opacity="0.09"/>';
-    s += '<rect x="' + L + '" y="' + yDn + '" width="' + (pw / 2) + '" height="' + (T + ph - yDn) + '" fill="#a855f7" opacity="0.09"/>';
+    s += '<rect x="' + xLoud + '" y="' + T + '" width="' + (pw / 2) + '" height="' + (yUp - T) + '" style="fill:var(--tp-q3)" opacity="0.10"/>';
+    s += '<rect x="' + xLoud + '" y="' + yDn + '" width="' + (pw / 2) + '" height="' + (T + ph - yDn) + '" style="fill:var(--tp-q3)" opacity="0.10"/>';
+    s += '<rect x="' + L + '" y="' + T + '" width="' + (pw / 2) + '" height="' + (yUp - T) + '" style="fill:var(--tp-up)" opacity="0.08"/>';
+    s += '<rect x="' + L + '" y="' + yDn + '" width="' + (pw / 2) + '" height="' + (T + ph - yDn) + '" style="fill:var(--tp-up)" opacity="0.08"/>';
     // axes and guides
     s += '<line x1="' + L + '" y1="' + y(0) + '" x2="' + (W - R) + '" y2="' + y(0) + '" stroke="currentColor" opacity="0.35"/>';
     s += '<line x1="' + xLoud + '" y1="' + T + '" x2="' + xLoud + '" y2="' + (T + ph) + '" stroke="currentColor" opacity="0.25" stroke-dasharray="3 3"/>';
@@ -171,7 +175,7 @@
       s += '<text class="cg-ax" x="' + (L - 5) + '" y="' + (y(v) + 3) + '" text-anchor="end">' + (v > 0 ? '+' : '') + v + '%</text>';
     });
     BAND_WORD.forEach(function (w, i) {
-      s += '<text class="cg-ax" x="' + (L + pw / 4 * (i + 0.5)) + '" y="' + (H - 18) + '" text-anchor="middle" fill="' + BAND_COL[i] + '">' + w + '</text>';
+      s += '<text class="cg-ax" x="' + (L + pw / 4 * (i + 0.5)) + '" y="' + (H - 18) + '" text-anchor="middle">' + w + '</text>';
     });
     s += '<text class="cg-ax" x="' + (L + pw / 2) + '" y="' + (H - 4) + '" text-anchor="middle">how loudly it is being reported →</text>';
     s += '<text class="cg-ax" transform="translate(10 ' + (T + ph / 2) + ') rotate(-90)" text-anchor="middle">30-day price move</text>';
@@ -195,8 +199,8 @@
     dots.slice().sort(function (a, b) { return a.p.band - b.p.band; }).forEach(function (o) {
       s += '<circle class="cg-dot" data-cid="' + esc(o.p.cid) + '" cx="' + o.cx.toFixed(1) + '" cy="' + o.cy.toFixed(1) + '" r="' + o.r +
            (o.p.proxy
-             ? '" fill="' + BAND_COL[o.p.band] + '" fill-opacity="0.08" stroke="' + BAND_COL[o.p.band] + '" stroke-width="2" stroke-dasharray="2 2"/>'
-             : '" fill="' + BAND_COL[o.p.band] + '" fill-opacity="0.85" stroke="' + (o.c === 'quiet' ? '#a855f7' : '#0d1b2e') +
+             ? '" style="fill:' + BAND_COL[o.p.band] + ';stroke:' + BAND_COL[o.p.band] + '" fill-opacity="0.08" stroke-width="2" stroke-dasharray="2 2"/>'
+             : '" style="fill:' + BAND_COL[o.p.band] + ';stroke:' + (o.c === 'quiet' ? 'var(--text-primary)' : 'var(--tp-card)') +
                '" stroke-width="' + (o.c === 'quiet' ? 2 : 1) + '"/>');
     });
     // labels: the most telling first (loud, then biggest move); each tries
@@ -239,9 +243,9 @@
       var w = Math.max(4, Math.round(Math.abs(p.chg) / max * 100)), up = p.chg >= 0;
       return '<button type="button" class="cg-mv" data-cid="' + esc(p.cid) + '"' + (p.proxy ? ' title="Measured through ' + esc(p.proxy) + ', not the commodity price"' : '') +
         '><span class="cg-mv-n">' + esc(p.icon + ' ' + p.name) + (p.proxy ? ' <i class="cg-px">proxy</i>' : '') + '</span>' +
-        '<span class="cg-mv-bar"><i style="width:' + w + '%;background:' + (up ? '#10b981' : '#ef4444') + '"></i></span>' +
-        '<span class="cg-mv-v" style="color:' + (up ? '#10b981' : '#ef4444') + '">' + (up ? '+' : '') + p.chg.toFixed(1) + '%</span>' +
-        '<span class="cg-mv-b" style="color:' + BAND_COL[p.band] + '">' + BAND_WORD[p.band] + '</span></button>';
+        '<span class="cg-mv-bar"><i style="width:' + w + '%;background:' + (up ? 'var(--tp-up)' : 'var(--tp-down)') + '"></i></span>' +
+        '<span class="cg-mv-v ' + LOOK.dir(up ? 1 : -1) + '">' + (up ? '+' : '') + p.chg.toFixed(1) + '%</span>' +
+        '<span class="cg-mv-b">' + LOOK.tag(BAND_KEY[p.band]) + '</span></button>';
     }).join('') + '<div class="cg-mv-foot">Bar = size of the move. Last word = how loudly it is being reported. "proxy" = a company\'s shares or a fund, not the commodity price. Tap for the card.</div>';
     Array.prototype.forEach.call(el.querySelectorAll('.cg-mv'), function (b) {
       b.addEventListener('click', function () { openCard(b.getAttribute('data-cid')); });
@@ -276,7 +280,7 @@
     el.innerHTML = '<div class="cg-h">Talked about vs. actually moving</div>' +
       '<div class="cg-sub">Each dot is a commodity. Right = louder reporting; up or down = its real 30-day price move. Tap a dot for its card.</div>' +
       chart(d) + '<div class="cg-read">' + read(d) + '</div>' +
-      (np.length ? '<div class="cg-noprice">Reported at elevated or above, but no public spot price to check against: ' +
+      (np.length ? '<div class="cg-noprice">The news is Raised or louder, but no public spot price exists to check it against: ' +
         esc(np.map(function (p) { return p.name + ' (' + BAND_WORD[p.band].toLowerCase() + ')'; }).join(', ')) + '.</div>' : '');
     var tip = document.createElement('div');
     tip.className = 'cg-tip';
