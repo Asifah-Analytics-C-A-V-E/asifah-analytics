@@ -14,7 +14,7 @@ function foot(d,w){const r={},f=d.querySelector(PARTS.foot);if(!f)return {none:1
  r['foot.below']=Math.round(d.documentElement.scrollHeight-(fr.bottom+w.scrollY));r['foot.bg']=getComputedStyle(f).backgroundImage.replace(/\s+/g,'');r['extra']=d.querySelector('.asifah-footer .asifah-footer-extra')?1:0;
  for(const k in PARTS){const e=f.matches(PARTS[k])?f:f.querySelector(PARTS[k]);if(!e){r[k]='missing';continue}const c=w.getComputedStyle(e);PROPS.forEach(p=>{r[k+'.'+p]=String(c[p]).replace(/, /g,',')});if(/bmc|contact|soc/.test(k)){const b=e.getBoundingClientRect();r[k+'.size']=Math.round(b.width)+'x'+Math.round(b.height)}}
  return r}
-async function one(p){const f=document.createElement('iframe');f.width=W;f.height=H;if(mode==='footer')f.setAttribute('csp',"connect-src 'none'; script-src 'self' 'unsafe-inline'; frame-src 'none'");
+async function one(p){const f=document.createElement('iframe');f.width=W;f.height=H;if(q.get('csp'))f.setAttribute('csp',"connect-src 'none'; script-src 'self' 'unsafe-inline'; frame-src 'none'");
  const done=new Promise(r=>{f.onload=r;setTimeout(r,20000)});f.src=base+p;document.body.appendChild(f);await done;const d0=f.contentDocument;let r;
  try{if(mode==='footer'){for(let i=0;i<20&&!f.contentDocument.querySelector('.asifah-footer-pill.contact');i++)await sleep(300);await sleep(wait);r=foot(f.contentDocument,f.contentWindow)}
  else{let last=0,same=0,t=Date.now();await sleep(4000);while(Date.now()-t<wait){await sleep(1000);const h=f.contentDocument.documentElement.scrollHeight;same=h===last?same+1:0;last=h;if(same>=(+q.get('same')||7))break}
