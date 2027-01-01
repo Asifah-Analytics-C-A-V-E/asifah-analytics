@@ -420,6 +420,18 @@ header h1 { font-family: 'Times New Roman', Times, serif; font-size: 28px; margi
 .bandstrip { display: flex; flex-wrap: wrap; gap: 3px; margin: 16px 0; }
 .bandstrip-cell { width: 34px; text-align: center; font-family: 'Courier New', monospace; font-size: 10px; padding: 4px 0; border-radius: 4px; }
 .bandstrip-year { font-size: 8px; color: var(--text-muted); }
+/* the S&P 500 over the yearly warnings (Jan 1 2027) */
+.bandstrip.with-line { display: block; }
+.bandstrip.with-line svg { width: 100%; height: auto; display: block; }
+.yr-key { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; font-size: 12px; margin-bottom: 8px; }
+.yr-note { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+.yax { font-size: 11px; fill: var(--text-muted); }
+.ylab { font-size: 13px; font-weight: 800; fill: var(--text-primary); paint-order: stroke; stroke: var(--tp-card); stroke-width: 4px; }
+.yl { fill: none; stroke: var(--text-primary); stroke-width: 2.5; stroke-linejoin: round; }
+.yl, .yl-halo, .yd, .ylab { pointer-events: none; }
+.yl-halo { fill: none; stroke: var(--tp-card); stroke-width: 6; stroke-linejoin: round; }
+.yd { fill: var(--text-primary); stroke: var(--tp-card); stroke-width: 2; }
+.yr rect:hover { opacity: 0.9; }
 .bs-N { background: rgba(34,197,94,0.15); color: #22c55e; }
 .bs-E { background: rgba(234,179,8,0.18); color: #eab308; }
 .bs-H { background: rgba(249,115,22,0.20); color: #f97316; }
@@ -654,11 +666,8 @@ header h1 { font-family: 'Times New Roman', Times, serif; font-size: 28px; margi
                     tested only from 1992 on, because older data is missing. Exogenous shocks (9/11, COVID) are included as <strong>null cases</strong> —
                     the detector should stay quiet before them, because broad markets carry no reliable
                     pre-signal for a bolt from the blue. That is a feature, not a miss. The year strip below
-                    is the detector's entire backtested life. Each number is the loudest warning that year:
-                    <span class="bs-N" style="padding:1px 5px;border-radius:3px;">1</span> Quiet,
-                    <span class="bs-E" style="padding:1px 5px;border-radius:3px;">2</span> Raised,
-                    <span class="bs-H" style="padding:1px 5px;border-radius:3px;">3</span> Heavy,
-                    <span class="bs-C" style="padding:1px 5px;border-radius:3px;">4</span> Very heavy.
+                    is the detector's entire backtested life. Each year shows its loudest warning, from 1 (Quiet)
+                    and 2 (Raised) to 3 (Heavy) and 4 (Very heavy).
                 </div>
                 <div class="bandstrip" id="bandStrip"></div>
                 <!-- Dec 27 2026: how often a fall followed an elevated month, beside normal months (track_record) -->
@@ -1523,14 +1532,50 @@ async function loadDetector(){
     return null;
 }
 
+// Jan 1 2027: did the warning light ever work? One column per year, shaded by the loudest warning
+// of that year, with the S&P 500 at each year's last close. The line uses a ratio scale, so equal
+// steps up are equal percent gains, and 2000 and 2008 stay visible beside today's prices.
+function yearChart(bt){
+    const band = bt.band_strip_by_year, spx = bt.spx_by_year, KEY = { N:'normal', E:'elevated', H:'high', C:'critical' };
+    const years = Object.keys(band).sort(), W = Math.max(320, Math.min(1100, (el('bandStrip').clientWidth || Math.min(700, window.innerWidth - 90)))), H = W < 500 ? 220 : 250;
+    const L = 4, R = 4, T = 26, B = 24, step = (W - L - R) / years.length;
+    const vals = years.map(y => Number(spx[y])).filter(v => v > 0), lo = Math.log(Math.min(...vals) * 0.85), hi = Math.log(Math.max(...vals) * 1.1);
+    const X = i => L + step * (i + 0.5), Y = v => T + (H - T - B) * (1 - (Math.log(v) - lo) / (hi - lo));
+    const num = v => Math.round(v).toLocaleString('en-US');
+    let s = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="S&amp;P 500 at the end of each year since '+years[0]+', over the loudest warning of each year">';
+    years.forEach((y, i) => {
+        const k = KEY[band[y]] || '', n = AsifahLook.step(k);
+        s += '<g class="yr"><title>'+y+': warning '+AsifahLook.word(k)+(spx[y] ? '. S&amp;P 500 at '+num(spx[y]) : '')+'</title>'
+           + '<rect x="'+(L + step * i + 0.75).toFixed(1)+'" y="'+T+'" width="'+(step - 1.5).toFixed(1)+'" height="'+(H - T - B)+'" style="fill:'+(n > 1 ? AsifahLook.color(n) : 'var(--tp-empty)')+'" opacity="'+(n > 1 ? 0.8 : 0.35)+'"/>';
+        if(i % (W < 500 ? 8 : 4) === 0 || i === years.length - 1 && (years.length - 1) % (W < 500 ? 8 : 4) > 2) s += '<text x="'+X(i).toFixed(1)+'" y="'+(H - 8)+'" text-anchor="middle" class="yax">'+y+'</text>';
+        s += '</g>';
+    });
+    const pts = years.map((y, i) => Number(spx[y]) > 0 ? [X(i), Y(Number(spx[y]))] : null).filter(Boolean);
+    const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('');
+    s += '<path d="'+d+'" class="yl-halo"/><path d="'+d+'" class="yl"/>';
+    const a = pts[0], z = pts[pts.length - 1];
+    s += '<circle cx="'+z[0].toFixed(1)+'" cy="'+z[1].toFixed(1)+'" r="4" class="yd"/>'
+       + '<text x="'+a[0].toFixed(1)+'" y="'+(a[1] - 10).toFixed(1)+'" class="ylab">'+num(vals[0])+'</text>'
+       + '<text x="'+(z[0] + 4).toFixed(1)+'" y="'+Math.max(14, z[1] - 10).toFixed(1)+'" text-anchor="end" class="ylab">S&amp;P 500: '+num(vals[vals.length - 1])+'</text></svg>';
+    return '<div class="yr-key"><b>Loudest warning in the year:</b>' + ['normal','elevated','high','critical'].map(v => AsifahLook.tag(v)).join('') + '</div>' + s
+        + '<div class="yr-note">The line is the S&amp;P 500 at each year’s last close. Equal steps up are equal percent gains. Tap a year for its numbers.</div>';
+}
+
 async function loadBacktest(){
     try {
         const r = await fetch(ME_BACKEND + '/api/market-blackswan/backtest');
         if(!r.ok) return;
         const bt = await r.json();
-        // Year band strip
+        // Year band strip: with the S&P 500 drawn over it when the server sends yearly closes
         const strip = el('bandStrip');
-        if(bt.band_strip_by_year){
+        if(bt.band_strip_by_year && bt.spx_by_year && Object.keys(bt.spx_by_year).length > 5){
+            strip.classList.add('with-line');
+            strip.innerHTML = yearChart(bt);
+            strip.onclick = e => {                       // a phone shows no tooltip, so a tap writes the year under the chart
+                const g = e.target.closest && e.target.closest('.yr'), t = g && g.querySelector('title');
+                if(t) strip.querySelector('.yr-note').textContent = t.textContent + '.';
+            };
+        } else if(bt.band_strip_by_year){
             strip.innerHTML = Object.keys(bt.band_strip_by_year).map(y=>{
                 const b = bt.band_strip_by_year[y], w = {N:'normal',E:'elevated',H:'high',C:'critical'}[b] || '';
                 return '<div title="'+y+': '+AsifahLook.word(w)+'"><div class="bandstrip-cell bs-'+b+'">'+AsifahLook.step(w)+'</div><div class="bandstrip-year" style="text-align:center;">'+y.slice(2)+'</div></div>';

@@ -68,7 +68,9 @@
       '.mkg-sub{font-size:0.76rem;opacity:0.75;margin-bottom:10px}' +
       '.mkg-lights{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}' +
       '@media (max-width:640px){.mkg-lights{grid-template-columns:repeat(2,minmax(0,1fr))}}' +
-      '.mkg-l{border:1px solid var(--card-border,#1e3a5f);border-radius:8px;padding:8px 8px 7px;text-align:center;font-size:0.74rem;line-height:1.3;cursor:help;min-height:62px}' +
+      '.mkg-l{border:1px solid var(--card-border,#1e3a5f);border-radius:8px;padding:8px 8px 7px;text-align:center;font-size:0.74rem;line-height:1.3;cursor:pointer;min-height:62px;background:none;color:inherit;font-family:inherit}' +
+      '.mkg-l[aria-pressed="true"]{outline:2px solid var(--tp-link);outline-offset:1px}' +
+      '.mkg-say{font-size:0.82rem;line-height:1.5;margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--tp-tint);color:var(--text-primary)}' +
       '.mkg-l .dot{display:block;width:16px;height:16px;border-radius:50%;margin:0 auto 5px;border:2px solid #475569}' +
       '.mkg-l.lit{border-color:#f97316;background:rgba(249,115,22,0.08)}.mkg-l.lit .dot{background:#f97316;border-color:#f97316;box-shadow:0 0 10px rgba(249,115,22,0.7)}' +
       '.mkg-l.unread{opacity:0.5;border-style:dashed}.mkg-l.unread .dot{border-style:dashed}' +
@@ -128,16 +130,26 @@
     var el = document.createElement('div');
     el.className = 'mkg-box';
     el.id = 'mkgLights';
-    el.innerHTML = '<div class="mkg-h"><span>Ten conditions (US market)</span>' + LOOK.tag(band, null, d.composite != null ? '· score ' + d.composite : '') + '</div>' +
+    el.innerHTML = '<div class="mkg-h"><span>' + (keys.length === 10 ? 'Ten' : keys.length) + ' conditions (US market)</span>' + LOOK.tag(band, null, d.composite != null ? '· score ' + d.composite : '') + '</div>' +
       '<div class="mkg-sub">What came before past crashes, measured on today’s markets. ' + nLit + ' of ' + keys.length +
-      ' lit. Lit = present now; dim = quiet; dashed = no data. Hover for what each one means.</div>' +
+      ' lit. Filled = present now; open = quiet; dashed = no data. Tap one to read what it means.</div>' +
       '<div class="mkg-lights">' + keys.map(function (k) {
         var f = lit[k], cls = f ? 'lit' : (unread[k] ? 'unread' : '');
         var tip = f ? ((f.plain || '') + (f.why ? ' Why it matters: ' + f.why : '')) : (unread[k] ? 'No data this cycle: unread, not calm.' : 'Quiet this cycle.');
-        return '<div class="mkg-l ' + cls + '" title="' + esc(tip) + '"><span class="dot"></span>' + esc(nice(k)) + '</div>';
-      }).join('') + '</div>' +
+        return '<button type="button" class="mkg-l ' + cls + '" aria-pressed="false" data-say="' + esc(tip) + '"><span class="dot"></span>' + esc(nice(k)) + '</button>';
+      }).join('') + '</div><div class="mkg-say" aria-live="polite" hidden></div>' +
       (d.match_trend && d.match_trend.sentence ? '<div class="mkg-trend"><b>This week:</b> ' + esc(d.match_trend.sentence) + '</div>' : '') +
       '<div class="mkg-leg">Fragility, not prophecy: these say how dry the forest is, not whether lightning strikes.</div>';
+    var say = el.querySelector('.mkg-say'), btns = el.querySelectorAll('.mkg-l');
+    Array.prototype.forEach.call(btns, function (b) {
+      b.addEventListener('click', function () {
+        var was = b.getAttribute('aria-pressed') === 'true';
+        Array.prototype.forEach.call(btns, function (x) { x.setAttribute('aria-pressed', 'false'); });
+        b.setAttribute('aria-pressed', was ? 'false' : 'true');
+        say.hidden = was;
+        say.innerHTML = was ? '' : '<b>' + esc(b.textContent) + '.</b> ' + esc(b.getAttribute('data-say'));
+      });
+    });
     return el;
   }
 

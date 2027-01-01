@@ -1,5 +1,7 @@
-/* Asifah Analytics -- MILITARY GLANCE  v1.2.0  (Jan 1 2027)
+/* Asifah Analytics -- MILITARY GLANCE  v1.3.0  (Jan 1 2027)
  *
+ * v1.3.0: the top is new (military-top.js): where the US carriers are, and the Iran signs beside it.
+ *   The news-headline ship map is gone. It marked places that headlines named, not ships.
  * v1.2.0: the shared look (tracker-pages.js and .css): Quiet, Raised, Heavy, Very heavy, in violet
  *   with blocks. Straits keep their own words. The colors follow the Dark/Light switch.
  * v1.1.1: MOBILE FIX. The sticky jump-chip strip pushed the whole page to ~713px
@@ -26,11 +28,9 @@
  *      At-a-glance boxes + "Hottest right now" (top actors).
  *   2. CHOKEPOINTS -- every watched strait as a tile, most serious first,
  *      with "what it touches" links (Hormuz -> oil, food, Oman).
- *   3. NAVAL ASSET TRACKER -- moved up from 8th place; Named-Asset Movement
- *      folds in under it. Positions come from NEWS REPORTING, and the
- *      section says so, with each report's age.
+ *   3. TRADERS' ODDS.
  *   4. THEATRES & ACTORS, then TARGET POSTURE.
- *   5. Traders' odds, the status counts and asset mix, then the signal feed.
+ *   5. The status counts and asset mix, then the signal feed.
  *   + sticky section chips.
  *
  * Display only: reads the payload the page already fetched (no new calls,
@@ -98,6 +98,7 @@
     st.textContent =
       '.mg-row{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:10px;align-items:start}' +
       '@media (max-width:900px){.mg-row{grid-template-columns:1fr}}' +
+      '.mg-main{display:flex;flex-direction:column;gap:10px;min-width:0}' +
       '.mg-side{display:flex;flex-direction:column;gap:8px;min-width:0}' +
       '.mg-side .tv-grid.mg-side-grid{grid-template-columns:1fr}' +
       '.mg-box{border:1px solid var(--border-color,#1e3a5f);border-radius:10px;padding:10px 12px;background:rgba(56,189,248,0.04);min-width:0;position:relative}' +
@@ -138,7 +139,6 @@
       '.mg-sm-bar span{display:block;height:100%;border-radius:4px}' +
       '.mg-sm-f{font-size:0.68rem;opacity:0.7}.mg-sm-b{font-size:0.68rem;opacity:0.85;margin-top:3px;font-style:italic}' +
       '.mg-cp-more{font-size:0.75rem;opacity:0.7;margin-top:6px;cursor:pointer;text-decoration:underline}' +
-      '.mg-naval-note{font-size:0.78rem;line-height:1.45;opacity:0.85;margin:0 0 10px;padding:8px 12px;border-left:3px solid #38bdf8;background:rgba(56,189,248,0.05);border-radius:6px}' +
       '.theatre-section.mg-flash{outline:3px solid #38bdf8;outline-offset:3px;border-radius:10px}' +
       /* chips */
       '.mg-chips{contain:inline-size;max-width:100%;box-sizing:border-box;position:sticky;top:0;z-index:40;display:flex;gap:6px;overflow-x:auto;padding:8px 2px;margin:0 0 14px;' +
@@ -289,6 +289,7 @@
   function openTheatre(tid) {
     var sec = document.getElementById('theatre-' + tid);
     if (!sec) return;
+    LOOK.reveal(sec);
     if (sec.classList.contains('collapsed') && typeof window.toggleTheatre === 'function') window.toggleTheatre(tid);
     sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
     sec.classList.add('mg-flash');
@@ -297,6 +298,7 @@
   function openCp(id) {
     var t = document.getElementById('mgcp-' + id);
     if (!t) return;
+    LOOK.reveal(t);
     t.scrollIntoView({ behavior: 'smooth', block: 'center' });
     t.classList.add('mg-flash');
     setTimeout(function () { t.classList.remove('mg-flash'); }, 1600);
@@ -380,28 +382,14 @@
     function put(nodes) {
       (nodes || []).forEach(function (n) { if (n) { after.parentNode.insertBefore(n, after.nextSibling); after = n; } });
     }
-    // 3. naval tracker (+ named-asset movement) right after the read & chokepoints
-    var navWrap = document.querySelector('.naval-map-section');
-    var navHead = navWrap && navWrap.previousElementSibling;
-    if (navWrap) {
-      var note = document.createElement('div');
-      note.className = 'mg-naval-note';
-      note.innerHTML = 'Positions here come from <b>news reporting</b> (USNI News, The War Zone, Naval News and defence feeds), not live tracking. ' +
-        'Each marker’s popup says how old its newest report is. A ship last reported a week ago may have moved.';
-      navWrap.insertBefore(note, navWrap.firstChild);
-      var mv = document.getElementById('taMovementSection');
-      if (mv) navWrap.appendChild(mv);
-      put([navHead && navHead.classList.contains('section-header') ? navHead : null, navWrap]);
-    }
-    // 4. traders' odds right under the naval map (Rachel, v1.0.1)
+    // 3. traders' odds right under the chokepoints
     put([document.querySelector('[data-asifah-markets="military"]')]);
-    // 5. active military actors, target posture
+    // 4. active military actors, target posture
     put(sectionOf('theatreContainer'));
     put(sectionOf('targetGrid'));
-    // 6. the counts and the asset mix
+    // 5. the counts and the asset mix
     put([document.querySelector('.status-strip')]);
     put(sectionOf('assetBar'));
-    if (window._navalMap && window._navalMap.invalidateSize) setTimeout(function () { window._navalMap.invalidateSize(); }, 80);
   }
 
   function chips() {
@@ -409,7 +397,7 @@
     var ta = document.getElementById('taCard');
     if (!ta) return;
     var T = [['Read', ta], ['Chokepoints', document.getElementById('mgChokepoints')],
-             ['Naval tracker', document.querySelector('.naval-map-section')],
+             ['Ships', document.getElementById('mtShips')],
              ["Traders' odds", document.querySelector('[data-asifah-markets="military"]')],
              ['Military actors', document.getElementById('theatreContainer')],
              ['Target posture', document.getElementById('targetGrid')],
@@ -432,9 +420,16 @@
   }
 
   function placeMap(data) {
-    ['mgMap', 'mgHot'].forEach(function (id) { var o = document.getElementById(id); if (o) o.parentNode.removeChild(o); });
+    ['mgMain', 'mgHot', 'mtSigns'].forEach(function (id) { var o = document.getElementById(id); if (o) o.parentNode.removeChild(o); });
     var grid = document.querySelector('#tvCard .tv-grid');
-    var mapEl = mapBox(data), hot = hottest(data);
+    // v1.3.0: the left column holds the ships and then the map; the Iran signs lead the right column.
+    var mapEl = document.createElement('div'), hot = hottest(data), TOP = window.AsifahMilitaryTop;
+    mapEl.className = 'mg-main';
+    mapEl.id = 'mgMain';
+    if (TOP) mapEl.appendChild(TOP.shipBox(data));
+    var signs = TOP && TOP.signBox();
+    if (signs && window.innerWidth <= 900) { mapEl.appendChild(signs); signs = null; }   // phone: right under the ships
+    mapEl.appendChild(mapBox(data));
     if (grid) {
       var row = document.getElementById('mgRow'), side;
       if (!row) {
@@ -445,11 +440,12 @@
         grid.classList.add('mg-side-grid');
       } else side = row.querySelector('.mg-side');
       row.insertBefore(mapEl, side);
-      if (hot) side.appendChild(hot);
+      if (signs) side.insertBefore(signs, side.firstChild);
+      if (hot) mapEl.appendChild(hot);                  // under the map: the right column is the longer one
       return true;
     }
     var exec = document.getElementById('taExecBlock');       // voice not in yet: sit above the summary
-    if (exec) { exec.parentNode.insertBefore(mapEl, exec); mapEl.style.marginBottom = '12px'; if (hot) exec.parentNode.insertBefore(hot, exec); }
+    if (exec) { exec.parentNode.insertBefore(mapEl, exec); mapEl.style.marginBottom = '12px'; if (signs) exec.parentNode.insertBefore(signs, exec); if (hot) exec.parentNode.insertBefore(hot, exec); }
     return false;
   }
 
