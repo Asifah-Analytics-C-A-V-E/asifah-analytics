@@ -1,5 +1,8 @@
 /*
  * asifah-level-explainer.js -- Asifah Analytics
+ * v1.3.0 -- 1 January 2027 (a page whose Bottom Line already gives the level and the
+ *           reason marks a place with data-level-line, and the sentence goes there.
+ *           The Bottom Line then leads the page)
  * v1.2.0 -- 27 December 2026 (the sentence always sits below the page header;
  *           36 pages with no h1 showed it above; Lebanon showed none, because its
  *           trend-chart request was read in place of its level)
@@ -73,6 +76,8 @@
   // itself (the shell rebuilds what is inside it, never the element), so the
   // place holds whichever script runs first, with or without an h1.
   function place(el) {
+    var slot = document.querySelector('[data-level-line]');
+    if (slot) { slot.appendChild(el); return; }
     var header = document.querySelector('header, .header');
     var column = document.querySelector('main, .container');
     if (header && header.parentNode && (!column || column.contains(header))) {

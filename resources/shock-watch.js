@@ -1,5 +1,7 @@
 /*
  * shock-watch.js -- Asifah Analytics
+ * v1.3.1 -- 1 January 2027: when the level sentence sits inside a fold (data-level-line),
+ *           the alert still goes below the header
  * v1.3.0 -- 28 December 2026 (g): three lengths. The GPI alert is short (what happened,
  *           why it matters) and links to the region's page. The region's page has the
  *           longer text and links to the country's page. The country's page has the
@@ -254,7 +256,8 @@
               : region ? document.getElementById('blufCard') || document.querySelector('.targets-grid [data-asifah-region-map]') : null;
     if (panel && panel.closest('.targets-grid')) b.style.gridColumn = '1 / -1';   // the full width of the card grid
     if (onTop && panel && panel.parentNode) { panel.parentNode.insertBefore(b, panel); return; }
-    var after = panel || document.getElementById('asifahLevelExplainer') || document.querySelector('header, .header');
+    var said = document.getElementById('asifahLevelExplainer');
+    var after = panel || (said && !said.closest('[data-level-line]') ? said : null) || document.querySelector('header, .header');
     var column = document.querySelector('main, .container');
     var above = after && column && (after.compareDocumentPosition(column) & Node.DOCUMENT_POSITION_FOLLOWING);
     if (after && after.parentNode && (!column || column.contains(after) || !above)) after.parentNode.insertBefore(b, after.nextSibling);
