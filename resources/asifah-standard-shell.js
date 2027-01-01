@@ -1174,7 +1174,7 @@
       document.body.appendChild(footer);
     }
     footer.className = 'asifah-footer';
-    // Jan 1 2027: 47 pages kept an old inline style on <footer> (a 900px strip with bigger
+    // Jan 1 2027: 51 pages kept an old inline style on <footer> (a 900px strip with bigger
     // padding). The shared stylesheet sets the size and the colours, so the inline style goes.
     footer.removeAttribute('style');
     // Nov 1 2026: a page may contribute its own block (methodology, sources, disclaimer)
