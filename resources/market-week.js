@@ -101,7 +101,7 @@
     var up = rows.filter(function (a) { return t[a[0]].r5 > 0.05; }).length, dn = rows.filter(function (a) { return t[a[0]].r5 < -0.05; }).length;
     var top = rows.slice().sort(function (a, b) { return Math.abs(num(t[b[0]].r1) || 0) - Math.abs(num(t[a[0]].r1) || 0); })[0], r1 = num(t[top[0]].r1);
     return 'Of ' + rows.length + ' markets, ' + up + ' rose and ' + dn + ' fell this week.' +
-      (r1 && Math.abs(r1) >= 1 ? ' The biggest move on the last day: ' + top[1] + ' ' + (r1 < 0 ? 'fell ' : 'rose ') + Math.abs(r1).toFixed(1) + '%.' : '');
+      (r1 && Math.abs(r1) >= 1 ? ' The biggest of their moves on the last day: ' + top[1] + ' ' + (r1 < 0 ? 'fell ' : 'rose ') + Math.abs(r1).toFixed(1) + '%.' : '');
   }
   function tile(name, big, sub) { return '<div class="mwk-t"><b>' + esc(name) + '</b><span class="v">' + esc(big) + '</span><span class="s">' + esc(sub) + '</span></div>'; }
   function across(d) {

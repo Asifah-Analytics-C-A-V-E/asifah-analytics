@@ -95,9 +95,17 @@
             minute: '2-digit', hour12: true});
     }
 
+    // With no written text, the week's item only explained what it measures. Give this week's answer.
+    function weekSays(ex) {
+        var f = ex.facts || {}, head = ex.kind === 'week' && f.headline_numbers;
+        if (!head) return '';
+        var day = f.sharp_moves_on_the_last_day || [];
+        return String(head).replace(/[.\s]*$/, '.') + (day.length ? ' On the last day alone: ' + day.join(', ') + '.' : '');
+    }
+
     function para(ex, ai) {
         var a = ai || {};
-        var text = a.what_it_means || ex.sentence || ex.plain || '';
+        var text = a.what_it_means || weekSays(ex) || ex.sentence || ex.plain || '';
         if (!text) return '';
         // The sentence already names the thing ("The Strait of Hormuz is ...");
         // only add a bold lead when the AI text does not start with the name.
@@ -154,7 +162,7 @@
     }
     function tile(ex, ai) {
         var a = ai || {};
-        var text = a.what_it_means || ex.sentence || ex.plain || '';
+        var text = a.what_it_means || weekSays(ex) || ex.sentence || ex.plain || '';
         if (!text) return '';
         var t = tone(ex.state);
         var name = String(ex.name || '').split(' /')[0];
