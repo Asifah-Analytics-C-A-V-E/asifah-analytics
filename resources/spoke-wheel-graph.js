@@ -80,7 +80,7 @@
                    isis: 'Islamic State', aq: 'al-Qaeda', hizballah: 'Hizballah', haiti_gangs: "Haiti's gangs", colombia_groups: "Colombia's armed groups",
                    cote_d_ivoire: "C\u00f4te d'Ivoire", ivory_coast: "C\u00f4te d'Ivoire" };
   // pages that exist today; anything else gets no link rather than a dead one
-  var RHETORIC = ' afghanistan argentina armenia azerbaijan belarus bolivia brazil burkina_faso canada car chile china colombia cuba cyprus dprk drc egypt el_salvador greece greenland haiti honduras hungary india iran iraq israel japan kazakhstan kuwait lebanon libya mali mexico moldova mozambique niger nigeria oman pakistan paraguay peru philippines poland qatar russia rwanda saudi_arabia somalia south_africa sudan syria taiwan turkey uae uk ukraine us venezuela vietnam yemen ';
+  var RHETORIC = ' afghanistan argentina armenia azerbaijan belarus bolivia brazil burkina_faso canada car chile china colombia cuba cyprus dprk drc egypt el_salvador ethiopia greece greenland haiti honduras hungary india iran iraq israel japan kazakhstan kuwait lebanon libya mali mexico moldova mozambique niger nigeria oman pakistan paraguay peru philippines poland qatar russia rwanda saudi_arabia somalia south_africa sudan syria taiwan turkey uae uk ukraine us venezuela vietnam yemen ';
   var STABILITY = ' albania algeria bahrain belgium bolivia brazil chad colombia cote_d_ivoire el_salvador equatorial_guinea ethiopia ghana guinea haiti honduras jordan kenya kuwait madagascar morocco mozambique nigeria panama rwanda south_africa south_sudan tanzania tunisia turkmenistan uganda ';
   var STAB_ALIAS = { south_korea: 'south-korea', ivory_coast: 'cote_d_ivoire' };
 
@@ -115,7 +115,7 @@
     resource_interest: 'resource interest', cold_peace: 'cold peace', war_economy_client: 'war-economy client',
     aligned_partner: 'aligned partner', expansion_vector: 'expansion', peer: 'another hub', sub_hub: 'sub-network',
     combat_partner: 'troops in the same fight', border_pressure: 'border and deportations', home_base: 'home base', sanctuary: 'safe haven',
-    trade_dispute: 'trade dispute', brics_partner: 'BRICS partner', legal_adversary: 'opponent in court',
+    trade_dispute: 'trade dispute', pressed_partner: 'partner under pressure', brics_partner: 'BRICS partner', legal_adversary: 'opponent in court',
     rival: 'rival', patron: 'patron'
   };
   function cls(c) {
