@@ -375,6 +375,8 @@ header h1 { font-family: 'Times New Roman', Times, serif; font-size: 28px; margi
             font-family: 'Courier New', monospace;
             line-height: 1;
         }
+        .nyse-tile-value.unread { font-size: 0.95rem; color: var(--text-muted); }
+        .nyse-tile-unit { font-size: 0.72rem; font-weight: 400; color: var(--text-muted); }
         .nyse-tile-change {
             font-size: 0.85rem;
             font-weight: 600;
@@ -437,6 +439,7 @@ header h1 { font-family: 'Times New Roman', Times, serif; font-size: 28px; margi
 <script src="resources/market-glance.js" defer></script>
 <script src="resources/market-week.js" defer></script>
 <link rel="stylesheet" href="resources/asifah-standard-shell.css">
+<link rel="stylesheet" href="resources/tracker-pages.css">
 <script src="resources/asifah-standard-shell.js" defer></script>
 </head>
 <body data-theme="dark">
@@ -723,7 +726,7 @@ const ME_BACKEND = 'https://asifah-backend.onrender.com';
 // (Nikkei/DAX/FTSE/Sensex) are injected from the detector payload separately.
 const PULSES = [
     // region keys match the five canonical site regions, alphabetical.
-    { region: 'wha',    name: 'United States', flag: '\uD83C\uDDFA\uD83C\uDDF8', backend: 'https://asifah-wha-backend.onrender.com', path: '/api/us-stability', key: 'data.nyse' },
+    { region: 'wha',    name: 'United States', flag: '\uD83C\uDDFA\uD83C\uDDF8', backend: 'https://asifah-wha-backend.onrender.com', path: '/api/us-stability', key: 'nyse' },
     { region: 'wha',    name: 'Mexico',        flag: '\uD83C\uDDF2\uD83C\uDDFD', backend: 'https://asifah-wha-backend.onrender.com', path: '/api/mexico/stability', key: 'financial_pulse' },
     { region: 'me',     name: 'Israel',        flag: '\uD83C\uDDEE\uD83C\uDDF1', backend: 'https://asifah-backend.onrender.com',     path: '/scan-israel-stability', key: 'financial_pulse' },
     { region: 'me',     name: 'Iran',          flag: '\uD83C\uDDEE\uD83C\uDDF7', backend: 'https://asifah-backend.onrender.com',     path: '/api/iran/financial-pulse', key: 'financial_pulse' },
@@ -761,14 +764,16 @@ const PULSES = [
 // Instruments priced globally rather than by any one market. Rendered once in
 // the global strip; country cards reference them by name instead of repeating
 // the tile. Keyed by the ticker each pulse reports.
+// Jan 1 2027: each line says its unit. Soybeans and coffee are quoted in US cents, so they
+// are shown in dollars (the page read 1,278.50 with no unit).
 const GLOBAL_BENCHMARKS = {
-    'BZ=F': { name: 'Brent Crude',  note: 'Global oil benchmark: a state-revenue baseline for exporters, an import bill for importers.' },
-    'CL=F': { name: 'WTI Crude',    note: 'US oil benchmark. Referenced by Mexico (Pemex formulas are WTI-linked) and Canada (its largest export to the US).' },
-    'TTF=F': { name: 'Dutch TTF Gas', note: 'European gas benchmark. Referenced by Qatar (LNG pricing into Europe).' },
+    'BZ=F': { name: 'Brent Crude',  pre: '$', unit: 'a barrel', note: 'Global oil benchmark: a state-revenue baseline for exporters, an import bill for importers.' },
+    'CL=F': { name: 'WTI Crude',    pre: '$', unit: 'a barrel', note: 'US oil benchmark. Referenced by Mexico (Pemex formulas are WTI-linked) and Canada (its largest export to the US).' },
+    'TTF=F': { name: 'Dutch TTF Gas', pre: '\u20AC', unit: 'a megawatt-hour', note: 'European gas benchmark. Referenced by Qatar (LNG pricing into Europe).' },
     // Nov 3 2026 -- the Western Hemisphere's export benchmarks, priced globally
-    'ZS=F':  { name: 'Soybeans (CBOT)', note: 'Referenced by Argentina and Brazil: their largest export, and China decides much of the price.' },
-    'HG=F':  { name: 'Copper (COMEX)',  note: 'Referenced by Chile and Peru, the world\'s two largest producers, and by the UK as the stand-in for the London Metal Exchange price.' },
-    'KC=F':  { name: 'Coffee (arabica)', note: 'Referenced by Colombia.' },
+    'ZS=F':  { name: 'Soybeans (CBOT)', pre: '$', unit: 'a bushel', cents: true, note: 'Referenced by Argentina and Brazil: their largest export, and China decides much of the price.' },
+    'HG=F':  { name: 'Copper (COMEX)',  pre: '$', unit: 'a pound', note: 'Referenced by Chile and Peru, the world\'s two largest producers, and by the UK as the stand-in for the London Metal Exchange price.' },
+    'KC=F':  { name: 'Coffee (arabica)', pre: '$', unit: 'a pound', cents: true, note: 'Referenced by Colombia.' },
 };
 
 
@@ -822,17 +827,18 @@ function dig(obj, path){ try { return path.split('.').reduce((o,k)=>o[k], obj); 
 
 function tileHTML(prefix, key, t){
     const tier = t.tier || 'stable';
-    const valNum = (t.value!=null) ? Number(t.value).toLocaleString(undefined,{maximumFractionDigits: (Math.abs(t.value)<1000?2:0)}) : 'N/A';
-    const chg = t.change_pct_24h;
+    const unread = (t.value == null || !isFinite(Number(t.value)));      // Jan 1 2027: "N/A +0.00%" read as a flat market
+    const valNum = unread ? 'No reading' : (t.pre||'') + Number(t.value).toLocaleString(undefined,{minimumFractionDigits: t.pre ? 2 : 0, maximumFractionDigits: (Math.abs(t.value)<1000?2:0)});
+    const chg = unread ? null : t.change_pct_24h;
     const chgClass = (chg>0.05)?'up':(chg<-0.05)?'down':'flat';
     let chgStr = (chg!=null) ? ((chg>=0?'+':'')+Number(chg).toFixed(2)+'%') : '—';
     // Nov 4 2026: a yield moves in basis points, not percent (UK 10-year gilt)
-    if (t.change_bp_24h != null) chgStr = (t.change_bp_24h>=0?'+':'')+Number(t.change_bp_24h).toFixed(0)+'bp';
+    if (!unread && t.change_bp_24h != null) chgStr = (t.change_bp_24h>=0?'+':'')+Number(t.change_bp_24h).toFixed(0)+'bp';
     const stale = t.stale ? ' · last known' : '';
     const cid = 'spark_'+prefix+'_'+key;
     return '<div class="nyse-tile tile-'+tier+'">'
         + '<div class="nyse-tile-header"><span class="nyse-tile-name">'+esc(t.name||key)+'</span><span class="nyse-tile-ticker">'+esc(t.ticker||'')+'</span></div>'
-        + '<div class="nyse-tile-value">'+valNum+'</div>'
+        + '<div class="nyse-tile-value'+(unread?' unread':'')+'">'+valNum+(t.unit && !unread ? ' <span class="nyse-tile-unit">'+esc(t.unit)+'</span>' : '')+'</div>'
         + '<div class="nyse-tile-change '+chgClass+'">'+chgStr+'</div>'
         + '<div class="nyse-tile-spark"><canvas id="'+cid+'"></canvas></div>'
         + '<div class="nyse-tile-meta">'+esc((t.note||t.source||'')+stale)+'</div>'
@@ -1013,7 +1019,9 @@ function renderGlobalStrip(){
         const g = GLOBAL_BENCHMARKS[tk], s = _globalSeen[tk];
         // Nov 2 2026: name the cards that lean on it (was a hand-typed list that went stale).
         const who = (_countryRefs[tk] || []).filter((v,i,a)=>a.indexOf(v)===i);
-        const t = Object.assign({}, s.tile, { name: g.name,
+        const raw = s.tile.value;
+        const t = Object.assign({}, s.tile, { name: g.name, pre: g.pre, unit: g.unit,
+            value: (g.cents && raw != null) ? Number(raw) / 100 : raw,
             note: g.note + (who.length ? ' Referenced by: ' + who.join(', ') + '.' : '') });
         return tileHTML('global', s.key, t);
     }).join('');
@@ -1664,9 +1672,12 @@ function closeMobileDrawer(){
 document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeMobileDrawer(); });
 
 document.addEventListener('DOMContentLoaded', ()=>{
-    document.documentElement.setAttribute('data-theme','dark');
-    document.body.setAttribute('data-theme','dark');
-    applyThemeButton('dark');
+    // Jan 1 2027: the page forced dark on every load, so a reader's light choice was lost here.
+    let mode = 'dark';
+    try { if (localStorage.getItem('asifah-theme') === 'light') mode = 'light'; } catch (e) {}
+    document.documentElement.setAttribute('data-theme', mode);
+    document.body.setAttribute('data-theme', mode);
+    applyThemeButton(mode);
     loadDetector();
     loadRepricing();
     loadBacktest();

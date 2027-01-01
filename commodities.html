@@ -1330,6 +1330,7 @@
             color: var(--accent-cyan);
             line-height: 1.1;
         }
+        .card-price-note { font-size: 0.74rem; line-height: 1.45; color: var(--text-secondary); margin: 2px 0 8px; }
         .card-price-unit {
             font-size: 0.6rem;
             color: var(--text-muted);
@@ -1772,6 +1773,7 @@
 <!-- Nov 15 2026: "talked about vs actually moving" chart + section chips -->
 <script src="resources/commodity-glance.js" defer></script>
 <link rel="stylesheet" href="resources/asifah-standard-shell.css">
+<link rel="stylesheet" href="resources/tracker-pages.css">
 <script src="resources/asifah-standard-shell.js" defer></script>
     <style>.leader-voices-wrapper { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 18px 20px; margin-bottom: 28px; }</style>
 </head>
@@ -1926,13 +1928,13 @@
         <div class="status-strip">
             <div class="status-card">
                 <div class="status-card-label">Commodities Tracked</div>
-                <div class="status-card-value" id="statCommodities">24</div>
+                <div class="status-card-value" id="statCommodities">—</div>
                 <div class="status-card-sub">Strategic + critical minerals</div>
             </div>
             <div class="status-card">
                 <div class="status-card-label">Country Exposure Map</div>
-                <div class="status-card-value" id="statCountries">44</div>
-                <div class="status-card-sub">5 regions · global coverage</div>
+                <div class="status-card-value" id="statCountries">—</div>
+                <div class="status-card-sub">countries whose trade we map</div>
             </div>
             <div class="status-card">
                 <div class="status-card-label">News Signals (7d)</div>
@@ -2279,13 +2281,13 @@ function toggleTheme() {
     const current = body.getAttribute('data-theme') || 'dark';
     const next = current === 'dark' ? 'light' : 'dark';
     body.setAttribute('data-theme', next);
-    localStorage.setItem('asifah_theme', next);
+    localStorage.setItem('asifah-theme', next);
     // Re-render charts to pick up new theme colors
     renderCommodityCards();
 }
 
 (function initTheme() {
-    const saved = localStorage.getItem('asifah_theme');
+    const saved = localStorage.getItem('asifah-theme');
     if (saved === 'light') document.body.setAttribute('data-theme', 'light');
 })();
 
@@ -2982,6 +2984,11 @@ function renderStatusStrip() {
         const hdr = document.getElementById('hdrCommodityCount');
         if (hdr) hdr.textContent = n;
     }
+    // Jan 1 2027 -- was a typed "44" over a map of more than 80. Count the map.
+    const ctyEl = document.getElementById('statCountries');
+    if (ctyEl && pressureData && pressureData.country_summaries) {
+        ctyEl.textContent = Object.keys(pressureData.country_summaries).filter(c => c !== 'eu').length;
+    }
     const sigEl = document.getElementById('statSignals');
     const sigSubEl = document.getElementById('statSignalsSub');
     const artEl = document.getElementById('statArticles');
@@ -3273,20 +3280,34 @@ function buildCommodityCard(cid, m, sp, summary) {
         `;
         card.appendChild(priceRow);
 
+        // Jan 1 2027: say when the line is a share or a fund, or a price true in one place only.
+        const about = (m.price_proxy ? `This line is ${escapeHtml(m.price_proxy)}.` : '')
+            + (m.price_scope ? escapeHtml(m.price_scope.note) + benchmarkLine(cid) : '');
+        if (about) {
+            const note = document.createElement('div');
+            note.className = 'card-price-note';
+            note.innerHTML = about;
+            card.appendChild(note);
+        }
+
         // Sparkline placeholder (canvas, populated by Chart.js after insert)
         const sparkWrap = document.createElement('div');
         sparkWrap.className = 'card-spark-wrap';
         sparkWrap.innerHTML = `<canvas id="spark-${cid}"></canvas>`;
         card.appendChild(sparkWrap);
     } else {
-        // Production-volume placeholder for potash etc.
+        // Jan 1 2027: potash's own sentence (Belaruskali, Canpotex) showed on every card without a price.
         const noPrice = document.createElement('div');
         noPrice.className = 'card-no-price';
+        const isPriceUnit = /^[A-Z]{3}[/]/.test(unit);
+        const lost = m.has_spot_price === true;      // a public price exists, but the source sent nothing
+        const watched = unit && !isPriceUnit ? 'We watch ' + escapeHtml(unit.split(' + ').join(' and ')) : 'We watch the news reports';
         noPrice.innerHTML = `
-            <div class="card-no-price-label">No Public Spot Price</div>
-            <div class="card-no-price-value">Production Volume + Sanctions Cycle</div>
-            <div style="margin-top:6px; font-size:0.65rem; color: var(--text-muted); line-height: 1.5;">
-                Tracked via USGS production data, Belaruskali / Uralkali / Canpotex export news, and policy events.
+            <div class="card-no-price-label">${lost ? 'No price today' : 'No free daily price'}</div>
+            <div class="card-no-price-value">${lost ? 'Our price source sent nothing' : watched}</div>
+            <div style="margin-top:6px; font-size:0.72rem; color: var(--text-muted); line-height: 1.5;">
+                ${lost ? 'This is a gap in our data, not a quiet market.'
+                       : 'We found no free daily price for this. The reports below carry the read.'}
             </div>
         `;
         card.appendChild(noPrice);
@@ -3386,6 +3407,16 @@ function buildCommodityCard(cid, m, sp, summary) {
     }
 
     return card;
+}
+
+// Jan 1 2027: the other price of a commodity that has no world price (gas in Europe).
+function benchmarkLine(cid) {
+    const b = Object.values((pricesData && pricesData.benchmarks) || {}).find(x => x && x.of === cid);
+    if (!b || b.price == null) return '';
+    const sign = { EUR: '€', USD: '$', GBP: '£' }[b.currency] || '';
+    const mo = b.change_pct_30d;
+    return ` ${escapeHtml(b.name)}: ${sign}${formatPrice(b.price)} (${escapeHtml(String(b.unit || '').replace('/', ' per '))})`
+        + (typeof mo === 'number' ? `, ${mo >= 0 ? 'up' : 'down'} ${Math.abs(mo).toFixed(1)}% in 30 days.` : '.');
 }
 
 function renderSparkline(cid, sp) {

@@ -423,6 +423,7 @@
 <script src="resources/military-glance.js" defer></script>
 <script src="resources/prediction-markets.js" defer></script>
 <link rel="stylesheet" href="resources/asifah-standard-shell.css">
+<link rel="stylesheet" href="resources/tracker-pages.css">
 <script src="resources/asifah-standard-shell.js" defer></script>
 </head>
 <body>
@@ -838,11 +839,13 @@ function toggleTheme() {
     document.documentElement.setAttribute('data-theme', next);
     document.body.setAttribute('data-theme', next);
     _applyThemeVisuals(next);
-    try { localStorage.setItem('mil-theme', next); } catch (e) {}
+    try { localStorage.setItem('asifah-theme', next); } catch (e) {}
 }
 
 function loadTheme() {
-    var saved = localStorage.getItem('mil-theme') || 'dark';
+    // Jan 1 2027: read the choice every page shares. This page kept its own and opened dark.
+    var saved = 'dark';
+    try { if (localStorage.getItem('asifah-theme') === 'light') saved = 'light'; } catch (e) {}
     document.documentElement.setAttribute('data-theme', saved);
     document.body.setAttribute('data-theme', saved);
     _applyThemeVisuals(saved);
@@ -1542,7 +1545,8 @@ function renderSignals(signals, t) {
         var isEvac = sig.asset === 'base_evacuation';
         item.className = 'signal-item' + (isEvac ? ' evac-signal' : '');
         var wc = sig.weight >= 5.0 ? 'critical' : sig.weight >= 3.0 ? 'high' : '';
-        var pd = sig.published ? new Date(sig.published).toLocaleDateString() : '';
+        var pt = sig.published ? new Date(sig.published) : null;       // some feeds send a date no browser can read
+        var pd = pt && !isNaN(pt) ? pt.toLocaleDateString() : '';
         var locInfo = '';
         if (sig.hotspot_location && sig.location_multiplier > 1) {
             locInfo = '<span style="color:var(--accent-orange);font-size:0.6rem">\u00B7 ' + sig.hotspot_location + ' ' + sig.location_multiplier + 'x</span>';
