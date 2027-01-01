@@ -1,6 +1,6 @@
 /* Asifah Analytics -- SHORT RHETORIC PAGE, the script  v1.0.0  (Jan 1 2027)
  *
- * Rachel, Jan 1 2027: the Bottom Line and the So What lead every rhetoric page. This file fills one
+ * Site owner's rule, Jan 1 2027: the Bottom Line and the So What lead every rhetoric page. This file fills one
  * layout for the country pages that share a tracker engine, so a fix here reaches all of them:
  *     level + Bottom Line, So What, the groups, then folds (resources/page-folds.js).
  *
