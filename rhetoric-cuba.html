@@ -570,7 +570,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const em = s => String(s == null ? '' : s).replace(/\s+(?:--|\u2014)\s+/g, ', ');
 const num = n => Math.max(0, Math.min(6, Number(n) || 0));
 const cap = s => String(s || '').replace(/^./, c => c.toUpperCase());
-const low = s => /^(US|U\.S\.|Cuba|Russia|China|Iran|Havana|Washington|Ra\u00fal)/.test(s || '') ? s : String(s || '').replace(/^./, c => c.toLowerCase());
+const low = s => /^(US|UN|OAS|U\.S\.|Cuba|Russia|China|Iran|Havana|Washington|Brazil|Mexico|Venezuela|Nicaragua|Guant|Florida|Ra\u00fal)/.test(s || '') ? s : String(s || '').replace(/^./, c => c.toLowerCase());
 const andList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 const sentences = t => em(t).split(/(?<=[.?!])(?<!\bU\.S\.)\s+(?=[A-Z\u00c0-\u00dd])/).filter(Boolean);
 const pill = (n, word) => `<span class="cu-pill cu-l${num(n)}">L${num(n)} ${esc(word || LEVELS[num(n)])}</span>`;
@@ -680,7 +680,7 @@ function foldNext(data) {
     const past = pastRows(data);
     el('cuPast').innerHTML = past.length ? '<h3 class="cu-sub">Past patterns</h3>' + past.map(t => `<p class="cu-why">🕰️ ${esc(em(t.replace(/^Past pattern: /, '')))}</p>`).join('') : '';
     el('vzpNote').textContent = em(vp.not_implied);
-    AsifahFolds.set('foldNext', { line: `${vp.in_place} of ${vp.total} steps are in place. ` + (done.length ? `Final steps confirmed: ${andList(done.map(name))}.` : 'No final step is confirmed.') + (once.length ? ` One outlet only: ${andList(once.map(name))}.` : ''),
+    AsifahFolds.set('foldNext', { line: `${vp.in_place} of ${vp.total} steps are in place. ` + (done.length ? `Final steps confirmed: ${done.map(name).join('; ')}.` : 'No final step is confirmed.') + (once.length ? ` One outlet only: ${once.map(name).join('; ')}.` : ''),
         badge: done.length ? done.length + (done.length === 1 ? ' FINAL STEP' : ' FINAL STEPS') : '', tone: done.length ? 'red' : 'orange' });
 }
 function foldMoves(data) {
@@ -703,8 +703,8 @@ function foldMoves(data) {
     el('scnLanes').innerHTML = (sc.consequences || []).filter(c => c.outlet_count || c.on_record).map(c => { const n = c.outlet_count || 0;
         return `<div class="vzp-step ${n >= 2 ? 's-reported_once' : 's-not_seen'}"><b>${esc(c.label)}</b> <span class="vzp-status">· ${n} outlet${n === 1 ? '' : 's'} in this scan</span>${items(c.items, 2)}${c.on_record ? `<div class="scn-record">${said(c.on_record)}</div>` : ''}</div>`; }).join('');
     el('scnNote').textContent = em(sc.evidence_note) + (sc.as_of ? ` Scenario text ${sc.version || ''}, dated ${sc.as_of}.` : '');
-    const ok = (a, s) => (a || []).filter(x => x.status === s), us = ok(sc.us_signals, 'confirmed'), alert = ok(sc.cuba_alert, 'confirmed');
-    AsifahFolds.set('foldMoves', { line: (us.length ? 'Confirmed US signals: ' + andList(us.map(s => low(em(s.label)))) + '. ' : 'No US signal is confirmed. ') + (alert.length ? 'Havana: ' + andList(alert.map(s => low(em(s.label)))) + '.' : 'Havana has raised no alert that two outlets confirm.'),
+    const plain = s => low(em(s.label)).replace(/^US principals/, 'top US officials').replace(/ \/ /g, ' or '), ok = (a, s) => (a || []).filter(x => x.status === s), us = ok(sc.us_signals, 'confirmed'), alert = ok(sc.cuba_alert, 'confirmed');
+    AsifahFolds.set('foldMoves', { line: (us.length ? 'Confirmed US signals: ' + us.map(plain).join('; ') + '. ' : 'No US signal is confirmed. ') + (alert.length ? 'Havana: ' + alert.map(plain).join('; ') + '.' : 'Havana has raised no alert that two outlets confirm.'),
         badge: sc.level >= 3 ? 'L' + num(sc.level) : '', tone: sc.level >= 4 ? 'red' : 'orange' });
 }
 let wheels = null;
