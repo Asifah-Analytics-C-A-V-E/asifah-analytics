@@ -91,7 +91,7 @@
 
   // Country pages that exist today -> a click goes somewhere real, never a dead link.
   // (Add a key here when a new tracker page ships; nothing else needs it.)
-  var RHETORIC = ' afghanistan argentina armenia australia azerbaijan baltics belarus bolivia brazil bulgaria burkina_faso canada chile china colombia cuba cyprus dprk egypt el_salvador finland greece greenland haiti honduras hungary india iran iraq israel japan kazakhstan kuwait lebanon libya mali mexico moldova nicaragua nigeria oman pakistan panama paraguay peru philippines poland qatar romania russia saudi_arabia somalia south_africa south_korea sudan syria taiwan turkey uae uk ukraine us venezuela vietnam yemen ';
+  var RHETORIC = ' afghanistan argentina armenia australia azerbaijan baltics belarus bolivia brazil bulgaria burkina_faso canada chile china colombia cuba cyprus dprk egypt el_salvador ethiopia finland greece greenland haiti honduras hungary india iran iraq israel japan kazakhstan kuwait lebanon libya mali mexico moldova nicaragua nigeria oman pakistan panama paraguay peru philippines poland qatar romania russia saudi_arabia somalia south_africa south_korea sudan syria taiwan turkey uae uk ukraine us venezuela vietnam yemen ';
   var STABILITY = ' albania algeria bahrain belgium bolivia brazil car chad colombia cote_d_ivoire drc el_salvador equatorial_guinea ethiopia ghana guinea haiti honduras jordan kenya kuwait madagascar morocco mozambique nicaragua niger nigeria panama rwanda south_africa south_sudan tanzania tunisia turkmenistan uganda ';
   var PAGE_ALIAS = { north_korea: 'rhetoric-dprk.html', hezbollah: 'rhetoric-lebanon.html',
                      houthis: 'rhetoric-yemen.html', lebanon: 'rhetoric-lebanon.html',
