@@ -152,7 +152,7 @@
       var on = (d.active_signals || []), keys = Object.keys(SIGNS);
       on.forEach(function (k) { if (keys.indexOf(k) < 0) keys.push(k); });
       function nm(k) { return SIGNS[k] || k.replace(/_/g, ' '); }
-      var sev = d.severity, word = sev.charAt(0).toUpperCase() + sev.slice(1);
+      var sev = d.severity, begun = d.begun && d.begun.text ? d.begun : null, word = begun ? begun.headline : sev.charAt(0).toUpperCase() + sev.slice(1);
       var head = '<div class="mg-h mt-h"><span>Iran Strike Window</span>' + LOOK.tag(sev, word) + '</div>';
       if (sev === 'normal') {
         el.innerHTML = head + '<div class="mg-sub">' + (on.length ? num(on.length) + ' of ' + keys.length + ' signs lit (' + esc(list(on.map(nm))) + '). Together they do not make a pattern.' :
@@ -161,8 +161,11 @@
       }
       var timing = (d.active_multipliers || []).map(function (k) { return TIMING[k]; }).filter(Boolean);
       var off = keys.filter(function (k) { return on.indexOf(k) < 0; });
-      el.innerHTML = head + '<div class="mt-top">' + num(on.length) + ' of ' + keys.length + ' signs are lit.</div>' +
-        '<div class="mg-sub">These signs measure conditions. They do not predict a strike.</div>' +
+      el.innerHTML = head + (begun ?           // two outlets report large strikes: say that first, and the signs after it
+        '<div class="mt-top">' + esc(begun.text) + '</div>' +
+        '<div class="mg-sub">' + num(on.length) + ' of ' + keys.length + ' signs are lit. They came before the strikes or with them, and they do not say what comes next.</div>' :
+        '<div class="mt-top">' + num(on.length) + ' of ' + keys.length + ' signs are lit.</div>' +
+        '<div class="mg-sub">These signs measure conditions. They do not predict a strike.</div>') +
         '<ul class="mt-sig">' + on.map(function (k) {
           var sig = (d.signals || {})[k], g = grade(sig);
           return '<li class="on"><b>' + esc(nm(k)) + '</b>' + (g ? '<span class="mt-g">' + esc(g) + '</span>' : '') + newest(sig) + '</li>'; }).join('') + '</ul>' +
