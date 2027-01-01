@@ -1,8 +1,7 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><title>view</title><style>body{margin:0;background:#888;display:flex;gap:12px;align-items:flex-start}iframe{border:0;background:#000;flex:none}</style></head><body><script>
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>view</title><style>body{margin:0;background:#888;display:flex;gap:12px;align-items:flex-start}iframe{border:0;background:#000;flex:none}</style></head><body><script src="inject.js"></script><script>
 const q=new URLSearchParams(location.search);localStorage.setItem('asifah-theme',q.get('theme')||'dark');localStorage.setItem('asifah-theme-v2','1');
-(q.get('u')||'').split(',').forEach(u=>{const f=document.createElement('iframe');f.width=q.get('w')||390;f.height=q.get('h')||900;const m=u.split('@');f.src='/Asifah-Analytics-C-A-V-E/asifah-analytics/'+m[1]+'/'+m[0]+'.html';
-f.onload=()=>{const y=q.get('y');if(q.get('full'))setInterval(()=>{f.height=f.contentDocument.documentElement.scrollHeight},1500);
- if(q.get('mock')){}
+(q.get('u')||'').split(',').forEach(u=>{const f=document.createElement('iframe');f.width=q.get('w')||390;f.height=q.get('h')||900;if(!q.get('read'))f.setAttribute('aria-hidden','true');const m=u.split('@');const url='/Asifah-Analytics-C-A-V-E/asifah-analytics/'+m[1]+'/'+m[0]+'.html';
+const after=()=>{const y=q.get('y');if(q.get('full'))setInterval(()=>{f.height=f.contentDocument.documentElement.scrollHeight},1500);
  if(q.get('open'))setTimeout(()=>q.get('open').split('.').forEach(i=>{const d=f.contentDocument.getElementById(i);if(d)d.open=true}),9000);
- if(y)setTimeout(()=>{const t=isNaN(y)?f.contentDocument.querySelector(y):null;t?t.scrollIntoView():f.contentWindow.scrollTo(0,+y)},+(q.get('t')||10000))};document.body.appendChild(f)});
+ if(y)setTimeout(()=>{const t=isNaN(y)?f.contentDocument.querySelector(y):null;t?t.scrollIntoView():f.contentWindow.scrollTo(0,+y)},+(q.get('t')||10000))};document.body.appendChild(f);if(q.get('mock')||q.get('patch'))putPage(f,url,{mock:q.get('mock'),match:q.get('match'),patch:q.get('patch')}).then(after);else{f.onload=after;f.src=url}});
 </script></body></html>

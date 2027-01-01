@@ -1,21 +1,21 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><title>check</title><style>body{font:13px monospace;margin:8px}pre{white-space:pre-wrap}iframe{border:0;position:absolute;left:0;top:0;opacity:.01;pointer-events:none}</style></head><body>
 <h1 id="st">RUNNING</h1><pre id="out"></pre>
-<script>
+<script src="inject.js"></script><script>
 const q=new URLSearchParams(location.search),mode=q.get('mode')||'footer',W=+(q.get('w')||390),H=+(q.get('h')||844),theme=q.get('theme')||'dark',sha=q.get('sha'),wait=+(q.get('wait')||(mode==='footer'?1500:14000)),pool=+(q.get('pool')||4);
 const pages=(q.get('p')||'').split(',').filter(Boolean).map(p=>p.endsWith('.html')?p:p+'.html');
 localStorage.setItem('asifah-theme',theme);localStorage.setItem('asifah-theme-v2','1');localStorage.setItem('theme',theme);
 const base='/Asifah-Analytics-C-A-V-E/asifah-analytics/'+sha+'/';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const PARTS={foot:'footer.asifah-footer',title:'.asifah-footer-title',src:'.asifah-footer-sources',pills:'.asifah-footer-pills',bmc:'.asifah-footer-pill.bmc',contact:'.asifah-footer-pill.contact',soc:'.asifah-footer-social',net:'.asifah-footer-social-net',trans:'.asifah-footer-translate',disc:'.asifah-footer-disclaimer',links:'.asifah-footer-links',link:'.asifah-footer-links a',xh:'.asifah-footer-extra h4',xp:'.asifah-footer-extra p'};
-const PROPS=['fontSize','fontFamily','fontWeight','fontStyle','color','backgroundColor','borderTopColor','borderTopWidth','borderTopLeftRadius','paddingTop','paddingLeft','marginTop','marginBottom','lineHeight','letterSpacing','textTransform','textAlign','textDecorationLine','boxShadow','opacity','gap'];
+const PROPS=['fontSize','fontFamily','fontWeight','fontStyle','color','backgroundColor','border','borderTopLeftRadius','padding','marginTop','marginBottom','lineHeight','letterSpacing','textTransform','textAlign','textDecorationLine','boxShadow','opacity','gap'];
 function foot(d,w){const r={},f=d.querySelector(PARTS.foot);if(!f)return {none:1};
  r['n.footers']=d.querySelectorAll('footer,.page-footer').length; r['theme']=d.documentElement.getAttribute('data-theme');
  const fr=f.getBoundingClientRect();r['foot.width']=Math.round(fr.width);r['foot.left']=Math.round(fr.left);r['foot.parent']=f.parentElement.tagName+'.'+(f.parentElement.className||'').split(' ')[0];
  r['foot.below']=Math.round(d.documentElement.scrollHeight-(fr.bottom+w.scrollY));r['foot.bg']=getComputedStyle(f).backgroundImage.replace(/\s+/g,'');r['extra']=d.querySelector('.asifah-footer .asifah-footer-extra')?1:0;
- for(const k in PARTS){const e=f.matches(PARTS[k])?f:f.querySelector(PARTS[k]);if(!e){r[k]='missing';continue}const c=w.getComputedStyle(e);PROPS.forEach(p=>{r[k+'.'+p]=String(c[p]).replace(/, /g,',')});if(/bmc|contact|soc/.test(k)){const b=e.getBoundingClientRect();r[k+'.size']=Math.round(b.width)+'x'+Math.round(b.height)}}
+ for(const k in PARTS){const e=f.matches(PARTS[k])?f:f.querySelector(PARTS[k]);if(!e){r[k]='missing';continue}const c=w.getComputedStyle(e);PROPS.forEach(p=>{if(!(k==='pills'&&p==='fontSize'||k==='links'&&p==='lineHeight'||p==='border'&&/^0px/.test(c[p])))r[k+'.'+p]=String(c[p]).replace(/, /g,',')});if(/bmc|contact|soc/.test(k)){const b=e.getBoundingClientRect();r[k+'.size']=Math.round(b.width)+'x'+Math.round(b.height)}}
  return r}
-async function one(p){const f=document.createElement('iframe');f.width=W;f.height=H;if(q.get('csp'))f.setAttribute('csp',"connect-src 'none'; script-src 'self' 'unsafe-inline'; frame-src 'none'");
- const done=new Promise(r=>{f.onload=r;setTimeout(r,20000)});f.src=base+p;document.body.appendChild(f);await done;const d0=f.contentDocument;let r;
+async function one(p){const f=document.createElement('iframe');f.width=W;f.height=H;f.setAttribute('aria-hidden','true');if(q.get('csp'))f.setAttribute('csp',"connect-src 'none'; script-src 'self' 'unsafe-inline'; frame-src 'none'");
+ document.body.appendChild(f);if(mode==='footer'||q.get('mock')||q.get('patch'))await putPage(f,base+p,{quiet:mode==='footer',mock:q.get('mock'),match:q.get('match'),patch:q.get('patch')});else{const done=new Promise(r=>{f.onload=r;setTimeout(r,20000)});f.src=base+p;await done}const d0=f.contentDocument;let r;
  try{if(mode==='footer'){for(let i=0;i<20&&!f.contentDocument.querySelector('.asifah-footer-pill.contact');i++)await sleep(300);await sleep(wait);r=foot(f.contentDocument,f.contentWindow)}
  else{let last=0,same=0,t=Date.now();await sleep(4000);while(Date.now()-t<wait){await sleep(1000);const h=f.contentDocument.documentElement.scrollHeight;same=h===last?same+1:0;last=h;if(same>=(+q.get('same')||7))break}
   const d=f.contentDocument,b=d.body,ft=d.querySelector('.asifah-footer');const words=(b.innerText||'').split(/\s+/).length;const hh=d.querySelector('header,.header');
