@@ -16,6 +16,7 @@
     <!-- Nov 3 2026: + Argentina, Canada, Paraguay cards; NOTAM widget reads Airspace Watch (/api/notams was a 404); travel advisories always show (link fallback when the scrape is unread); escaping on headlines and NOTAMs -->
     <!-- Nov 4 2026 (night): Canada and Paraguay rhetoric tracker buttons. Nov 4 (eve): Argentina and Mexico. -->
     <!-- Dec 6 2026 (b): Bolivia + Honduras cards (stability pages coming; scan, travel advisory, weather, military posture live). -->
+    <!-- Jan 1 2027: Nicaragua card (stability and rhetoric pages live). -->
     <!-- Dec 26 2026 (c): Brazil card text and rhetoric link. -->
     <!-- Dec 26 2026 (b): Colombia card text and rhetoric link. -->
     <!-- Dec 26 2026: El Salvador card (stability and rhetoric pages live); Haiti card text and rhetoric link. -->
@@ -606,7 +607,7 @@
         <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:rgba(255,255,255,0.4);margin-bottom:30px;">
             <div id="loadStep1" style="color:rgba(100,220,255,0.9);">🔄 Connecting to backend...</div>
             <div id="loadStep2">⏳ Waking up server (cold starts ~30s)...</div>
-            <div id="loadStep3">⏳ Loading cached scores for 16 countries...</div>
+            <div id="loadStep3">⏳ Loading cached scores for 17 countries...</div>
             <div id="loadStep4">⏳ Loading travel advisories...</div>
             <div id="loadStep5">⏳ Loading weather &amp; military posture...</div>
             <div id="loadStep6">⏳ Rendering dashboard...</div>
@@ -681,7 +682,7 @@
     <div data-asifah-markets="region:wha" data-gauges="true"></div>
 
 <!-- ======================================================== -->
-<!-- CARD TEMPLATE — repeated for all 16 countries            -->
+<!-- CARD TEMPLATE — repeated for all 17 countries            -->
 <!-- Order: alphabetical; Bolivia + Honduras added Dec 6 2026 -->
 <!-- ======================================================== -->
 
@@ -1510,6 +1511,81 @@
     </div>
 </div>
 
+<!-- NICARAGUA (Jan 1 2027) -->
+<div class="target-card collapsed medium-threat" id="nicaragua-card" onclick="handleCardClick('nicaragua',event)">
+    <div class="card-collapsed-view">
+        <div class="collapsed-header">
+            <div class="collapsed-title">🇳🇮 Nicaragua</div>
+            <button class="collapse-toggle-btn" onclick="expandCard('nicaragua',event)">▼ Expand</button>
+        </div>
+        <div class="collapsed-metric">
+            <div class="collapsed-metric-label">Pressure Index</div>
+            <div class="collapsed-metric-value">
+                <span class="collapsed-percentage" id="nicaragua-collapsed-pct">—</span>
+                <div class="collapsed-bar"><div class="collapsed-bar-fill" id="nicaragua-collapsed-bar" style="width:0%"></div></div>
+            </div>
+        </div>
+        <div class="collapsed-timestamp" id="nicaragua-collapsed-ts"></div>
+        <div id="nicaragua-travel-advisory-collapsed"></div>
+        <div class="expand-instructions">Click to expand full analysis</div>
+    </div>
+    <div class="card-expanded-view">
+        <h3>🇳🇮 Nicaragua</h3>
+        <a href="nicaragua-stability.html" class="stability-live">🇳🇮 Nicaragua Stability Index<span class="btn-subtitle">Who follows Ortega, US pressure, China and Russia, exiles, money from abroad</span></a>
+        <a href="rhetoric-nicaragua.html" class="rhetoric-live">🇳🇮 Nicaragua Rhetoric Tracker<span class="btn-subtitle">The succession, the words and the silence, the US, Cuba, Costa Rica</span></a>
+        <div class="context-box" id="nicaragua-context">Daniel Ortega, 81, and his wife Rosario Murillo rule Nicaragua together. The press last reported him in public on November 9, 2026. The law says that she stays in power if he is gone, and the army decides whether that law holds. The United States keeps a national emergency and extra tariffs on the country. Its two closest friends, Venezuela and Cuba, were hit by US force in 2026. Money sent home is about a third of the economy.</div>
+        <div class="card-scan-controls">
+            <div class="card-time-window">
+                <label><input type="radio" name="nicaragua-days" value="1"> 24hrs</label>
+                <label><input type="radio" name="nicaragua-days" value="2"> 48hrs</label>
+                <label><input type="radio" name="nicaragua-days" value="7" checked> 7 days</label>
+                <label><input type="radio" name="nicaragua-days" value="30"> 30 days</label>
+            </div>
+            <button class="card-scan-button" id="nicaragua-scan-btn" onclick="scanCountry('nicaragua',event)">🔍 Scan OSINT — Update Forecast</button>
+            <div class="loading" id="nicaragua-loading"><div class="loading-spinner"></div>Scanning intelligence sources...</div>
+        </div>
+        <div class="probability-display">
+            <div class="probability-label">Pressure Index</div>
+            <div class="gauge-container">
+                <svg class="gauge-svg" width="200" height="200" viewBox="0 0 200 200">
+                    <circle cx="100" cy="100" r="81" fill="none" stroke="#e5e7eb" stroke-width="18"/>
+                    <circle class="gauge-progress medium" id="nicaragua-gauge" cx="100" cy="100" r="81" stroke-dasharray="0 509"/>
+                </svg>
+                <div class="gauge-text medium" id="nicaragua-pct">—</div>
+            </div>
+        </div>
+        <div class="intel-sources" id="nicaragua-intel-sources">
+            <span class="intel-sources-label">Signals:</span>
+            <span class="intel-pill inactive">🌐 GDELT</span>
+            <span class="intel-pill inactive">📰 RSS</span>
+            <span class="intel-pill inactive">🦋 Bluesky</span>
+            <span class="intel-pill inactive">✈️ Telegram</span>
+            <span class="intel-pill inactive">💬 Reddit</span>
+        </div>
+        <div class="weather-section">
+            <div class="weather-title">📅 7-Day Forecast — Managua</div>
+            <div class="weather-forecast" id="nicaragua-weather-forecast"><div class="weather-loading">Loading weather...</div></div>
+        </div>
+        <div class="timeline-display">
+            <div class="timeline-label">Projected Instability Timeline</div>
+            <div class="timeline-value" id="nicaragua-timeline-value">Run scan to generate projection</div>
+            <div class="timeline-bar">
+                <div class="timeline-segment" id="nicaragua-tl-0">0–30d</div>
+                <div class="timeline-segment" id="nicaragua-tl-1">31–90d</div>
+                <div class="timeline-segment" id="nicaragua-tl-2">91–180d</div>
+                <div class="timeline-segment" id="nicaragua-tl-3">180+d</div>
+            </div>
+        </div>
+        <div id="nicaragua-travel-advisory"></div>
+        <div id="nicaragua-mil-posture" class="mil-posture-awaiting">⚡ Military posture data loading...</div>
+        <div class="headlines-section">
+            <h4>Top Signals</h4>
+            <div id="nicaragua-headlines-list"><div class="signals-placeholder">🔍 Run OSINT scan to populate signals</div></div>
+        </div>
+        <button class="collapse-toggle-btn" style="margin-top:15px;width:100%;" onclick="collapseCard('nicaragua',event)">▲ Collapse</button>
+    </div>
+</div>
+
 <!-- PANAMA -->
 <div class="target-card collapsed low-threat" id="panama-card" onclick="handleCardClick('panama',event)">
     <div class="card-collapsed-view">
@@ -1965,11 +2041,11 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function safeUrl(u){var s=String(u||'').trim();return /^https?:\/\//i.test(s)?esc(s):'#';}
 var TA_LINKS = {
     argentina:'argentina', bolivia:'bolivia', brazil:'brazil', canada:'canada', chile:'chile', colombia:'colombia', cuba:'cuba',
-    el_salvador:'el-salvador', haiti:'haiti', honduras:'honduras', mexico:'mexico', panama:'panama', paraguay:'paraguay', peru:'peru', venezuela:'venezuela'
+    el_salvador:'el-salvador', haiti:'haiti', honduras:'honduras', mexico:'mexico', nicaragua:'nicaragua', panama:'panama', paraguay:'paraguay', peru:'peru', venezuela:'venezuela'
 };
 var COUNTRIES_ENDPOINT= WHA_API + '/api/wha/countries';
 
-var COUNTRIES = ['argentina','bolivia','brazil','canada','chile','colombia','cuba','el_salvador','haiti','honduras','mexico','panama','paraguay','peru','us','venezuela'];
+var COUNTRIES = ['argentina','bolivia','brazil','canada','chile','colombia','cuba','el_salvador','haiti','honduras','mexico','nicaragua','panama','paraguay','peru','us','venezuela'];
 
 var WEATHER_CAPITALS = {
     brazil:    { lat:-15.7801, lon:-47.9292 },
@@ -1982,6 +2058,7 @@ var WEATHER_CAPITALS = {
     haiti:     { lat: 18.5944, lon:-72.3074 },
     el_salvador: { lat: 13.6929, lon:-89.2182 }, // San Salvador
     honduras:  { lat: 14.0723, lon:-87.1921 },   // Tegucigalpa
+    nicaragua: { lat: 12.1364, lon:-86.2514 },   // Managua
     bolivia:   { lat:-16.4897, lon:-68.1193 },   // La Paz (seat of government)
     mexico:    { lat: 19.4326, lon:-99.1332 },
     panama:    { lat:  8.9943, lon:-79.5188 },
@@ -2073,7 +2150,7 @@ var TRANSLATIONS={
         recentHeadlines:'Recent Headlines',
         dataWindowLabel:'Data window:',
         aboutTitle:'About This Index',
-        aboutText:'Asifah Analytics is a personal-time, open-source OSINT geopolitical intelligence platform. The Western Hemisphere Pressure Index tracks pressure buildup toward instability, conflict, or political rupture across 16 countries using GDELT, NewsAPI, RSS feeds, and regional Spanish/Portuguese sources.',
+        aboutText:'Asifah Analytics is a personal-time, open-source OSINT geopolitical intelligence platform. The Western Hemisphere Pressure Index tracks pressure buildup toward instability, conflict, or political rupture across 17 countries using GDELT, NewsAPI, RSS feeds, and regional Spanish/Portuguese sources.',
         sourcesTitle:'Data Sources',
         sourcesText:'GDELT Project · NewsAPI · Google News RSS · Open-Meteo (weather) · U.S. State Dept Travel Advisories · ME Backend Military Tracker',
         backendTitle:'Backend',
@@ -2085,7 +2162,7 @@ var TRANSLATIONS={
         cautionText:'Following the launch of U.S. combat operations in Iran, Americans worldwide and especially in the Middle East should follow the guidance in the latest security alerts issued by the nearest U.S. embassy or consulate.',
         loadStep1:'🔄 Connecting to backend...',
         loadStep2:'⏳ Waking up server (cold starts ~30s)...',
-        loadStep3:'⏳ Loading cached scores for 16 countries...',
+        loadStep3:'⏳ Loading cached scores for 17 countries...',
         loadStep4:'⏳ Loading travel advisories...',
         loadStep5:'⏳ Loading weather & military posture...',
         loadStep6:'⏳ Rendering dashboard...',
