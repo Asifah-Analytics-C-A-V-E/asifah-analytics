@@ -13,7 +13,7 @@
   var ME = 'https://asifah-backend.onrender.com';
   var LOOK = window.AsifahLook;
   var NEAR_IRAN = /arabian sea|gulf of oman|persian gulf|arabian gulf|red sea|gulf of aden|hormuz/i;
-  var STRAITS = [{ id: 'hormuz', name: 'Strait of Hormuz', at: [56.4, 26.6] }, { id: 'bab_el_mandeb', name: 'Bab el-Mandeb', at: [43.4, 12.6] }];
+  var STRAITS = [{ id: 'hormuz', name: 'Hormuz', at: [56.4, 26.6], dx: 11, dy: -6 }, { id: 'bab_el_mandeb', name: 'Bab el-Mandeb', at: [43.4, 12.6], dx: -6, dy: 20 }];
   var SIGNS = {
     pre_strike_posture: 'Reports of strike preparation',
     buildup: 'US forces move in',
@@ -25,7 +25,7 @@
     adversary_defensive: 'Iran prepares its defenses',
     principal_friction: 'Urgent leader talks on Iran',
     decision_gate: 'A named condition is met',
-    rumored: 'Rumors in open sources'
+    rumored: 'Talk on open channels'
   };
   var TIMING = { us_long_weekend: 'a US long weekend', religious_window: 'a religious holiday', dark_lunar_window: 'dark nights, with little moon', potus_anomaly: 'the US president away from the usual schedule' };
 
@@ -77,9 +77,9 @@
       '<rect width="' + W + '" height="' + H + '" class="mt-sea"/><path class="mt-land" d="' + path(topo.feature(w, w.objects.countries)) + '"/>';
     STRAITS.forEach(function (st) {
       var xy = proj(st.at), p = posture[st.id] || {}, t = p.transits || {};
-      var lvl = LOOK.step(p.alert_level || 'open'), right = xy[0] < W * 0.72;
+      var lvl = LOOK.step(p.alert_level || 'open'), right = xy[0] < W * 0.65;      // near the right edge, the label goes left
       s += '<g transform="translate(' + xy[0].toFixed(1) + ',' + xy[1].toFixed(1) + ')"><rect x="-5" y="-5" width="10" height="10" transform="rotate(45)" class="mt-pin" style="fill:' + LOOK.color(lvl) + '"/>' +
-        '<text class="mt-lbl" x="' + (right ? 11 : -11) + '" y="' + (st.id === 'hormuz' ? -4 : 4) + '" text-anchor="' + (right ? 'start' : 'end') + '">' + esc(st.name) + ': ' +
+        '<text class="mt-lbl" x="' + (right ? st.dx : -st.dx) + '" y="' + st.dy + '" text-anchor="' + (right ? 'start' : 'end') + '">' + esc(st.name) + ': ' +
         esc(t.ratio_pct != null ? t.ratio_pct + '% of normal' : LOOK.word(p.alert_level || 'open')) + '</text></g>';
     });
     groups.forEach(function (g, i) {
@@ -126,12 +126,19 @@
   }
 
   // ── Iran signs ────────────────────────────────────────────────────────
-  function newest(sig) {                 // one headline behind a lit sign, when the server sends one
-    var m = ((sig && (sig.top_matches || sig.articles)) || []).filter(function (x) { return x && x.title && /[a-z]{4}/i.test(x.title); })[0];
+  // How sure the sign is, from the server's own grade. A lit sign that one outlet reports must say so.
+  function grade(sig) {
+    sig = sig || {};
+    var g = String(sig.grade || (sig.planning && sig.planning.sure ? 'two outlets' : sig.confidence === 'rumored' ? 'rumor' : ''));
+    return { 'two outlets': 'Two or more outlets', 'one outlet': 'One outlet, not confirmed', 'rumor': 'Rumor, no news outlet yet' }[g] || (g ? g : '');
+  }
+  function newest(sig) {                 // the first news headline behind the sign, in Latin letters. Channel posts are left out.
+    var m = ((sig && sig.top_matches) || []).filter(function (x) { return x && x.title && /[a-z]{4}/i.test(x.title) && !/[\u0590-\u06ff]/.test(x.title) && !/^telegram|^reddit|^bluesky/i.test(x.source || ''); })[0];
     if (!m) return '';
-    var t = String(m.title), u = link(m.url);
+    var cutAt = String(m.title).lastIndexOf(' - '), t = String(m.title), out = cutAt > 20 ? t.slice(cutAt + 3) : (m.source || ''), u = link(m.url);
+    if (cutAt > 20) t = t.slice(0, cutAt);
     t = t.length > 110 ? t.slice(0, 107).replace(/\s+\S*$/, '') + '…' : t;
-    return '<div class="mt-why">' + (u ? '<a href="' + u + '" target="_blank" rel="noopener">' + esc(t) + '</a>' : esc(t)) + (m.source ? ' (' + esc(m.source) + ')' : '') + '</div>';
+    return '<div class="mt-why">' + (u ? '<a href="' + u + '" target="_blank" rel="noopener">' + esc(t) + '</a>' : esc(t)) + (out ? ' (' + esc(out) + ')' : '') + '</div>';
   }
 
   function signBox() {
@@ -156,7 +163,10 @@
       var off = keys.filter(function (k) { return on.indexOf(k) < 0; });
       el.innerHTML = head + '<div class="mt-top">' + num(on.length) + ' of ' + keys.length + ' signs are lit.</div>' +
         '<div class="mg-sub">These signs measure conditions. They do not predict a strike.</div>' +
-        '<ul class="mt-sig">' + on.map(function (k) { return '<li class="on"><b>' + esc(nm(k)) + '</b>' + newest((d.signals || {})[k]) + '</li>'; }).join('') + '</ul>' +
+        '<ul class="mt-sig">' + on.map(function (k) {
+          var sig = (d.signals || {})[k], g = grade(sig);
+          return '<li class="on"><b>' + esc(nm(k)) + '</b>' + (g ? '<span class="mt-g">' + esc(g) + '</span>' : '') + newest(sig) + '</li>'; }).join('') + '</ul>' +
+        ((d.hostilities_active || {}).active ? '<div class="mt-off"><b>Already under way:</b> fighting at sea near Hormuz. This window is about strikes on Iran itself.</div>' : '') +
         (off.length ? '<div class="mt-off"><b>Not lit:</b> ' + esc(off.map(nm).join(' · ')) + '</div>' : '') +
         (timing.length ? '<div class="mt-off"><b>Timing that raises the score:</b> ' + esc(list(timing)) + '.</div>' : '') +
         '<details class="mt-more"><summary>How this is scored</summary>' + (d.composite_score != null ? 'Score now: ' + esc(d.composite_score) + '. ' : '') +
@@ -185,6 +195,7 @@
       '.mt-ships a,.mt-signs a{color:var(--tp-link)}.mt-ships .mg-foot{opacity:1;color:var(--text-muted)}' +
       '.mt-sig{list-style:none;margin:6px 0;padding:0}.mt-sig li{position:relative;padding:5px 0 5px 20px;border-top:1px solid var(--tp-empty);font-size:0.86rem;line-height:1.4;color:var(--text-primary)}' +
       '.mt-sig li::before{content:"";position:absolute;left:3px;top:10px;width:10px;height:10px;border-radius:50%;background:var(--tp-q3)}' +
+      '.mt-g{display:block;font-size:0.76rem;font-weight:700;color:var(--text-secondary)}' +
       '.mt-why{font-size:0.76rem;color:var(--text-secondary)}' +
       '.mt-off{font-size:0.76rem;line-height:1.5;color:var(--text-muted);margin-top:4px}';
     document.head.appendChild(st);
