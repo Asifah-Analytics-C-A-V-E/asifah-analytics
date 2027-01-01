@@ -1,4 +1,4 @@
-/* Asifah Analytics -- MILITARY GLANCE  v1.1.1  (Nov 21 2026)
+/* Asifah Analytics -- MILITARY GLANCE  v1.1.2  (Jan 1 2027)
  *
  * v1.1.1: MOBILE FIX. The sticky jump-chip strip pushed the whole page to ~713px
  *   wide on phones (its chips set the page min-width). contain:inline-size lets
@@ -101,6 +101,7 @@
       '.mg-h{font-weight:800;font-size:0.92rem;margin-bottom:2px}' +
       '.mg-sub{font-size:0.74rem;opacity:0.75;margin-bottom:6px}' +
       '.mg-box svg{width:100%;height:auto;display:block}' +
+      '.mg-land{stroke:#0b1626}.mg-quiet{fill:#1e293b}[data-theme="light"] .mg-land{stroke:#fff}[data-theme="light"] .mg-quiet{fill:#cbd5e1}' +
       '.mg-c{cursor:pointer;transition:opacity .15s}.mg-c:hover{opacity:.75}' +
       '.mg-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:0.7rem;opacity:0.8;margin-top:6px}' +
       '.mg-leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}' +
@@ -213,14 +214,13 @@
         if (!byId[cid] || byId[cid].lvl < a.lvl) byId[cid] = a;
       });
     });
-    var light = document.documentElement.getAttribute('data-theme') === 'light';
-    var base = light ? '#cbd5e1' : '#1e293b', edge = light ? '#ffffff' : '#0b1626';
+    // v1.1.2 (Jan 1 2027): land is colored by CSS, so the map follows the Dark/Light switch.
+    // It was painted once at load, and quiet countries stayed near-black on a light page.
     var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="World map of military reporting levels">';
     feats.forEach(function (f) {
       var a = byId[+f.id];
-      var fill = a ? COL[a.lvl] : base;
-      s += '<path d="' + path(f) + '" fill="' + fill + '" fill-opacity="' + (a ? 0.85 : 1) + '" stroke="' + edge + '" stroke-width="0.4"' +
-        (a ? ' class="mg-c" data-actor="' + esc(a.id) + '"' : '') + '/>';
+      s += '<path d="' + path(f) + '" stroke-width="0.4"' +
+        (a ? ' fill="' + COL[a.lvl] + '" fill-opacity="0.85" class="mg-land mg-c" data-actor="' + esc(a.id) + '"' : ' class="mg-land mg-quiet"') + '/>';
     });
     // chokepoint pins via the shared pin painter
     var lv = {};
