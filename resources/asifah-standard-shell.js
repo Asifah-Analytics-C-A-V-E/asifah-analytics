@@ -1186,6 +1186,18 @@
       extra.classList.add('asifah-footer-extra');
       footer.insertBefore(extra, footer.firstChild);
     }
+    // On a phone the stylesheet sizes the footer from the screen. A few pages sit a little
+    // to one side, so the footer moves back to the middle.
+    function centre() {
+      footer.style.removeProperty('--asf-foot-shift');
+      if (!window.matchMedia || !window.matchMedia('(max-width: 700px)').matches) return;
+      var r = footer.getBoundingClientRect();
+      var off = Math.round(document.documentElement.clientWidth / 2 - (r.left + r.width / 2));
+      if (r.width && off) footer.style.setProperty('--asf-foot-shift', off + 'px');
+    }
+    centre();
+    window.addEventListener('load', centre);
+    window.addEventListener('resize', centre);
   }
 
   // ── v2.0.3 (Nov 6 2026) One canonical logo watermark ────────────────────
