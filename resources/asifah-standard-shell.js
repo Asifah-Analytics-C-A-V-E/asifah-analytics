@@ -751,7 +751,7 @@
   }
 
   // Jan 2 2027: on these long rhetoric pages the Refresh button was thousands of pixels down
-  // (17,800 on Lebanon's, on a phone). It now sits at the top, below the level sentence.
+  // (17,800 on Lebanon's, on a phone). It now sits in the header, as on the other pages.
   var SCAN_ROW = ['armenia', 'azerbaijan', 'belarus', 'cyprus', 'dprk', 'greece', 'india', 'iran', 'iraq', 'israel',
                   'kazakhstan', 'lebanon', 'libya', 'moldova', 'oman', 'poland', 'russia', 'somalia', 'sudan', 'syria',
                   'turkey', 'ukraine', 'yemen'];
@@ -759,13 +759,11 @@
     var file = currentFile();
     if (!isRhetoricPage(file) || SCAN_ROW.indexOf(countrySlug(file)) < 0 || document.querySelector('.asf-scan-row')) return;
     var button = document.querySelector('#scanBtn, #refreshBtn');
-    var header = document.querySelector('header.asf-hdr, .header.asf-hdr');
-    if (!button || !header) return;
+    var center = document.querySelector('.asf-hdr .asf-hdr-center');
+    if (!button || !center) return;
     var row = document.createElement('div');
     row.className = 'asf-scan-row';
-    var column = document.querySelector('main, .container');     // the same place as the level sentence
-    if (column && !column.contains(header)) column.insertBefore(row, column.firstChild);
-    else header.parentNode.insertBefore(row, header.nextSibling);
+    center.appendChild(row);
     row.appendChild(button);
   }
 
