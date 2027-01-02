@@ -196,33 +196,15 @@
             position: relative;
             z-index: 10;
         }
-        .header-grid {
-            display: grid;
-            grid-template-columns: 1fr auto;
-            gap: 20px;
-            align-items: center;
-            max-width: 1800px;
-            margin: 0 auto;
-        }
-        .header-title-block { display: flex; flex-direction: column; gap: 6px; }
-        .header-title-row {
-            display: flex; align-items: center; gap: 14px;
-            font-size: 1.85rem; font-weight: 600;
-            color: var(--text-primary);
-        }
-        .header-flag-icons { font-size: 1.4em; }
+        .header-title { font-size: 1.85rem; font-weight: 600; color: var(--text-primary); }
+        .header-flag { height: 0.72em; width: auto; vertical-align: -0.02em; margin-right: 0.25em; border-radius: 2px; }
         .header-subtitle {
             font-size: 0.95rem;
             color: var(--text-secondary);
             font-style: italic;
-            max-width: 920px;
+            max-width: 720px;
         }
-        .header-controls {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-            flex-wrap: wrap;
-        }
+        .header-controls { display: flex; justify-content: center; margin-top: 12px; }
         .header-btn {
             padding: 8px 14px;
             font-family: inherit;
@@ -313,8 +295,8 @@
         /* COMPOSITE STRIP */
         .composite-strip {
             display: grid;
-            grid-template-columns: 380px 1fr;
-            gap: 18px;
+            grid-template-columns: 1fr;   /* the level card, then the four branch cards in one row below it */
+            gap: 14px;
             margin-bottom: 22px;
         }
         .composite-card {
@@ -597,7 +579,15 @@
         .gov-list li { margin-bottom: 4px; }
         .gov-note { font-size: 0.76rem; color: var(--text-muted); font-style: italic; margin-top: 8px; }
         .coverage-line { font-size: 0.78rem; color: var(--text-muted); margin-top: 6px; overflow-wrap: anywhere; }
-        .coverage-line .warn { color: var(--accent-yellow); }
+        .coverage-line .warn { color: var(--ink-amber); }
+        /* Words on a pale card need a darker ink in the light theme (Jan 1 2027). */
+        body { --ink-amber: #f59e0b; --ink-blue: #38bdf8; --ink-green: #4ade80; --ink-red: #ef4444; }
+        html[data-theme="light"] body { --ink-amber: #92400e; --ink-blue: #006479; --ink-green: #166534; --ink-red: #b91c1c; }
+        html[data-theme="light"] .gov-pill { color: #0f5f57; }
+        html[data-theme="light"] :is(.gov-pill.l2, .gov-pill.l3, .gov-corr.yes) { color: #92400e; }
+        html[data-theme="light"] :is(.gov-pill.l4, .gov-pill.l5) { color: #b91c1c; }
+        html[data-theme="light"] .gov-pill.muted { color: var(--text-muted); }
+        #usMigrationHubCard a, #usWheelCard a { color: var(--accent-cyan); }
 
         /* WHITE HOUSE RHETORIC & DIVERGENCE PANEL (retired v1.4.0; styles kept for cache-safety) */
         .divergence-panel {
@@ -1046,42 +1036,33 @@
         }
 
         /* RESPONSIVE */
-        @media (max-width: 1100px) {
-            .composite-strip { grid-template-columns: 1fr; }
+        @media (max-width: 1300px) {
             .composite-vectors { grid-template-columns: repeat(2, 1fr); }
         }
 
         @media (max-width: 768px) {
             .main-layout { grid-template-columns: 1fr; }
             .sidebar { display: none; }
-            .composite-vectors { grid-template-columns: 1fr; }
             .actor-grid { grid-template-columns: 1fr; }
             .balance-grid { grid-template-columns: 1fr; }
         }
 
         /* ── v1.6.0 shell review (Nov 4 2026) ── */
-        .header { position: relative; }
-        .header-logo { width: 52px; height: 52px; border-radius: 50%; border: 2px solid rgba(56,189,248,0.45); object-fit: cover; }
-        .home-btn { display:inline-flex; align-items:center; gap:6px; padding:6px 14px; margin-bottom:8px; border-radius:8px; border:1px solid rgba(56,189,248,0.3); background:rgba(56,189,248,0.08); color:var(--accent-cyan); text-decoration:none; font-size:0.82rem; font-weight:600; }
-        .header .asifah-theme-button { position: absolute; right: 28px; bottom: 14px; }
+        /* same width as the cards and the footer; it used to touch the left and top edges */
+        .header { width: min(1600px, calc(100% - 40px)); margin: 20px auto 0; }
         .main-layout { gap: 20px; padding: 22px 20px 0; }
         .main-layout > .nav-sidebar { margin-top: 0; }
-        .content { padding: 0 8px 22px 0; }
+        .content { padding: 0 0 22px; }
         .asifah-footer .footer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; text-align: left; font-size: 0.86rem; color: var(--text-secondary); }
         .asifah-footer .footer-grid h4 { color: var(--text-primary); margin-bottom: 6px; }
         @media (max-width: 1199px) { .main-layout { grid-template-columns: 1fr; } }
-        /* the 4 branch cards overflowed ~56px under the level guide at 1400px (pre-existing) */
-        @media (max-width: 1500px) and (min-width: 1301px) { .composite-vectors { grid-template-columns: repeat(2, 1fr); } }
-        @media (max-width: 1300px) { .composite-strip { grid-template-columns: 1fr; } }
-        /* phones: room for the shell's fixed menu button; title above the controls */
-        @media (max-width: 1199px) { .header { padding-top: 66px; } }
-        @media (max-width: 700px) { .header-grid { grid-template-columns: 1fr; } .header-title-row { font-size: 1.4rem; } }
-        @media (max-width: 800px) { .asifah-footer .footer-grid { grid-template-columns: 1fr; } .header .asifah-theme-button { position: static; margin-top: 10px; } }
+        @media (max-width: 800px) { .asifah-footer .footer-grid { grid-template-columns: 1fr; } }
     </style>
 <link rel="stylesheet" href="resources/asifah-standard-shell.css">
 <script src="resources/asifah-standard-shell.js" defer></script>
 <script src="resources/polar-gateways.js" defer></script>
 <script src="resources/leader-voices-card.js" defer></script>
+<script src="resources/scan-refresh.js" defer></script>
 </head>
 <body data-theme="dark">
 
@@ -1096,25 +1077,16 @@
 </div>
 
 <!-- HEADER -->
+<!-- Jan 1 2027: the site header wants one h1, one logo and one back link. Without an h1 it added its own "US" title. -->
 <header class="header">
-    <div class="header-grid">
-        <div class="header-title-block">
-            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-            <img src="https://raw.githubusercontent.com/Asifah-Analytics-C-A-V-E/asifah-analytics/refs/heads/main/Asifah_Analytics_1_25_26_V1_LOGO.png" alt="Asifah Analytics" class="header-logo">
-            <a href="index.html" class="home-btn">🏠 Home</a>
-            <a href="us-stability.html" class="back-link" data-i18n="hdr_back" style="align-self:flex-start; display:inline-flex; align-items:center; gap:6px; padding:6px 14px; margin-bottom:8px; border-radius:8px; border:1px solid rgba(56,189,248,0.3); background:rgba(56,189,248,0.08); color:var(--accent-cyan); text-decoration:none; font-size:0.82rem; font-weight:600; transition:all 0.2s ease;">← Back to U.S. Stability</a>
-            </div>
-            <div class="header-title-row">
-                <span class="header-flag-icons"><img src="https://flagcdn.com/w40/us.png" alt="" title="United States" style="height:0.9em;width:auto;vertical-align:-0.05em;border-radius:2px;"> 💬</span>
-                <span data-i18n="hdr_title">U.S. Rhetoric Tracker</span>
-            </div>
-            <div class="header-subtitle" data-i18n="hdr_subtitle">
-                Multi-actor monitoring across 10 actors and 3 branches. Apolitical infrastructure tracking volatility, divergence, and cross-spectrum fracture — not aggression.
-            </div>
-        </div>
-        <div class="header-controls">
-            <button class="header-btn refresh-btn" onclick="refreshData()" id="refreshBtn">↻ <span data-i18n="hdr_refresh">Refresh</span></button>
-        </div>
+    <img src="https://raw.githubusercontent.com/Asifah-Analytics-C-A-V-E/asifah-analytics/refs/heads/main/Asifah_Analytics_1_25_26_V1_LOGO.png" alt="Asifah Analytics" class="header-logo">
+    <a href="us-stability.html" class="back-link" data-asifah-keep-href>← U.S. Stability</a>
+    <h1 class="header-title"><img src="https://flagcdn.com/w40/us.png" alt="" class="header-flag"> <span data-i18n="hdr_title">U.S. Rhetoric Tracker</span></h1>
+    <div class="header-subtitle" data-i18n="hdr_subtitle">
+        Multi-actor monitoring across 10 actors and 3 branches. Apolitical infrastructure tracking volatility, divergence, and cross-spectrum fracture — not aggression.
+    </div>
+    <div class="header-controls">
+        <button class="header-btn refresh-btn" type="button" onclick="refreshData()" id="refreshBtn">↻ <span data-i18n="hdr_refresh">Refresh</span></button>
     </div>
 </header>
 
@@ -1386,7 +1358,6 @@ const I18N = {
     en: {
         // Header
         hdr_title: 'U.S. Rhetoric Tracker',
-        hdr_back: '← Back to U.S. Stability',
         hdr_subtitle: 'Multi-actor monitoring across 10 actors and 3 branches. Apolitical infrastructure tracking volatility, divergence, and cross-spectrum fracture — not aggression.',
         hdr_dark: 'Dark', hdr_light: 'Light', hdr_refresh: 'Refresh',
 
@@ -1547,33 +1518,47 @@ function tierBandIcon(band) {
 // ════════════════════════════════════════════════════════════════════
 // FETCH
 // ════════════════════════════════════════════════════════════════════
-async function fetchData(forceRefresh) {
+async function fetchData() {
     try {
         showLoading('Loading U.S. rhetoric data…');
-        const url = RHETORIC_ENDPOINT + (forceRefresh ? '?refresh=true' : '');
-        const resp = await fetch(url);
+        const resp = await fetch(RHETORIC_ENDPOINT);
         if (!resp.ok) {
             if (resp.status === 503) {
-                showLoading('First scan still in progress. Try again in a couple of minutes.');
+                showLoading('The first scan is still running. Load this page again in 2 minutes.');
                 return;
             }
             throw new Error('HTTP ' + resp.status);
         }
-        const data = await resp.json();
-        cachedData = data;
-        renderAll(data);
+        showData(await resp.json());
         hideLoading();
     } catch (e) {
         console.error('Fetch error:', e);
-        showLoading('Error loading data: ' + e.message);
+        showLoading('The page could not read the scan (' + e.message + '). Load this page again in a minute.');
     }
 }
 
-function refreshData() { fetchData(true); document.querySelector('leader-voices')?.refresh?.(); }
+function showData(data) {
+    cachedData = data;
+    renderAll(data);
+}
+
+// The server scans in the background and answers a press with the saved scan.
+// resources/scan-refresh.js waits for the new one and says what happens.
+function refreshData() {
+    AsifahScanRefresh.run({
+        button: document.getElementById('refreshBtn'),
+        read: start => fetch(RHETORIC_ENDPOINT + (start ? '?refresh=true' : '')),
+        stamp: d => d.scan_completed_at,
+        level: d => d.level_explainer && d.level_explainer.level,
+        shown: cachedData,
+        show: data => { showData(data); document.querySelector('leader-voices')?.refresh?.(); }
+    });
+}
 
 function showLoading(msg) {
     const overlay = document.getElementById('loadingOverlay');
     document.getElementById('loadingText').textContent = msg;
+    overlay.style.display = '';
     overlay.classList.remove('fade');
 }
 function hideLoading() {
@@ -1691,11 +1676,11 @@ function renderUsWheel(data) {
         return;
     }
     const chip = (sp, col) => `<span title="${escapeAttr(sp.top_signal || sp.reason || '')}" style="display:inline-block;margin:3px 4px 3px 0;padding:3px 9px;border-radius:999px;font-size:0.75rem;border:1px solid ${col};color:${col};">${escapeHtml(sp.display || sp.country)}${sp.state === 'lit' ? ' · L' + (sp.level || 0) : ''}</span>`;
-    const lit = (w.lit || []).map(sp => `<div style="margin:6px 0;font-size:0.85rem;line-height:1.5;"><strong>${escapeHtml(sp.display)}</strong> <span style="color:#f59e0b;font-weight:700;">L${sp.level || 0}</span> — ${escapeHtml(sp.top_signal || '')}</div>`).join('');
+    const lit = (w.lit || []).map(sp => `<div style="margin:6px 0;font-size:0.85rem;line-height:1.5;"><strong>${escapeHtml(sp.display)}</strong> <span style="color:var(--ink-amber);font-weight:700;">L${sp.level || 0}</span> — ${escapeHtml(sp.top_signal || '')}</div>`).join('');
     body.innerHTML =
         `<div style="font-weight:700;margin:6px 0 10px;color:var(--text-primary);">${escapeHtml(w.headline)}</div>` +
         (lit ? `<div style="margin-bottom:10px;">${lit}</div>` : '') +
-        ((w.dark || []).length ? `<div style="font-size:0.7rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-top:8px;">Reporting, quiet</div><div>${w.dark.map(sp => chip(sp, '#38bdf8')).join('')}</div>` : '') +
+        ((w.dark || []).length ? `<div style="font-size:0.7rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-top:8px;">Reporting, quiet</div><div>${w.dark.map(sp => chip(sp, 'var(--ink-blue)')).join('')}</div>` : '') +
         ((w.not_reporting || []).length ? `<div style="font-size:0.7rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-top:8px;">Not reporting (no tracker yet, or stale)</div><div>${w.not_reporting.map(sp => chip(sp, '#64748b')).join('')}</div>` : '');
     card.style.display = 'block';
 }
@@ -1712,7 +1697,7 @@ function renderMigrationHub(data) {
         card.style.display = 'block';
         return;
     }
-    const stCol = {rising: '#ef4444', steady: '#38bdf8', falling: '#22c55e'};
+    const stCol = {rising: 'var(--ink-red)', steady: 'var(--ink-blue)', falling: 'var(--ink-green)'};
     const pct = (v) => (typeof v === 'number') ? ((v >= 0 ? '+' : '') + v.toFixed(0) + '%') : 'n/a';
     const rows = (m.origins || []).map(o => {
         const name = o.page ? `<a href="${escapeAttr(o.page)}" style="color:var(--text-primary);">${escapeHtml(o.display)}</a>` : escapeHtml(o.display);
@@ -1730,12 +1715,12 @@ function renderMigrationHub(data) {
         `<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:0.82rem;">` +
         `<tr>${th('Origin')}${th(escapeHtml((m.latest_month || '') + ' encounters'), 1)}${th('Share', 1)}${th('3-month trend', 1)}${th('Spoke on the US wheel')}${th('Remittances, % of GDP', 1)}</tr>${rows}</table></div>` +
         `<div style="margin-top:12px;padding:10px 12px;border-radius:8px;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.3);">` +
-        `<div style="font-size:0.7rem;letter-spacing:1.5px;text-transform:uppercase;color:#4ade80;margin-bottom:6px;">So What</div>` +
+        `<div style="font-size:0.7rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-green);margin-bottom:6px;">So What</div>` +
         (m.so_what || []).map(x => `<p style="margin:0 0 8px;font-size:0.85rem;line-height:1.55;">${escapeHtml(_em(x))}</p>`).join('') + `</div>` +
         (function () {
             const C = m.claims_vs_numbers || [];
             if (!C.length) return '';
-            const vc = {agrees: ['the numbers agree', '#22c55e'], disagrees: ['the numbers disagree', '#ef4444'], partly: ['partly checked', '#f59e0b'], not_checked: ['not checked yet', '#64748b']};
+            const vc = {agrees: ['the numbers agree', 'var(--ink-green)'], disagrees: ['the numbers disagree', 'var(--ink-red)'], partly: ['partly checked', 'var(--ink-amber)'], not_checked: ['not checked yet', 'var(--text-muted)']};
             return `<div style="font-size:0.7rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-top:12px;">The administration's claims vs the numbers</div>` +
                 C.map(c => {
                     const v = vc[c.verdict] || vc.not_checked;
@@ -1764,7 +1749,7 @@ function renderGovernance(data) {
     h += '<span class="gov-pill ' + pillCls + '">L' + lvl + ' · ' + escapeHtml(g.level_label || '') + '</span>';
     if (g.phase_label) h += '<span class="gov-pill muted">' + escapeHtml(g.phase_label) + '</span>';
     if (g.next_milestone && g.days_to_milestone !== null && g.days_to_milestone !== undefined) {
-        h += '<span class="gov-pill muted">' + escapeHtml(g.next_milestone) + ': ' + g.days_to_milestone + ' ' + escapeHtml(t('gov_days')) + '</span>';
+        h += '<span class="gov-pill muted">' + escapeHtml(g.next_milestone) + ': ' + g.days_to_milestone + ' ' + (g.days_to_milestone === 1 ? 'day' : escapeHtml(t('gov_days'))) + '</span>';
     }
     h += '</div>';
     h += '<div class="gov-headline">' + escapeHtml(_em(g.headline)) + '</div>';
@@ -1778,7 +1763,7 @@ function renderGovernance(data) {
     h += '<div class="gov-row"><span>' + escapeHtml(t('gov_house')) + '</span><b>' + escapeHtml(fmtCh(hs)) + (hs.vacant ? ' (' + hs.vacant + ' ' + escapeHtml(t('gov_vacant')) + ')' : '') + '</b></div>';
     h += '<div class="gov-row"><span>' + escapeHtml(t('gov_senate')) + '</span><b>' + escapeHtml(fmtCh(sn)) + '</b></div>';
     if (hs.as_of) h += '<div class="gov-note">' + escapeHtml(t('gov_asof')) + ' ' + escapeHtml(hs.as_of) + ' · ' + escapeHtml(ch.data_freshness || '') + '</div>';
-    if (ch.staleness_warning) h += '<div class="gov-note" style="color:var(--accent-yellow);">' + escapeHtml(ch.staleness_warning) + '</div>';
+    if (ch.staleness_warning) h += '<div class="gov-note" style="color:var(--ink-amber);">' + escapeHtml(ch.staleness_warning) + '</div>';
     const acting = g.acting_officials || [];
     if (acting.length) {
         h += '<h5 style="margin-top:10px;">' + escapeHtml(t('gov_acting')) + '</h5>';
@@ -2177,7 +2162,7 @@ function formatDate(s) {
 // INIT
 // ════════════════════════════════════════════════════════════════════
 applyI18n();
-fetchData(false);
+fetchData();
 
 </script>
 </body>
