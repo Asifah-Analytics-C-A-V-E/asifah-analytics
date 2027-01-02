@@ -809,6 +809,7 @@
       if (of('closed').length) bits.push('Airspace closed: ' + joinNames(of('closed')));
       if (of('partial').length) bits.push('Partly closed: ' + joinNames(of('partial')));
       if (of('airport').length) bits.push('Main airport closed: ' + joinNames(of('airport')));
+      if (of('halted').length) bits.push('Main airport without flights: ' + joinNames(of('halted')));
       if (of('faa').length) bits.push('News reports say that the FAA bans or limits US flights over ' + joinNames(of('faa')));
       if (bits.length) {
         var warned = (d.warned || []).length;
