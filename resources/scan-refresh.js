@@ -1,4 +1,4 @@
-/* Asifah Analytics -- SCAN REFRESH  v1.1.0  (Jan 2 2027)
+/* Asifah Analytics -- SCAN REFRESH  v1.1.1  (Jan 2 2027)
  *
  * A Refresh button that tells the reader what it does.
  *
@@ -11,6 +11,8 @@
  * v1.1.0: asifah-standard-shell.js loads this file on every country rhetoric page, and the table PAGES below runs
  * the Refresh button there. It also waits for servers that answer only when the scan ends, and says so when a
  * server does not take a second scan yet.
+ *
+ * v1.1.1: 12 more pages. They had no button; asifah-standard-shell.js adds it.
  *
  * A page that runs its own button:
  *   <script src="resources/scan-refresh.js"></script>
@@ -211,6 +213,7 @@
     kuwait: ['me', R, 'loadAll'],
     libya: ['me', F, 'fetchData'],
     oman: ['me', F, 'loadOman'],
+    egypt: ['me', R, 'loadData'],
 
     china: ['asia', F, 'loadRhetoricData'],
     taiwan: ['asia', F, 'loadRhetoricData'],
@@ -222,11 +225,13 @@
     afghanistan: ['asia', R, 'loadAll'],
     australia: ['asia', R, 'loadAll', , , 15],
     south_korea: ['asia', R, 'loadAll', , , 15],
+    japan: ['asia', F, 'loadData'],
 
     armenia: ['europe', F, 'fetchData', , , 10],
     azerbaijan: ['europe', F, 'fetchData', , , 10],
     cyprus: ['europe', F, 'fetchData', , , 10],
     greenland: ['europe', F, 'loadRhetoricData', , , 10],
+    hungary: ['europe', F, 'loadHungaryRhetoric', , , 10],
     kazakhstan: ['europe', F, 'fetchData', , , 10],
     russia: ['europe', F, 'fetchData', , , 10],
     turkey: ['europe', F, 'fetchData', , , 10],
@@ -262,7 +267,16 @@
     nigeria: ['africa', R, 'loadAll'],
     south_africa: ['africa', R, SHORT],
     somalia: ['africa', F, 'fetchData'],
-    sudan: ['africa', F, 'fetchData']
+    sudan: ['africa', F, 'fetchData'],
+    burkina_faso: ['africa', R, 'loadSaved'],
+    car: ['africa', R, 'loadSaved'],
+    cote_d_ivoire: ['africa', R, 'loadSaved'],
+    drc: ['africa', R, 'loadSaved'],
+    ghana: ['africa', R, 'loadSaved'],
+    mali: ['africa', R, 'loadSaved'],
+    mozambique: ['africa', R, 'loadSaved'],
+    niger: ['africa', R, 'loadSaved'],
+    rwanda: ['africa', R, 'loadSaved']
   };
 
   function stampOf(d) {
