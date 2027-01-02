@@ -1,0 +1,24 @@
+<!doctype html><meta charset=utf8><title>refresh test</title><pre id=out>running</pre><div id=fr></div><script src="load.js"></script><script>
+const Q=new URLSearchParams(location.search),base=location.href.replace(/zz-audit.*/,''),SP=+Q.get('speed')||25,only=(Q.get('s')||'sync,refused,bg').split(',');
+const sleep=m=>new Promise(r=>setTimeout(r,m)),K=['scanned_at','timestamp','last_updated','scan_completed_at','cached_at','scan_date','updated_at','generated_at'];
+function bump(d,iso,mark){d=JSON.parse(JSON.stringify(d));K.forEach(k=>{if(typeof d[k]==='string')d[k]=iso});d.success=true;if(mark){if(d.level_explainer){d.level_explainer.sentence='NEWSCAN '+d.level_explainer.sentence;}(function walk(o,n){if(!o||n>5)return;for(const k in o){if(k==='title'&&typeof o[k]==='string')o[k]='NEWSCAN '+o[k];else if(typeof o[k]==='object')walk(o[k],n+1)}})(d,0)}return d}
+const J=d=>new Response(JSON.stringify(d),{status:200,headers:{'Content-Type':'application/json'}});
+async function one(p){const res=[];for(const sc of only){const f=document.createElement('iframe');f.style.cssText='width:390px;height:844px;border:0;position:absolute;left:-5000px';fr.append(f);
+ try{await loadPage(f,'rhetoric-'+p+'.html',base);await sleep(1500);const w=f.contentWindow,D=w.document;
+ const c=await caches.open('aud1');let old=null,api='';for(const k of await c.keys()){if(new RegExp('/api/rhetoric/'+p+'($|\\?)').test(k.url)){const r=await c.match(k);if(r.ok){old=await r.json();api=k.url.split('?')[0]}}}
+ if(!old){res.push(sc+': no saved answer');f.remove();continue}
+ const t0=Date.now();const now=()=>t0+(Date.now()-t0)*SP;old=bump(old,new Date(t0-(sc==='refused'?3:200)*60000).toISOString());const nw=bump(old,new Date(t0+120000).toISOString(),1);
+ let forced=0,plain=0,at=null;const el=()=>(now()-at)/1000;
+ w.__force=s=>{forced++;at=at||now();const L=(s,v)=>new Promise((r,j)=>setTimeout(()=>v instanceof Error?j(v):r(J(v)),s*1000/SP));
+  return sc==='sync'?L(70,nw):sc==='drop'?L(60,new TypeError('Load failed')):sc==='bg'?L(1,old):sc==='refused'?L(1,old):sc==='down'?L(1,new TypeError('Load failed')):sc==='wait25'?L(25,Object.assign({},old,{scan_triggered:true})):new Promise(()=>{})};
+ w.__plain=s=>{if(!s.startsWith(api)||/history|summary/.test(s))return null;plain++;const isN=at&&((sc==='sync'&&el()>70)||(['drop','bg','wait25'].includes(sc)&&el()>130));return Promise.resolve(J(isN?nw:old))};
+ const rs=w.setTimeout.bind(w);w.setTimeout=(fn,ms,...a)=>rs(fn,ms>=900?ms/SP:ms,...a);w.Date.now=now;
+ const b=D.querySelector('#scanBtn,#refreshBtn');if(!b){res.push('no button');f.remove();break}
+ const e0=(AUD.err['rhetoric-'+p+'.html']||[]).length,y=Math.round(b.getBoundingClientRect().top+w.scrollY),lab=b.textContent.trim();
+ b.click();await sleep(400);const mid=(D.querySelector('[data-scan-note]')||{}).textContent||'NO NOTE',dis=b.disabled;b.click();
+ for(let i=0;i<120;i++){await sleep(250);const n=D.querySelector('[data-scan-note]');if(n&&n.dataset.state!=='run')break}
+ await sleep(500);const n=D.querySelector('[data-scan-note]');const B=D.querySelector('#scanBtn,#refreshBtn');const txt=D.body.innerText;const marks=(D.body.textContent.match(/NEWSCAN/g)||[]).length;const ne=(AUD.err['rhetoric-'+p+'.html']||[]).slice(e0);
+ res.push(sc+' | y'+y+' | '+(dis?'':'NOT OFF ')+(mid===('')||!n?'':'')+(n?n.dataset.state+': '+n.textContent:'NO NOTE')+' | forced '+forced+' plain '+plain+' marks '+marks+' | btn "'+B.textContent.trim().replace(/\s+/g,' ')+'"'+(B.textContent.trim()!==lab?' was "'+lab.replace(/\s+/g,' ')+'"':'')+(B.disabled?' STILL OFF':'')+(ne.length?' ERR '+ne.slice(0,2):''));
+ }catch(e){res.push(sc+' CRASH '+e)}f.remove()}return p+'\n   '+res.join('\n   ')}
+(async()=>{const P=Q.get('p').split(','),o=[];let i=0;await Promise.all([...Array(+Q.get('pool')||4)].map(async()=>{while(i<P.length){const k=i++;o[k]=await one(P[k]);out.textContent=o.filter(Boolean).join('\n')}}));out.textContent='DONE\n'+o.join('\n')})();
+</script>
