@@ -1107,7 +1107,7 @@ function renderActors(data) {
             const title = (art.title || '').slice(0, 110);
             const titleTrimmed = art.title && art.title.length > 110 ? title + '…' : title;
             const src = (art.source && art.source.name) || '';
-            const pub = art.publishedAt ? new Date(art.publishedAt).toLocaleDateString() : '';
+            const when = new Date(art.publishedAt || NaN), pub = isNaN(when) ? '' : when.toLocaleDateString();   // some feeds send text that is not a date
             return `
                 <div class="article-item">
                     <a href="${art.url || '#'}" target="_blank" rel="noopener" class="article-link">${titleTrimmed}</a>
