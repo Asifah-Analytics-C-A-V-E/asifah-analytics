@@ -28,6 +28,8 @@
     const lead = text => el('p', text, P + 'font-size:1.1rem;font-weight:700;');
     const note = text => el('p', text, 'margin:12px 0 0;line-height:1.5;font-size:0.85rem;opacity:0.85;');
 
+    const dated = s => s.dated ? [note(s.dated)] : [];
+
     function iran(s) {
         const out = [title('Fate of the supreme leader'), lead(s.headline), el('p', s.answer, P)];
         if (s.shown) out.push(para('Newest sign of life:', source(s.shown), words('. Look for a clear date in it.')));
@@ -42,7 +44,7 @@
         out.push(fold(tops.if_dead || 'If he is dead', list(s.if_dead)), fold(tops.if_alive || 'If he is alive', list(s.if_alive)));
         const ul = el('ul', '', 'margin:0 0 10px;padding-left:20px;line-height:1.6;');
         (s.settles || []).forEach(x => ul.append(el('li', x, 'margin-bottom:6px;')));
-        out.push(fold(tops.settles || 'What would settle it', [ul]), note(s.note));
+        out.push(fold(tops.settles || 'What would settle it', [ul]), ...dated(s), note(s.note));
         return out;
     }
     function lebanon(s) {
@@ -51,7 +53,7 @@
         const out = [title('Iran’s leader and Hizballah'), lead(s.headline), el('p', s.text, P), now];
         if (s.also) out.push(para('Its own reason to fire:', words(s.also)));
         if (s.holds) out.push(para('Calls to stay out:', words(s.holds)));
-        out.push(note(s.note));
+        out.push(...dated(s), note(s.note));
         return out;
     }
     window.drawLeaderFate = function (story) {
