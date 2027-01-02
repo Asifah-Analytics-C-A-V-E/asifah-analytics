@@ -1599,7 +1599,7 @@ function renderComposite(data) {
         (String(tier).toUpperCase() === String(band).toUpperCase() ? tier : (tier + ' — ' + band)).toUpperCase();
     document.getElementById('compositeDescription').textContent = desc;
 
-    const completed = data.scan_completed_at ? new Date(data.scan_completed_at).toLocaleString() : 'unknown';
+    const completed = data.scan_completed_at ? formatDate(data.scan_completed_at) : 'unknown';
     document.getElementById('compositeMeta').textContent =
         'Last scan: ' + completed + ' · Articles: ' + (data.article_count || 0);
 }
@@ -1639,6 +1639,23 @@ function renderSoWhat(data) {
     });
 }
 
+// The server sends code names with each signal. The reader gets words.
+const SIGNAL_TOPIC = {
+    us_strikes_on_iran: 'Strikes on Iran', us_strike_on_cuba: 'Strike on Cuba',
+    us_election_certification: 'Election results', us_governance_transition: 'Handover of power',
+    civil_social: 'Society', institutional: 'Institutions', domestic: 'Politics at home', foreign: 'Foreign policy', economic: 'Economy',
+};
+const SIGNAL_WHO = {
+    us_executive: 'White House', us_state_dept: 'State Department', us_defense: 'US military', us_governance: 'Elections and government',
+    us_congress_majority: 'Congress, majority', us_congress_opposition: 'Congress, opposition', us_judicial: 'Courts',
+    us_dhs_ice: 'DHS and ICE', us_federal_reserve: 'Federal Reserve', us_states: 'State governors', us_civil_mobilization: 'Civil-society groups',
+};
+// A code that is not on the list yet: 'us_new_topic' reads 'New topic'.
+function signalWord(list, code) {
+    const word = String(code || '').replace(/^us_/, '').replace(/_/g, ' ').trim();
+    return Object.prototype.hasOwnProperty.call(list, code) ? list[code] : word.charAt(0).toUpperCase() + word.slice(1);
+}
+
 function renderTopSignals(data) {
     const grid = document.getElementById('topSignalsGrid');
     const sigs = data.top_signals || [];
@@ -1654,8 +1671,8 @@ function renderTopSignals(data) {
             <div class="signal-short">${escapeHtml(sig.short_text || '')}</div>
             <div class="signal-long">${escapeHtml(sig.long_text || '')}</div>
             <div class="signal-meta">
-                <span class="signal-cat-pill">${escapeHtml(sig.category || 'general')}</span>
-                <span>${escapeHtml(sig.actor_key || '')}</span>
+                <span class="signal-cat-pill">${escapeHtml(signalWord(SIGNAL_TOPIC, sig.category || 'general'))}</span>
+                <span>${escapeHtml(signalWord(SIGNAL_WHO, sig.actor_key))}</span>
             </div>
         `;
         card.addEventListener('click', () => card.classList.toggle('expanded'));
@@ -1762,7 +1779,7 @@ function renderGovernance(data) {
     h += '<div class="gov-pane"><h5>' + escapeHtml(t('gov_control')) + '</h5>';
     h += '<div class="gov-row"><span>' + escapeHtml(t('gov_house')) + '</span><b>' + escapeHtml(fmtCh(hs)) + (hs.vacant ? ' (' + hs.vacant + ' ' + escapeHtml(t('gov_vacant')) + ')' : '') + '</b></div>';
     h += '<div class="gov-row"><span>' + escapeHtml(t('gov_senate')) + '</span><b>' + escapeHtml(fmtCh(sn)) + '</b></div>';
-    if (hs.as_of) h += '<div class="gov-note">' + escapeHtml(t('gov_asof')) + ' ' + escapeHtml(hs.as_of) + ' · ' + escapeHtml(ch.data_freshness || '') + '</div>';
+    if (hs.as_of) h += '<div class="gov-note">' + escapeHtml(t('gov_asof')) + ' ' + escapeHtml(hs.as_of) + ' · ' + escapeHtml(signalWord({ static_fallback: 'saved figures', cached: 'saved earlier', live: 'live' }, ch.data_freshness)) + '</div>';
     if (ch.staleness_warning) h += '<div class="gov-note" style="color:var(--ink-amber);">' + escapeHtml(ch.staleness_warning) + '</div>';
     const acting = g.acting_officials || [];
     if (acting.length) {
@@ -2154,7 +2171,10 @@ function formatDate(s) {
     try {
         const d = new Date(s);
         if (isNaN(d)) return s;
-        return d.toLocaleString();
+        const day = { month: 'short', day: 'numeric', year: 'numeric' };
+        if (/^\d{4}-\d\d-\d\d$/.test(s)) return d.toLocaleDateString('en-US', { ...day, timeZone: 'UTC' });      // a date with no hour keeps its day
+        // One clock for every reader: Washington's.
+        return d.toLocaleString('en-US', { ...day, timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }) + ' ET';
     } catch (e) { return s; }
 }
 
