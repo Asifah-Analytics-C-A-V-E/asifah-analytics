@@ -1,0 +1,6 @@
+<!DOCTYPE html><meta charset=utf-8><title>stamps</title><h1 id=st>RUNNING</h1><pre id=out style="white-space:pre-wrap"></pre><script>
+(async()=>{const c=await caches.open('aud1'),ks=await c.keys();let o=[];for(const k of ks){const m=k.url.match(/backend\.onrender\.com(\/api\/rhetoric\/[a-z_]+)$/);if(!m)continue;let j;const r=await c.match(k);const t=await r.text();try{j=JSON.parse(t)}catch(e){o.push(m[1]+' NOT JSON '+r.status);continue}
+ const L=[];for(const q in j){const v=j[q];if(typeof v==='string'&&/^20\d\d-\d\d-\d\dT/.test(v))L.push(q+'='+v.slice(5,16));if(typeof v==='number'&&v>1.7e9&&v<2e12)L.push(q+'#'+v)}
+ const lv=['theatre_level','theatre_escalation_level','level','peak_level','composite_level'].filter(x=>typeof j[x]!=='undefined').map(x=>x+':'+j[x]);
+ o.push(m[1].slice(14)+' '+r.status+' '+(t.length>>10)+'K '+k.url.split('/')[2].split('.')[0]+' | '+L.join(' ')+' | LE '+(j.level_explainer?j.level_explainer.level:'-')+' '+lv.join(' '))}
+document.getElementById('out').textContent=o.sort().join('\n');document.getElementById('st').textContent='DONE'})()</script>
