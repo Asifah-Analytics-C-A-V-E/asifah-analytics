@@ -1,0 +1,46 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>audit</title><style>body{font:12px monospace;margin:8px}pre{white-space:pre-wrap}</style></head><body>
+<h1 id="st">RUNNING</h1><pre id="out"></pre><script src="load.js"></script><script>
+const q=new URLSearchParams(location.search),sha=q.get('sha'),base='/Asifah-Analytics-C-A-V-E/asifah-analytics/'+sha+'/',pages=q.get('p').split(',').map(x=>'rhetoric-'+x+'.html'),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+localStorage.setItem('asifah-theme','dark');localStorage.setItem('asifah-theme-v2','1');
+const rgb=s=>{const m=(s||'').match(/rgba?\(([^)]+)\)/);if(!m)return null;const a=m[1].split(/[ ,\/]+/).map(Number);return{r:a[0],g:a[1],b:a[2],a:a.length>3?a[3]:1}};
+const lum=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(c.r)+.7152*f(c.g)+.0722*f(c.b)};
+const mix=(t,b)=>({r:t.r*t.a+b.r*(1-t.a),g:t.g*t.a+b.g*(1-t.a),b:t.b*t.a+b.b*(1-t.a),a:1});
+function bgOf(e,w){const st=[];let x=e;while(x&&x.nodeType===1){const c=w.getComputedStyle(x);let b=rgb(c.backgroundColor);if(c.backgroundImage!=='none'){const g=rgb(c.backgroundImage.replace(/^.*?gradient\([^r#]*/,''));if(/url\(/.test(c.backgroundImage)&&!/gradient/.test(c.backgroundImage)){}else if(g&&g.a>.5)b=g}if(b&&b.a>0){st.push(b);if(b.a>=.98)break}x=x.parentElement}
+ let o={r:255,g:255,b:255,a:1};for(let i=st.length-1;i>=0;i--)o=mix(st[i],o);return o}
+const nm=e=>e.tagName.toLowerCase()+(e.id?'#'+e.id:(typeof e.className==='string'&&e.className?'.'+e.className.trim().split(/\s+/)[0]:''));
+const tx=e=>(e.textContent||'').trim().replace(/\s+/g,' ').slice(0,38);
+function measure(f,W){const d=f.contentDocument,w=f.contentWindow,r={};const all=[...d.body.querySelectorAll('*')].filter(e=>!e.closest('svg,script,style,noscript,canvas')&&!e.closest('.leaflet-container'));
+ const vis=new Map();const boxes=all.map(e=>{const b=e.getBoundingClientRect();return[e,b]}).filter(([e,b])=>{if(b.width<1||b.height<1)return false;if(e.checkVisibility&&!e.checkVisibility({opacityProperty:true,visibilityProperty:true}))return false;return true});
+ r.h=d.documentElement.scrollHeight;const over=d.documentElement.scrollWidth-W;
+ const scr=e=>{let x=e.parentElement;while(x&&x!==d.body){const c=w.getComputedStyle(x);if(/auto|scroll|hidden|clip/.test(c.overflowX))return true;x=x.parentElement}return false};
+ if(over>1){r.over=over;r.who=boxes.filter(([e,b])=>b.right>W+2&&!scr(e)).slice(-400).sort((a,b)=>b[1].right-a[1].right).slice(0,3).map(([e,b])=>nm(e)+' '+Math.round(b.right)+' "'+tx(e)+'"')}
+ const leaf=boxes.filter(([e])=>[...e.childNodes].some(n=>n.nodeType===3&&n.data.trim().length>1));
+ const cut=[];for(const [e,b] of leaf){const c=w.getComputedStyle(e);if(/hidden|clip/.test(c.overflowX)&&e.scrollWidth>e.clientWidth+4&&c.textOverflow!=='ellipsis'&&b.width>20)cut.push(nm(e)+' "'+tx(e)+'"');
+  else if(b.right>W+4&&scr(e)&&!(()=>{let x=e.parentElement;while(x&&x!==d.body){if(/auto|scroll/.test(w.getComputedStyle(x).overflowX))return true;x=x.parentElement}})())cut.push('off '+nm(e)+' "'+tx(e)+'"')}
+ if(cut.length)r.cut=[cut.length].concat([...new Set(cut)].slice(0,4));
+ const thin=leaf.filter(([e,b])=>b.width<70&&b.height>130&&tx(e).length>20);if(thin.length)r.thin=[thin.length].concat(thin.slice(0,3).map(([e,b])=>nm(e)+' '+Math.round(b.width)+'x'+Math.round(b.height)+' "'+tx(e)+'"'));
+ const low=[];for(const [e,b] of leaf){const c=w.getComputedStyle(e);if(/gradient/.test(c.backgroundImage)&&/text/.test(c.webkitBackgroundClip||''))continue;let t=rgb(c.color);if(!t)continue;const g=bgOf(e,w);t=mix(t,g);const L1=lum(t),L2=lum(g),k=(Math.max(L1,L2)+.05)/(Math.min(L1,L2)+.05);if(k<2.6)low.push([k,nm(e)+' '+k.toFixed(1)+' "'+tx(e)+'"'])}
+ if(low.length)r.low=[low.length].concat([...new Set(low.sort((a,b)=>a[0]-b[0]).map(x=>x[1]))].slice(0,+(q.get('n')||4)));
+ const ov=[];const T=leaf.filter(([e,b])=>w.getComputedStyle(e).position!=='fixed').map(([e,b])=>{const rg=d.createRange();const n=[...e.childNodes].filter(n=>n.nodeType===3&&n.data.trim().length>1)[0];rg.selectNodeContents(n);return[e,rg.getBoundingClientRect()]}).sort((a,b)=>a[1].top-b[1].top);
+ for(let i=0;i<T.length&&ov.length<30;i++)for(let j=i+1;j<T.length&&T[j][1].top<T[i][1].bottom-4;j++){const a=T[i][1],b=T[j][1];if(T[i][0].contains(T[j][0])||T[j][0].contains(T[i][0]))continue;const x=Math.min(a.right,b.right)-Math.max(a.left,b.left),y=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);if(x>6&&y>5)ov.push(nm(T[i][0])+' "'+tx(T[i][0]).slice(0,20)+'" x '+nm(T[j][0])+' "'+tx(T[j][0]).slice(0,20)+'" @'+Math.round(a.top+w.scrollY))}
+ if(ov.length)r.ovl=[ov.length].concat(ov.slice(0,3));
+ // dark blocks in the light theme
+ const big=boxes.filter(([e,b])=>b.width>W*.25&&b.height>60&&!e.closest('header,footer,.asifah-footer,.header')).map(([e,b])=>{const c=w.getComputedStyle(e),g=rgb(c.backgroundColor);return g&&g.a>.6?lum(g):null}).filter(x=>x!==null);r.dark=big.filter(x=>x<.1).length+'/'+big.length;r.body=+lum(bgOf(d.body,w)).toFixed(2);
+ const m=[...d.querySelectorAll('.container,main,.main-container,.page,.wrap')].filter(e=>e.getBoundingClientRect().width>200)[0];if(m){const b=m.getBoundingClientRect();r.box=[Math.round(b.left),Math.round(b.width),Math.round(W-b.right)].join('/')}
+ return r}
+function words(f){const d=f.contentDocument,w=f.contentWindow;const t=(d.body.innerText||'');const o=[];const g=(re,n)=>{const m=[...new Set([...t.matchAll(re)].map(x=>t.slice(Math.max(0,x.index-28),x.index+32).replace(/\s+/g,' ')))];if(m.length)o.push(n+' x'+m.length+': '+m.slice(0,5).join(' | '))};
+ g(/\bundefined\b|\bNaN\b|\[object |Invalid Date|\{\{|\bnull\b|\$\{/g,'BAD');g(/(:\s*\.)(\s|$)|\(\s*\)|,\s*\.|\.\s+\.\s/g,'GAP');g(/loading|scanning|awaiting|fetching|not read/gi,'WAIT');
+ const e=[...d.querySelectorAll('section,.section-card,.card,.panel,.section')].filter(x=>{const b=x.getBoundingClientRect();return b.width>100&&b.height>30&&!x.querySelector('canvas,svg,img,iframe')&&(x.innerText||'').trim().length<40}).map(x=>nm(x)+' "'+tx(x)+'" '+Math.round(x.getBoundingClientRect().height));if(e.length)o.push('EMPTY x'+e.length+': '+e.slice(0,5).join(' | '));
+ const im=[...d.images].filter(i=>i.complete&&!i.naturalWidth&&i.src).map(i=>i.src.slice(-50));if(im.length)o.push('IMG '+im.slice(0,4).join(' '));
+ const b=[...d.querySelectorAll('#scanBtn,#refreshBtn')].map(x=>{const r=x.getBoundingClientRect();return nm(x)+' "'+tx(x)+'" '+Math.round(r.width)+'x'+Math.round(r.height)+' y'+Math.round(r.top+w.scrollY)+(x.disabled?' DISABLED':'')});o.push('BTN '+(b.join(' | ')||'none'));return o}
+(async()=>{const out={};let n=0;for(const p of pages){const f=document.createElement('iframe'),host=document.createElement('div'),sh=host.attachShadow({mode:'closed'});host.style.cssText='position:absolute;left:0;top:0;opacity:.01;pointer-events:none';f.style.border='0';f.width=390;f.height=844;f.setAttribute('aria-hidden','true');document.body.appendChild(host);sh.appendChild(f);let o;
+ try{await loadPage(f,p,base);let last=0,same=0,t=Date.now();await sleep(3000);while(Date.now()-t<+(q.get('wait')||30000)){await sleep(700);const h=f.contentDocument.documentElement.scrollHeight;same=h===last?same+1:0;last=h;if(same>=6)break}
+  o={req:AUD.req[p].map(x=>x.join(' ')).join('; '),txt:words(f)};if(AUD.err[p].length)o.err=[...new Set(AUD.err[p])].slice(0,6);
+  const th=x=>{f.contentDocument.documentElement.setAttribute('data-theme',x);f.contentDocument.body.setAttribute('data-theme',x);};
+  for(const [W,x] of [[390,'dark'],[390,'light'],[1440,'light'],[1440,'dark']]){f.width=W;f.height=W<500?844:900;th(x);await sleep(700);o[(W<500?'P':'D')+(x==='dark'?'dk':'lt')]=measure(f,W)}
+ }catch(e){o={ERR:String(e&&e.stack||e).slice(0,300)}}
+ host.remove();out[p]=o;document.getElementById('st').textContent='RUNNING '+(++n)+'/'+pages.length;
+ const brief=q.get('req')?o:Object.assign({},o,{req:undefined});
+ document.getElementById('out').textContent+='\n## '+p.slice(9,-5)+'\n'+Object.entries(brief).filter(x=>x[1]!==undefined).map(([k,v])=>k+': '+(typeof v==='string'?v:JSON.stringify(v))).join('\n')+'\n'}
+ document.getElementById('st').textContent='DONE '+pages.length})();
+</script></body></html>
