@@ -703,6 +703,7 @@
         back.innerHTML = '← <span class="asf-back-name"></span>Stability';
         back.querySelector('.asf-back-name').textContent = bt[1].replace(/Stability$/, '');
         back.setAttribute('aria-label', 'Back to ' + bt[1]);
+        back.removeAttribute('data-i18n');                         // Greenland's own script put the long label back
       }
     }
     back.classList.add('asifah-standard-back', 'asf-hdr-back');
