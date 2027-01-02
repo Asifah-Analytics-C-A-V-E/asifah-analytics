@@ -776,38 +776,42 @@ function renderPartners(d){
 }
 
 /* ════════════ BOOT ════════════ */
-fetch(EP, { cache:'no-store' })
-  .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
-  .then(function(d){
-      if (d && d.success === false) throw new Error(d.message || 'no scan yet');
-      renderPosture(d);
-      el('execBody').innerHTML = esc(d.executive_summary||'');
-      el('execStamp').textContent = 'estimative voice' + (d.version ? ' · v'+d.version : '');
-      renderSoWhat(d.so_what);
-      renderFronts(d);
-      renderSieges(d);
-      renderCoastEdge(d);
-      renderAxis(d);
-      renderJunta(d);
-      renderPartners(d);
-      renderRipples(d);
-      renderVoice(d);
-      renderVectors(d);
-      renderSignals(d.top_signals);
-      renderRedLines(d);
-      renderActors(d);
-      renderContext(d);
-      renderInstrumentation(d);
-  })
-  .catch(function(e){
-      var msg = '<div class="errbox">'+NR+' Burkina Faso tracker unreachable ('+esc(e.message)+'). '
-              + 'After a deploy the first scan runs about seven minutes after the backend starts. '
-              + 'Unread, not calm. Check <code>/api/rhetoric/burkina_faso/debug</code>.</div>';
-      ['execBody','frontsBody','siegeBody','coastBody','axisBody','juntaBody','partnerBody','rippleBody','voiceBody','vecBody','sigBody','rlBody','actorBody','contextBody','instBody']
-        .forEach(function(id){ el(id).innerHTML = msg; });
-      el('postureLevel').textContent = 'UNREACHABLE';
-      el('lastUpdated').textContent = 'fetch failed';
-  });
+// resources/scan-refresh.js calls this again to draw a new scan.
+function loadSaved() {
+  return fetch(EP, { cache:'no-store' })
+    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(function(d){
+        if (d && d.success === false) throw new Error(d.message || 'no scan yet');
+        renderPosture(d);
+        el('execBody').innerHTML = esc(d.executive_summary||'');
+        el('execStamp').textContent = 'estimative voice' + (d.version ? ' · v'+d.version : '');
+        renderSoWhat(d.so_what);
+        renderFronts(d);
+        renderSieges(d);
+        renderCoastEdge(d);
+        renderAxis(d);
+        renderJunta(d);
+        renderPartners(d);
+        renderRipples(d);
+        renderVoice(d);
+        renderVectors(d);
+        renderSignals(d.top_signals);
+        renderRedLines(d);
+        renderActors(d);
+        renderContext(d);
+        renderInstrumentation(d);
+    })
+    .catch(function(e){
+        var msg = '<div class="errbox">'+NR+' Burkina Faso tracker unreachable ('+esc(e.message)+'). '
+                + 'After a deploy the first scan runs about seven minutes after the backend starts. '
+                + 'Unread, not calm. Check <code>/api/rhetoric/burkina_faso/debug</code>.</div>';
+        ['execBody','frontsBody','siegeBody','coastBody','axisBody','juntaBody','partnerBody','rippleBody','voiceBody','vecBody','sigBody','rlBody','actorBody','contextBody','instBody']
+          .forEach(function(id){ el(id).innerHTML = msg; });
+        el('postureLevel').textContent = 'UNREACHABLE';
+        el('lastUpdated').textContent = 'fetch failed';
+    });
+}
+loadSaved();
 </script>
 <script src="resources/asifah-country-voice.js" data-country="burkina_faso" defer></script>
 <script src="resources/constellation.js?v=4" defer></script>
