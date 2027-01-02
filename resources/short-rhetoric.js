@@ -254,5 +254,5 @@
       if (++n > 90 || (wheels && (goods || !card))) clearInterval(wait);
     }, 1000);
   }
-  window.ShortRhetoric = { start: start };
+  window.ShortRhetoric = { start: start, show: () => load(false) };      // show: resources/scan-refresh.js draws a new scan with it
 })();
