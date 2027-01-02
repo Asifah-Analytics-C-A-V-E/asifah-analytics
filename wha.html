@@ -2640,9 +2640,9 @@ async function loadNotams() {
         var countEl = document.getElementById('notam-count');
         var updEl   = document.getElementById('notam-updated');
         var linesEl = document.getElementById('airspaceLines');
-        if (linesEl) linesEl.innerHTML = data.gps_source
-            ? '<div>' + esc((data.lines || [])[0] || '') + '</div><div style="opacity:.7;font-size:11px;margin-top:4px;">Flight and GPS data: contains information from <a href="https://adsb.lol/" target="_blank" rel="noopener" style="color:inherit;">adsb.lol</a>, which is made available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener" style="color:inherit;">Open Database License (ODbL)</a>.</div>'
-            : '';
+        if (linesEl) linesEl.innerHTML = (data.lines || []).slice(0, 4).map(function (l) { return '<div>• ' + esc(l) + '</div>'; }).join('') + (data.gps_source
+            ? '<div style="opacity:.7;font-size:11px;margin-top:4px;">Flight and GPS data: contains information from <a href="https://adsb.lol/" target="_blank" rel="noopener" style="color:inherit;">adsb.lol</a>, which is made available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener" style="color:inherit;">Open Database License (ODbL)</a>.</div>'
+            : '');
         var items = data.notams || [];
         if (countEl) countEl.textContent = (data.state === 'unread') ? '—' : items.length;
         var ts = data.timestamp || data.last_updated;
@@ -2662,7 +2662,7 @@ async function loadNotams() {
             html += '<div class="notam-card ' + esc(color) + '">' +
                 '<div class="notam-card-header"><span class="notam-type-badge">' + esc(n.type || 'Airspace notice') + '</span></div>' +
                 '<div class="notam-country">' + esc(n.flag || '') + ' ' + esc(n.country || '') + '</div>' +
-                '<div class="notam-fir">FIR ' + esc(n.icao_location || n.fir || '') + ' &nbsp;·&nbsp; ' + esc(n.source || '') + '</div>' +
+                '<div class="notam-fir">' + (n.icao_location || n.fir ? 'FIR ' + esc(n.icao_location || n.fir) + ' &nbsp;·&nbsp; ' : '') + esc(n.source || '') + '</div>' +
                 '<div class="notam-summary">' + esc(n.summary || '') + '</div>' +
                 '<div class="notam-dates">📅 ' + esc(dates) + '</div>' +
                 (n.source_url ? '<div style="margin-top:6px;"><a href="' + safeUrl(n.source_url) + '" target="_blank" rel="noopener" style="font-size:11px;color:#3b82f6;">Source ↗</a></div>' : '') +

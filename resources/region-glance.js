@@ -294,7 +294,7 @@
       '.asf-sowhat-k{font-size:0.66rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;opacity:0.75;margin-bottom:4px}' +
       '.asf-sowhat-t{font-size:0.9rem;line-height:1.55}' +
       '.asf-flash{box-shadow:0 0 0 3px #38bdf8 !important;transition:box-shadow .3s}' +
-      '.asf-tabs{grid-column:1/-1;margin:24px 0}' +
+      '.asf-tabs{grid-column:1/-1;min-width:0;margin:24px 0}' +
       '.asf-tabbar{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--asifah-shell-border,rgba(127,127,127,0.3));margin-bottom:14px}' +
       '.asf-tab{font-family:inherit;font-size:0.8rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:9px 16px;' +
       'border:1px solid transparent;border-bottom:none;border-radius:8px 8px 0 0;background:none;color:inherit;opacity:0.65;cursor:pointer}' +
@@ -313,6 +313,11 @@
       '.asf-map:has(+ .asf-strip){margin-bottom:0}' +
       '.asf-strip:hover,.asf-strip:focus-visible{border-color:#38bdf8}' +
       '.asf-strip.quiet{border-left-color:rgba(148,163,184,0.6)}' +
+      '.asf-strip-air{border-left-color:#dc2626}.asf-strip-air.part{border-left-color:#d97706}' +
+      '.asf-air{display:block;box-sizing:border-box;margin:8px 0;padding:6px 10px;border-radius:8px;border:1px solid rgba(220,38,38,0.45);' +
+      'border-left:4px solid #dc2626;background:rgba(220,38,38,0.08);font-size:0.8rem;font-weight:700;line-height:1.4;color:inherit;text-decoration:none;text-align:left}' +
+      '.asf-air.part{border-color:rgba(217,119,6,0.45);border-left-color:#d97706;background:rgba(217,119,6,0.08)}' +
+      '.asf-air:hover,.asf-air:focus-visible{text-decoration:underline}' +
       '.asf-strip-n{font-size:0.95rem;font-weight:800}' +
       '.asf-strip.quiet .asf-strip-n{font-weight:600;opacity:0.85}' +
       '.asf-strip-by{flex:1 1 260px;font-size:0.8rem;line-height:1.45;opacity:0.85}' +
@@ -777,6 +782,66 @@
     });
   }
 
+  // ── Closed airspace (landing pages, Jan 2 2027) ───────────────────────────
+  // One strip above the map and one line on each country's card, only while a country in the region has
+  // closed its airspace or main airport. With no closure, nothing shows. It reads the same feed as the
+  // Airspace & flights tab, and it moves no level.
+  var AIR_PATH = { me: '/api/notams', europe: '/api/europe/notams', asia: '/api/asia/notams',
+                   africa: '/api/africa/notams', wha: '/api/notams' };
+  function joinNames(a) { return a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+  function openAirspace(e) {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    Array.prototype.forEach.call(document.querySelectorAll('.asf-tab'), function (b) {
+      if (b.textContent === 'Airspace & flights') { b.click(); b.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
+  }
+  function drawAirspace(mapEl, cfg, key) {
+    if (!AIR_PATH[key] || onRhetoricHub()) return;
+    fetch(cfg.bluf.replace(/\/api\/.*$/, '') + AIR_PATH[key]).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      var now = Date.now();
+      var rows = ((d && d.closures) || []).filter(function (c) {          // a stated end that has passed is no closure
+        return !(c.until && !c.until_maybe && Date.parse(c.until) < now);
+      });
+      function of(st) {
+        return rows.filter(function (c) { return c.status === st; }).map(function (c) { return c.country === 'UAE' ? 'the UAE' : c.country; });
+      }
+      var bits = [];
+      if (of('closed').length) bits.push('Airspace closed: ' + joinNames(of('closed')));
+      if (of('partial').length) bits.push('Partly closed: ' + joinNames(of('partial')));
+      if (of('airport').length) bits.push('Main airport closed: ' + joinNames(of('airport')));
+      if (of('halted').length) bits.push('Main airport without flights: ' + joinNames(of('halted')));
+      if (of('faa').length) bits.push('News reports say that the FAA bans or limits US flights over ' + joinNames(of('faa')));
+      if (bits.length) {
+        var warned = (d.warned || []).length;
+        if (warned > 1) bits.push('Europe\u2019s regulator (EASA) warns airlines about ' + warned + ' places here');
+        var a = document.createElement('a');
+        a.className = 'asf-strip asf-strip-air' + (of('closed').length ? '' : ' part');
+        a.href = '#notamWidget';
+        a.innerHTML = '<span class="asf-strip-n">\u2708\uFE0F ' + esc(bits[0]) + '</span><span class="asf-strip-by">' +
+          esc(bits.slice(1).map(function (b) { return b + '.'; }).join(' ')) + '</span><span class="asf-strip-go">Open Airspace &amp; flights \u2192</span>';
+        a.addEventListener('click', openAirspace);
+        mapEl.parentNode.insertBefore(a, mapEl);
+      }
+      rows.forEach(function (c) {
+        var name = c.country === 'Turkey' ? 'T\u00FCrkiye' : c.country;
+        var hit = cfg.countries.filter(function (x) { return x[3] === name; })[0];
+        var card = hit && document.getElementById(hit[2]);
+        if (!card) return;
+        [['.card-collapsed-view', '.collapsed-header'], ['.card-expanded-view', 'h3']].forEach(function (at) {
+          var view = card.querySelector(at[0]), head = view && view.querySelector(at[1]);
+          if (!head) return;
+          var l = document.createElement('a');
+          l.className = 'asf-air' + (c.status === 'closed' || c.status === 'faa' ? '' : ' part');
+          l.href = '#notamWidget';
+          l.title = c.text || '';
+          l.textContent = '\u2708\uFE0F ' + c.type + (c.until_text ? ' ' + c.until_text : '');
+          l.addEventListener('click', openAirspace);
+          head.parentNode.insertBefore(l, head.nextSibling);
+        });
+      });
+    }).catch(function () { /* the tab says what was not read */ });
+  }
+
   // ── Tabs ──────────────────────────────────────────────────────────────────
   function buildTabs(host, cfg) {
     var air = null;
@@ -828,6 +893,7 @@
     if (tabHost) buildTabs(tabHost, cfg);
     if (!cfg) return;
     discoverCards(cfg);
+    if (mapEl) drawAirspace(mapEl, cfg, key);
     if (mapEl) {
       mapEl.classList.add('asf-map');
       mapEl.innerHTML = '<div class="asf-map-title">🗺️ Where the pressure is</div><div class="asf-map-sub">Loading map…</div>';
