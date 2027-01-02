@@ -10,7 +10,7 @@
      - English everywhere: language switchers are retired (the browser translates);
        source headlines in Arabic, Hebrew, Persian, Russian, Chinese ... stay in their
        own language and script (dir=auto, translate=no). */
-  var SHELL_VERSION = '2.0.22';   // Jan 2 2027: rhetoric pages get one Refresh helper (scan-refresh.js), the button at the top, one back link, and light-theme text that is dark enough | 2.0.21: Jan 1 2027 (b): on the short rhetoric pages the level sentence goes in the first fold | 2.0.20: Jan 1 2027: one footer size and one set of button colours on every page | 2.0.19: Dec 28 2026 (f): shock-watch.js v1.3.0, a short GPI alert that links to the region's page | 2.0.18: Dec 28 2026 (e): shock-watch.js v1.2.2 shows a newer report below the text | 2.0.17: Dec 28 2026 (d): shock-watch.js v1.2.0, the purple alert above the summary | 2.0.16: Dec 28 2026 (c): shock-watch.js v1.1.1 sits below the BLUF card on regional pages | 2.0.15: Dec 28 2026 (b): shock-watch.js v1.1.0 says what happened | 2.0.14: Dec 28 2026: shock-watch.js v1.0.1 | 2.0.13: Dec 27 2026 (c): loads shock-watch.js | 2.0.12: Dec 27 2026 (b): folded warning bars readable on a pale banner; headline lists name the outlet, not our search address | 2.0.11: Dec 27 2026: level sentence below the header on every page; header badge centred; level box side by side | 2.0.10: Dec 24 2026: folded advisory bars follow the live level | 2.0.9: Dec 5 2026 (b): ONE Worldwide Caution for every page (22 Jul 2026 alert) | 2.0.8: Dec 5 2026: CARTO maps rewritten to the keyed rastertiles format + key added | 2.0.7: Dec 5 2026: world-clock strip on the five hub pages | 2.0.6: Nov 6 2026: GPI uses tabs, not phone folds | 2.0.5: Nov 6 2026: phones open long pages with their deep sections folded | 2.0.4: Nov 6 2026: phone width fix for stability pages | 2.0.3: Nov 6 2026: travel-warning banners (worldwide + country) fold on phones; one canonical logo watermark
+  var SHELL_VERSION = '2.0.23';   // Jan 2 2027 (b): a Refresh button on the 12 rhetoric pages that had none | 2.0.22: Jan 2 2027: rhetoric pages get one Refresh helper (scan-refresh.js), the button at the top, one back link, and light-theme text that is dark enough | 2.0.21: Jan 1 2027 (b): on the short rhetoric pages the level sentence goes in the first fold | 2.0.20: Jan 1 2027: one footer size and one set of button colours on every page | 2.0.19: Dec 28 2026 (f): shock-watch.js v1.3.0, a short GPI alert that links to the region's page | 2.0.18: Dec 28 2026 (e): shock-watch.js v1.2.2 shows a newer report below the text | 2.0.17: Dec 28 2026 (d): shock-watch.js v1.2.0, the purple alert above the summary | 2.0.16: Dec 28 2026 (c): shock-watch.js v1.1.1 sits below the BLUF card on regional pages | 2.0.15: Dec 28 2026 (b): shock-watch.js v1.1.0 says what happened | 2.0.14: Dec 28 2026: shock-watch.js v1.0.1 | 2.0.13: Dec 27 2026 (c): loads shock-watch.js | 2.0.12: Dec 27 2026 (b): folded warning bars readable on a pale banner; headline lists name the outlet, not our search address | 2.0.11: Dec 27 2026: level sentence below the header on every page; header badge centred; level box side by side | 2.0.10: Dec 24 2026: folded advisory bars follow the live level | 2.0.9: Dec 5 2026 (b): ONE Worldwide Caution for every page (22 Jul 2026 alert) | 2.0.8: Dec 5 2026: CARTO maps rewritten to the keyed rastertiles format + key added | 2.0.7: Dec 5 2026: world-clock strip on the five hub pages | 2.0.6: Nov 6 2026: GPI uses tabs, not phone folds | 2.0.5: Nov 6 2026: phones open long pages with their deep sections folded | 2.0.4: Nov 6 2026: phone width fix for stability pages | 2.0.3: Nov 6 2026: travel-warning banners (worldwide + country) fold on phones; one canonical logo watermark
   var THEME_MIGRATION_KEY = 'asifah-theme-v2';
   var LEGACY_THEME_KEYS = ['asifah_theme', 'theme', 'wha-theme'];
   var LANG_SELECTOR = '[data-lang], .lang-btn, .language-btn, .lang-switcher, .language-switcher, ' +
@@ -756,11 +756,21 @@
   var SCAN_ROW = ['armenia', 'azerbaijan', 'belarus', 'cyprus', 'dprk', 'greece', 'india', 'iran', 'iraq', 'israel',
                   'kazakhstan', 'lebanon', 'libya', 'moldova', 'oman', 'poland', 'russia', 'somalia', 'sudan', 'syria',
                   'turkey', 'ukraine', 'yemen'];
+  // These 12 pages had no Refresh button. They get the same one, in the same place.
+  var NEW_BUTTON = ['burkina_faso', 'car', 'cote_d_ivoire', 'drc', 'egypt', 'ghana', 'hungary', 'japan', 'mali',
+                    'mozambique', 'niger', 'rwanda'];
   function ensureScanRow() {
-    var file = currentFile();
-    if (!isRhetoricPage(file) || SCAN_ROW.indexOf(countrySlug(file)) < 0 || document.querySelector('.asf-scan-row')) return;
+    var file = currentFile(), slug = countrySlug(file);
+    var add = NEW_BUTTON.indexOf(slug) >= 0;
+    if (!isRhetoricPage(file) || (!add && SCAN_ROW.indexOf(slug) < 0) || document.querySelector('.asf-scan-row')) return;
     var button = document.querySelector('#scanBtn, #refreshBtn');
     var center = document.querySelector('.asf-hdr .asf-hdr-center');
+    if (!button && add) {
+      button = document.createElement('button');
+      button.type = 'button';
+      button.id = 'refreshBtn';
+      button.textContent = '⟳ Refresh';
+    }
     if (!button || !center) return;
     var row = document.createElement('div');
     row.className = 'asf-scan-row';
@@ -775,7 +785,7 @@
       var me = document.querySelector('script[src*="asifah-standard-shell.js"]');
       var base = me ? me.getAttribute('src').replace(/asifah-standard-shell\.js.*$/, '') : 'resources/';
       var files = ['readable-ink.js?v=1.0.0'];                       // light theme: pale text gets a darker shade
-      if (isRhetoricPage(currentFile()) && !document.querySelector('script[src*="scan-refresh.js"]')) files.push('scan-refresh.js?v=1.1.0');
+      if (isRhetoricPage(currentFile()) && !document.querySelector('script[src*="scan-refresh.js"]')) files.push('scan-refresh.js?v=1.1.1');
       files.forEach(function (f) {
         var sc = document.createElement('script');
         sc.src = base + f;

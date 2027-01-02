@@ -622,32 +622,36 @@ function renderInstrumentation(d){
 }
 
 /* ════════════ BOOT ════════════ */
-fetch(EP, { cache:'no-store' })
-  .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
-  .then(function(d){
-      renderPosture(d);
-      el('execBody').innerHTML = esc(d.executive_summary||'');
-      el('execStamp').textContent = 'estimative voice' + (d.version ? ' · v'+d.version : '');
-      renderSoWhat(d.so_what);
-      renderFronts(d);
-      renderGuard(d.guard_axis);
-      renderPartners(d);
-      renderAxis(null, d);
-      renderVectors(d);
-      renderSignals(d.top_signals);
-      renderRedLines(d);
-      renderActors(d.actor_summaries);
-      renderInstrumentation(d);
-  })
-  .catch(function(e){
-      var msg = '<div class="errbox">'+NR+' CAR rhetoric tracker unreachable ('+esc(e.message)+'). '
-              + 'On the first deploy the first scan runs a few minutes after the backend starts. '
-              + 'Nothing is asserted from a stale copy. Check <code>/api/rhetoric/car/debug</code>.</div>';
-      ['execBody','frontBody','guardBody','partnerBody','axisBody','vecBody','sigBody','rlBody','actorBody','instBody']
-        .forEach(function(id){ el(id).innerHTML = msg; });
-      el('postureLevel').textContent = 'UNREACHABLE';
-      el('lastUpdated').textContent = 'fetch failed';
-  });
+// resources/scan-refresh.js calls this again to draw a new scan.
+function loadSaved() {
+  return fetch(EP, { cache:'no-store' })
+    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(function(d){
+        renderPosture(d);
+        el('execBody').innerHTML = esc(d.executive_summary||'');
+        el('execStamp').textContent = 'estimative voice' + (d.version ? ' · v'+d.version : '');
+        renderSoWhat(d.so_what);
+        renderFronts(d);
+        renderGuard(d.guard_axis);
+        renderPartners(d);
+        renderAxis(null, d);
+        renderVectors(d);
+        renderSignals(d.top_signals);
+        renderRedLines(d);
+        renderActors(d.actor_summaries);
+        renderInstrumentation(d);
+    })
+    .catch(function(e){
+        var msg = '<div class="errbox">'+NR+' CAR rhetoric tracker unreachable ('+esc(e.message)+'). '
+                + 'On the first deploy the first scan runs a few minutes after the backend starts. '
+                + 'Nothing is asserted from a stale copy. Check <code>/api/rhetoric/car/debug</code>.</div>';
+        ['execBody','frontBody','guardBody','partnerBody','axisBody','vecBody','sigBody','rlBody','actorBody','instBody']
+          .forEach(function(id){ el(id).innerHTML = msg; });
+        el('postureLevel').textContent = 'UNREACHABLE';
+        el('lastUpdated').textContent = 'fetch failed';
+    });
+}
+loadSaved();
 </script>
 <script src="resources/asifah-country-voice.js" data-country="car" defer></script>
 <script src="resources/asifah-tracker-extras.js" data-endpoint="https://asifah-africa-backend.onrender.com/api/rhetoric/car" data-card-class="card" data-title-class="card-title" data-skip="level" defer></script>
