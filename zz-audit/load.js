@@ -8,7 +8,7 @@ async function loadPage(f,p,base,opt){opt=opt||{};let t=await (await fetch(base+
  const d=f.contentDocument;d.open();d.write(t);d.close();
  await new Promise(r=>{const w=f.contentWindow;if(w.document.readyState==='complete')r();else{w.addEventListener('load',()=>r());setTimeout(r,20000)}});}
 function hook(p,mock){var A=parent.AUD,F=window.fetch.bind(window);
- window.addEventListener('error',function(e){A.err[p].push(e.target&&e.target.src?'missing '+e.target.src:String(e.message)+' @'+e.lineno)},true);
+ window.addEventListener('error',function(e){var t=e.target;A.err[p].push(t&&t!==window&&t.tagName?'missing '+t.tagName+' '+(t.src||t.href||''):String(e.message)+' @'+e.lineno)},true);
  window.addEventListener('unhandledrejection',function(e){A.err[p].push('rejected '+String(e.reason).slice(0,120))});
  window.open=function(){};
  window.fetch=async function(u,o){var s=String(u&&u.url||u);
