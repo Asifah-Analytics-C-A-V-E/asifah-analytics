@@ -8154,13 +8154,13 @@ async function updateFlightCancellations() {
                 const colorClass = getColorClass(notam.type_color || notam.color);
                 const fir = notam.icao_location || notam.fir || '';
                 const typeIcon = notam.type_color === 'red' ? '🔴' : notam.type_color === 'orange' ? '🟠' : notam.type_color === 'yellow' ? '🟡' : '🔵';
-                const validRange = notam.valid_range || (notam.valid_from && notam.valid_to ? `${notam.valid_from} — ${notam.valid_to}` : 'undefined');
+                const validRange = notam.valid_range || (notam.valid_from && notam.valid_to ? `${notam.valid_from} — ${notam.valid_to}` : notam.valid_from || 'no end date stated');
                 const effectiveDate = notam.effective_date || notam.valid_from || 'Immediately';
                 
                 html += `
                     <div class="notam-card ${colorClass}">
                         <div class="notam-header">
-                            <div class="notam-country">${notam.flag || ''} ${notam.country || 'Unknown'} (${fir})</div>
+                            <div class="notam-country">${notam.flag || ''} ${notam.country || 'Unknown'}${fir ? ` (${fir})` : ''}</div>
                         </div>
                         <div class="notam-type-badge ${colorClass}">
                             ${typeIcon} ${notam.type || 'NOTAM'}
@@ -8170,9 +8170,9 @@ async function updateFlightCancellations() {
                             <div class="notam-detail-row">
                                 <strong>📅 Valid:</strong> ${validRange}
                             </div>
-                            <div class="notam-detail-row">
+                            ${effectiveDate === validRange ? '' : `<div class="notam-detail-row">
                                 <strong>🕐 Effective:</strong> ${effectiveDate}
-                            </div>
+                            </div>`}
                             ${notam.source_url ? `
                                 <a href="${notam.source_url}" target="_blank" rel="noopener noreferrer" class="notam-link">
                                     📰 View source →
