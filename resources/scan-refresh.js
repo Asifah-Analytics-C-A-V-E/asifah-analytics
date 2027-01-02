@@ -110,15 +110,17 @@
     try {
       // What the server holds before the press. A page that gives its own data (shown) needs no extra read.
       if (!data) data = await Promise.race([read(false).catch(function () { return null; }), wait(15000).then(function () { return null; })]);
-      var before = data ? o.stamp(data) : null;
+      var before = data ? o.stamp(data) : null, pressed = Date.now(), first = null;
       function isNew(d) {
         if (!d || d.success === false || !o.stamp(d)) return false;
-        return before ? o.stamp(d) !== before : !(when(o.stamp(d)) < pressed - 60000);
+        // No scan to compare with (or only the page's own, which can be hours old): the time must be after the press.
+        if (!before || (o.shown && !(first && first.d))) return !(when(o.stamp(d)) < pressed - 60000);
+        return o.stamp(d) !== before;
       }
 
       // Some servers start the scan and answer at once. Others answer when the scan ends, and a browser or a phone
       // can give up before that. So this waits 30 seconds for the answer, and then asks for the saved scan.
-      var pressed = Date.now(), first = null;
+      pressed = Date.now();
       var start = read(true).then(function (d) { first = { d: d }; }, function (e) { first = { e: e }; })
         .then(function () { first.ms = Date.now() - pressed; });
       await Promise.race([start, wait(5000)]);
